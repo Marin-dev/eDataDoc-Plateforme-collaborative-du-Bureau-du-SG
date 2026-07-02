@@ -1,0 +1,79 @@
+<!-- @dsCard group="Composants" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — StatusBadge</title>
+<style>
+  :root{--fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;
+    --success:#0E7A0D;--warning:#8A6D00;--danger:#B10E1C;--info:#0F6CBD;--neutral:#5C5C5C;--sot:#107C10;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  h2{font-size:13px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+    padding:3px 10px;border-radius:12px;border:1px solid transparent;line-height:1.4}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .info{color:var(--info);background:#EAF2FB;border-color:#CFE0F5}
+  .success{color:var(--success);background:#E7F3E7;border-color:#C6E4C6}
+  .warning{color:var(--warning);background:#FBF3D9;border-color:#EFE0A8}
+  .danger{color:var(--danger);background:#FBEAEC;border-color:#F2C9CE}
+  .neutral{color:var(--neutral);background:#EFEFEF;border-color:#DDD}
+  .sot{color:#fff;background:var(--sot);border-color:var(--sot)}
+  .sot::before{background:#fff}
+  .en{font-size:11px;color:var(--fg2);margin-left:6px}
+</style>
+</head>
+<body>
+  <h1>StatusBadge</h1>
+  <p class="sub">Libellé FR affiché, entité canonique EN en tooltip (bilingue, DEC-0021). Un ton par état canonique.</p>
+
+  <h2>Cycle de vie mission (BC-02)</h2>
+  <div class="row">
+    <span class="badge info" title="Provisioned">Créée</span>
+    <span class="badge info" title="InPreparation">En préparation</span>
+    <span class="badge info" title="PackageAssembled">Package assemblé</span>
+    <span class="badge warning" title="AwaitingSignOff">En attente d'approbation</span>
+    <span class="badge success" title="SignedOff">Approuvée</span>
+    <span class="badge success" title="Delivered">Livrée au SG</span>
+    <span class="badge neutral" title="Executed">Réalisée</span>
+    <span class="badge neutral" title="OutcomesCaptured">Outcomes capturés</span>
+    <span class="badge neutral" title="Archived">Archivée</span>
+  </div>
+
+  <h2>Décision d'engagement (BC-01)</h2>
+  <div class="row">
+    <span class="badge info" title="Pending">À décider</span>
+    <span class="badge success" title="Approved">Engagée</span>
+    <span class="badge neutral" title="Declined">Refusée</span>
+  </div>
+
+  <h2>Demande d'input (BC-03)</h2>
+  <div class="row">
+    <span class="badge info" title="Pending">À faire / en cours</span>
+    <span class="badge success" title="Submitted">Soumis</span>
+    <span class="badge neutral" title="NoInputsIntended">Aucun input prévu</span>
+    <span class="badge neutral" title="CancelledByDataDoc">Annulée par DataDoc</span>
+    <span class="badge danger" title="overdue">En retard</span>
+  </div>
+
+  <h2>Sign-off (BC-05)</h2>
+  <div class="row">
+    <span class="badge info" title="Requested">Approbation demandée</span>
+    <span class="badge warning" title="InReview">En revue</span>
+    <span class="badge success" title="Approved">Approuvé</span>
+    <span class="badge warning" title="ChangesRequested">À corriger</span>
+    <span class="badge danger" title="Rejected">Rejeté</span>
+  </div>
+
+  <h2>Document final (BC-04)</h2>
+  <div class="row">
+    <span class="badge sot" title="isCurrentSourceOfTruth">Version faisant foi</span>
+    <span class="badge neutral" title="superseded">Version antérieure</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "DEC-0001",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Quelle est l'ambition du projet ?",
+    "answer": "Reconstruire une plateforme moderne remplacant l'existant. Plus ambitieux, plus de valeur potentielle. Mais l'idée est de le connecter à une plateforme Microsoft avec Sharepoint/M365 pour avoir les outils collabotifs. L'infra sera donc aussi sur une infra Azure",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0002",
+    "ref": "d2",
+    "type": "decision",
+    "question": "Quelle orientation technologique cible ?",
+    "answer": "Nouvelle plateforme (build)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0003",
+    "ref": "q3",
+    "type": "question",
+    "question": "Quel regime de confidentialite et de conformite s'applique ?",
+    "answer": "il faut effectivement de la sécurité avec des règles d'authentification pour se connecter à la plateforme. mais pour le MVP on pourra commencer par la simulation de connexion de profil",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0004",
+    "ref": "q4",
+    "type": "question",
+    "question": "Quel est l'objectif prioritaire, le KPI de succes et le cadre budget/delai ?",
+    "answer": "l'idée est de répondre à l'ensemble des pain points, et d'avoir le workflow le plus simple possible",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0005",
+    "ref": "q5",
+    "type": "question",
+    "question": "Quel persona et quel parcours viser en premier (MVP) ?",
+    "answer": "Pour le MVP, j'aimerais quand même qu'on traite tout les parcours avec tout les personnas, le PO tu gereras avec des epics différents",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0006",
+    "ref": "q6",
+    "type": "question",
+    "question": "Quelles sont les volumetries et l'echelle attendue ?",
+    "answer": "on a envirion 20 département, 200 utilisateurs actifs, et + de 1000 missions par an, donc on a une volumétrie plutot moyenne",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0007",
+    "ref": "q7",
+    "type": "question",
+    "question": "Quel est le processus de validation/sign-off avant transmission au SG (P01) ?",
+    "answer": "je pense que le process de sign-off peut être intégré à la plateforme, avec des validation sur la plateforme, pour ne pas à avoir à sortir de la plateforme, et avoir un workflow de bout en bout dans la plateforme",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0008",
+    "ref": "q8",
+    "type": "question",
+    "question": "Quelles contraintes legales de partage public et quelle politique d'usage de l'IA ?",
+    "answer": "Il n'y a pas d'info qui sortent, tout dois rester sur la plateforme/sharepoint/m365. On pourra voir la recherche via IA dans un second temps mais dans un premier temps il faut pouvoir avoir une recherche simplifié des documents dans les bases (tu peux utiliser la techno que tu veux mais faut pas que ça soit trop lourd)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

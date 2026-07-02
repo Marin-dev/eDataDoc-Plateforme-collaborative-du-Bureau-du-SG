@@ -1,0 +1,80 @@
+<!-- @dsCard group="Shell" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — AppShell</title>
+<style>
+  :root{--brand:#0F4C81;--brand-hover:#0B3A63;--subtle:#E8EFF6;--accent:#C8A15A;
+    --fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;--info:#0F6CBD;--warning:#8A6D00;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas)}
+  .shell{display:grid;grid-template-rows:48px 1fr;height:640px}
+  .topbar{grid-row:1;display:flex;align-items:center;gap:16px;background:var(--brand);color:#fff;padding:0 16px}
+  .logo{display:flex;align-items:center;gap:2px;font-weight:700;font-size:16px}
+  .logo .e{color:var(--accent)}
+  .search{flex:1;max-width:420px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:4px;color:#fff;font-size:13px;padding:6px 12px}
+  .search::placeholder{color:rgba(255,255,255,.75)}
+  .spacer{flex:1}
+  .ic{width:20px;height:20px;opacity:.9;position:relative}
+  .ic .dot{position:absolute;top:-2px;right:-3px;width:14px;height:14px;background:var(--warning);border-radius:50%;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .profile{display:flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:16px;cursor:pointer}
+  .avatar{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#3a2c07;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .body{grid-row:2;display:grid;grid-template-columns:260px 1fr}
+  .nav{background:var(--bg);border-right:1px solid var(--stroke);padding:12px 8px}
+  .nav a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:14px;margin-bottom:2px}
+  .nav a .gi{width:18px;height:18px;border-radius:4px;background:var(--stroke)}
+  .nav a.active{background:var(--subtle);color:var(--brand);font-weight:600;position:relative}
+  .nav a.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--accent)}
+  .nav a.active .gi{background:var(--brand)}
+  .content{padding:24px 28px;overflow:auto}
+  .crumb{font-size:12px;color:var(--fg2);margin-bottom:6px}
+  .h{font-size:24px;font-weight:600;margin:0 0 4px}
+  .row{display:flex;gap:10px;align-items:center;margin:10px 0 20px}
+  .badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;color:var(--info);background:#EAF2FB}
+  .conf{font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;color:#5B23B8;background:#F3EBFE}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--bg);border:1px solid var(--stroke);border-radius:10px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .card h4{margin:0 0 10px;font-size:14px}
+  .ln{height:10px;background:var(--canvas);border-radius:4px;margin:8px 0}
+  .ln.s{width:60%}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="logo"><span class="e">e</span>DataDoc</div>
+      <input class="search" placeholder="Rechercher une mission, un document…">
+      <div class="spacer"></div>
+      <div class="ic">🔔<span class="dot">3</span></div>
+      <div class="profile"><span class="avatar">DS</span>D. Secrétaire · DSG</div>
+    </div>
+    <div class="body">
+      <nav class="nav">
+        <a href="#"><span class="gi"></span>Calendrier</a>
+        <a href="#" class="active"><span class="gi"></span>Missions</a>
+        <a href="#"><span class="gi"></span>Request Centre</a>
+        <a href="#"><span class="gi"></span>Knowledge Centre</a>
+        <a href="#"><span class="gi"></span>Administration</a>
+      </nav>
+      <div class="content">
+        <div class="crumb">Missions › Comité Budget T3</div>
+        <h1 class="h">Comité Budget T3 — 2026</h1>
+        <div class="row">
+          <span class="badge" title="InPreparation">En préparation</span>
+          <span class="conf">Confidentiel</span>
+          <span style="font-size:12px;color:var(--fg2)">Échéance dossier : 05/07/2026</span>
+        </div>
+        <div class="grid">
+          <div class="card"><h4>Demandes d'input</h4><div class="ln"></div><div class="ln s"></div><div class="ln"></div></div>
+          <div class="card"><h4>Documents</h4><div class="ln"></div><div class="ln"></div><div class="ln s"></div></div>
+          <div class="card"><h4>Réunions</h4><div class="ln s"></div><div class="ln"></div></div>
+          <div class="card"><h4>Décisions</h4><div class="ln"></div><div class="ln s"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

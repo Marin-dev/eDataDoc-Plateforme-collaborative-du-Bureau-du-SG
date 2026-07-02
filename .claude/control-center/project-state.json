@@ -1,0 +1,1166 @@
+{
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "type": "decision",
+      "runId": "run-1782927360486-2",
+      "ref": "d1",
+      "library": null,
+      "title": "Quelle est l'ambition du projet ?",
+      "summary": "Les sources decrivent en detail l'outil existant (eDataDoc sur SharePoint) et ses irritants, mais ne disent pas ce que vous voulez faire. Ce choix oriente tout le reste du projet.",
+      "context": "Les sources decrivent en detail l'outil existant (eDataDoc sur SharePoint) et ses irritants, mais ne disent pas ce que vous voulez faire. Ce choix oriente tout le reste du projet.",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "sponsor",
+      "phaseId": "G0",
+      "severity": "high",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Refonte / nouvelle plateforme",
+          "detail": "Reconstruire une plateforme moderne remplacant l'existant. Plus ambitieux, plus couteux, plus de valeur potentielle."
+        },
+        {
+          "id": "opt-2",
+          "label": "Amelioration de l'existant",
+          "detail": "Garder le socle actuel (SharePoint/M365) et corriger les principaux irritants. Plus rapide, moins risque."
+        },
+        {
+          "id": "opt-3",
+          "label": "Selection d'une solution du marche",
+          "detail": "Comparer et choisir une solution existante plutot que construire. Un atelier de criteres de selection existe deja."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "Reconstruire une plateforme moderne remplacant l'existant. Plus ambitieux, plus de valeur potentielle. Mais l'idée est de le connecter à une plateforme Microsoft avec Sharepoint/M365 pour avoir les outils collabotifs. L'infra sera donc aussi sur une infra Azure",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:43:50.534Z"
+      }
+    },
+    {
+      "id": "DEC-0002",
+      "type": "decision",
+      "runId": "run-1782927360486-2",
+      "ref": "d2",
+      "library": null,
+      "title": "Quelle orientation technologique cible ?",
+      "summary": "L'existant est fortement ancre dans l'ecosysteme Microsoft (SharePoint/eShare, Teams, Word, iPad, Power BI). Faut-il rester dans cet ecosysteme ou s'autoriser une nouvelle plateforme ? Cela conditionne l'architecture, les couts et les integrations.",
+      "context": "L'existant est fortement ancre dans l'ecosysteme Microsoft (SharePoint/eShare, Teams, Word, iPad, Power BI). Faut-il rester dans cet ecosysteme ou s'autoriser une nouvelle plateforme ? Cela conditionne l'architecture, les couts et les integrations.",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G0",
+      "severity": "high",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Rester Microsoft 365 / eShare",
+          "detail": "Capitaliser sur l'ecosysteme et les integrations existantes (Teams, Word, Power BI)."
+        },
+        {
+          "id": "opt-2",
+          "label": "Nouvelle plateforme (build)",
+          "detail": "Concevoir une application dediee, avec integrations M365 selectives."
+        },
+        {
+          "id": "opt-3",
+          "label": "Ouvert / a etudier en architecture",
+          "detail": "Ne pas figer maintenant ; laisser @architecte-technique trancher en G3 via un ADR."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": "opt-2",
+        "choiceLabel": "Nouvelle plateforme (build)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:44:09.917Z"
+      }
+    },
+    {
+      "id": "Q-0003",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q3",
+      "library": null,
+      "title": "Quel regime de confidentialite et de conformite s'applique ?",
+      "summary": "Le domaine (bureau d'un Secretaire General, missions, protocole, donnees RH/Finance) suggere une forte sensibilite. Les sources ne precisent ni le regime reglementaire, ni les niveaux de classification officiels, ni la residence des donnees (ou les donnees doivent-elles etre hebergees ?). Ces elements sont necessaires pour concevoir la securite et l'hebergement.",
+      "context": "Le domaine (bureau d'un Secretaire General, missions, protocole, donnees RH/Finance) suggere une forte sensibilite. Les sources ne precisent ni le regime reglementaire, ni les niveaux de classification officiels, ni la residence des donnees (ou les donnees doivent-elles etre hebergees ?). Ces elements sont necessaires pour concevoir la securite et l'hebergement.",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "securite",
+      "phaseId": "G0",
+      "severity": "high",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "il faut effectivement de la sécurité avec des règles d'authentification pour se connecter à la plateforme. mais pour le MVP on pourra commencer par la simulation de connexion de profil",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:45:11.014Z"
+      }
+    },
+    {
+      "id": "Q-0004",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q4",
+      "library": null,
+      "title": "Quel est l'objectif prioritaire, le KPI de succes et le cadre budget/delai ?",
+      "summary": "Aucun objectif business chiffre, KPI, budget ou echeance n'est fourni. Quel probleme voulez-vous resoudre en priorite (ex: reduire les allers-retours e-mail, fiabiliser la version finale, accelerer la preparation de mission) et comment mesurerez-vous le succes ? Y a-t-il une contrainte de delai ou de budget ?",
+      "context": "Aucun objectif business chiffre, KPI, budget ou echeance n'est fourni. Quel probleme voulez-vous resoudre en priorite (ex: reduire les allers-retours e-mail, fiabiliser la version finale, accelerer la preparation de mission) et comment mesurerez-vous le succes ? Y a-t-il une contrainte de delai ou de budget ?",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "sponsor",
+      "phaseId": "G0",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "l'idée est de répondre à l'ensemble des pain points, et d'avoir le workflow le plus simple possible",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:45:52.112Z"
+      }
+    },
+    {
+      "id": "Q-0005",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q5",
+      "library": null,
+      "title": "Quel persona et quel parcours viser en premier (MVP) ?",
+      "summary": "Il y a 7 personas et un parcours en 12 etapes. Pour un premier increment de valeur, sur quel persona et quel moment du parcours faut-il se concentrer (ex: P03/DSG sur la demande et consolidation d'inputs, ou P05 sur le suivi des demandes) ?",
+      "context": "Il y a 7 personas et un parcours en 12 etapes. Pour un premier increment de valeur, sur quel persona et quel moment du parcours faut-il se concentrer (ex: P03/DSG sur la demande et consolidation d'inputs, ou P05 sur le suivi des demandes) ?",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "po",
+      "phaseId": "G0",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "Pour le MVP, j'aimerais quand même qu'on traite tout les parcours avec tout les personnas, le PO tu gereras avec des epics différents",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:46:45.031Z"
+      }
+    },
+    {
+      "id": "Q-0006",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q6",
+      "library": null,
+      "title": "Quelles sont les volumetries et l'echelle attendue ?",
+      "summary": "Pour dimensionner l'architecture : combien de Departments, combien d'utilisateurs actifs, combien de missions/evenements par an, quel volume documentaire et d'archives ? Ces chiffres n'apparaissent pas dans les sources.",
+      "context": "Pour dimensionner l'architecture : combien de Departments, combien d'utilisateurs actifs, combien de missions/evenements par an, quel volume documentaire et d'archives ? Ces chiffres n'apparaissent pas dans les sources.",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G0",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "on a envirion 20 département, 200 utilisateurs actifs, et + de 1000 missions par an, donc on a une volumétrie plutot moyenne",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:47:30.549Z"
+      }
+    },
+    {
+      "id": "Q-0007",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q7",
+      "library": null,
+      "title": "Quel est le processus de validation/sign-off avant transmission au SG (P01) ?",
+      "summary": "Les sources indiquent qu'il n'existe pas de processus formel stabilise de sign-off avant que les materiaux soient envoyes au SG, et que les decisions circulent par e-mail/Teams/WhatsApp. Quelle est la regle de validation cible (qui valide, dans quel ordre, avec quelle trace) ?",
+      "context": "Les sources indiquent qu'il n'existe pas de processus formel stabilise de sign-off avant que les materiaux soient envoyes au SG, et que les decisions circulent par e-mail/Teams/WhatsApp. Quelle est la regle de validation cible (qui valide, dans quel ordre, avec quelle trace) ?",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "architecte-metier",
+      "phaseId": "G0",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "je pense que le process de sign-off peut être intégré à la plateforme, avec des validation sur la plateforme, pour ne pas à avoir à sortir de la plateforme, et avoir un workflow de bout en bout dans la plateforme",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:48:36.603Z"
+      }
+    },
+    {
+      "id": "Q-0008",
+      "type": "question",
+      "runId": "run-1782927360486-2",
+      "ref": "q8",
+      "library": null,
+      "title": "Quelles contraintes legales de partage public et quelle politique d'usage de l'IA ?",
+      "summary": "Deux points de risque sont listes comme ouverts : (1) quels contenus de mission (ex: speeches, outcomes) peuvent etre partages publiquement et sous quelles contraintes legales ; (2) l'IA (Copilot/recherche IA) est mentionnee comme opportunite mais sur des contenus sensibles. Y a-t-il des regles a respecter pour le partage public et pour l'envoi de contenus a des services d'IA ?",
+      "context": "Deux points de risque sont listes comme ouverts : (1) quels contenus de mission (ex: speeches, outcomes) peuvent etre partages publiquement et sous quelles contraintes legales ; (2) l'IA (Copilot/recherche IA) est mentionnee comme opportunite mais sur des contenus sensibles. Y a-t-il des regles a respecter pour le partage public et pour l'envoi de contenus a des services d'IA ?",
+      "raisedBy": "@project-bootstrapper",
+      "targetProfile": "securite",
+      "phaseId": "G0",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T17:42:29.290Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "Il n'y a pas d'info qui sortent, tout dois rester sur la plateforme/sharepoint/m365. On pourra voir la recherche via IA dans un second temps mais dans un premier temps il faut pouvoir avoir une recherche simplifié des documents dans les bases (tu peux utiliser la techno que tu veux mais faut pas que ça soit trop lourd)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T20:50:15.377Z"
+      },
+      "aiDecision": {
+        "decision": "Au MVP, la recherche documentaire sera une recherche simplifiee et legere, non-IA, portant sur les documents des bases, sans envoi de donnees a un service externe (tout reste dans la plateforme / SharePoint / M365). La recherche IA est reportee en phase 2. Le CHOIX CONCRET de la techno/librairie de recherche legere n'est PAS fige a G0 : il est delegue a @architecte-technique et sera arbitre en G3 via un ADR et, si une librairie tierce est retenue, via le protocole d'autorisation de librairie.",
+        "rationale": "La reponse humaine delegue explicitement la techno ('tu peux utiliser la techno que tu veux mais faut pas que ca soit trop lourd'). Le choix d'implementation releve de l'architecture (G3), pas du cadrage (G0) ; le fixer maintenant enfreindrait la politique librairies et prejugerait de la stack cible encore a definir. On acte donc la contrainte (leger, non-IA, sans sortie de donnees) et on defere le choix concret avec tracabilite.",
+        "at": "2026-07-01T20:55:49.869Z"
+      }
+    },
+    {
+      "id": "Q-0009",
+      "type": "question",
+      "runId": "run-1782939360829-2",
+      "ref": "q1",
+      "library": null,
+      "title": "Valider ou ajuster les cibles KPI proposees ?",
+      "summary": "Le cadrage n'imposait aucun chiffre. J'ai propose des cibles mesurables derivees des irritants documentes : creation de mission < 30 s (vs > 2 min), echec de creation < 2 % (vs ~20 %), 100 % des approbations tracees, 100 % des missions avec une version finale unique, >= 90 % de recherches reussies, >= 80 % d'adoption des utilisateurs, -50 % d'e-mails de demandes, >= 30 % de missions reutilisant un contenu anterieur. Confirmez-vous ces cibles, ou souhaitez-vous en ajuster/retirer certaines ou en prioriser une comme mesure principale de succes ?",
+      "context": "Le cadrage n'imposait aucun chiffre. J'ai propose des cibles mesurables derivees des irritants documentes : creation de mission < 30 s (vs > 2 min), echec de creation < 2 % (vs ~20 %), 100 % des approbations tracees, 100 % des missions avec une version finale unique, >= 90 % de recherches reussies, >= 80 % d'adoption des utilisateurs, -50 % d'e-mails de demandes, >= 30 % de missions reutilisant un contenu anterieur. Confirmez-vous ces cibles, ou souhaitez-vous en ajuster/retirer certaines ou en prioriser une comme mesure principale de succes ?",
+      "raisedBy": "@sponsor",
+      "targetProfile": "sponsor",
+      "phaseId": "G1",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:03:55.592Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "très bien",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T21:06:43.527Z"
+      }
+    },
+    {
+      "id": "Q-0010",
+      "type": "question",
+      "runId": "run-1782939360829-2",
+      "ref": "q2",
+      "library": null,
+      "title": "Existe-t-il un jalon pilote ou une date de go-live cible ?",
+      "summary": "Aucun budget, delai ni jalon n'a ete fourni dans les sources ni en cadrage. Un jalon (par ex. un pilote sur un sous-ensemble de missions, ou une date de mise en service) aiderait a mesurer l'atteinte des KPIs et a caler la cadence de livraison des epics. Si aucun jalon n'est fixe, la cadence sera portee par la priorisation des epics par le PO.",
+      "context": "Aucun budget, delai ni jalon n'a ete fourni dans les sources ni en cadrage. Un jalon (par ex. un pilote sur un sous-ensemble de missions, ou une date de mise en service) aiderait a mesurer l'atteinte des KPIs et a caler la cadence de livraison des epics. Si aucun jalon n'est fixe, la cadence sera portee par la priorisation des epics par le PO.",
+      "raisedBy": "@sponsor",
+      "targetProfile": "sponsor",
+      "phaseId": "G1",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:03:55.592Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "la cadence sera portee par la priorisation des epics par le PO. Mais l'idée est de tout develloper tout avant la release",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T21:06:32.798Z"
+      }
+    },
+    {
+      "id": "DEC-0011",
+      "type": "decision",
+      "runId": "run-1782939360829-2",
+      "ref": "d1",
+      "library": null,
+      "title": "Priorite entre les pain points au MVP ?",
+      "summary": "Le cadrage demande de couvrir TOUS les pain points au MVP avec le workflow le plus simple. Pour guider le decoupage en epics par le PO (G4), souhaitez-vous que tous les pain points soient traites a egalite, ou qu'un axe soit prioritaire pour les premieres tranches livrees ?",
+      "context": "Le cadrage demande de couvrir TOUS les pain points au MVP avec le workflow le plus simple. Pour guider le decoupage en epics par le PO (G4), souhaitez-vous que tous les pain points soient traites a egalite, ou qu'un axe soit prioritaire pour les premieres tranches livrees ?",
+      "raisedBy": "@sponsor",
+      "targetProfile": "sponsor",
+      "phaseId": "G1",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Tous a egalite",
+          "detail": "Le PO equilibre les epics ; livraison couvrant tous les parcours en parallele, plus lente a apporter une valeur ciblee."
+        },
+        {
+          "id": "opt-2",
+          "label": "Prioriser la fiabilite du cycle de mission (creation + consolidation + version finale + sign-off)",
+          "detail": "Premieres tranches sur le coeur differenciant ; la recherche/reutilisation vient ensuite."
+        },
+        {
+          "id": "opt-3",
+          "label": "Prioriser la collaboration Departments (demandes + contributions + transparence)",
+          "detail": "Premieres tranches sur la reduction du trafic e-mail et la transparence cote Departments."
+        },
+        {
+          "id": "opt-4",
+          "label": "Prioriser la memoire organisationnelle (archive + recherche + reutilisation)",
+          "detail": "Premieres tranches sur retrouvabilite et reemploi ; le workflow de production vient ensuite."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:03:55.592Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Tous a egalite",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-01T21:05:47.052Z"
+      }
+    },
+    {
+      "id": "Q-0012",
+      "type": "question",
+      "runId": "run-1782940046960-3",
+      "ref": "q1",
+      "library": null,
+      "title": "Confirmer le vocabulaire terrain (langage ubiquitaire)",
+      "summary": "J'ai repris et affine les termes du domaine (Mission/Event, Workspace, Meeting, Demande d'input, Draft, Input recu, Document final, Sign-off, Mission report, Request Centre, Knowledge Centre). Ces termes restent a confirmer ou remplacer par @architecte-metier. Merci de valider ou corriger la liste des termes captes dans user-journeys.md (section 'Termes terrain captes').",
+      "context": "J'ai repris et affine les termes du domaine (Mission/Event, Workspace, Meeting, Demande d'input, Draft, Input recu, Document final, Sign-off, Mission report, Request Centre, Knowledge Centre). Ces termes restent a confirmer ou remplacer par @architecte-metier. Merci de valider ou corriger la liste des termes captes dans user-journeys.md (section 'Termes terrain captes').",
+      "raisedBy": "@ux",
+      "targetProfile": "architecte-metier",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:13:42.187Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "il faut que tu vois ça avec l'archi métier directement",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:14:36.652Z"
+      }
+    },
+    {
+      "id": "Q-0013",
+      "type": "question",
+      "runId": "run-1782940046960-3",
+      "ref": "q2",
+      "library": null,
+      "title": "Detail du workflow d'approbation (sign-off)",
+      "summary": "Le cadrage G0 fixe que l'approbation est integree a la plateforme, mais le nombre d'etapes d'approbation et les roles approbateurs ne sont pas precises. J'ai suppose un sign-off a 1 a 2 niveaux (relecture DSG puis validation SGM avant transmission au SG). Merci de confirmer le nombre de niveaux et qui approuve, pour caler le parcours 'Finalisation & sign-off'.",
+      "context": "Le cadrage G0 fixe que l'approbation est integree a la plateforme, mais le nombre d'etapes d'approbation et les roles approbateurs ne sont pas precises. J'ai suppose un sign-off a 1 a 2 niveaux (relecture DSG puis validation SGM avant transmission au SG). Merci de confirmer le nombre de niveaux et qui approuve, pour caler le parcours 'Finalisation & sign-off'.",
+      "raisedBy": "@ux",
+      "targetProfile": "architecte-metier",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:13:42.187Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "prends en compte ton hypothèse de sign off en 2 niveau",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:37:00.143Z"
+      }
+    },
+    {
+      "id": "DEC-0014",
+      "type": "decision",
+      "runId": "run-1782940046960-3",
+      "ref": "d1",
+      "library": null,
+      "title": "Point d'entree principal a l'ouverture de la plateforme ?",
+      "summary": "Il faut choisir l'ecran d'accueil par defaut apres selection du profil. J'ai maquette les deux mais il faut trancher l'ecran d'atterrissage principal pour le MVP.",
+      "context": "Il faut choisir l'ecran d'accueil par defaut apres selection du profil. J'ai maquette les deux mais il faut trancher l'ecran d'atterrissage principal pour le MVP.",
+      "raisedBy": "@ux",
+      "targetProfile": "ux",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Calendrier des missions",
+          "detail": "Met en avant la planification ; coherent avec 'planification par calendrier' comme point d'entree du parcours mission."
+        },
+        {
+          "id": "opt-2",
+          "label": "Tableau de bord 'Mes taches / demandes'",
+          "detail": "Met en avant l'action a faire (demandes en attente, deadlines) ; plus oriente productivite quotidienne, surtout pour P04/P05."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:13:42.187Z",
+      "answer": {
+        "optionId": "opt-2",
+        "choiceLabel": "Tableau de bord 'Mes taches / demandes'",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:24:10.457Z"
+      }
+    },
+    {
+      "id": "DEC-0015",
+      "type": "decision",
+      "runId": "run-1782940046960-3",
+      "ref": "d2",
+      "library": null,
+      "title": "Notifications au MVP : dans la plateforme uniquement ou aussi e-mail ?",
+      "summary": "Un objectif est de reduire le trafic e-mail. Pour les demandes d'inputs et les deadlines, les notifications peuvent rester dans la plateforme (centre de notifications) ou etre doublees par e-mail pour garantir l'adoption cote Departments (P04) peu presents sur l'outil.",
+      "context": "Un objectif est de reduire le trafic e-mail. Pour les demandes d'inputs et les deadlines, les notifications peuvent rester dans la plateforme (centre de notifications) ou etre doublees par e-mail pour garantir l'adoption cote Departments (P04) peu presents sur l'outil.",
+      "raisedBy": "@ux",
+      "targetProfile": "sponsor",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Notifications dans la plateforme uniquement",
+          "detail": "Coherent avec 'reduire l'e-mail' et 'aucune donnee ne sort', mais risque d'adoption faible si P04 ne se connecte pas."
+        },
+        {
+          "id": "opt-2",
+          "label": "Notifications plateforme + rappel e-mail (M365)",
+          "detail": "Meilleure adoption cote Departments ; e-mail interne M365 (pas de sortie de l'ecosysteme), mais reintroduit du canal e-mail."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:13:42.187Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Notifications dans la plateforme uniquement",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:23:53.952Z"
+      }
+    },
+    {
+      "id": "DEC-0016",
+      "type": "decision",
+      "runId": "run-1782940046971-4",
+      "ref": "d1",
+      "library": null,
+      "title": "Profondeur du workflow de sign-off au MVP",
+      "summary": "Le sign-off (validation avant transmission au SG) est une capacite non negociable du MVP. Reste a fixer sa profondeur : une seule etape d'approbation, ou un enchainement multi-etapes (ex. conseiller puis management). Le critere directeur G0 est 'le workflow le plus simple possible'. Par defaut j'ai modelise une approbation configurable avec une valeur par defaut a UNE etape avant transmission ; a confirmer.",
+      "context": "Le sign-off (validation avant transmission au SG) est une capacite non negociable du MVP. Reste a fixer sa profondeur : une seule etape d'approbation, ou un enchainement multi-etapes (ex. conseiller puis management). Le critere directeur G0 est 'le workflow le plus simple possible'. Par defaut j'ai modelise une approbation configurable avec une valeur par defaut a UNE etape avant transmission ; a confirmer.",
+      "raisedBy": "@architecte-metier",
+      "targetProfile": "po",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Une seule etape d'approbation (recommande)",
+          "detail": "Le plus simple ; un approbateur habilite valide la version exacte avant transmission au SG. Coherent avec le critere de simplicite."
+        },
+        {
+          "id": "opt-2",
+          "label": "Multi-etapes configurable",
+          "detail": "Plusieurs approbateurs en sequence (ex. P03 puis P02). Plus fidele a la gouvernance existante mais plus lourd a livrer et a tester au MVP."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:19:43.844Z",
+      "answer": {
+        "optionId": "opt-2",
+        "choiceLabel": "Multi-etapes configurable",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:23:44.393Z"
+      }
+    },
+    {
+      "id": "DEC-0017",
+      "type": "decision",
+      "runId": "run-1782940046971-4",
+      "ref": "d2",
+      "library": null,
+      "title": "Langue des libelles de l'interface (EN vs FR)",
+      "summary": "Le domaine existant emploie des noms anglais stabilises (Mission, Workspace, Request Centre, Knowledge Centre, Inputs Received, Draft, Final). J'ai conserve ces termes comme canoniques dans le glossaire. La langue effective des labels d'ecran est un choix produit/UX qui impacte tous les livrables UX/UI et le backlog.",
+      "context": "Le domaine existant emploie des noms anglais stabilises (Mission, Workspace, Request Centre, Knowledge Centre, Inputs Received, Draft, Final). J'ai conserve ces termes comme canoniques dans le glossaire. La langue effective des labels d'ecran est un choix produit/UX qui impacte tous les livrables UX/UI et le backlog.",
+      "raisedBy": "@architecte-metier",
+      "targetProfile": "ux",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Conserver les termes anglais canoniques",
+          "detail": "Continuite avec la memoire metier et les sources ; moins de risque de perte de sens."
+        },
+        {
+          "id": "opt-2",
+          "label": "Localiser en francais",
+          "detail": "Meilleure accessibilite pour des profils non anglophones ; necessite un glossaire de correspondance EN->FR maintenu."
+        },
+        {
+          "id": "opt-3",
+          "label": "Bilingue / a arbitrer par l'UX terrain",
+          "detail": "Decision reportee a la convergence UX (journeys + vocabulaire terrain)."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:19:43.844Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Conserver les termes anglais canoniques",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:22:33.128Z"
+      }
+    },
+    {
+      "id": "Q-0018",
+      "type": "question",
+      "runId": "run-1782940046971-4",
+      "ref": "q1",
+      "library": null,
+      "title": "Responsabilite interne d'une Department sur une demande",
+      "summary": "Les sources signalent comme 'a investiguer' la maniere dont la responsabilite d'une demande est assignee au sein d'une Department (qui recoit, qui redige, qui valide). Cote domaine, la question est : faut-il modeler une personne 'responsable/redevable' explicite par demande cote Department, ou l'assignation au niveau Department suffit-elle au MVP ? Par defaut j'ai modelise l'assignation au niveau Department (plus simple) sans personne nominative.",
+      "context": "Les sources signalent comme 'a investiguer' la maniere dont la responsabilite d'une demande est assignee au sein d'une Department (qui recoit, qui redige, qui valide). Cote domaine, la question est : faut-il modeler une personne 'responsable/redevable' explicite par demande cote Department, ou l'assignation au niveau Department suffit-elle au MVP ? Par defaut j'ai modelise l'assignation au niveau Department (plus simple) sans personne nominative.",
+      "raisedBy": "@architecte-metier",
+      "targetProfile": "ux",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:19:43.844Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "oui on peut faire comme ça",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:22:18.023Z"
+      }
+    },
+    {
+      "id": "DEC-0019",
+      "type": "decision",
+      "runId": "run-1782940783846-6",
+      "ref": "d1",
+      "library": "@fluentui/react-components",
+      "title": "Adopter Microsoft Fluent 2 (et sa librairie) comme socle du design system ?",
+      "summary": "Le cadrage (G0) impose une plateforme connectee a Microsoft 365 / SharePoint sur Azure, et les utilisateurs vivent deja dans M365 (Outlook, Teams, SharePoint). Aligner l'interface eDataDoc sur le langage visuel Microsoft Fluent 2 reduit la courbe d'apprentissage, garantit une coherence visuelle avec l'ecosysteme, et fournit des composants accessibles prets a l'emploi (calendrier, formulaires, tableaux, badges). L'alternative est un design system 100% sur-mesure (plus de liberte de marque, mais plus couteux a construire et a maintenir, et moins familier). Ma recommandation : adopter Fluent 2 comme fondation et le personnaliser par des tokens de marque. Cette decision conditionne les tokens, les composants et le handoff developpeur. La librairie concrete (React) sera confirmee par @architecte-technique en G3 ; j'anticipe ici l'orientation visuelle. Rien n'est installe tant que ce n'est pas autorise.",
+      "context": "Le cadrage (G0) impose une plateforme connectee a Microsoft 365 / SharePoint sur Azure, et les utilisateurs vivent deja dans M365 (Outlook, Teams, SharePoint). Aligner l'interface eDataDoc sur le langage visuel Microsoft Fluent 2 reduit la courbe d'apprentissage, garantit une coherence visuelle avec l'ecosysteme, et fournit des composants accessibles prets a l'emploi (calendrier, formulaires, tableaux, badges). L'alternative est un design system 100% sur-mesure (plus de liberte de marque, mais plus couteux a construire et a maintenir, et moins familier). Ma recommandation : adopter Fluent 2 comme fondation et le personnaliser par des tokens de marque. Cette decision conditionne les tokens, les composants et le handoff developpeur. La librairie concrete (React) sera confirmee par @architecte-technique en G3 ; j'anticipe ici l'orientation visuelle. Rien n'est installe tant que ce n'est pas autorise.",
+      "raisedBy": "@ui-designer",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G2",
+      "severity": "high",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser (Fluent 2 comme socle)",
+          "detail": "Design system aligne M365, composants accessibles reutilises, coherence ecosysteme ; personnalisation par tokens de marque. Recommande."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser (design system sur-mesure)",
+          "detail": "Plus de liberte de marque et d'independance, mais cout de construction/maintenance superieur et moindre familiarite pour des utilisateurs deja dans M365."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:34:42.542Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser (Fluent 2 comme socle)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:14:06.875Z"
+      }
+    },
+    {
+      "id": "Q-0020",
+      "type": "question",
+      "runId": "run-1782940783846-6",
+      "ref": "q1",
+      "library": null,
+      "title": "Existe-t-il une charte graphique, un logo ou des couleurs institutionnelles a respecter ?",
+      "summary": "Aucun asset de marque (logo, palette, typographie officielle) n'est fourni dans les sources ; l'organisation est anonymisee (AMN_Partners). Pour ne pas bloquer, j'ai defini une palette institutionnelle neutre, sobre et accessible (bleu profond + gris neutres + accents fonctionnels), une typographie systeme lisible, et un placeholder de logo. Si une identite visuelle officielle existe (couleurs, police, logo, regles d'usage), merci de la fournir : je remplacerai les tokens de marque en consequence, sans changer la structure des ecrans.",
+      "context": "Aucun asset de marque (logo, palette, typographie officielle) n'est fourni dans les sources ; l'organisation est anonymisee (AMN_Partners). Pour ne pas bloquer, j'ai defini une palette institutionnelle neutre, sobre et accessible (bleu profond + gris neutres + accents fonctionnels), une typographie systeme lisible, et un placeholder de logo. Si une identite visuelle officielle existe (couleurs, police, logo, regles d'usage), merci de la fournir : je remplacerai les tokens de marque en consequence, sans changer la structure des ecrans.",
+      "raisedBy": "@ui-designer",
+      "targetProfile": "sponsor",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:34:42.543Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "non, en vrai crée une identité visuel propre et fixe, et applique là",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:10:55.880Z"
+      },
+      "aiDecision": {
+        "decision": "Identite visuelle propre et fixe 'eDataDoc' creee et appliquee : logotype + symbole (assets/logo-edatadoc-*.svg), palette de marque seedee sur le bleu institutionnel #0F4C81 (brand ramp fournie a Fluent 2), accent 'eDataDoc Gold' #C8A15A (decoratif), typographie Segoe UI (Fluent 2), iconographie Fluent System Icons.",
+        "rationale": "Reponse humaine 'non, cree une identite visuelle propre et fixe, et applique-la' = delegation. Choix d'un bleu profond institutionnel (confiance/rigueur, adapte au bureau du Secretaire General) applique par-dessus le socle Fluent 2 (DEC-0019) sans alterer la structure des ecrans, l'or restant strictement decoratif pour ne pas entrer en conflit avec les tons de statut semantiques. Fige dans livrables/02-ui/design-system.md (section 'Identite visuelle eDataDoc').",
+        "at": "2026-07-02T09:04:38.659Z"
+      }
+    },
+    {
+      "id": "DEC-0021",
+      "type": "decision",
+      "runId": "run-1782940783846-6",
+      "ref": "d2",
+      "library": null,
+      "title": "Langue des libelles de l'interface : francais, anglais, ou bilingue ?",
+      "summary": "Le glossaire metier conserve des termes canoniques anglais stabilises dans l'organisation (Mission, Workspace, Request Centre, Knowledge Centre, Inputs Received, Final Document) tandis que les livrables et les personas sont decrits en francais. @architecte-metier a deja signale ce point (d2 cote metier) ; je le repose ici uniquement sous l'angle UI car il impacte chaque libelle, badge et action de chaque ecran. Hypothese de travail retenue pour avancer : interface en francais avec conservation des noms d'entites canoniques anglais (approche bilingue documentee dans le design system). Merci de confirmer ou corriger l'orientation cible.",
+      "context": "Le glossaire metier conserve des termes canoniques anglais stabilises dans l'organisation (Mission, Workspace, Request Centre, Knowledge Centre, Inputs Received, Final Document) tandis que les livrables et les personas sont decrits en francais. @architecte-metier a deja signale ce point (d2 cote metier) ; je le repose ici uniquement sous l'angle UI car il impacte chaque libelle, badge et action de chaque ecran. Hypothese de travail retenue pour avancer : interface en francais avec conservation des noms d'entites canoniques anglais (approche bilingue documentee dans le design system). Merci de confirmer ou corriger l'orientation cible.",
+      "raisedBy": "@ui-designer",
+      "targetProfile": "po",
+      "phaseId": "G2",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Bilingue (libelles FR + entites canoniques EN)",
+          "detail": "Interface en francais pour les actions/etats, noms d'objets metier en anglais conserves. Preserve la memoire metier tout en restant accessible. Hypothese actuelle."
+        },
+        {
+          "id": "opt-2",
+          "label": "Tout francais (localisation complete)",
+          "detail": "Tous les libelles et noms d'objets traduits en francais ; necessite un mapping FR<->EN pour la tracabilite avec le glossaire."
+        },
+        {
+          "id": "opt-3",
+          "label": "Tout anglais (termes canoniques)",
+          "detail": "Interface entierement en anglais, alignee sur le vocabulaire historique de l'organisation."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-01T21:34:42.543Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Bilingue (libelles FR + entites canoniques EN)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T08:09:07.177Z"
+      }
+    },
+    {
+      "id": "DEC-0022",
+      "type": "decision",
+      "runId": "run-1782984754157-3",
+      "ref": "d1",
+      "library": null,
+      "title": "Regime de conformite et duree de conservation applicables",
+      "summary": "Le contexte est institutionnel/diplomatique (bureau d'un Secretaire General, donnees RH/Finance, protocole). Les sources ne precisent pas le referentiel legal applicable ni combien de temps on conserve les documents et journaux d'audit. Ce choix impacte la retention, l'archivage et les droits des personnes. J'ai retenu par defaut : RGPD/GDPR applicable aux donnees personnelles, conservation des archives de mission 10 ans, journaux d'audit 3 ans.",
+      "context": "Le contexte est institutionnel/diplomatique (bureau d'un Secretaire General, donnees RH/Finance, protocole). Les sources ne precisent pas le referentiel legal applicable ni combien de temps on conserve les documents et journaux d'audit. Ce choix impacte la retention, l'archivage et les droits des personnes. J'ai retenu par defaut : RGPD/GDPR applicable aux donnees personnelles, conservation des archives de mission 10 ans, journaux d'audit 3 ans.",
+      "raisedBy": "@security-architect",
+      "targetProfile": "securite",
+      "phaseId": "G3",
+      "severity": "high",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "RGPD + retention archives 10 ans / audit 3 ans (recommande)",
+          "detail": "Defaut prudent adapte a un contexte institutionnel europeen ; a confirmer par le juridique."
+        },
+        {
+          "id": "opt-2",
+          "label": "Referentiel interne AMN_Partners a fournir",
+          "detail": "Vous fournissez la politique de retention/conformite interne ; je l'applique telle quelle."
+        },
+        {
+          "id": "opt-3",
+          "label": "DELEGUE - fais au mieux",
+          "detail": "Je conserve les valeurs par defaut ci-dessus et je les reporte dans resolutions.json."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:39:39.082Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "RGPD + retention archives 10 ans / audit 3 ans (recommande)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:45:18.764Z"
+      }
+    },
+    {
+      "id": "DEC-0023",
+      "type": "decision",
+      "runId": "run-1782984754157-3",
+      "ref": "d2",
+      "library": null,
+      "title": "Gestion des cles de chiffrement pour les donnees les plus sensibles (RH/Finance/protocole)",
+      "summary": "Toutes les donnees sont chiffrees au repos et en transit (standard Azure/M365). Reste a choisir qui controle les cles de chiffrement pour la categorie la plus sensible (Highly Confidential). Cles gerees par Microsoft = plus simple ; cles gerees par le client (CMK via Azure Key Vault) = controle et revocation par l'organisation, mais plus d'operations. J'ai retenu par defaut : cles gerees par Microsoft au MVP, CMK a evaluer post-MVP.",
+      "context": "Toutes les donnees sont chiffrees au repos et en transit (standard Azure/M365). Reste a choisir qui controle les cles de chiffrement pour la categorie la plus sensible (Highly Confidential). Cles gerees par Microsoft = plus simple ; cles gerees par le client (CMK via Azure Key Vault) = controle et revocation par l'organisation, mais plus d'operations. J'ai retenu par defaut : cles gerees par Microsoft au MVP, CMK a evaluer post-MVP.",
+      "raisedBy": "@security-architect",
+      "targetProfile": "securite",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Cles gerees par Microsoft au MVP (recommande)",
+          "detail": "Simplicite ; conforme au critere directeur 'le plus simple possible'. CMK reevalue post-MVP."
+        },
+        {
+          "id": "opt-2",
+          "label": "Cles gerees par le client (CMK / Key Vault) des le MVP",
+          "detail": "Controle et revocation par l'organisation ; surcout operationnel et complexite."
+        },
+        {
+          "id": "opt-3",
+          "label": "DELEGUE - fais au mieux",
+          "detail": "Je garde la valeur par defaut et je la reporte dans resolutions.json."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:39:39.083Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Cles gerees par Microsoft au MVP (recommande)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:45:13.426Z"
+      }
+    },
+    {
+      "id": "Q-0024",
+      "type": "question",
+      "runId": "run-1782984754157-3",
+      "ref": "q1",
+      "library": null,
+      "title": "Existe-t-il un marquage de confidentialite officiel a reprendre ?",
+      "summary": "J'ai defini 4 niveaux de classification (Public, Interne, Confidentiel, Hautement confidentiel). Si l'organisation utilise deja des marquages officiels (ex. labels Microsoft Purview / sensitivity labels, ou une nomenclature interne type 'Restreint/Confidentiel/Secret'), je dois les mapper sur mes niveaux pour rester coherent avec vos usages existants. Sans reponse, je conserve mes 4 niveaux generiques.",
+      "context": "J'ai defini 4 niveaux de classification (Public, Interne, Confidentiel, Hautement confidentiel). Si l'organisation utilise deja des marquages officiels (ex. labels Microsoft Purview / sensitivity labels, ou une nomenclature interne type 'Restreint/Confidentiel/Secret'), je dois les mapper sur mes niveaux pour rester coherent avec vos usages existants. Sans reponse, je conserve mes 4 niveaux generiques.",
+      "raisedBy": "@security-architect",
+      "targetProfile": "securite",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:39:39.083Z",
+      "answer": {
+        "optionId": null,
+        "choiceLabel": "c'est bon les 4 niveaux me vont",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:45:02.412Z"
+      }
+    },
+    {
+      "id": "DEC-0025",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d1",
+      "library": null,
+      "title": "Bâtir le back-end en technologie Microsoft .NET ?",
+      "summary": "Le cœur applicatif (le serveur qui porte les règles métier, l'assemblage des documents Word et la connexion à Microsoft 365) doit être écrit dans un langage. Recommandation : Microsoft .NET (C#), car c'est la technologie qui s'intègre le plus naturellement à Word (assemblage de documents) et à SharePoint/Microsoft 365, et qui correspond à l'héritage de l'outil actuel. L'alternative (JavaScript/Node) permettrait d'unifier le langage avec le front web, mais rendrait l'assemblage Word et la connexion Microsoft plus fragiles. C'est un choix structurant : il conditionne toutes les briques logicielles ci-dessous.",
+      "context": "Le cœur applicatif (le serveur qui porte les règles métier, l'assemblage des documents Word et la connexion à Microsoft 365) doit être écrit dans un langage. Recommandation : Microsoft .NET (C#), car c'est la technologie qui s'intègre le plus naturellement à Word (assemblage de documents) et à SharePoint/Microsoft 365, et qui correspond à l'héritage de l'outil actuel. L'alternative (JavaScript/Node) permettrait d'unifier le langage avec le front web, mais rendrait l'assemblage Word et la connexion Microsoft plus fragiles. C'est un choix structurant : il conditionne toutes les briques logicielles ci-dessous.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "high",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Microsoft .NET (recommandé)",
+          "detail": "Meilleure intégration Word/SharePoint/Microsoft 365, cohérent avec l'existant. Front (React) et back (.NET) restent séparés mais reliés par un contrat d'API."
+        },
+        {
+          "id": "opt-2",
+          "label": "JavaScript / Node",
+          "detail": "Langage unifié front/back, mais génération de documents Word et connexion Microsoft 365 moins matures et plus risquées."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Microsoft .NET (recommandé)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:44:31.234Z"
+      }
+    },
+    {
+      "id": "DEC-0026",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-orm",
+      "library": "Entity Framework Core",
+      "title": "Utiliser la librairie Entity Framework Core ?",
+      "summary": "Brique standard Microsoft pour lire et écrire dans la base de données (Azure SQL) depuis le back-end .NET. C'est l'outil d'accès aux données de référence de l'écosystème .NET. Nécessaire dès le MVP.",
+      "context": "Brique standard Microsoft pour lire et écrire dans la base de données (Azure SQL) depuis le back-end .NET. C'est l'outil d'accès aux données de référence de l'écosystème .NET. Nécessaire dès le MVP.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Accès base de données standard, maintenu par Microsoft, cohérent avec la stack."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "Il faudrait écrire l'accès aux données à la main ou choisir une autre librairie, à re-arbitrer."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:44:36.514Z"
+      }
+    },
+    {
+      "id": "DEC-0027",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-graph",
+      "library": "Microsoft.Graph",
+      "title": "Utiliser la librairie Microsoft Graph SDK ?",
+      "summary": "Connecteur officiel Microsoft pour dialoguer avec SharePoint / Microsoft 365 (stocker et versionner les documents dans les bibliothèques M365, envoyer des e-mails de notification). C'est le point d'intégration central avec l'écosystème Microsoft imposé au cadrage, et il respecte la contrainte 'aucune donnée ne sort de M365'.",
+      "context": "Connecteur officiel Microsoft pour dialoguer avec SharePoint / Microsoft 365 (stocker et versionner les documents dans les bibliothèques M365, envoyer des e-mails de notification). C'est le point d'intégration central avec l'écosystème Microsoft imposé au cadrage, et il respecte la contrainte 'aucune donnée ne sort de M365'.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Connexion officielle et sécurisée à Microsoft 365, indispensable au stockage documentaire."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "Bloquerait l'intégration Microsoft 365 telle que décidée au cadrage."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:44:48.394Z"
+      }
+    },
+    {
+      "id": "DEC-0028",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-openxml",
+      "library": "DocumentFormat.OpenXml",
+      "title": "Utiliser la librairie DocumentFormat.OpenXml ?",
+      "summary": "Librairie Microsoft pour générer et assembler des documents Word côté serveur (sans avoir besoin de Word installé). Elle permet de reprendre la capacité d'assemblage documentaire déjà présente dans l'outil actuel. Nécessaire pour la fonction 'Générer le document' (consolidation des contributions).",
+      "context": "Librairie Microsoft pour générer et assembler des documents Word côté serveur (sans avoir besoin de Word installé). Elle permet de reprendre la capacité d'assemblage documentaire déjà présente dans l'outil actuel. Nécessaire pour la fonction 'Générer le document' (consolidation des contributions).",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Assemblage Word fiable côté serveur, réutilise le savoir-faire existant."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "L'assemblage automatique des documents finaux serait à repenser."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:44:43.013Z"
+      }
+    },
+    {
+      "id": "DEC-0029",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-identity",
+      "library": "Microsoft.Identity.Web",
+      "title": "Utiliser la librairie Microsoft.Identity.Web (connexion Entra ID) ?",
+      "summary": "Brique de connexion réelle des utilisateurs via Microsoft Entra ID (l'annuaire Microsoft 365). Elle n'est PAS activée au MVP (le MVP fonctionne en connexion simulée par profil) mais l'architecture est prévue pour l'accueillir juste après. Autoriser dès maintenant permet de préparer la transition sans refonte.",
+      "context": "Brique de connexion réelle des utilisateurs via Microsoft Entra ID (l'annuaire Microsoft 365). Elle n'est PAS activée au MVP (le MVP fonctionne en connexion simulée par profil) mais l'architecture est prévue pour l'accueillir juste après. Autoriser dès maintenant permet de préparer la transition sans refonte.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Prépare l'authentification réelle post-MVP, cohérente avec Microsoft 365."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "À re-arbitrer au moment d'introduire l'authentification réelle."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:43:52.782Z"
+      }
+    },
+    {
+      "id": "DEC-0030",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-appinsights",
+      "library": "Microsoft.ApplicationInsights",
+      "title": "Utiliser la librairie Application Insights (supervision) ?",
+      "summary": "Outil Microsoft de supervision : journaux, mesures de performance et suivi des indicateurs (KPI) de la plateforme. Le suivi des KPI fait partie du périmètre MVP. Reste dans l'écosystème Azure.",
+      "context": "Outil Microsoft de supervision : journaux, mesures de performance et suivi des indicateurs (KPI) de la plateforme. Le suivi des KPI fait partie du périmètre MVP. Reste dans l'écosystème Azure.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Supervision et mesure des KPI intégrées à Azure."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "Il faudrait un autre outil de supervision, à choisir."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:43:40.736Z"
+      }
+    },
+    {
+      "id": "DEC-0031",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-vite",
+      "library": "Vite",
+      "title": "Utiliser l'outil de build front Vite ?",
+      "summary": "Outil standard pour compiler et servir l'application web React (le front). Il n'ajoute rien de visible pour l'utilisateur : c'est un outil de développement du front, cohérent avec React et Fluent (déjà approuvés).",
+      "context": "Outil standard pour compiler et servir l'application web React (le front). Il n'ajoute rien de visible pour l'utilisateur : c'est un outil de développement du front, cohérent avec React et Fluent (déjà approuvés).",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Outil de build front moderne et standard pour React."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "Il faudrait un autre outil de build (ex. Webpack), à choisir."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:43:32.570Z"
+      }
+    },
+    {
+      "id": "DEC-0032",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-lib-mediatr",
+      "library": "MediatR",
+      "title": "Utiliser la librairie MediatR (optionnelle) ?",
+      "summary": "Librairie de confort pour organiser proprement la communication interne entre les modules du serveur (envoi d'événements comme 'contribution soumise', 'document approuvé'). Elle est OPTIONNELLE : la même chose peut être faite sans elle par un mécanisme maison. Je la propose pour la lisibilité du code, mais je peux m'en passer si vous préférez limiter les dépendances.",
+      "context": "Librairie de confort pour organiser proprement la communication interne entre les modules du serveur (envoi d'événements comme 'contribution soumise', 'document approuvé'). Elle est OPTIONNELLE : la même chose peut être faite sans elle par un mécanisme maison. Je la propose pour la lisibilité du code, mais je peux m'en passer si vous préférez limiter les dépendances.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Autoriser",
+          "detail": "Code interne plus lisible et standardisé."
+        },
+        {
+          "id": "opt-2",
+          "label": "Refuser",
+          "detail": "Un mécanisme maison équivalent sera utilisé, sans dépendance supplémentaire."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Autoriser",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:43:26.204Z"
+      }
+    },
+    {
+      "id": "DEC-0033",
+      "type": "decision",
+      "runId": "run-1782984754147-2",
+      "ref": "d-search",
+      "library": null,
+      "title": "Confirmer la technologie de recherche légère du MVP ?",
+      "summary": "La recherche du MVP doit être légère, sans intelligence artificielle, sans qu'aucune donnée ne sorte de M365/Azure. Le choix de la techno a été délégué à l'architecte dès le cadrage. Recommandation : utiliser la recherche intégrée d'Azure SQL (fonction native de la base de données, aucune brique supplémentaire à installer, la plus légère). L'alternative (Azure AI Search) est plus riche mais plus lourde et coûteuse, et sera plutôt le chemin vers la recherche IA de phase 2. Ce choix est appliqué par défaut et reporté dans resolutions.json ; vous pouvez le corriger.",
+      "context": "La recherche du MVP doit être légère, sans intelligence artificielle, sans qu'aucune donnée ne sorte de M365/Azure. Le choix de la techno a été délégué à l'architecte dès le cadrage. Recommandation : utiliser la recherche intégrée d'Azure SQL (fonction native de la base de données, aucune brique supplémentaire à installer, la plus légère). L'alternative (Azure AI Search) est plus riche mais plus lourde et coûteuse, et sera plutôt le chemin vers la recherche IA de phase 2. Ce choix est appliqué par défaut et reporté dans resolutions.json ; vous pouvez le corriger.",
+      "raisedBy": "@architecte-technique",
+      "targetProfile": "architecte-technique",
+      "phaseId": "G3",
+      "severity": "normal",
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Recherche intégrée Azure SQL (recommandé)",
+          "detail": "La plus légère, aucune brique en plus, reste dans Azure. Choix déjà appliqué par défaut."
+        },
+        {
+          "id": "opt-2",
+          "label": "Azure AI Search (mode mots-clés)",
+          "detail": "Plus riche et évolutif vers l'IA, mais plus lourd et coûteux — plutôt phase 2."
+        }
+      ],
+      "evidence": [],
+      "status": "answered",
+      "createdAt": "2026-07-02T09:42:07.313Z",
+      "answer": {
+        "optionId": "opt-1",
+        "choiceLabel": "Recherche intégrée Azure SQL (recommandé)",
+        "note": "",
+        "documents": [],
+        "delegated": false,
+        "decidedBy": "orchestrateur",
+        "decidedAt": "2026-07-02T09:42:30.953Z"
+      }
+    }
+  ],
+  "seq": 33
+}

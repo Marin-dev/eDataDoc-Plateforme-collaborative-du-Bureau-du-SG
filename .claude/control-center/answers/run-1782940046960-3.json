@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Q-0012",
+    "ref": "q1",
+    "type": "question",
+    "question": "Confirmer le vocabulaire terrain (langage ubiquitaire)",
+    "answer": "il faut que tu vois ça avec l'archi métier directement",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0015",
+    "ref": "d2",
+    "type": "decision",
+    "question": "Notifications au MVP : dans la plateforme uniquement ou aussi e-mail ?",
+    "answer": "Notifications dans la plateforme uniquement",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0014",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Point d'entree principal a l'ouverture de la plateforme ?",
+    "answer": "Tableau de bord 'Mes taches / demandes'",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0013",
+    "ref": "q2",
+    "type": "question",
+    "question": "Detail du workflow d'approbation (sign-off)",
+    "answer": "prends en compte ton hypothèse de sign off en 2 niveau",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

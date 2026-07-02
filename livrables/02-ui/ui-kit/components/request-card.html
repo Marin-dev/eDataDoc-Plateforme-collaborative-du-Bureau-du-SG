@@ -1,0 +1,58 @@
+<!-- @dsCard group="Composants" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — RequestCard</title>
+<style>
+  :root{--brand:#0F4C81;--fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;
+    --success:#0E7A0D;--warning:#8A6D00;--danger:#B10E1C;--info:#0F6CBD;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  .cards{display:flex;gap:16px;flex-wrap:wrap}
+  .card{width:320px;background:var(--bg);border:1px solid var(--stroke);border-radius:10px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .card h3{font-size:15px;font-weight:600;margin:0 0 2px}
+  .card .who{font-size:12px;color:var(--fg2);margin-bottom:12px}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--fg2)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .info{color:var(--info);background:#EAF2FB}
+  .success{color:var(--success);background:#E7F3E7}
+  .danger{color:var(--danger);background:#FBEAEC}
+  .deadline.late{color:var(--danger);font-weight:600}
+  .btn{font-family:inherit;font-size:13px;font-weight:600;border-radius:4px;padding:6px 14px;border:1px solid var(--stroke);background:var(--bg);color:var(--fg);cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+</style>
+</head>
+<body>
+  <h1>RequestCard — Demande d'input</h1>
+  <p class="sub">Carte d'une demande avec statut par destinataire et échéance. Vue liste = tableau de suivi (P05).</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Note de cadrage — Comité Budget</h3>
+      <div class="who">Destinataire : Direction Financière · <span title="InputRequest">EN: InputRequest</span></div>
+      <span class="badge info" title="Pending">À faire / en cours</span>
+      <div class="meta"><span class="deadline">Échéance : 05/07/2026</span><button class="btn primary">Relancer</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Éléments RH — Dossier nomination</h3>
+      <div class="who">Destinataire : Bureau RH</div>
+      <span class="badge success" title="Submitted">Soumis</span>
+      <div class="meta"><span class="deadline">Reçu le 01/07/2026</span><button class="btn">Voir la contribution</button></div>
+    </div>
+
+    <div class="card" style="border-color:#F2C9CE">
+      <h3>Chiffres trimestriels</h3>
+      <div class="who">Destinataire : Contrôle de gestion</div>
+      <span class="badge danger" title="overdue">En retard</span>
+      <div class="meta"><span class="deadline late">En retard de 2 j</span><button class="btn primary">Relancer</button></div>
+    </div>
+  </div>
+</body>
+</html>

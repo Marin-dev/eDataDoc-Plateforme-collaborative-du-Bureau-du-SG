@@ -1,0 +1,32 @@
+[
+  {
+    "id": "DEC-0011",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Priorite entre les pain points au MVP ?",
+    "answer": "Tous a egalite",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0010",
+    "ref": "q2",
+    "type": "question",
+    "question": "Existe-t-il un jalon pilote ou une date de go-live cible ?",
+    "answer": "la cadence sera portee par la priorisation des epics par le PO. Mais l'idée est de tout develloper tout avant la release",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0009",
+    "ref": "q1",
+    "type": "question",
+    "question": "Valider ou ajuster les cibles KPI proposees ?",
+    "answer": "très bien",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

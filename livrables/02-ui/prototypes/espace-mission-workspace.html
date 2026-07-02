@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Espace mission</title>
+<style>
+  :root{
+    --brand:#0F4C81;--brand-hover:#0B3A63;--brand-pressed:#082B49;--subtle:#E8EFF6;--accent:#C8A15A;
+    --fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;
+    --success:#0E7A0D;--warning:#8A6D00;--danger:#B10E1C;--info:#0F6CBD;
+    --confidential:#8A3FFC;--sot:#107C10;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;
+    --radius-s:4px;--radius-m:8px;--radius-l:12px;
+    --shadow-card:0 1px 2px rgba(0,0,0,.10);--shadow-over:0 8px 24px rgba(0,0,0,.20);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--font);color:var(--fg);background:var(--canvas);font-size:14px;line-height:1.4}
+  button{font-family:inherit}
+  /* R3 — focus visible on every interactive element */
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+  .topbar :focus-visible{outline-color:var(--accent)}
+  /* R3 — skip link */
+  .skip{position:absolute;left:8px;top:-48px;z-index:5;background:var(--bg);color:var(--brand);
+    border:1px solid var(--brand);border-radius:var(--radius-s);padding:8px 14px;font-weight:600;
+    text-decoration:none;transition:top .12s ease}
+  .skip:focus{top:8px}
+  @media (prefers-reduced-motion: reduce){.skip{transition:none}}
+  .shell{display:grid;grid-template-rows:48px 1fr;height:100vh;min-height:720px}
+
+  /* TopBar */
+  .topbar{display:flex;align-items:center;gap:16px;background:var(--brand);color:#fff;padding:0 16px;z-index:2}
+  .logo{display:flex;align-items:center;font-weight:700;font-size:16px;letter-spacing:.2px}
+  .logo .e{color:var(--accent)}
+  .search{flex:1;max-width:440px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:var(--radius-s);color:#fff;font-size:13px;padding:7px 12px}
+  .search::placeholder{color:rgba(255,255,255,.75)}
+  .search:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .spacer{flex:1}
+  .bell{position:relative;font-size:16px;cursor:pointer;background:transparent;border:none;color:inherit;padding:4px;border-radius:var(--radius-s)}
+  .profile{border:none;color:inherit}
+  .bell .dot{position:absolute;top:-6px;right:-8px;min-width:15px;height:15px;padding:0 3px;background:var(--warning);border-radius:8px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .profile{display:flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px 4px 4px;border-radius:16px;cursor:pointer}
+  .avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#3a2c07;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+
+  /* Body */
+  .body{display:grid;grid-template-columns:260px 1fr;overflow:hidden}
+  .nav{background:var(--bg);border-right:1px solid var(--stroke);padding:12px 8px;overflow:auto}
+  .nav a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-m);color:var(--fg);text-decoration:none;margin-bottom:2px;position:relative}
+  .nav a:hover{background:var(--canvas)}
+  .nav a .gi{width:18px;height:18px;flex:0 0 18px;color:var(--fg2)}
+  .nav a.active{background:var(--subtle);color:var(--brand);font-weight:600}
+  .nav a.active .gi{color:var(--brand)}
+  .nav a.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--accent)}
+
+  .main{overflow:auto}
+  .content{max-width:1440px;margin:0 auto;padding:0 28px 40px}
+
+  /* Confidentiality banner */
+  .confbar{display:flex;align-items:center;gap:10px;background:#F3EBFE;color:#5B23B8;border-bottom:1px solid #E0CDFB;padding:8px 28px;font-size:13px;font-weight:600}
+  .confbar .dot{width:9px;height:9px;border-radius:50%;background:var(--confidential)}
+  .confbar .en{font-weight:400;color:#7a5bb0}
+
+  /* Mission header */
+  .mhead{padding:20px 0 8px;border-bottom:1px solid var(--stroke)}
+  .crumb{font-size:12px;color:var(--fg2);margin-bottom:8px}
+  .crumb a{color:var(--fg2);text-decoration:none}
+  .mhead-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .mtitle{font-size:26px;font-weight:600;margin:0}
+  .mmeta{display:flex;align-items:center;gap:14px;margin-top:8px;color:var(--fg2);font-size:13px;flex-wrap:wrap}
+  .mmeta .sep{width:4px;height:4px;border-radius:50%;background:var(--stroke)}
+  .actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{font-size:14px;font-weight:600;border-radius:var(--radius-s);padding:8px 16px;border:1px solid var(--stroke);background:var(--bg);color:var(--fg);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:var(--subtle);border-color:var(--brand)}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.primary:hover{background:var(--brand-hover)}
+  .btn svg{width:16px;height:16px}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 11px;border-radius:12px;line-height:1.5}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-info{color:var(--info);background:#EAF2FB}
+  .b-warning{color:var(--warning);background:#FBF3D9}
+  .b-success{color:var(--success);background:#E7F3E7}
+  .b-neutral{color:var(--fg2);background:#EFEFEF}
+  .b-danger{color:var(--danger);background:#FBEAEC}
+  .b-conf{color:#5B23B8;background:#F3EBFE}
+
+  /* Tabs */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--stroke);margin-top:14px;overflow-x:auto}
+  .tab{appearance:none;background:none;border:none;padding:12px 16px;font-size:14px;color:var(--fg2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+  .tab:hover{color:var(--fg)}
+  .tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tab:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:4px}
+  .tab .en{font-weight:400;font-size:11px;opacity:.7}
+  .panel{padding:22px 0;animation:fade .2s ease}
+  .panel[hidden]{display:none}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.panel{animation:none}}
+
+  /* Overview */
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+  .card{background:var(--bg);border:1px solid var(--stroke);border-radius:var(--radius-l);padding:18px 20px;box-shadow:var(--shadow-card)}
+  .card h3{margin:0 0 14px;font-size:15px;font-weight:600}
+  .prog{display:flex;gap:10px;margin-bottom:16px}
+  .stat{flex:1;border:1px solid var(--stroke);border-radius:var(--radius-m);padding:12px 14px}
+  .stat .n{font-size:26px;font-weight:600;line-height:1}
+  .stat .l{font-size:12px;color:var(--fg2);margin-top:4px}
+  .stat.rec .n{color:var(--success)}
+  .stat.att .n{color:var(--warning)}
+  .stat.ret .n{color:var(--danger)}
+  .bar{height:8px;border-radius:6px;background:#EDEDED;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .r{background:var(--success);width:50%}
+  .bar .a{background:var(--warning);width:33%}
+  .bar .o{background:var(--danger);width:17%}
+  .cap{font-size:12px;color:var(--fg2);margin-top:8px}
+
+  .dl{list-style:none;margin:0;padding:0}
+  .dl li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #EEE}
+  .dl li:last-child{border-bottom:none}
+  .dl .date{flex:0 0 54px;text-align:center;background:var(--subtle);border-radius:var(--radius-m);padding:4px 0;color:var(--brand)}
+  .dl .date .d{font-size:16px;font-weight:700;line-height:1}
+  .dl .date .m{font-size:10px;text-transform:uppercase}
+  .dl .who{flex:1}
+  .dl .who .t{font-weight:600}
+  .dl .who .s{font-size:12px;color:var(--fg2)}
+
+  /* Timeline */
+  .tl{display:flex;align-items:center;margin-top:6px;overflow-x:auto;padding-bottom:4px}
+  .tl .step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:96px;position:relative}
+  .tl .step::after{content:"";position:absolute;top:8px;left:50%;width:100%;height:2px;background:var(--stroke);z-index:0}
+  .tl .step:last-child::after{display:none}
+  .tl .dot{width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--stroke);z-index:1}
+  .tl .step.done .dot{background:var(--brand);border-color:var(--brand)}
+  .tl .step.current .dot{background:var(--warning);border-color:var(--warning);box-shadow:0 0 0 4px #FBF3D9}
+  .tl .lb{font-size:11px;color:var(--fg2);text-align:center;max-width:88px}
+  .tl .step.current .lb{color:var(--warning);font-weight:600}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;color:var(--fg2);font-weight:600;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--stroke)}
+  tbody td{padding:12px;border-bottom:1px solid #EEE}
+  tbody tr:hover{background:var(--canvas)}
+  .doc{display:flex;align-items:center;gap:10px}
+  .sotbadge{display:inline-flex;align-items:center;gap:6px;background:var(--sot);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--radius-s)}
+  .sotbadge svg{width:12px;height:12px}
+  .v{font-variant-numeric:tabular-nums;color:var(--fg2)}
+  .rowcta{display:flex;justify-content:flex-end;gap:8px}
+
+  /* Empty */
+  .empty{text-align:center;padding:40px 20px;color:var(--fg2)}
+  .empty .ill{width:52px;height:52px;border:2px solid var(--brand);color:var(--brand);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .empty h4{margin:0 0 6px;color:var(--fg);font-size:15px}
+  .empty p{margin:0 0 16px}
+
+  .sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sectionhead h2{font-size:18px;font-weight:600;margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <!-- TopBar -->
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <input class="search" placeholder="Rechercher une mission, un document…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 3 non lues">🔔<span class="dot" aria-hidden="true">3</span></button>
+    <button class="profile" aria-label="Profil actif : D. Secrétaire, DSG — changer de profil"><span class="avatar" aria-hidden="true">DS</span>D. Secrétaire · DSG</button>
+  </header>
+
+  <div class="body">
+    <!-- SideNav -->
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier</a>
+      <a href="#" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM4 9h16"/></svg>Missions</a>
+      <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Request Centre</a>
+      <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>Knowledge Centre</a>
+      <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Administration</a>
+    </nav>
+
+    <!-- Main -->
+    <div class="main" id="main" tabindex="-1">
+      <div class="confbar" role="status" aria-label="Niveau de confidentialité : Confidentiel">
+        <span class="dot"></span> Confidentiel — accès restreint aux membres de la mission
+        <span class="en">· Confidential</span>
+      </div>
+
+      <div class="content">
+        <!-- Mission header -->
+        <div class="mhead">
+          <div class="crumb"><a href="#">Missions</a> › Comité Budget T3 2026</div>
+          <div class="mhead-row">
+            <div>
+              <h1 class="mtitle">Comité Budget — Trimestre 3 2026</h1>
+              <div class="mmeta">
+                <span>Type : Comité stratégique</span><span class="sep"></span>
+                <span>28 juin → 5 juil. 2026</span><span class="sep"></span>
+                <span class="badge b-warning" title="MissionLifecycleStatus : AwaitingSignOff">En attente d'approbation</span>
+                <span class="badge b-conf" title="ConfidentialityLevel : Confidential">Confidentiel</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Créer une demande</button>
+              <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Lancer le sign-off</button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs" role="tablist" aria-label="Sections de la mission">
+            <button class="tab" role="tab" id="t-apercu" aria-controls="p-apercu" aria-selected="true">Aperçu <span class="en">Overview</span></button>
+            <button class="tab" role="tab" id="t-reunions" aria-controls="p-reunions" aria-selected="false" tabindex="-1">Réunions <span class="en">Meetings</span></button>
+            <button class="tab" role="tab" id="t-demandes" aria-controls="p-demandes" aria-selected="false" tabindex="-1">Demandes <span class="en">Requests</span></button>
+            <button class="tab" role="tab" id="t-documents" aria-controls="p-documents" aria-selected="false" tabindex="-1">Documents</button>
+            <button class="tab" role="tab" id="t-logistique" aria-controls="p-logistique" aria-selected="false" tabindex="-1">Logistique <span class="en">Logistics</span></button>
+            <button class="tab" role="tab" id="t-decisions" aria-controls="p-decisions" aria-selected="false" tabindex="-1">Décisions <span class="en">Decisions</span></button>
+            <button class="tab" role="tab" id="t-historique" aria-controls="p-historique" aria-selected="false" tabindex="-1">Historique <span class="en">History</span></button>
+          </div>
+        </div>
+
+        <!-- Panel: Aperçu -->
+        <section class="panel" role="tabpanel" id="p-apercu" aria-labelledby="t-apercu">
+          <div class="grid2">
+            <div class="card">
+              <h3>Progression des demandes d'inputs</h3>
+              <div class="prog">
+                <div class="stat rec"><div class="n">3</div><div class="l">Reçues · Received</div></div>
+                <div class="stat att"><div class="n">2</div><div class="l">En attente · Pending</div></div>
+                <div class="stat ret"><div class="n">1</div><div class="l">En retard · Overdue</div></div>
+              </div>
+              <div class="bar"><i class="r"></i><i class="a"></i><i class="o"></i></div>
+              <div class="cap">6 demandes · 3 reçues sur 6 — échéance dossier 5 juil.</div>
+
+              <h3 style="margin-top:22px">Cycle de vie</h3>
+              <div class="tl">
+                <div class="step done"><div class="dot"></div><div class="lb">Créée</div></div>
+                <div class="step done"><div class="dot"></div><div class="lb">En préparation</div></div>
+                <div class="step done"><div class="dot"></div><div class="lb">Package assemblé</div></div>
+                <div class="step current"><div class="dot"></div><div class="lb">En attente d'approbation</div></div>
+                <div class="step"><div class="dot"></div><div class="lb">Livrée au SG</div></div>
+                <div class="step"><div class="dot"></div><div class="lb">Réalisée</div></div>
+                <div class="step"><div class="dot"></div><div class="lb">Archivée</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Prochaines échéances</h3>
+              <ul class="dl">
+                <li><div class="date"><div class="d">05</div><div class="m">juil</div></div><div class="who"><div class="t">Chiffres trimestriels</div><div class="s">Contrôle de gestion · <span style="color:var(--danger);font-weight:600">en retard 2 j</span></div></div><span class="badge b-danger" title="overdue">En retard</span></li>
+                <li><div class="date"><div class="d">05</div><div class="m">juil</div></div><div class="who"><div class="t">Note de cadrage</div><div class="s">Direction Financière</div></div><span class="badge b-info" title="Pending">À faire</span></li>
+                <li><div class="date"><div class="d">04</div><div class="m">juil</div></div><div class="who"><div class="t">Sign-off dossier</div><div class="s">Secrétaire Général</div></div><span class="badge b-warning" title="AwaitingSignOff">À approuver</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel: Réunions -->
+        <section class="panel" role="tabpanel" id="p-reunions" aria-labelledby="t-reunions" hidden>
+          <div class="card">
+            <h3>Réunions rattachées <span class="v">· Meetings</span></h3>
+            <ul class="dl">
+              <li><div class="date"><div class="d">08</div><div class="m">juil</div></div><div class="who"><div class="t">Comité Budget T3 — séance plénière</div><div class="s">Salle du Conseil · 14 participants</div></div></li>
+              <li><div class="date"><div class="d">03</div><div class="m">juil</div></div><div class="who"><div class="t">Pré-cadrage DSG / Finance</div><div class="s">Visioconférence · 5 participants</div></div></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Panel: Demandes -->
+        <section class="panel" role="tabpanel" id="p-demandes" aria-labelledby="t-demandes" hidden>
+          <div class="sectionhead">
+            <h2>Demandes d'inputs</h2>
+            <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Créer une demande</button>
+          </div>
+          <div class="card" style="padding:6px 8px">
+            <table>
+              <thead><tr><th>Demande</th><th>Destinataire</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><b>Note de cadrage</b></td><td>Direction Financière</td><td>05/07/2026</td><td><span class="badge b-info" title="Pending">À faire / en cours</span></td><td class="rowcta"><button class="btn">Relancer</button></td></tr>
+                <tr><td><b>Éléments RH — nomination</b></td><td>Bureau RH</td><td>01/07/2026</td><td><span class="badge b-success" title="Submitted">Soumis</span></td><td class="rowcta"><button class="btn">Voir</button></td></tr>
+                <tr><td><b>Chiffres trimestriels</b></td><td>Contrôle de gestion</td><td class="v" style="color:var(--danger)">03/07/2026</td><td><span class="badge b-danger" title="overdue">En retard</span></td><td class="rowcta"><button class="btn primary">Relancer</button></td></tr>
+                <tr><td><b>Programme protocolaire</b></td><td>Protocole</td><td>—</td><td><span class="badge b-neutral" title="NoInputsIntended">Aucun input prévu</span></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel: Documents -->
+        <section class="panel" role="tabpanel" id="p-documents" aria-labelledby="t-documents" hidden>
+          <div class="sectionhead">
+            <h2>Documents finaux</h2>
+            <div style="display:flex;gap:10px">
+              <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Assembler</button>
+              <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Lancer le sign-off</button>
+            </div>
+          </div>
+          <div class="card" style="padding:6px 8px">
+            <table>
+              <thead><tr><th>Document</th><th>Type</th><th>Version</th><th>Date</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="doc"><span class="sotbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Version faisant foi</span> Dossier Comité Budget T3</div></td>
+                  <td>Briefing Note</td><td class="v">v4</td><td class="v">02/07/2026</td>
+                  <td class="rowcta"><button class="btn">Ouvrir</button></td>
+                </tr>
+                <tr>
+                  <td><div class="doc"><span style="width:104px"></span>Dossier Comité Budget T3</div></td>
+                  <td>Briefing Note</td><td class="v">v3</td><td class="v">28/06/2026</td>
+                  <td class="rowcta"><span class="badge b-neutral" title="superseded">Version antérieure</span></td>
+                </tr>
+                <tr>
+                  <td><div class="doc"><span style="width:104px"></span>Éléments de langage SG</div></td>
+                  <td>Talking Points</td><td class="v">v1</td><td class="v">01/07/2026</td>
+                  <td class="rowcta"><span class="badge b-warning" title="AwaitingSignOff">En attente d'approbation</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel: Logistique (cloisonné) -->
+        <section class="panel" role="tabpanel" id="p-logistique" aria-labelledby="t-logistique" hidden>
+          <div class="card empty">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h4>Contenu cloisonné par domaine</h4>
+            <p>Seuls les éléments logistiques de votre domaine (R-ACC-04) sont affichés.<br>Aucun élément dans votre périmètre pour l'instant.</p>
+            <button class="btn">Ajouter un élément</button>
+          </div>
+        </section>
+
+        <!-- Panel: Décisions (vide) -->
+        <section class="panel" role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" hidden>
+          <div class="card empty">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+            <h4>Aucune décision capturée</h4>
+            <p>Les décisions et outcomes se capturent à la clôture de la mission.</p>
+            <button class="btn">Ouvrir la capture des décisions</button>
+          </div>
+        </section>
+
+        <!-- Panel: Historique -->
+        <section class="panel" role="tabpanel" id="p-historique" aria-labelledby="t-historique" hidden>
+          <div class="card">
+            <h3>Historique <span class="v">· Audit trail (lecture seule)</span></h3>
+            <ul class="dl">
+              <li><div class="who"><div class="t">Package assemblé — MissionPackageAssembled</div><div class="s">D. Secrétaire (DSG) · 02/07/2026 09:14 · v4</div></div></li>
+              <li><div class="who"><div class="t">Contribution reçue — Bureau RH</div><div class="s">M. Rousseau (RH) · 01/07/2026 16:40</div></div></li>
+              <li><div class="who"><div class="t">Préparation démarrée — MissionPreparationStarted</div><div class="s">D. Secrétaire (DSG) · 28/06/2026 11:02</div></div></li>
+              <li><div class="who"><div class="t">Espace provisionné — MissionWorkspaceProvisioned</div><div class="s">Système · 28/06/2026 10:55</div></div></li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // R3 — mark all purely decorative SVG/icons as hidden from assistive tech
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  // Accessible tabs: click + arrow/Home/End keyboard navigation
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function select(tab){
+    tabs.forEach(t=>{
+      const on = t===tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>select(tab));
+    tab.addEventListener('keydown',e=>{
+      let n=null;
+      if(e.key==='ArrowRight') n=tabs[(i+1)%tabs.length];
+      else if(e.key==='ArrowLeft') n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home') n=tabs[0];
+      else if(e.key==='End') n=tabs[tabs.length-1];
+      if(n){e.preventDefault();select(n);n.focus();}
+    });
+  });
+</script>
+</body>
+</html>

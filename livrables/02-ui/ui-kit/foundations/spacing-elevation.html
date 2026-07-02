@@ -1,0 +1,52 @@
+<!-- @dsCard group="Foundations" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Espacement & élévation</title>
+<style>
+  :root{--brand:#0F4C81;--fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  h2{font-size:16px;font-weight:600;margin:24px 0 12px}
+  .space{display:flex;align-items:flex-end;gap:20px}
+  .space .b{background:var(--brand);border-radius:2px}
+  .space figcaption{font-size:11px;color:var(--fg2);text-align:center;margin-top:6px}
+  .radius,.elev{display:flex;gap:16px;flex-wrap:wrap}
+  .card{width:150px;height:90px;background:var(--bg);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--fg2)}
+  .r-s{border-radius:4px}.r-m{border-radius:8px}.r-l{border-radius:12px}
+  .e-card{box-shadow:0 1px 2px rgba(0,0,0,.14);border-radius:8px;border:none}
+  .e-over{box-shadow:0 8px 24px rgba(0,0,0,.24);border-radius:8px;border:none}
+</style>
+</head>
+<body>
+  <h1>Espacement, rayon & élévation</h1>
+  <p class="sub">Grille en multiples de 4. Rayons 4 / 8 / 12. Deux niveaux d'ombre.</p>
+
+  <h2>Espacement</h2>
+  <div class="space">
+    <figure style="margin:0"><div class="b" style="width:4px;height:4px"></div><figcaption>xs · 4</figcaption></figure>
+    <figure style="margin:0"><div class="b" style="width:8px;height:8px"></div><figcaption>s · 8</figcaption></figure>
+    <figure style="margin:0"><div class="b" style="width:16px;height:16px"></div><figcaption>m · 16</figcaption></figure>
+    <figure style="margin:0"><div class="b" style="width:24px;height:24px"></div><figcaption>l · 24</figcaption></figure>
+    <figure style="margin:0"><div class="b" style="width:32px;height:32px"></div><figcaption>xl · 32</figcaption></figure>
+  </div>
+
+  <h2>Rayon</h2>
+  <div class="radius">
+    <div class="card r-s">radius.s · 4</div>
+    <div class="card r-m">radius.m · 8</div>
+    <div class="card r-l">radius.l · 12</div>
+  </div>
+
+  <h2>Élévation</h2>
+  <div class="elev">
+    <div class="card e-card">elevation.card</div>
+    <div class="card e-over">elevation.overlay</div>
+  </div>
+</body>
+</html>

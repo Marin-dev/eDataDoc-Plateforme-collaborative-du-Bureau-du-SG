@@ -1,0 +1,55 @@
+<!-- @dsCard group="Composants" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Boutons</title>
+<style>
+  :root{--brand:#0F4C81;--brand-hover:#0B3A63;--brand-pressed:#082B49;--subtle:#E8EFF6;
+    --fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;--danger:#B10E1C;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  h2{font-size:13px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 10px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:14px;font-weight:600;border-radius:4px;padding:8px 16px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px}
+  .primary{background:var(--brand);color:#fff}
+  .primary.hover{background:var(--brand-hover)}
+  .primary.pressed{background:var(--brand-pressed)}
+  .secondary{background:var(--bg);color:var(--fg);border-color:var(--stroke)}
+  .secondary.hover{background:var(--subtle);border-color:var(--brand)}
+  .ghost{background:transparent;color:var(--brand)}
+  .ghost.hover{background:var(--subtle)}
+  .danger{background:var(--danger);color:#fff}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .lbl{font-size:11px;color:var(--fg2);width:70px}
+  .line{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+</style>
+</head>
+<body>
+  <h1>Boutons</h1>
+  <p class="sub">Primaire / secondaire / ghost / danger — states repos, survol, pressé, désactivé. Focus ring 2px.</p>
+
+  <h2>Primaire</h2>
+  <div class="line"><span class="lbl">repos</span><button class="btn primary">Créer la mission</button>
+    <span class="lbl">survol</span><button class="btn primary hover">Créer la mission</button>
+    <span class="lbl">pressé</span><button class="btn primary pressed">Créer la mission</button>
+    <span class="lbl">off</span><button class="btn primary" disabled>Créer la mission</button></div>
+
+  <h2>Secondaire</h2>
+  <div class="line"><span class="lbl">repos</span><button class="btn secondary">Enregistrer le brouillon</button>
+    <span class="lbl">survol</span><button class="btn secondary hover">Enregistrer le brouillon</button>
+    <span class="lbl">off</span><button class="btn secondary" disabled>Enregistrer le brouillon</button></div>
+
+  <h2>Ghost</h2>
+  <div class="line"><span class="lbl">repos</span><button class="btn ghost">Annuler</button>
+    <span class="lbl">survol</span><button class="btn ghost hover">Annuler</button></div>
+
+  <h2>Danger</h2>
+  <div class="row"><button class="btn danger">Rejeter</button></div>
+</body>
+</html>

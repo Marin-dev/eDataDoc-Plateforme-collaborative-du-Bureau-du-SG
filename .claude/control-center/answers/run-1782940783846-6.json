@@ -1,0 +1,32 @@
+[
+  {
+    "id": "DEC-0021",
+    "ref": "d2",
+    "type": "decision",
+    "question": "Langue des libelles de l'interface : francais, anglais, ou bilingue ?",
+    "answer": "Bilingue (libelles FR + entites canoniques EN)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "Q-0020",
+    "ref": "q1",
+    "type": "question",
+    "question": "Existe-t-il une charte graphique, un logo ou des couleurs institutionnelles a respecter ?",
+    "answer": "non, en vrai crée une identité visuel propre et fixe, et applique là",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0019",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Adopter Microsoft Fluent 2 (et sa librairie) comme socle du design system ?",
+    "answer": "Autoriser (Fluent 2 comme socle)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

@@ -1,0 +1,82 @@
+<!-- @dsCard group="Foundations" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Couleurs</title>
+<style>
+  :root{
+    --brand-10:#04121F;--brand-20:#071F34;--brand-30:#082B49;--brand-40:#0A3358;
+    --brand-50:#0B3A63;--brand-60:#0D4373;--brand-70:#0E4A7C;--brand-80:#0F4C81;
+    --brand-90:#2A6296;--brand-100:#4478AB;--brand-110:#5E8EC0;--brand-120:#79A4D2;
+    --brand-130:#96BBE0;--brand-140:#B4D1EC;--brand-150:#D3E4F5;--brand-160:#E8EFF6;
+    --accent:#C8A15A;
+    --fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--bg:#FFFFFF;--canvas:#F5F6F8;
+    --success:#0E7A0D;--warning:#8A6D00;--danger:#B10E1C;--info:#0F6CBD;
+    --confidential:#8A3FFC;--highly:#B10E1C;--sot:#107C10;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 28px}
+  h2{font-size:16px;font-weight:600;margin:28px 0 12px;letter-spacing:.01em}
+  .ramp{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;border-radius:8px;overflow:hidden;max-width:880px}
+  .ramp .sw{height:64px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;font-size:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;max-width:880px}
+  .chip{background:var(--bg);border:1px solid var(--stroke);border-radius:8px;overflow:hidden}
+  .chip .col{height:56px}
+  .chip .meta{padding:8px 10px}
+  .chip .name{font-size:12px;font-weight:600}
+  .chip .hex{font-size:11px;color:var(--fg2);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+  <h1>Couleurs — eDataDoc</h1>
+  <p class="sub">Socle Fluent 2 recoloré par le brand ramp eDataDoc (seed <b>#0F4C81</b>). Or = accent décoratif uniquement.</p>
+
+  <h2>Brand ramp (seed #0F4C81)</h2>
+  <div class="ramp">
+    <div class="sw" style="background:var(--brand-10);color:#fff">10</div>
+    <div class="sw" style="background:var(--brand-20);color:#fff">20</div>
+    <div class="sw" style="background:var(--brand-30);color:#fff">30<br>pressed</div>
+    <div class="sw" style="background:var(--brand-40);color:#fff">40</div>
+    <div class="sw" style="background:var(--brand-50);color:#fff">50<br>hover</div>
+    <div class="sw" style="background:var(--brand-60);color:#fff">60</div>
+    <div class="sw" style="background:var(--brand-70);color:#fff">70</div>
+    <div class="sw" style="background:var(--brand-80);color:#fff;outline:2px solid #fff;outline-offset:-4px">80<br>primaire</div>
+    <div class="sw" style="background:var(--brand-90);color:#fff">90</div>
+    <div class="sw" style="background:var(--brand-100);color:#fff">100</div>
+    <div class="sw" style="background:var(--brand-110);color:#fff">110</div>
+    <div class="sw" style="background:var(--brand-120)">120</div>
+    <div class="sw" style="background:var(--brand-130)">130</div>
+    <div class="sw" style="background:var(--brand-140)">140</div>
+    <div class="sw" style="background:var(--brand-150)">150</div>
+    <div class="sw" style="background:var(--brand-160)">160<br>subtle</div>
+  </div>
+
+  <h2>Rôles sémantiques</h2>
+  <div class="grid">
+    <div class="chip"><div class="col" style="background:var(--brand-80)"></div><div class="meta"><div class="name">brand.primary</div><div class="hex">#0F4C81</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--brand-50)"></div><div class="meta"><div class="name">brand.primaryHover</div><div class="hex">#0B3A63</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--brand-160)"></div><div class="meta"><div class="name">brand.subtle</div><div class="hex">#E8EFF6</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--accent)"></div><div class="meta"><div class="name">brand.accent (or)</div><div class="hex">#C8A15A</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--fg)"></div><div class="meta"><div class="name">neutral.fg</div><div class="hex">#1B1B1B</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--fg2)"></div><div class="meta"><div class="name">neutral.fgSecondary</div><div class="hex">#5C5C5C</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--stroke)"></div><div class="meta"><div class="name">neutral.stroke</div><div class="hex">#D1D1D1</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--canvas)"></div><div class="meta"><div class="name">neutral.bgCanvas</div><div class="hex">#F5F6F8</div></div></div>
+  </div>
+
+  <h2>Statuts & confidentialité</h2>
+  <div class="grid">
+    <div class="chip"><div class="col" style="background:var(--success)"></div><div class="meta"><div class="name">status.success</div><div class="hex">#0E7A0D</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--warning)"></div><div class="meta"><div class="name">status.warning</div><div class="hex">#8A6D00</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--danger)"></div><div class="meta"><div class="name">status.danger</div><div class="hex">#B10E1C</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--info)"></div><div class="meta"><div class="name">status.info</div><div class="hex">#0F6CBD</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--sot)"></div><div class="meta"><div class="name">sourceOfTruth</div><div class="hex">#107C10</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--confidential)"></div><div class="meta"><div class="name">confidential</div><div class="hex">#8A3FFC</div></div></div>
+    <div class="chip"><div class="col" style="background:var(--highly)"></div><div class="meta"><div class="name">highlyConfidential</div><div class="hex">#B10E1C</div></div></div>
+  </div>
+</body>
+</html>

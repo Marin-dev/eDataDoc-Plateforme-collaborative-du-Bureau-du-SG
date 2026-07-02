@@ -1,0 +1,58 @@
+<!-- @dsCard group="Composants" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Confidentialité & Version faisant foi</title>
+<style>
+  :root{--fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;
+    --confidential:#8A3FFC;--highly:#B10E1C;--sot:#107C10;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  h2{font-size:13px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 10px}
+  .banner{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;max-width:720px;margin-bottom:10px}
+  .banner .dot{width:10px;height:10px;border-radius:50%}
+  .conf{background:#F3EBFE;color:#5B23B8;border:1px solid #E0CDFB}
+  .conf .dot{background:var(--confidential)}
+  .high{background:#FBEAEC;color:#8A0B16;border:1px solid #F2C9CE}
+  .high .dot{background:var(--highly)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px}
+  .pill.conf{border:1px solid #E0CDFB}
+  .pill.high{border:1px solid #F2C9CE}
+  .sotbox{max-width:720px;background:var(--bg);border:1px solid var(--stroke);border-radius:10px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .sotbadge{display:inline-flex;align-items:center;gap:8px;background:var(--sot);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px}
+  .sotbadge svg{width:16px;height:16px}
+  .cloison{max-width:720px;margin-top:8px;border:1px dashed var(--stroke);border-radius:8px;padding:14px 16px;color:var(--fg2);font-size:13px;background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#f2f2f2 8px,#f2f2f2 16px)}
+</style>
+</head>
+<body>
+  <h1>Confidentialité & Version faisant foi</h1>
+  <p class="sub">Cloisonnement visible et sûr (RUX4) : un contenu hors périmètre n'existe pas à l'écran, pas de fuite d'existence.</p>
+
+  <h2>Bandeau de confidentialité</h2>
+  <div class="banner conf"><span class="dot"></span>Confidentiel — accès restreint aux membres de la mission</div>
+  <div class="banner high"><span class="dot"></span>Fortement confidentiel — RH / Finance / protocole · contenu cloisonné</div>
+
+  <h2>Pastilles</h2>
+  <div style="display:flex;gap:10px">
+    <span class="pill conf" style="color:#5B23B8"><span style="width:6px;height:6px;border-radius:50%;background:var(--confidential)"></span>Confidentiel</span>
+    <span class="pill high" style="color:#8A0B16"><span style="width:6px;height:6px;border-radius:50%;background:var(--highly)"></span>Fortement confidentiel</span>
+  </div>
+
+  <h2>Badge « Version faisant foi » (RUX3)</h2>
+  <div class="sotbox">
+    <div class="sotbadge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+      Version faisant foi · v4 · 02/07/2026
+    </div>
+    <p style="margin:12px 0 0;font-size:13px;color:var(--fg2)">Composant premier, jamais ambigu — présent partout où un document final apparaît.</p>
+  </div>
+
+  <h2>Contenu cloisonné (utilisateur non habilité)</h2>
+  <div class="cloison">Aucun élément à afficher dans votre périmètre. Les contenus hors habilitation ne sont pas listés.</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Q-0024",
+    "ref": "q1",
+    "type": "question",
+    "question": "Existe-t-il un marquage de confidentialite officiel a reprendre ?",
+    "answer": "c'est bon les 4 niveaux me vont",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0023",
+    "ref": "d2",
+    "type": "decision",
+    "question": "Gestion des cles de chiffrement pour les donnees les plus sensibles (RH/Finance/protocole)",
+    "answer": "Cles gerees par Microsoft au MVP (recommande)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0022",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Regime de conformite et duree de conservation applicables",
+    "answer": "RGPD + retention archives 10 ans / audit 3 ans (recommande)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

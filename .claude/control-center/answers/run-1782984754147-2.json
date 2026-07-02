@@ -1,0 +1,92 @@
+[
+  {
+    "id": "DEC-0033",
+    "ref": "d-search",
+    "type": "decision",
+    "question": "Confirmer la technologie de recherche légère du MVP ?",
+    "answer": "Recherche intégrée Azure SQL (recommandé)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0032",
+    "ref": "d-lib-mediatr",
+    "type": "decision",
+    "question": "Utiliser la librairie MediatR (optionnelle) ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0031",
+    "ref": "d-lib-vite",
+    "type": "decision",
+    "question": "Utiliser l'outil de build front Vite ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0030",
+    "ref": "d-lib-appinsights",
+    "type": "decision",
+    "question": "Utiliser la librairie Application Insights (supervision) ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0029",
+    "ref": "d-lib-identity",
+    "type": "decision",
+    "question": "Utiliser la librairie Microsoft.Identity.Web (connexion Entra ID) ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0025",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Bâtir le back-end en technologie Microsoft .NET ?",
+    "answer": "Microsoft .NET (recommandé)",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0026",
+    "ref": "d-lib-orm",
+    "type": "decision",
+    "question": "Utiliser la librairie Entity Framework Core ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0028",
+    "ref": "d-lib-openxml",
+    "type": "decision",
+    "question": "Utiliser la librairie DocumentFormat.OpenXml ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0027",
+    "ref": "d-lib-graph",
+    "type": "decision",
+    "question": "Utiliser la librairie Microsoft Graph SDK ?",
+    "answer": "Autoriser",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]

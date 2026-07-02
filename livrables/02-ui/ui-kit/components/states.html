@@ -1,0 +1,55 @@
+<!-- @dsCard group="Composants" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — États transverses</title>
+<style>
+  :root{--brand:#0F4C81;--accent:#C8A15A;--fg:#1B1B1B;--fg2:#5C5C5C;--stroke:#D1D1D1;--canvas:#F5F6F8;--bg:#FFFFFF;--danger:#B10E1C;
+    --font:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--fg);background:var(--canvas);padding:32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--fg2);font-size:14px;margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .state{background:var(--bg);border:1px solid var(--stroke);border-radius:10px;padding:28px 20px;text-align:center;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .art{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:14px;border:2px solid var(--brand);color:var(--brand)}
+  .art.err{border-color:var(--danger);color:var(--danger)}
+  .art.lock{border-color:var(--accent);color:#8a6f2f}
+  .state h3{margin:0 0 6px;font-size:15px;font-weight:600}
+  .state p{margin:0 0 16px;font-size:13px;color:var(--fg2);max-width:220px}
+  .btn{font-family:inherit;font-size:13px;font-weight:600;border-radius:4px;padding:7px 16px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--brand)}
+  .lab{font-size:11px;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+  svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+</style>
+</head>
+<body>
+  <h1>États transverses — zéro cul-de-sac</h1>
+  <p class="sub">Chaque état vide, erreur ou permission refusée propose une action de sortie (principe 4).</p>
+  <div class="grid">
+    <div class="state">
+      <div class="lab">Vide</div>
+      <div class="art"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div>
+      <h3>Aucune mission en cours</h3>
+      <p>Créez une première mission pour organiser un engagement du SG.</p>
+      <button class="btn">Créer une mission</button>
+    </div>
+    <div class="state">
+      <div class="lab">Erreur</div>
+      <div class="art err"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <h3>Chargement impossible</h3>
+      <p>Le contenu n'a pas pu être récupéré. Vérifiez votre connexion.</p>
+      <button class="btn">Réessayer</button>
+    </div>
+    <div class="state">
+      <div class="lab">Permission refusée</div>
+      <div class="art lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>Accès non autorisé</h3>
+      <p>Ce contenu n'est pas dans votre périmètre d'habilitation.</p>
+      <button class="btn ghost">Revenir à l'accueil</button>
+    </div>
+  </div>
+</body>
+</html>

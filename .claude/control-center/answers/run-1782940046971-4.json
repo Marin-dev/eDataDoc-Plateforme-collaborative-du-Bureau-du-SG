@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Q-0018",
+    "ref": "q1",
+    "type": "question",
+    "question": "Responsabilite interne d'une Department sur une demande",
+    "answer": "oui on peut faire comme ça",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0017",
+    "ref": "d2",
+    "type": "decision",
+    "question": "Langue des libelles de l'interface (EN vs FR)",
+    "answer": "Conserver les termes anglais canoniques",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  },
+  {
+    "id": "DEC-0016",
+    "ref": "d1",
+    "type": "decision",
+    "question": "Profondeur du workflow de sign-off au MVP",
+    "answer": "Multi-etapes configurable",
+    "note": "",
+    "documents": [],
+    "answeredBy": "orchestrateur"
+  }
+]
