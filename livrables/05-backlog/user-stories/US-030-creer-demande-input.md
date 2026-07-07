@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que DSG/Advisor (DataDoc), je veux créer une demande d'inputs ciblée et guidée vers une ou plusieurs Directions (Department), afin de recueillir les contributions nécessaires à une mission sans passer par des e-mails et fichiers dispersés.
@@ -34,9 +35,13 @@ Point d'entrée du Parcours 2 (demande d'inputs -> contribution -> assemblage). 
 - Classification : demande et Drafts créés en C1 par défaut, élevable à C2/C3 selon la mission ; le niveau de classification est porté par l'InputRequest.
 - Abuse case AB-08 : un utilisateur saisit une charge XSS stockée dans Title ou Comments (`<script>...`) ; à la relecture par un contributeur, le contenu est affiché comme texte inerte, aucun script ne s'exécute.
 
+## Découpage Back / Front
+- **Back** : validation des champs obligatoires et de la contrainte TargetDepartments >= 1 (R-INP-01) ; génération d'un DraftDocument par Department en DraftStatus = Pending (R-INP-02) ; contrôle SendBy futur ; autorisation serveur rôle DataDoc (403) ; validation/échappement des champs texte (SEC-REQ-19, AB-08) ; journalisation création ; classification C1 par défaut portée par l'InputRequest.
+- **Front** : écran `02-ui/ecrans/creer-demande-input.md` (formulaire de création guidé) ; états **Chargement** (soumission en cours), **Vide** (formulaire initial avec défauts intelligents), **Erreur** (validation champ par champ, message non technique), **Permission refusée** (utilisateur non DataDoc) ; composants du `02-ui/ui-kit/` (formulaire, champs, sélecteur de Departments, boutons).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Création nominale d'une demande vers plusieurs Departments
+Scenario: [serveur] Création nominale d'une demande vers plusieurs Departments
 Given je suis authentifié comme DataDoc autorisé sur la mission
 And j'ouvre l'écran "Créer une demande d'inputs"
 When je renseigne Title, Deliverables, Topic, SendBy (échéance future)
@@ -46,25 +51,25 @@ Then une Input Request est créée
 And exactement 3 Draft Documents sont générés, un par Department, chacun en Draft Status = Pending
 And l'action est journalisée avec mon identité et l'horodatage
 
-Scenario: Erreur - champs obligatoires manquants
+Scenario: [front] Erreur - champs obligatoires manquants
 Given je suis sur le formulaire de création
 When je valide sans renseigner Title ni cibler de Department
 Then la création est refusée
 And un message d'erreur indique les champs obligatoires manquants et l'exigence "au moins une Department"
 And aucune Input Request ni Draft n'est créé
 
-Scenario: État Vide - formulaire initial guidé
+Scenario: [front] État Vide - formulaire initial guidé
 Given j'ouvre l'écran "Créer une demande d'inputs" sans contexte pré-rempli
 Then le formulaire s'affiche avec des défauts intelligents pour Audience, TypeOfSpeech et Length
 And les champs obligatoires sont clairement marqués
 
-Scenario: Abuse AB-08 - XSS stocké neutralisé
+Scenario: [serveur] Abuse AB-08 - XSS stocké neutralisé
 Given je saisis "<script>alert('x')</script>" dans le champ Comments
 When je valide la demande
 Then la demande est créée avec le contenu stocké de façon échappée
 And lorsqu'un contributeur consulte la demande, le contenu s'affiche en texte inerte sans exécution de script
 
-Scenario: Permission refusée - utilisateur non DataDoc
+Scenario: [serveur] Permission refusée - utilisateur non DataDoc
 Given je suis authentifié comme contributeur Department (non DataDoc)
 When je tente d'accéder à l'écran de création de demande
 Then l'accès est refusé côté serveur (403)

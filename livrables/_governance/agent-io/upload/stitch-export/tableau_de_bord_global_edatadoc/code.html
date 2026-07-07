@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Tableau de Bord Global</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#8ebdf9",
+                        "surface-container-highest": "#e5e2e1",
+                        "surface-variant": "#e5e2e1",
+                        "on-tertiary-fixed-variant": "#5d00c2",
+                        "on-error-container": "#93000a",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#270058",
+                        "on-primary-fixed-variant": "#07497d",
+                        "surface": "#fcf9f8",
+                        "inverse-primary": "#a0c9ff",
+                        "inverse-surface": "#313030",
+                        "on-background": "#1b1b1b",
+                        "inverse-on-surface": "#f3f0ef",
+                        "surface-container-high": "#eae7e7",
+                        "surface-bright": "#fcf9f8",
+                        "tertiary-fixed": "#ebdcff",
+                        "tertiary-container": "#6100cb",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "surface-tint": "#2d6197",
+                        "secondary-fixed-dim": "#eac076",
+                        "on-primary-fixed": "#001c37",
+                        "secondary-container": "#ffd488",
+                        "primary-fixed": "#d2e4ff",
+                        "on-tertiary-container": "#caabff",
+                        "on-secondary-container": "#795a19",
+                        "secondary-fixed": "#ffdea7",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "surface-container": "#f0eded",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#42474f",
+                        "outline-variant": "#c2c7d1",
+                        "error": "#ba1a1a",
+                        "background": "#fcf9f8",
+                        "primary-container": "#0f4c81",
+                        "tertiary-fixed-dim": "#d4bbff",
+                        "primary": "#00355f",
+                        "surface-dim": "#dcd9d9",
+                        "on-secondary-fixed-variant": "#5e4200",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f6f3f2",
+                        "tertiary": "#450093",
+                        "on-surface": "#1b1b1b",
+                        "on-secondary-fixed": "#271900",
+                        "outline": "#727780",
+                        "error-container": "#ffdad6",
+                        "secondary": "#785919"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sidebar-width": "280px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "sidebar-collapsed": "64px",
+                        "unit": "4px",
+                        "md": "16px",
+                        "max-content-width": "1440px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "title-md": ["Segoe UI"],
+                        "headline-lg-mobile": ["Segoe UI"],
+                        "title-lg": ["Segoe UI"],
+                        "label-md": ["Segoe UI"],
+                        "headline-md": ["Segoe UI"],
+                        "body-md": ["Segoe UI"],
+                        "body-lg": ["Segoe UI"],
+                        "label-sm": ["Segoe UI"],
+                        "headline-lg": ["Segoe UI"],
+                        "display": ["Segoe UI"]
+                    },
+                    "fontSize": {
+                        "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F5F6F8; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid #D1D1D1; }
+        .sidebar-active-indicator { width: 3px; background-color: #C8A15A; position: absolute; left: 0; top: 0; bottom: 0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #D1D1D1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-on-surface overflow-hidden">
+<!-- TopBar Shell -->
+<header class="fixed top-0 w-full h-16 bg-surface z-50 border-b border-outline-variant flex justify-between items-center px-lg">
+<!-- Brand & Simulated Mode Banner -->
+<div class="flex items-center gap-md">
+<span class="font-title-lg text-title-lg font-bold text-primary">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="hidden lg:flex items-center gap-sm px-md py-1 bg-secondary-container/20 rounded-full">
+<span class="material-symbols-outlined text-[18px] text-secondary">warning</span>
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">MODE SIMULÉ</span>
+</div>
+</div>
+<!-- Right Actions -->
+<div class="flex items-center gap-md">
+<div class="relative group">
+<input class="bg-surface-container-low border border-outline-variant rounded-lg px-md py-1.5 w-64 font-body-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="Rechercher..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+</div>
+<div class="flex gap-sm">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary-container overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional business portrait of a senior executive with a focused and authoritative expression, wearing a tailored navy suit. The lighting is sophisticated, using a soft key light to create a professional corporate atmosphere against a neutral gray background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0CWjpY5r30y1Wa1wSvl9HFvmbwpftQfpVmieEC-Z3feRErToFjq73BwAzbNhBgwmL8094kNeSfBRluyhVvBJ0XmQxF8w1lnJMf7C2yiW5pmEIIzsUluprSAfR0H6wjNXhmoTlTKMwidOBV3vyRTFjs5Cu0P5KGiD3wysovrTEo2uOpLxNVQE4tNKSDfBQInMKdMu8TdEgw20YykmQCl7TH7hz4xMlmRyTAIEMQMH2StzHrVvQpnznNMml6pe_JSzdsadOlwIOkIo"/>
+</div>
+</div>
+</header>
+<!-- Sidebar Shell -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md z-40">
+<div class="px-lg mb-xl">
+<h2 class="font-title-md text-title-md text-primary">Tableau de Bord</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70">ADMINISTRATION SOUVERAINE</p>
+</div>
+<nav class="flex-1 flex flex-col gap-xs px-sm">
+<!-- Group Mon Espace -->
+<div class="px-md mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Mon Espace</span>
+</div>
+<a class="relative flex items-center gap-md px-md py-3 rounded-lg bg-on-primary-container text-primary font-bold transition-all group overflow-hidden" href="#">
+<div class="sidebar-active-indicator"></div>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Accueil</span>
+</a>
+<div class="mt-4 px-md mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Cycle Mission</span>
+</div>
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-all group" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Missions</span>
+</a>
+<div class="mt-4 px-md mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Collaboration</span>
+</div>
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-all group" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Équipes</span>
+</a>
+<div class="mt-4 px-md mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Connaissance</span>
+</div>
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-all group" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Documentation</span>
+</a>
+<div class="mt-4 px-md mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Gouvernance</span>
+</div>
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-all group" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Conformité</span>
+</a>
+</nav>
+<div class="px-sm flex flex-col gap-xs mt-auto border-t border-outline-variant pt-md">
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-highest transition-all group" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 rounded-lg text-error hover:bg-error-container/20 transition-all group" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Déconnexion</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width mt-16 h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar bg-[#F5F6F8] p-lg">
+<div class="max-w-[1440px] mx-auto space-y-lg">
+<!-- Page Header -->
+<div class="flex justify-between items-end">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary">Tableau de Bord Global</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Vue d'ensemble de la performance institutionnelle pour le Secrétariat Général</p>
+</div>
+<div class="flex gap-md">
+<button class="bg-white border border-outline-variant px-md py-2 rounded flex items-center gap-sm font-label-md uppercase hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">download</span> Exporter Rapport
+                    </button>
+<button class="bg-primary-container text-on-primary px-md py-2 rounded flex items-center gap-sm font-label-md uppercase hover:bg-primary transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add</span> Nouvelle Mission
+                    </button>
+</div>
+</div>
+<!-- KPI Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+<!-- Missions Actives -->
+<div class="bg-white border border-outline-variant p-md rounded-lg shadow-sm group hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">task</span>
+</div>
+<span class="text-secondary font-bold font-label-sm">+4.2%</span>
+</div>
+<div class="font-body-md text-on-surface-variant uppercase tracking-wider mb-xs">Missions Actives</div>
+<div class="font-display text-display text-primary">24</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-sm">Missions en cours d'exécution</div>
+</div>
+<!-- Taux de Compliance -->
+<div class="bg-white border border-outline-variant p-md rounded-lg shadow-sm group hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<div class="w-10 h-10 rounded bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">verified_user</span>
+</div>
+<span class="text-green-600 font-bold font-label-sm">Stable</span>
+</div>
+<div class="font-body-md text-on-surface-variant uppercase tracking-wider mb-xs">Taux de Compliance</div>
+<div class="font-display text-display text-primary">94%</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-sm">Conformité aux directives souveraines</div>
+</div>
+<!-- Budget Engagé -->
+<div class="bg-white border border-outline-variant p-md rounded-lg shadow-sm group hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</div>
+<span class="text-on-surface-variant font-label-sm">Total: 25M €</span>
+</div>
+<div class="font-body-md text-on-surface-variant uppercase tracking-wider mb-xs">Budget Engagé</div>
+<div class="font-display text-display text-primary">14.2M <span class="text-title-lg">€</span></div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-sm">Crédits de paiement consommés</div>
+</div>
+<!-- Alertes Critiques -->
+<div class="bg-white border border-outline-variant p-md rounded-lg shadow-sm group hover:shadow-md transition-shadow border-l-4 border-l-error">
+<div class="flex justify-between items-start mb-sm">
+<div class="w-10 h-10 rounded bg-error/10 flex items-center justify-center text-error">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">error</span>
+</div>
+</div>
+<div class="font-body-md text-error uppercase tracking-wider mb-xs">Alertes Critiques</div>
+<div class="font-display text-display text-error">03</div>
+<div class="font-label-sm text-label-sm text-error mt-sm">Retards majeurs nécessitant arbitrage</div>
+</div>
+</div>
+<!-- Main Dashboard Grid -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Missions Stratégiques (Bento Section) -->
+<div class="col-span-12 lg:col-span-8 space-y-md">
+<div class="bg-white border border-outline-variant rounded-lg p-lg shadow-sm">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-title-lg text-title-lg text-primary">Missions Stratégiques</h3>
+<button class="text-primary font-label-md uppercase hover:underline">Voir tout</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="text-left py-3 px-md font-label-md text-on-surface-variant uppercase">Mission</th>
+<th class="text-left py-3 px-md font-label-md text-on-surface-variant uppercase">Responsable</th>
+<th class="text-left py-3 px-md font-label-md text-on-surface-variant uppercase">Status</th>
+<th class="text-left py-3 px-md font-label-md text-on-surface-variant uppercase">Progression</th>
+<th class="text-right py-3 px-md font-label-md text-on-surface-variant uppercase">Échéance</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-md">
+<div class="font-title-md text-primary">Plan de Résilience 2025</div>
+<div class="text-xs text-on-surface-variant">Gouvernance Territoriale</div>
+</td>
+<td class="py-4 px-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden border border-white shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A portrait of a middle-aged female administrative officer with professional attire, glasses, and a confident smile. She is set against a clean, modern office background with soft bokeh lighting and professional blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWqKhO622JoEUG4gwiJrk0CJVPFuynyPYcGz0xnaivlrRARwnzGPOPmSQ1IuKFCADKVsi58x602ddz5R4TcPN5Md43HtlaiUZ2obom0_Y5jMq-R6uF3TcPaUUlutT6_cIJTtD56EfC8QMeLTmyKd5BESg64z43uTXe0rXyLB5eGJjckd1mKk2EVzEX3Jai1K-z0OpcjQV3MBNCA9cnQUWlh0B-HIvcjTcq3fQkUV_-hYulpEtBoJRUk3A4x3ylJtDkPAlZ4Ll72uI"/>
+</div>
+<span class="font-body-md">M. Lambert</span>
+</div>
+</td>
+<td class="py-4 px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> On Track
+                                            </span>
+</td>
+<td class="py-4 px-md min-w-[120px]">
+<div class="flex items-center gap-sm">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 75%"></div>
+</div>
+<span class="text-xs font-bold">75%</span>
+</div>
+</td>
+<td class="py-4 px-md text-right font-body-md">12 Déc. 2024</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-md">
+<div class="font-title-md text-primary">Migration Cloud Souverain</div>
+<div class="text-xs text-on-surface-variant">Infrastructure & Cyber</div>
+</td>
+<td class="py-4 px-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden border border-white shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A profile photo of a young male IT specialist with a creative yet professional appearance, wearing a dark polo shirt. The environment is a clean tech-focused workspace with cool blue and gold accent lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA20jlNndxI_mhlU93hlE-WPJ3CH_MOuGvrNaYpGaXTuGGaG_8kQqOsshdTjUhV65lUu4a4jW8KYp-OipnkqaF01EL4YzaGGBPEZ2Sg7AKsh-Khf5HGwSfQQeIDUHIPlze3JabSuP6UdoIwcasD5rmtMdO6InpKbA-qRTvkIejvZqsYGB8TJGUVjR8yB1WEWv3aiivQK50e-62KeuIxqPr6gP8gSuzXJ-5Jq_nt2RPAk0TErwn310BcjVuTgkrZNfyoFfsnAvQMBZI"/>
+</div>
+<span class="font-body-md">J. Dupuis</span>
+</div>
+</td>
+<td class="py-4 px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">warning</span> At Risk
+                                            </span>
+</td>
+<td class="py-4 px-md min-w-[120px]">
+<div class="flex items-center gap-sm">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-amber-500" style="width: 42%"></div>
+</div>
+<span class="text-xs font-bold">42%</span>
+</div>
+</td>
+<td class="py-4 px-md text-right font-body-md">15 Jan. 2025</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-md">
+<div class="font-title-md text-primary">Audit Souveraineté Financière</div>
+<div class="text-xs text-on-surface-variant">Contrôle de Gestion</div>
+</td>
+<td class="py-4 px-md">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden border border-white shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A high-quality portrait of a senior financial analyst, male, with graying hair and a sharp business suit. He looks professional and trustworthy. The background is a blurred high-end office interior with warm wooden textures and administrative blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5puh6xfwp4XjZr8YTcXfi685YJBnfKb0EQls1UDPVTuhYUgOLQ0csLqofmrNcM3ME-730w1-_fYMAAUP-_wNQLmiab1QDAYb9g3Ot4bUDOgkjgy8xIy3dMcW-J2ed8LNIvd-rywMkdzydny6YnLApTqzI70sI_7hqiSn3EypqQOlOeCsPg01udxBsjLYB0uT-c1F0GRSYWx6AZzD4JfXCoxdGRJg24UmdDKEKEWnokryWlzbsxlvm6Vj9SLP3ZRuE85YY6V-zYHk"/>
+</div>
+<span class="font-body-md">C. Morel</span>
+</div>
+</td>
+<td class="py-4 px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 bg-primary-container/10 text-primary rounded-full text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">hourglass_empty</span> In Planning
+                                            </span>
+</td>
+<td class="py-4 px-md min-w-[120px]">
+<div class="flex items-center gap-sm">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 15%"></div>
+</div>
+<span class="text-xs font-bold">15%</span>
+</div>
+</td>
+<td class="py-4 px-md text-right font-body-md">02 Mars 2025</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Répartition Budgétaire Visualization -->
+<div class="bg-white border border-outline-variant rounded-lg p-lg shadow-sm">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-title-lg text-title-lg text-primary">Répartition Budgétaire par Direction</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl items-center">
+<!-- Simple CSS/SVG Chart -->
+<div class="relative flex justify-center items-center h-48">
+<svg class="w-40 h-40 transform -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#E8EFF6" stroke-width="20"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#0F4C81" stroke-dasharray="113.1 251.3" stroke-width="20"></circle> <!-- 45% -->
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#C8A15A" stroke-dasharray="75.4 251.3" stroke-dashoffset="-113.1" stroke-width="20"></circle> <!-- 30% -->
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#450093" stroke-dasharray="62.8 251.3" stroke-dashoffset="-188.5" stroke-width="20"></circle> <!-- 25% -->
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<div class="font-title-lg text-primary">14.2M €</div>
+<div class="text-[10px] text-on-surface-variant uppercase font-bold">Total Engagé</div>
+</div>
+</div>
+<!-- Legend -->
+<div class="space-y-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<div class="w-3 h-3 rounded-full bg-[#0F4C81]"></div>
+<span class="font-body-md">Ressources Humaines</span>
+</div>
+<span class="font-bold">6.4M € (45%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<div class="w-3 h-3 rounded-full bg-[#C8A15A]"></div>
+<span class="font-body-md">Systèmes d'Information</span>
+</div>
+<span class="font-bold">4.3M € (30%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<div class="w-3 h-3 rounded-full bg-[#450093]"></div>
+<span class="font-body-md">Logistique & Sûreté</span>
+</div>
+<span class="font-bold">3.5M € (25%)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar Content (Calendar & Alerts) -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<!-- Alertes & Notifications Stratégiques -->
+<div class="bg-white border border-outline-variant rounded-lg p-lg shadow-sm">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-title-lg text-title-lg text-primary">Alertes Stratégiques</h3>
+<span class="bg-error text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">3</span>
+</div>
+<div class="space-y-sm">
+<div class="p-md rounded-lg bg-error-container/20 border border-error/20 flex gap-md">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">priority_high</span>
+<div>
+<div class="font-title-md text-on-error-container">Retard Critique : Audit Cyber</div>
+<p class="text-xs text-on-error-container mt-xs">L'audit de la plateforme n'a pas été validé par l'ANSSI. Action requise immédiate.</p>
+</div>
+</div>
+<div class="p-md rounded-lg bg-amber-50 border border-amber-200 flex gap-md">
+<span class="material-symbols-outlined text-amber-600">notifications_active</span>
+<div>
+<div class="font-title-md text-amber-900">Échéance Budgétaire J-5</div>
+<p class="text-xs text-amber-800 mt-xs">Clôture des engagements pour le trimestre Q3. 1.2M € non alloués.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Calendrier Institutionnel -->
+<div class="bg-white border border-outline-variant rounded-lg p-lg shadow-sm">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-title-lg text-title-lg text-primary">Calendrier</h3>
+<button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+</div>
+<div class="space-y-lg">
+<!-- Timeline item -->
+<div class="flex gap-md relative">
+<div class="absolute left-4 top-10 bottom-[-10px] w-0.5 bg-outline-variant"></div>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex flex-col items-center justify-center border border-outline-variant z-10">
+<span class="text-[10px] font-bold uppercase text-on-surface-variant">OCT</span>
+<span class="text-title-md leading-none">24</span>
+</div>
+<div class="pb-xl">
+<div class="font-title-md text-primary">Comité de Pilotage (COPIL)</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 09:00 - 11:30
+                                    </div>
+<p class="text-xs mt-2 text-on-surface-variant">Validation finale des orientations 2025.</p>
+</div>
+</div>
+<!-- Timeline item -->
+<div class="flex gap-md relative">
+<div class="absolute left-4 top-10 bottom-[-10px] w-0.5 bg-outline-variant"></div>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex flex-col items-center justify-center border border-outline-variant z-10">
+<span class="text-[10px] font-bold uppercase text-on-surface-variant">OCT</span>
+<span class="text-title-md leading-none">28</span>
+</div>
+<div class="pb-xl">
+<div class="font-title-md text-primary">Sommet International Cyber</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Paris, Grand Palais
+                                    </div>
+</div>
+</div>
+<!-- Timeline item -->
+<div class="flex gap-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex flex-col items-center justify-center border border-outline-variant z-10">
+<span class="text-[10px] font-bold uppercase text-on-surface-variant">NOV</span>
+<span class="text-title-md leading-none">05</span>
+</div>
+<div>
+<div class="font-title-md text-primary">Revue de Conformité Annuelle</div>
+<div class="text-xs text-on-surface-variant">Audit de souveraineté numérique.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Contextual Dashboard Footer / Stats -->
+<div class="bg-primary p-lg rounded-xl flex flex-wrap justify-between items-center text-on-primary">
+<div class="flex items-center gap-lg">
+<div class="flex flex-col">
+<span class="font-label-md uppercase opacity-70">Disponibilité Plateforme</span>
+<span class="font-title-lg">99.98%</span>
+</div>
+<div class="w-px h-10 bg-white/20"></div>
+<div class="flex flex-col">
+<span class="font-label-md uppercase opacity-70">Utilisateurs Connectés</span>
+<span class="font-title-lg">42 Administrateurs</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<span class="font-label-sm italic opacity-80">Dernière synchronisation : il y a 2 minutes</span>
+<button class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded text-sm transition-colors border border-white/20">Rafraîchir les données</button>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Micro-interactions and interactions for the dashboard
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mousedown', () => {
+                el.classList.add('scale-95');
+                setTimeout(() => el.classList.remove('scale-95'), 150);
+            });
+        });
+
+        // Simple search focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary/20');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-2', 'ring-primary/20');
+        });
+
+        // Simulating some dynamic content refresh
+        setInterval(() => {
+            console.log("Checking for real-time institutional updates...");
+        }, 30000);
+    </script>
+</body></html>

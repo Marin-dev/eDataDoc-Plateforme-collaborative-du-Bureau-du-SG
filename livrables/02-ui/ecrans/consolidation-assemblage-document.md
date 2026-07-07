@@ -5,7 +5,8 @@
 **Source domaine**: BC-04 Document Production & Assembly (Aggregate `FinalDocument`, Domain Service `DocumentAssemblyService`) ; VO `DocumentType`, `Grouping`, `DocumentVersion` ; invariants R-FIN-01, R-FIN-02, R-FIN-04 ; BC-03 Contribution (R-CON-03, sélectabilité) ; BC-02 Mission Orchestration (R-MIS-04, un seul package faisant foi) ; BC-08 (cloisonnement des inputs) ; BC-05 (soumission au sign-off)
 **Persona**: P03 (DSG / pivot DataDoc — orchestrateur de la mission)
 **User Story / Flow**: Parcours 3 « Consolider / assembler / sign-off ». Route `/missions/{id}/documents/assembler`. Enchaîne vers l'écran 8 (sign-off).
-**Status**: Draft
+**Prototype**: `/livrables/02-ui/prototypes/consolidation-assemblage-document.html` (production-grade, 5 états démontrés)
+**Status**: Ready for review
 
 ## Intention
 
@@ -19,7 +20,7 @@ Corps en `AssemblyPanel`, trois zones :
 
 - **Gauche — Inputs reçus / Received inputs** (≈ 35%) : liste des Contributions **sélectionnables** (R-CON-03), une par Department source, avec statut, Department, deliverable et pastille de confidentialité. Cases à cocher. En-tête : sélecteur de `DocumentType` (Speech / Briefing Note / Talking Points / Key Issues / Context Document / Biography / Other) et de `Grouping` (Par type / Par sujet clé / Par réunion / Par direction).
 - **Centre — Ordre des sections / Section order** (≈ 30%) : liste réordonnable (drag & drop + boutons monter/descendre, accessibles clavier) des inputs sélectionnés dans l'ordre du document final.
-- **Droite — Aperçu / Preview** (≈ 35%) : rendu du document final assemblé, en lecture ; bloc version en pied avec `SourceOfTruthBadge` et le CTA « Marquer comme version faisant foi ».
+- **Droite — Aperçu / Preview** (≈ 35%) : rendu du document final assemblé, en lecture ; bloc version en pied avec `SourceOfTruthBadge` et le CTA « Marquer comme version faisant foi ». **Impl MVP (ADR-028)** : aperçu **léger in-app** (récapitulatif ORDONNÉ des sections retenues — Direction source + libellé + rang), aucun contenu binaire récupéré ; le rendu binaire complet (`getAssemblyPreview` via viewer M365/SharePoint) reste un **seam** livré avec l'intégration Graph (post-MVP).
 
 Barre d'actions basse : « Assembler / Generate Document » (assemblage), puis « Marquer version faisant foi » et « Soumettre au sign-off / Submit for sign-off » (-> écran 8).
 
@@ -51,6 +52,26 @@ Barre d'actions basse : « Assembler / Generate Document » (assemblage), puis �
   - R-MIS-04 : au niveau package, un seul Mission Package faisant foi à la fois (cohérent avec le badge).
 - **Domain Events ou statuts exposés**: `DocumentAssembled`, `FinalDocumentVersionSuperseded` (BC-04) ; `ApprovalRequested` (BC-05) à la soumission ; statut mission passant `PackageAssembled` puis `AwaitingSignOff`.
 - **Bounded Context concerné**: BC-04 (cœur d'assemblage), consommant BC-03 (R-CON-03), interagissant avec BC-02 (statut/package) et BC-05 (soumission), sous gardes BC-08.
+
+## Liaison données
+
+Client API : `documentsApi` (+ lecture `requestsApi` pour les contributions, `missionApi` pour l'en-tête), instanciés dans `src/web/src/app/apis.ts`.
+
+| Zone / composant | Agrégat & BC | Client API + opération (contrat cible) | Champs consommés | Action / événement |
+|---|---|---|---|---|
+| `MissionHeader` + `ConfidentialityBanner` | `MissionWorkspace` (BC-02) | `missionApi.getWorkspace(missionId)` | `title`, `type`, `dates`, `lifecycleStatus`, `confidentialityLevel` | lecture |
+| Liste **Inputs reçus** (colonne gauche) | `Contribution` (BC-03) | `requestsApi.listAssemblableContributions(missionId)` — projection **filtrée R-CON-03 + droits** | `contributionId`, `sourceDepartment`, `deliverableLabel`, `status=Submitted`, `selectableForAssembly=true`, `confidentialityLevel` | sélection (checkbox) |
+| Sélecteurs `DocumentType` / `Grouping` | VO `DocumentType`, `Grouping` (BC-04) | — (état local, envoyé à l'assemblage) | valeur choisie | paramètre d'assemblage |
+| Ordre des sections | ordre de composition (BC-04) | — (état local, envoyé à l'assemblage) | `orderedContributionIds[]` | réordonnancement (clavier + DnD) |
+| Aperçu / `SourceOfTruthBadge` | `FinalDocument@version` (BC-04) | `documentsApi.getAssemblyPreview(missionId, draftId)` | `version`, `isCurrentSourceOfTruth`, contenu rendu M365 | lecture |
+| CTA « Assembler » | `FinalDocument` (BC-04) | `documentsApi.assemble(missionId, { documentType, grouping, orderedContributionIds })` | retourne `finalDocId@version` | émet `DocumentAssembled` |
+| CTA « Marquer version faisant foi » | `FinalDocument` (BC-04) | `documentsApi.markSourceOfTruth(finalDocId, version)` | `isCurrentSourceOfTruth=true` | émet `FinalDocumentVersionSuperseded` (supersession atomique, R-FIN-01) |
+| CTA « Soumettre au sign-off » | `SignOff` cible (BC-05) | `documentsApi.submitForSignOff(finalDocId, version)` | fige la version (R-FIN-04) | émet `ApprovalRequested` → écran sign-off |
+
+**Règles rôle / confidentialité (à appliquer côté service, pas seulement UI)** :
+- N'exposer que les `Contribution` `Submitted` **et** `selectableForAssembly` (R-CON-03) et dans le périmètre de droits du profil (cloisonnement BC-08 / R-ACC-04) — les autres **ne sont pas renvoyées**.
+- Seul un profil habilité sur la mission (typiquement P03/DSG) peut assembler/marquer/soumettre ; sinon état « Accès refusé ».
+- Une seule version faisant foi par (Mission, DocumentType[, grouping]) — R-FIN-01 / R-MIS-04.
 
 ## États de l'écran
 

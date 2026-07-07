@@ -178,6 +178,32 @@ Tokens metier non couverts par un socle generique, a ajouter au theme :
 | `overlay.confidentialBanner` | Style du bandeau de confidentialite en tete d'ecran |
 | `focus.ring` | Anneau de focus a fort contraste (3:1 vs fond), 2 px |
 
+## Tokens en variables CSS nommees (materialisation executable)
+
+Les tokens semantiques ci-dessus sont materialises en **variables CSS** dans
+`livrables/02-ui/ui-kit/tokens.css` (source liee par tous les prototypes et par le code de prod, AVANT
+`ui-kit.css`). C'est la **seule** source des valeurs concretes : aucun hex/espacement en dur par ecran.
+
+> **Reconciliation avec l'export Google Stitch.** L'export encodait la marque en
+> `primary-container:#0f4c81` et generait un `primary:#00355f` (nuance foncee Material) +
+> `secondary:#785919` (brun-or). Ces alias **ne sont pas repris** : la marque eDataDoc fait foi.
+
+| Variable CSS | Valeur | Role |
+|---|---|---|
+| `--brand` / `--brand-hover` / `--brand-pressed` | `#0F4C81` / `#0B3A63` / `#082B49` | Primaire + survol + enfonce |
+| `--subtle` | `#E8EFF6` | Fond selectionne / surbrillance |
+| `--accent` | `#C8A15A` | **eDataDoc Gold — decoratif uniquement** |
+| `--fg` / `--fg2` / `--stroke` / `--bg` / `--canvas` | `#1B1B1B` / `#5C5C5C` / `#D1D1D1` / `#FFFFFF` / `#F5F6F8` | Neutres |
+| `--success` / `--warning` / `--danger` / `--info` (+ `*-bg`) | `#0E7A0D` / `#8A6D00` / `#B10E1C` / `#0F6CBD` | Statuts (jamais couleur seule) |
+| `--confidential` / `--highly-confidential` | `#8A3FFC` / `#B10E1C` | Confidentialite (BC-08) |
+| `--sot` | `#107C10` | « Version faisant foi » (distinct de success) |
+| `--font` ; `--fs-100..600`, `--fs-display` | Segoe UI ; 12→44 px | Typo |
+| `--sp-xs..xl` ; `--radius-s/m/l` | 4/8/16/24/32 ; 4/8/12 | Espacement / rayon |
+| `--shadow-card` / `--shadow-over` ; `--sidebar-w` `--content-max` | ombres ; 280 / 1440 px | Elevation / layout |
+
+Catalogue des composants factorises (classes de `ui-kit.css`, props/variantes/etats/a11y) :
+`livrables/02-ui/ui-kit/README.md`. Exemplar de reference : `prototypes/espace-mission-workspace.html`.
+
 ## Composants reutilisables
 
 ### Shell applicatif
@@ -250,6 +276,29 @@ conserve en attribut/tooltip (**decision d2 / DEC-0021 : bilingue**).
 | | Published | Publie (org-wide) | success |
 | FinalDocument (BC-04) | isCurrentSourceOfTruth | Version faisant foi | sourceOfTruth (vert affirme) |
 | | superseded | Version anterieure | neutral |
+
+### Mapping des termes de reference / entites canoniques -> libelle FR (bilingue)
+
+Termes d'**entite** (par opposition aux **etats** de la table precedente). Meme regle bilingue
+(**DEC-0021**) : **libelle FR affiche**, **nom canonique EN** conserve en attribut/tooltip/`aria-label`
+(il fait foi dans le code, les evenements et l'audit). **L'UI consomme ce mapping et ne recalcule
+jamais le libelle localement** (source unique de verite du couple FR<->EN).
+
+| Entite canonique (EN) | Libelle affiche (FR) | Genre / pluriel | Notes |
+|---|---|---|---|
+| **Department** | **Direction** | fem. — « la Direction », « les Directions » | **ADR-023** : unite organisationnelle atomique adressable (~20). Remplace tout rendu du mot anglais brut « Department » dans l'UI FR (ex. « Toutes les Directions », « Directions specifiques », « Directions habilitees »). |
+| Pole (regroupement parent) | Pole | masc. | Renomme de « Direction (parent) » pour lever la collision (ADR-023) ; **hors UI au MVP** (post-MVP). |
+| Access Profile | Profil d'acces | masc. | BC-08. |
+| Role | Role | masc. | Valeurs P01..P07 / Admin non traduites (identifiants de role). |
+| Confidentiality Level | Niveau de confidentialite | masc. | Cf. indicateur de confidentialite ci-dessous. |
+| Mission Workspace | Mission | fem. | Un seul mot « Mission » expose en UI (convergence G2) ; tooltip EN « Engagement / Mission Workspace ». |
+| Knowledge Centre | Knowledge Centre | — | Terme EN conserve tel quel a l'ecran (nom d'espace stabilise), `aria-label` FR « Centre de connaissances ». |
+| Request Centre | Request Centre | — | Idem, `aria-label` FR « Centre de demandes ». |
+| Source of Truth | Version faisant foi | fem. | Voir badge dedie. |
+
+> **Regle d'application.** Un ecran ou un composant qui affiche `Department` **doit** rendre
+> « Direction » (via ce mapping), jamais le mot anglais. Le terme EN reste porte par
+> `aria-label`/tooltip pour la memoire metier et l'accessibilite bilingue.
 
 ### Indicateur de confidentialite (BC-08)
 

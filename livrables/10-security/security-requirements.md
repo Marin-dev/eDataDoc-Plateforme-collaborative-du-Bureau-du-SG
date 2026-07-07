@@ -69,6 +69,10 @@ MVP** au niveau applicatif (le profil simulé porte le rôle et les portées —
 - *Justification* : permissions historiques « quite messy » ; risque d'accès excessif (T-03).
 - *Critère* : pour chaque rôle {P01..P07}, une matrice rôle × action est définie et testée ;
   un rôle non habilité reçoit `403`/refus sur chaque action protégée (cas négatif @qa).
+- *Point de vérité unique (DEC-0072)* : la matrice `AuthorizationMatrix` (BC-08) déclare aussi les
+  **actions d'écriture** des modules (planning, mission, demandes, documents) — plus de règle
+  d'autorisation locale dispersée. Le cloisonnement Department et l'habilitation « sur la mission »
+  s'appliquent **en plus** de la capacité déclarée par la matrice.
 - *Amont* : `R-ACC-06`, `BC-08`.
 
 **SEC-REQ-06 (MVP)** — Cloisonnement des Departments.
@@ -86,8 +90,9 @@ MVP** au niveau applicatif (le profil simulé porte le rôle et les portées —
 
 **SEC-REQ-08 (MVP)** — Visibilité des calendriers selon le niveau.
 - *Critère* : calendrier public → staff ; calendrier interne/confidentiel du SG → groupe restreint
-  P02 uniquement (test qu'un rôle non-P02 ne voit pas les engagements C3).
-- *Amont* : `R-ACC-01/02`, `R-ENG-03`, asset A02.
+  **{P01, P02, P03}** (réconciliation DEC-0074, aligné sur la matrice BC-08 `ViewCalendarConfidential`) ;
+  test qu'un rôle hors groupe (ex. P05) ne voit pas les engagements C2/C3.
+- *Amont* : `R-ACC-01/02`, `R-ENG-03`, asset A02, `DEC-0074`.
 
 **SEC-REQ-09 (MVP)** — Publication des Mission Reports réservée aux admins.
 - *Critère* : seuls P07 (admins DataDoc) peuvent publier/dépublier ; toute tentative d'un autre
@@ -153,10 +158,17 @@ MVP** au niveau applicatif (le profil simulé porte le rôle et les portées —
 
 ## 5. Validation d'entrée et intégrité documentaire
 
-**SEC-REQ-19 (MVP)** — Validation des entrées aux frontières.
+**SEC-REQ-19 (MVP)** — Validation des entrées aux frontières + **échappement anti-injection au sink de sortie**.
 - *Critère* : tout champ (InputRequest, upload, métadonnée) est validé (type, longueur, format) ;
   entrées malformées rejetées ; test d'injection (XSS stocké dans titres/commentaires, injection
   de template) négatif.
+- *Doctrine anti-injection (ADR-013, supersede DEC-0045)* : le texte libre est **stocké brut/canonique**
+  (bornage + neutralisation des caractères de contrôle) ; l'**échappement est appliqué au sink de sortie
+  selon le contexte** — React échappe le HTML/DOM, `System.Text.Json` échappe le transport JSON, OpenXML
+  échappe le XML/Word. **Interdiction** d'encoder au stockage (double-encodage à l'affichage) et d'utiliser
+  `dangerouslySetInnerHTML` sur du texte utilisateur.
+- *Preuve* : AB-08 réécrit (stockage brut + sérialisation JSON prouvant l'échappement) — `dotnet test`
+  66/66 PASS. Voir `ADR-013` et R-G5-01 (levé).
 - *Amont* : menace T-09, OWASP injection / insecure design.
 
 **SEC-REQ-20 (MVP)** — Sécurité de l'upload et de l'assemblage documentaire.

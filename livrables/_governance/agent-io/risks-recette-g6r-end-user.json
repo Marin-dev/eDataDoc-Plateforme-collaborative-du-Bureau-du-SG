@@ -1,0 +1,98 @@
+[
+  {
+    "id": "R-G6R-01",
+    "title": "Bouton « Relancer » + alerte d'échéance active (DEC-0101)",
+    "description": "Le besoin pivot de P05 (relancer au bon moment) exigeait une action « Relancer » depuis l'outil. Construite (US-036/US-037) et vérifiée : bouton rendu (R5, Pending/Overdue), câblé POST /api/v1/drafts/{id}/remind, alerte RequestDeadlineApproaching atteignant le centre de notifications (preuve L3 live).",
+    "severity": "high",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Aucune — capacité construite et vérifiée (US-036-relancer-preuve-l3-live.md, ré-exécution @end-user vitest 155/155).",
+    "note": "Levé à la re-recette de sortie du 2026-07-04. Reste la mise à jour du rapport QA périmé (R-G6R-09), non bloquante."
+  },
+  {
+    "id": "R-G6R-02",
+    "title": "Contrat écran « Créer une mission » = récap lecture (DEC-0102)",
+    "description": "L'écran US-020 demandait de saisir un engagementId au lieu d'un récap en lecture. Reconstruit conforme : récap en lecture des données héritées (via engagementApi.get), aucune ressaisie d'ID, CTA unique, engagementId transmis depuis la décision (route /missions/nouvelle/:engagementId).",
+    "severity": "medium",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Aucune — contrat honoré et vérifié (CreateMissionWorkspace.test.tsx : plus de champ de saisie d'ID).",
+    "note": "Levé à la re-recette de sortie du 2026-07-04."
+  },
+  {
+    "id": "R-G6R-03",
+    "title": "Vue Journal d'audit F6 non rendue malgré la promesse du header",
+    "description": "Le header F6 promettait « chaque action est journalisée » sans chemin vers le journal. Résolu : écran autonome /audit (AuditTrail, US-004) + lien header « Consulter le Journal d'audit » (ADR-021, sans duplication du composant, source de vérité unique).",
+    "severity": "medium",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@po",
+    "status": "resolved",
+    "mitigation": "Aucune — vue d'audit routée /audit et découvrable depuis F6. Périmètre publication (US-072) confirmé hors F6.",
+    "note": "Résolu par @po/@developpeur (T-011/T-012, ADR-021) puis confirmé à la re-recette de sortie."
+  },
+  {
+    "id": "R-G6R-04",
+    "title": "Aperçu du contenu réel absent avant réutilisation (F5 Knowledge Centre)",
+    "description": "P03 ne peut voir que des métadonnées avant de réutiliser une entrée — pas le contenu réel. Durcissement pré-production : conception verrouillée (PDF rendu côté serveur via M365/Graph, sans fuite hors droits, re-check BC-08, filigrane serveur, no-store), revue AppSec PASS_WITH_RISK.",
+    "severity": "medium",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@architecte-technique",
+    "status": "mitigating",
+    "mitigation": "Phaser la couture BC-04/M365 (@architecte-technique T-014) puis implémenter + preuve L3/UI (@developpeur T-013). Non bloquant préversion non-prod (DEC-0081) ; à lever avant production.",
+    "note": "Réserve conservée à la re-recette de sortie ; non bloquante pour le PASS_WITH_RISK."
+  },
+  {
+    "id": "R-G6R-05",
+    "title": "Sélecteur de mission cible dans la réutilisation (F5)",
+    "description": "La réutilisation choisissait la mission cible par saisie d'un ID. Remplacé par un sélecteur des missions éditables filtré côté serveur (GET /knowledge-centre/editable-missions, ReuseTargetPicker), sans cul-de-sac ni fuite.",
+    "severity": "medium",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "mitigating",
+    "mitigation": "Re-vérif @qa (T-012-SELECTEUR-qa) + projection BC-02 réelle / libellé lisible (appui @architecte-technique) → resolved. Non bloquant préversion.",
+    "note": "Réserve levée sur le fond (livré) à la re-recette de sortie ; reste la re-vérif QA."
+  },
+  {
+    "id": "R-G6R-07",
+    "title": "Libellé « Department » en UI FR (langage ubiquitaire)",
+    "description": "Le mot anglais brut « Department » apparaissait en UI FR (F6 Administration, filtre Knowledge Centre). Tranché ADR-023 : entité canonique EN Department inchangée ; libellé FR figé « Direction » ; mapping FR<->EN dans design-system.md pour que l'UI ne recalcule plus.",
+    "severity": "medium",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "mitigating",
+    "mitigation": "Appliquer « Direction » côté front (AdministrationWorkspace, adminLabels, filtre KC ; EN en aria-label) — T-012-DEV-APPLIQUER-DIRECTION — puis re-vérif @qa. Non bloquant préversion non-prod.",
+    "note": "Le suivi des demandes affiche déjà « Toutes les Directions » ; reste l'application F6/KC."
+  },
+  {
+    "id": "R-G6R-08",
+    "title": "Réserves UI F1–F4 à traiter avant production",
+    "description": "Micro-frictions non bloquantes : feedback de révision non ré-affiché au contributeur (US-034) ; étape « Intégré au document final » non rendue ; succès d'approbation peu explicite (US-051) ; état « version figée » (US-044) ; « Regroupement » ne dit pas qu'il crée un document distinct (US-041) ; onglet Logistique rendu pour tous les rôles (US-022) ; état vide de recherche promet des filtres inexistants ; bandeau offline sur-promet ; garde « mission réalisée » (US-073) non visible côté UI.",
+    "severity": "low",
+    "phaseId": "G6R",
+    "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "open",
+    "mitigation": "Traiter avec @ux/@qa avant la production. Non bloquant pour la préversion de feedback (DEC-0081).",
+    "note": "Réserves héritées des passes précédentes, consolidées."
+  },
+  {
+    "id": "R-G6R-09",
+    "title": "Rapport de re-vérification G6 (DEC-0101/DEC-0102) périmé",
+    "description": "Le rapport livrables/07-tests/G6-reverification-dec0101-dec0102.md conclut « rien construit / BLOQUÉ » : il a été rédigé AVANT le build T-007/T-008. La preuve exécutée existe depuis (US-036-relancer-preuve-l3-live.md, PASS, L3 live) et a été reproduite par @end-user (vitest 155/155, tsc 0).",
+    "severity": "low",
+    "phaseId": "G6R",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Mettre à jour le rapport QA sur la base de la preuve live + finaliser la re-vérif R-G6R-05. Non bloquant : la preuve d'exécution existe et a été reproduite en recette.",
+    "note": "Point d'intégrité de gate soulevé à la re-recette de sortie."
+  }
+]

@@ -1,0 +1,214 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Enregistrer une invitation</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .switcher{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 18px;justify-content:center}
+  .switcher .lbl{font-size:12px;color:var(--fg2);font-weight:600;margin-right:4px}
+  .center{display:flex;justify-content:center;padding-top:8px}
+  /* En-tête du formcard avec pastille */
+  .fc-head{display:flex;align-items:center;gap:14px}
+  .fc-head .ic{width:40px;height:40px;flex:0 0 40px;border-radius:var(--radius-s);background:var(--brand);
+    color:#fff;display:flex;align-items:center;justify-content:center}
+  .fc-head .sub{font-size:13px;color:var(--fg2);margin-top:2px}
+  /* Bandeau info audit */
+  .auditinfo{display:flex;gap:12px;align-items:flex-start;background:var(--info-bg);color:var(--info);
+    border:1px solid var(--brand-line-2);border-radius:var(--radius-m);padding:12px 14px;font-size:13px;line-height:1.5}
+  .auditinfo svg{width:18px;height:18px;flex:0 0 18px;margin-top:1px}
+  .charcount{font-size:11px;color:var(--fg2);text-align:right}
+  .charcount.warn{color:var(--danger)}
+  /* Reçu de succès */
+  .successcard{max-width:640px;margin:0 auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une invitation, une mission…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 3 non lues">🔔<span class="dot" aria-hidden="true">3</span></button>
+    <button class="profile" aria-label="Profil actif : P05 Support — changer de profil"><span class="avatar" aria-hidden="true">SU</span>P05 · Support</button>
+  </header>
+
+  <div class="body">
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup"><p class="grouplabel">Mon espace</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Cycle mission</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="#" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Invitations &amp; décisions</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM4 9h16"/></svg>Missions</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Collaboration</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Request Centre</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z"/></svg>Suivi des demandes</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Connaissance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2zM13 3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z"/></svg>Recherche</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>Knowledge Centre</a>
+      </div>
+      <div class="navgroup navfoot"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+      </div>
+    </nav>
+
+    <div class="main" id="main" tabindex="-1">
+      <div class="content">
+        <div class="crumb"><a href="#">Invitations &amp; décisions</a> › Enregistrer une invitation</div>
+
+        <div class="switcher" role="group" aria-label="Basculer entre les états de l'écran">
+          <span class="lbl">État :</span>
+          <div class="segmented" role="tablist" aria-label="États">
+            <button role="tab" data-state="form" aria-selected="true" aria-pressed="true">Vide (saisie)</button>
+            <button role="tab" data-state="invalid">Erreur validation</button>
+            <button role="tab" data-state="success">Succès</button>
+            <button role="tab" data-state="denied">Accès refusé (non-P05)</button>
+          </div>
+        </div>
+
+        <!-- ===================== ÉTATS : VIDE / ERREUR (même formulaire) ===================== -->
+        <section id="s-form">
+          <div class="center">
+            <form class="formcard" id="invForm" novalidate>
+              <header>
+                <div class="fc-head">
+                  <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4zM8 9h8M8 12h5"/></svg></span>
+                  <div>
+                    <h1>Enregistrer une invitation</h1>
+                    <p class="sub">Saisissez les détails de l'invitation reçue par le bureau du SG.</p>
+                  </div>
+                </div>
+              </header>
+
+              <div class="formbody">
+                <div class="field" id="f-objet">
+                  <label for="objet">Objet <span class="req">*</span></label>
+                  <input class="input" id="objet" placeholder="Ex : Sommet de la Coopération Digitale 2023" required aria-describedby="objet-hint objet-err">
+                  <span class="hint" id="objet-hint">Décrivez brièvement l'objet de l'invitation.</span>
+                  <span class="err" id="objet-err" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>L'objet est obligatoire.</span>
+                </div>
+
+                <div class="fieldrow">
+                  <div class="field" id="f-date">
+                    <label for="date" title="Event date">Date de l'événement <span class="req">*</span></label>
+                    <input class="input" id="date" type="date" required aria-describedby="date-err">
+                    <span class="err" id="date-err" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>La date est obligatoire.</span>
+                  </div>
+                  <div class="field" id="f-source">
+                    <label for="source" title="Invitation source">Source / Expéditeur <span class="req">*</span></label>
+                    <input class="input" id="source" placeholder="Entité ou personne émettrice" required aria-describedby="source-err">
+                    <span class="err" id="source-err" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>La source est obligatoire.</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="note">Note complémentaire</label>
+                  <textarea class="textarea" id="note" maxlength="500" placeholder="Contexte, instructions particulières…" aria-describedby="note-count"></textarea>
+                  <span class="charcount" id="note-count">0 / 500 caractères</span>
+                </div>
+
+                <div class="auditinfo" role="note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                  <span>L'enregistrement crée automatiquement une entrée immuable au journal d'audit institutionnel (BC-10).</span>
+                </div>
+              </div>
+
+              <div class="formfoot">
+                <a class="btn ghost" href="#">Annuler</a>
+                <button class="btn primary" type="submit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Enregistrer</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ===================== ÉTAT : SUCCÈS ===================== -->
+        <section id="s-success" hidden>
+          <div class="center">
+            <div class="formcard successcard" role="status">
+              <div class="formbody" style="text-align:center;align-items:center">
+                <div style="width:56px;height:56px;border-radius:50%;border:3px solid var(--success);color:var(--success);display:flex;align-items:center;justify-content:center">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <h1 style="font-size:var(--fs-400);color:var(--fg);margin:4px 0 0">Invitation enregistrée</h1>
+                <p style="color:var(--fg2);margin:0">Une entrée a été ajoutée au journal d'audit. L'invitation est prête pour la décision d'engagement du SG.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+                  <button class="btn" onclick="showState('form')">Enregistrer une autre invitation</button>
+                  <a class="btn primary" href="#">Aller à la décision d'engagement</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== ÉTAT : ACCÈS REFUSÉ (non-P05) ===================== -->
+        <section id="s-denied" hidden>
+          <div class="center">
+            <div class="formcard" role="status">
+              <div class="formbody denied">
+                <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+                <h4>Enregistrement réservé au profil Support</h4>
+                <p>Seul le profil Support (P05) peut enregistrer une invitation. Votre profil actuel ne dispose pas de ce droit.</p>
+                <a class="btn" href="#">Retour aux invitations</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  const states=['form','invalid','success','denied'];
+  function showState(name){
+    if(name==='invalid'){ showState('form'); validate(); return; }
+    ['s-form','s-success','s-denied'].forEach(id=>{const el=document.getElementById(id); if(el) el.hidden=true;});
+    const map={form:'s-form',success:'s-success',denied:'s-denied'};
+    document.getElementById(map[name]).hidden=false;
+    document.querySelectorAll('[data-state]').forEach(b=>{
+      const on=b.dataset.state===name; b.setAttribute('aria-selected',on); b.setAttribute('aria-pressed',on);
+    });
+  }
+  document.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>showState(b.dataset.state)));
+
+  // Compteur de caractères
+  const note=document.getElementById('note'), count=document.getElementById('note-count');
+  note.addEventListener('input',()=>{
+    count.textContent=note.value.length+' / 500 caractères';
+    count.classList.toggle('warn',note.value.length>450);
+  });
+
+  // Validation champs requis (.field.invalid + .err) — jamais d'échec silencieux
+  function validate(){
+    const reqs=[['objet','f-objet','objet-err'],['date','f-date','date-err'],['source','f-source','source-err']];
+    let ok=true, first=null;
+    reqs.forEach(([id,f,err])=>{
+      const bad=!document.getElementById(id).value.trim();
+      document.getElementById(f).classList.toggle('invalid',bad);
+      document.getElementById(err).hidden=!bad;
+      if(bad){ ok=false; if(!first) first=document.getElementById(id); }
+    });
+    if(first) first.focus();  // focus sur le 1er champ invalide (a11y)
+    return ok;
+  }
+  document.getElementById('invForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(validate()) showState('success');
+  });
+</script>
+</body>
+</html>

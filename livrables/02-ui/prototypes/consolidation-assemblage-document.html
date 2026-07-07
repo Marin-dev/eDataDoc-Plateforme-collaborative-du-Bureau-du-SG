@@ -1,0 +1,349 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Consolidation & assemblage du document</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .asm{display:grid;grid-template-columns:34% 30% 1fr;gap:var(--sp-l);align-items:start;margin-top:var(--sp-m)}
+  .col{background:var(--bg);border:1px solid var(--stroke);border-radius:var(--radius-l);
+    box-shadow:var(--shadow-card);display:flex;flex-direction:column;min-height:420px}
+  .col > header{padding:14px 16px;border-bottom:1px solid var(--stroke);background:var(--surface-alt);
+    border-radius:var(--radius-l) var(--radius-l) 0 0}
+  .col > header h2{margin:0;font-size:15px;font-weight:600}
+  .col > header .en{font-weight:400;color:var(--fg2);font-size:12px}
+  .colbody{padding:12px 16px;flex:1;overflow:auto}
+  /* Liste d'inputs sélectionnables */
+  .inputrow{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;border:1px solid var(--stroke);
+    border-radius:var(--radius-m);margin-bottom:8px;cursor:pointer;transition:border-color var(--motion-fast),background var(--motion-fast)}
+  .inputrow:hover{border-color:var(--brand)}
+  .inputrow.sel{border-color:var(--brand);background:var(--subtle)}
+  .inputrow input{margin-top:3px;width:18px;height:18px;flex:0 0 18px;accent-color:var(--brand)}
+  .inputrow .meta{flex:1;min-width:0}
+  .inputrow .meta .t{font-weight:600;font-size:13px}
+  .inputrow .meta .s{font-size:12px;color:var(--fg2);margin-top:2px}
+  .inputrow .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .selectors{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+  .selectors .field{gap:4px}
+  /* Ordre des sections */
+  .ordlist{list-style:none;margin:0;padding:0}
+  .ordlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--stroke);
+    border-radius:var(--radius-m);margin-bottom:8px;background:var(--bg)}
+  .ordlist li .idx{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--subtle);
+    color:var(--brand);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .ordlist li .lab{flex:1;min-width:0}
+  .ordlist li .lab .t{font-weight:600;font-size:13px}
+  .ordlist li .lab .s{font-size:11px;color:var(--fg2)}
+  .ordctrls{display:flex;gap:4px}
+  .ordctrls .iconbtn{width:30px;height:30px;min-height:30px}
+  /* Aperçu */
+  .preview{background:var(--canvas);border:1px solid var(--stroke-soft);border-radius:var(--radius-m);
+    padding:20px 22px;font-size:13px;line-height:1.6;min-height:240px}
+  .preview h4{margin:0 0 4px;font-size:16px;color:var(--brand)}
+  .preview .docmeta{color:var(--fg2);font-size:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--stroke)}
+  .preview .sec{margin-bottom:16px}
+  .preview .sec h5{margin:0 0 4px;font-size:13px;font-weight:700}
+  .versionbar{margin-top:16px;padding:14px 16px;border:1px solid var(--stroke);border-radius:var(--radius-m);
+    background:var(--surface-alt);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .versionbar .vmeta{font-size:12px;color:var(--fg2)}
+  .actionbar{position:sticky;bottom:0;background:var(--bg);border:1px solid var(--stroke);
+    border-radius:var(--radius-l);box-shadow:var(--shadow-raised);padding:14px 18px;margin-top:var(--sp-l);
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .actionbar .info{color:var(--fg2);font-size:13px}
+  .actionbar .grp{margin-left:auto;display:flex;gap:10px}
+  /* Sélecteur d'état de démonstration */
+  .statepick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+  .statepick .lbl{font-size:12px;color:var(--fg2);margin-right:4px}
+  [data-view]{display:none}
+  [data-view].on{display:block}
+  .inlineerr{display:flex;gap:10px;align-items:flex-start;background:var(--danger-bg);color:var(--danger);
+    border:1px solid var(--danger-line);border-radius:var(--radius-m);padding:12px 14px;font-size:13px;margin-bottom:12px}
+  .inlineerr svg{width:18px;height:18px;flex:0 0 18px;margin-top:1px}
+  @media (max-width:1100px){ .asm{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <!-- TopBar (couche partagée) -->
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une mission, un document…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 3 non lues">🔔<span class="dot" aria-hidden="true">3</span></button>
+    <button class="profile" aria-label="Profil actif : D. Secrétaire, DSG — changer de profil"><span class="avatar" aria-hidden="true">DS</span>D. Secrétaire · DSG</button>
+  </header>
+
+  <div class="body">
+    <!-- SideNav groupée (couche partagée) -->
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup"><p class="grouplabel">Mon espace</p>
+        <a href="../prototypes/accueil-role.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Cycle mission</p>
+        <a href="../prototypes/calendrier-missions.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="../prototypes/invitations-liste.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Invitations &amp; décisions</a>
+        <a href="../prototypes/espace-mission-workspace.html" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM4 9h16"/></svg>Missions</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Collaboration</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Request Centre</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z"/></svg>Suivi des demandes</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Connaissance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2zM13 3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z"/></svg>Recherche</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>Knowledge Centre</a>
+      </div>
+      <div class="navgroup navfoot"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="main" id="main" tabindex="-1">
+      <div class="confbar" role="status" aria-label="Niveau de confidentialité : Confidentiel">
+        <span class="dot"></span> Confidentiel — accès restreint aux membres de la mission
+        <span class="en">· Confidential</span>
+      </div>
+
+      <div class="content">
+        <div class="crumb"><a href="../prototypes/espace-mission-workspace.html">Comité Budget T3 2026</a> › Documents › Assembler</div>
+        <div class="pagehead pagehead-row">
+          <div>
+            <h1>Consolidation &amp; assemblage du document</h1>
+            <p class="sub">Sélectionnez les inputs reçus, ordonnez les sections, prévisualisez puis marquez la version faisant foi.</p>
+          </div>
+        </div>
+
+        <!-- Sélecteur d'états (démonstration des 5 états) -->
+        <div class="statepick" role="group" aria-label="Aperçu des états de l'écran">
+          <span class="lbl">États :</span>
+          <div class="segmented">
+            <button type="button" aria-pressed="false" data-state="loading">Chargement</button>
+            <button type="button" aria-pressed="false" data-state="empty">Vide</button>
+            <button type="button" aria-pressed="true" data-state="success">Succès</button>
+            <button type="button" aria-pressed="false" data-state="error">Erreur</button>
+            <button type="button" aria-pressed="false" data-state="denied">Accès refusé</button>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Chargement -->
+        <div data-view="loading">
+          <div class="asm">
+            <div class="col"><header><h2>Inputs reçus</h2></header><div class="colbody">
+              <div class="skeleton row"></div><div class="skeleton row"></div><div class="skeleton row"></div></div></div>
+            <div class="col"><header><h2>Ordre des sections</h2></header><div class="colbody">
+              <div class="skeleton row"></div><div class="skeleton row"></div></div></div>
+            <div class="col"><header><h2>Aperçu</h2></header><div class="colbody">
+              <div class="skeleton line" style="width:60%"></div><div class="skeleton line"></div>
+              <div class="skeleton line"></div><div class="skeleton line" style="width:80%"></div></div></div>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Vide -->
+        <div data-view="empty">
+          <div class="col" style="margin-top:var(--sp-m)">
+            <div class="empty" role="status">
+              <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg></div>
+              <h4>Aucun input reçu pour l'instant</h4>
+              <p>Aucune contribution « Soumise » n'est disponible à l'assemblage.<br><span class="badge en">No inputs received yet</span></p>
+              <a class="btn primary" href="#">Ouvrir le suivi des demandes</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Succès (nominal) -->
+        <div data-view="success" class="on">
+          <div class="asm">
+            <!-- Colonne gauche : inputs reçus sélectionnables -->
+            <section class="col" aria-labelledby="h-inputs">
+              <header><h2 id="h-inputs">Inputs reçus <span class="en">· Received inputs</span></h2></header>
+              <div class="colbody">
+                <div class="selectors">
+                  <div class="field">
+                    <label for="doctype">Type de document <span class="en">· Document Type</span></label>
+                    <select class="select" id="doctype">
+                      <option>Briefing Note</option><option>Speech</option><option>Talking Points</option>
+                      <option>Key Issues</option><option>Context Document</option><option>Biography</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="grouping">Regroupement <span class="en">· Grouping</span></label>
+                    <select class="select" id="grouping">
+                      <option>Par type</option><option>Par sujet clé</option><option>Par réunion</option><option>Par direction</option>
+                    </select>
+                  </div>
+                </div>
+                <div role="group" aria-label="Contributions sélectionnables pour l'assemblage">
+                  <label class="inputrow sel">
+                    <input type="checkbox" checked aria-describedby="i1s">
+                    <span class="meta">
+                      <span class="t">Note de cadrage budgétaire</span>
+                      <span class="s" id="i1s">Direction Financière · Contribution soumise</span>
+                      <span class="tags"><span class="badge b-success" title="Submitted">Soumis</span><span class="badge b-conf" title="Confidential">Confidentiel</span></span>
+                    </span>
+                  </label>
+                  <label class="inputrow sel">
+                    <input type="checkbox" checked aria-describedby="i2s">
+                    <span class="meta">
+                      <span class="t">Éléments RH — nomination</span>
+                      <span class="s" id="i2s">Bureau RH · Contribution soumise</span>
+                      <span class="tags"><span class="badge b-success" title="Submitted">Soumis</span></span>
+                    </span>
+                  </label>
+                  <label class="inputrow">
+                    <input type="checkbox" aria-describedby="i3s">
+                    <span class="meta">
+                      <span class="t">Chiffres trimestriels consolidés</span>
+                      <span class="s" id="i3s">Contrôle de gestion · Contribution soumise</span>
+                      <span class="tags"><span class="badge b-success" title="Submitted">Soumis</span></span>
+                    </span>
+                  </label>
+                </div>
+                <p class="cap" style="font-size:12px;color:var(--fg2);margin-top:6px">Seules les contributions <strong>Soumises</strong> et assemblables sont listées (R-CON-03). Les inputs hors périmètre ne sont pas affichés (cloisonnement).</p>
+              </div>
+            </section>
+
+            <!-- Colonne centre : ordre des sections -->
+            <section class="col" aria-labelledby="h-ordre">
+              <header><h2 id="h-ordre">Ordre des sections <span class="en">· Section order</span></h2></header>
+              <div class="colbody">
+                <ul class="ordlist" id="ordlist" aria-label="Ordre des sections du document final">
+                  <li><span class="idx">1</span><span class="lab"><span class="t">Note de cadrage budgétaire</span><span class="s">Direction Financière</span></span>
+                    <span class="ordctrls">
+                      <button class="btn iconbtn" data-move="up" aria-label="Monter : Note de cadrage budgétaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                      <button class="btn iconbtn" data-move="down" aria-label="Descendre : Note de cadrage budgétaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+                    </span></li>
+                  <li><span class="idx">2</span><span class="lab"><span class="t">Éléments RH — nomination</span><span class="s">Bureau RH</span></span>
+                    <span class="ordctrls">
+                      <button class="btn iconbtn" data-move="up" aria-label="Monter : Éléments RH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                      <button class="btn iconbtn" data-move="down" aria-label="Descendre : Éléments RH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+                    </span></li>
+                </ul>
+                <p class="cap" style="font-size:12px;color:var(--fg2)">Réordonnancement au clavier (boutons monter / descendre) ou par glisser-déposer. La nouvelle position est annoncée.</p>
+                <p id="ord-live" role="status" class="cap" style="min-height:16px" aria-live="polite"></p>
+              </div>
+            </section>
+
+            <!-- Colonne droite : aperçu -->
+            <section class="col" aria-labelledby="h-apercu">
+              <header><h2 id="h-apercu">Aperçu <span class="en">· Preview</span></h2></header>
+              <div class="colbody">
+                <div class="preview">
+                  <h4>Dossier Comité Budget — Trimestre 3 2026</h4>
+                  <div class="docmeta">Briefing Note · assemblé le 02/07/2026 · rendu dans la plateforme (M365/SharePoint)</div>
+                  <div class="sec"><h5>1. Note de cadrage budgétaire</h5>Contexte et objectifs financiers du trimestre, arbitrages proposés au Comité…</div>
+                  <div class="sec"><h5>2. Éléments RH — nomination</h5>Synthèse des propositions de nomination soumises par le Bureau RH…</div>
+                </div>
+                <div class="versionbar">
+                  <span class="sotbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Version faisant foi</span>
+                  <span class="vmeta">v4 · 02/07/2026 · une seule version fait foi (R-FIN-01)</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Barre d'actions -->
+          <div class="actionbar">
+            <span class="info">2 inputs sélectionnés · type Briefing Note</span>
+            <div class="grp">
+              <button class="btn" id="btn-assemble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Assembler <span class="en">· Generate</span></button>
+              <button class="btn" id="btn-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Marquer version faisant foi</button>
+              <button class="btn primary" id="btn-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Soumettre au sign-off</button>
+            </div>
+          </div>
+          <p id="asm-live" role="status" aria-live="polite" class="cap" style="min-height:18px;margin-top:8px"></p>
+        </div>
+
+        <!-- ÉTAT : Erreur -->
+        <div data-view="error">
+          <div class="asm">
+            <section class="col" aria-labelledby="h-inputs-e">
+              <header><h2 id="h-inputs-e">Inputs reçus</h2></header>
+              <div class="colbody">
+                <div class="inlineerr" role="alert">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                  <div><strong>Sélectionnez au moins un input.</strong><br>« Assembler » est désactivé tant qu'aucune contribution n'est sélectionnée. <span class="en">Select at least one input.</span></div>
+                </div>
+                <div class="inlineerr" role="alert">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                  <div><strong>Une version plus récente existe.</strong><br>Le marquage « version faisant foi » est bloqué pour éviter d'écraser la version courante (R-FIN-01).</div>
+                </div>
+              </div>
+            </section>
+            <section class="col" style="grid-column:2 / -1" aria-labelledby="h-err">
+              <header><h2 id="h-err">Assemblage</h2></header>
+              <div class="colbody">
+                <div class="errorstate" role="alert">
+                  <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+                  <h4>L'assemblage a échoué</h4>
+                  <p>Votre sélection et l'ordre des sections sont conservés. <span class="en">Assembly failed — your selection is preserved.</span></p>
+                  <button class="btn primary">Réessayer <span class="en">· Retry</span></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Accès refusé -->
+        <div data-view="denied">
+          <div class="col" style="margin-top:var(--sp-m)">
+            <div class="denied" role="alert">
+              <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+              <h4>Accès non autorisé à cet assemblage</h4>
+              <p>Vous n'êtes pas habilité à consolider les documents de cette mission.<br>Les inputs hors de votre périmètre ne sont pas affichés (cloisonnement, R-ACC-04).</p>
+              <a class="btn" href="../prototypes/calendrier-missions.html">Retour au calendrier des missions</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // R3 — masquer les SVG purement décoratifs aux lecteurs d'écran
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  // Bascule des états de démonstration
+  const views = document.querySelectorAll('[data-view]');
+  const pick = document.querySelectorAll('[data-state]');
+  pick.forEach(btn=>btn.addEventListener('click',()=>{
+    pick.forEach(b=>b.setAttribute('aria-pressed', b===btn));
+    const s = btn.dataset.state;
+    views.forEach(v=>v.classList.toggle('on', v.dataset.view===s));
+  }));
+
+  // Sélection d'input → surbrillance de la ligne
+  document.querySelectorAll('.inputrow input').forEach(cb=>{
+    cb.addEventListener('change',()=>cb.closest('.inputrow').classList.toggle('sel', cb.checked));
+  });
+
+  // Réordonnancement clavier + annonce aria-live
+  const live = document.getElementById('ord-live');
+  document.getElementById('ordlist')?.addEventListener('click',e=>{
+    const btn = e.target.closest('[data-move]'); if(!btn) return;
+    const li = btn.closest('li'); const list = li.parentElement;
+    const dir = btn.dataset.move;
+    if(dir==='up' && li.previousElementSibling){ list.insertBefore(li, li.previousElementSibling); }
+    if(dir==='down' && li.nextElementSibling){ list.insertBefore(li.nextElementSibling, li); }
+    // renuméroter + annoncer
+    [...list.children].forEach((n,i)=>n.querySelector('.idx').textContent=i+1);
+    const pos = [...list.children].indexOf(li)+1;
+    live.textContent = li.querySelector('.t').textContent + ' déplacé en position ' + pos + ' sur ' + list.children.length + '.';
+    li.querySelector('[data-move='+dir+']').focus();
+  });
+
+  // Actions de démonstration (accusés via role=status)
+  const asmLive = document.getElementById('asm-live');
+  document.getElementById('btn-assemble')?.addEventListener('click',()=>asmLive.textContent='Document final généré à partir de 2 inputs (DocumentAssembled).');
+  document.getElementById('btn-mark')?.addEventListener('click',()=>asmLive.textContent='Version v4 marquée comme version faisant foi ; la version précédente est superséée (FinalDocumentVersionSuperseded).');
+  document.getElementById('btn-submit')?.addEventListener('click',()=>asmLive.textContent='Version figée et soumise au sign-off (ApprovalRequested). Redirection vers le sign-off…');
+</script>
+</body>
+</html>

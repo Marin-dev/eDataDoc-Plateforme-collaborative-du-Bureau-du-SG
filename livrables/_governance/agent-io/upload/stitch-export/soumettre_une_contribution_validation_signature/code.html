@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Validation & Signature</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .signature-pad {
+            background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Custom scrollbar for institutional look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c2c7d1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0f4c81; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#fcf9f8",
+                        "surface-variant": "#e5e2e1",
+                        "primary-container": "#0f4c81",
+                        "on-tertiary-container": "#caabff",
+                        "tertiary-fixed": "#ebdcff",
+                        "on-primary-fixed": "#001c37",
+                        "on-tertiary-fixed-variant": "#5d00c2",
+                        "inverse-primary": "#a0c9ff",
+                        "on-secondary-fixed-variant": "#5e4200",
+                        "on-background": "#1b1b1b",
+                        "secondary": "#785919",
+                        "on-tertiary-fixed": "#270058",
+                        "surface-container": "#f0eded",
+                        "secondary-container": "#ffd488",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#fcf9f8",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "outline-variant": "#c2c7d1",
+                        "inverse-surface": "#313030",
+                        "on-primary-container": "#8ebdf9",
+                        "tertiary": "#450093",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#d4bbff",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-tint": "#2d6197",
+                        "outline": "#727780",
+                        "on-secondary-fixed": "#271900",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#00355f",
+                        "on-secondary-container": "#795a19",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e5e2e1",
+                        "primary-fixed": "#d2e4ff",
+                        "surface-dim": "#dcd9d9",
+                        "on-surface": "#1b1b1b",
+                        "on-primary-fixed-variant": "#07497d",
+                        "inverse-on-surface": "#f3f0ef",
+                        "surface-container-high": "#eae7e7",
+                        "tertiary-container": "#6100cb",
+                        "secondary-fixed-dim": "#eac076",
+                        "background": "#fcf9f8",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#42474f",
+                        "on-error": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#ffdea7",
+                        "on-error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sm": "8px",
+                        "unit": "4px",
+                        "sidebar-collapsed": "64px",
+                        "max-content-width": "1440px",
+                        "xl": "32px",
+                        "sidebar-width": "280px",
+                        "xs": "4px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "title-md": ["Segoe UI"],
+                        "body-lg": ["Segoe UI"],
+                        "label-sm": ["Segoe UI"],
+                        "headline-lg": ["Segoe UI"],
+                        "headline-md": ["Segoe UI"],
+                        "title-lg": ["Segoe UI"],
+                        "label-md": ["Segoe UI"],
+                        "display": ["Segoe UI"],
+                        "body-md": ["Segoe UI"],
+                        "headline-lg-mobile": ["Segoe UI"]
+                    },
+                    "fontSize": {
+                        "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen">
+<!-- Simulated Mode Banner -->
+<div class="fixed top-0 left-0 right-0 z-[60] h-6 bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center gap-2 font-label-md">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+        MODE SIMULÉ
+    </div>
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full h-[64px] bg-surface flex items-center justify-between px-md z-50 border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</span>
+<div class="h-6 w-px bg-outline-variant mx-sm"></div>
+<span class="font-title-md text-title-md text-primary">Cycle Mission</span>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative group">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-low p-2 rounded-full transition-colors">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-low p-2 rounded-full transition-colors">help</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-low p-2 rounded-full transition-colors">settings</span>
+<div class="flex items-center gap-sm ml-sm cursor-pointer hover:bg-surface-container-low p-1 pr-3 rounded-full transition-colors">
+<img class="w-8 h-8 rounded-full bg-surface-container-highest object-cover" data-alt="A professional portrait of a senior official in a business suit, looking confident and poised against a neutral architectural background. The lighting is soft and corporate, utilizing the brand's primary blue as a subtle atmospheric tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeP-gKB1SNxgAtD1xS-BhAmlyLPAbVr-bjbApGP2_7ul909HO8nTx4DQot8uG9RxbLYC9X9LmdMGAKiQ3RR466ux9TeBtv4zkoXtuKeWUqlcB4-RWwHfmQJdL2GFtvu70KDvnO_883FlP-97Adi74MjMLNmlhsEMOScTheVdmg5RnL9rD55x9QzfmnYyuvP3De5uCt0DMwD59ZDFAFarz_15DimxoRpiNrfV1SEA0EDTY85w0VJbr8BXmngF_3fja-_E1Zmu7Ho0E"/>
+<span class="font-label-md text-on-surface">Secrétariat Général</span>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-[64px] h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md z-40">
+<div class="px-md mb-lg">
+<h2 class="font-headline-md text-headline-md text-primary">eDataDoc</h2>
+<p class="font-label-md text-on-surface-variant uppercase tracking-wider">Secrétariat Général</p>
+</div>
+<nav class="flex-1 space-y-1">
+<div class="px-md py-sm">
+<p class="font-label-md text-on-surface-variant uppercase opacity-70">Navigation principale</p>
+</div>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer group">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md">Mon Espace</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold transition-all cursor-pointer group">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-md">Cycle Mission</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer group">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-md">Collaboration</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer group">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-md">Connaissance</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer group">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-md">Gouvernance</span>
+</a>
+</nav>
+<div class="mt-auto space-y-1 pt-md border-t border-outline-variant">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md">Aide</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md">Paramètres</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width pt-[88px] pb-lg px-lg flex justify-center">
+<div class="w-full max-w-max-content-width flex gap-lg">
+<!-- Left Column: Contribution Flow -->
+<div class="flex-1 flex flex-col gap-lg">
+<!-- Progress Stepper -->
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm">
+<div class="flex items-center justify-between relative">
+<!-- Connector Lines -->
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-outline-variant -translate-y-1/2 z-0"></div>
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-primary-container -translate-y-1/2 z-0 origin-left scale-x-100"></div>
+<!-- Step 1 -->
+<div class="relative z-10 flex flex-col items-center gap-sm bg-surface-container-lowest px-4">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="font-label-md text-primary">1. Saisie des données</span>
+</div>
+<!-- Step 2 -->
+<div class="relative z-10 flex flex-col items-center gap-sm bg-surface-container-lowest px-4">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="font-label-md text-primary">2. Pièces jointes</span>
+</div>
+<!-- Step 3 -->
+<div class="relative z-10 flex flex-col items-center gap-sm bg-surface-container-lowest px-4">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary border-4 border-secondary-fixed flex items-center justify-center ring-2 ring-primary ring-offset-2">
+<span class="font-title-md">3</span>
+</div>
+<span class="font-label-md text-primary font-bold">3. Validation & Signature</span>
+</div>
+</div>
+</div>
+<!-- Review Summary Bento Section -->
+<div class="grid grid-cols-12 gap-md">
+<!-- Executive Summary -->
+<div class="col-span-8 bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col gap-md">
+<div class="flex items-center justify-between border-b border-outline-variant pb-md">
+<h3 class="font-title-lg text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">description</span>
+                                Résumé Exécutif
+                            </h3>
+<button class="text-primary font-label-md flex items-center gap-unit hover:underline">
+<span class="material-symbols-outlined text-sm">edit</span> Modifier
+                            </button>
+</div>
+<div class="bg-surface-container-low p-md rounded-lg italic text-on-surface-variant font-body-md leading-relaxed">
+                            "Le troisième trimestre de l'exercice en cours témoigne d'une stabilisation structurelle des coûts opérationnels malgré une volatilité accrue des marchés annexes. Les objectifs stratégiques fixés lors de la réunion de gouvernance de juin ont été atteints à hauteur de 94%, portés par une accélération de la transition numérique au sein du département des audits."
+                        </div>
+<div class="grid grid-cols-3 gap-md mt-sm">
+<div class="flex flex-col p-md bg-surface-container-high rounded-lg border-l-4 border-primary">
+<span class="font-label-md text-on-surface-variant uppercase">Budget Engagé</span>
+<span class="font-headline-md text-primary">1.24M €</span>
+</div>
+<div class="flex flex-col p-md bg-surface-container-high rounded-lg border-l-4 border-secondary">
+<span class="font-label-md text-on-surface-variant uppercase">Taux de réalisation</span>
+<span class="font-headline-md text-primary">94.2%</span>
+</div>
+<div class="flex flex-col p-md bg-surface-container-high rounded-lg border-l-4 border-tertiary">
+<span class="font-label-md text-on-surface-variant uppercase">Écarts identifiés</span>
+<span class="font-headline-md text-error">-2.4%</span>
+</div>
+</div>
+</div>
+<!-- Documents Table -->
+<div class="col-span-4 bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col gap-md">
+<h3 class="font-title-lg text-primary flex items-center gap-sm border-b border-outline-variant pb-md">
+<span class="material-symbols-outlined text-secondary">attachment</span>
+                            Pièces jointes
+                        </h3>
+<div class="flex flex-col gap-sm">
+<div class="flex items-center justify-between p-sm border border-outline-variant rounded-lg bg-surface hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">picture_as_pdf</span>
+<div class="flex flex-col">
+<span class="font-label-md truncate max-w-[120px]">Annexes_Financières_Q3.pdf</span>
+<span class="text-[10px] text-on-surface-variant uppercase">4.2 MB</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">visibility</span>
+</div>
+<div class="flex items-center justify-between p-sm border border-outline-variant rounded-lg bg-surface hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">table_chart</span>
+<div class="flex flex-col">
+<span class="font-label-md truncate max-w-[120px]">Justificatifs_Audit.xlsx</span>
+<span class="text-[10px] text-on-surface-variant uppercase">1.8 MB</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">visibility</span>
+</div>
+</div>
+<div class="mt-auto pt-sm">
+<div class="bg-secondary-fixed/10 p-sm rounded border border-secondary/20 flex gap-sm items-start">
+<span class="material-symbols-outlined text-secondary text-sm">info</span>
+<p class="text-[11px] text-on-secondary-container leading-tight">Tous les documents ont été scannés par le service de sécurité eDataDoc.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Certification & Legal Notice -->
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm border-l-[6px] border-l-secondary">
+<div class="flex gap-lg items-start">
+<div class="w-12 h-12 rounded-lg bg-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-3xl">verified_user</span>
+</div>
+<div class="flex flex-col gap-sm">
+<h3 class="font-title-md text-primary">Certification et Intégrité des Données</h3>
+<p class="text-on-surface-variant leading-relaxed">
+                                En procédant à la signature de cette contribution pour le <strong>Rapport de synthèse Q3</strong>, je certifie sur l'honneur l'exactitude des informations fournies et leur conformité avec les directives du Secrétariat Général. Je reconnais que toute déclaration intentionnellement erronée peut engager ma responsabilité administrative.
+                            </p>
+<label class="flex items-center gap-md mt-md cursor-pointer group">
+<input class="w-5 h-5 border-outline-variant text-primary focus:ring-primary-container rounded" type="checkbox"/>
+<span class="font-label-md text-on-surface group-hover:text-primary transition-colors">Je confirme avoir relu l'ensemble des données et documents annexés.</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Digital Signature Module -->
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<h3 class="font-title-lg text-primary mb-md border-b border-outline-variant pb-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">history_edu</span>
+                        Signature Numérique
+                    </h3>
+<div class="grid grid-cols-12 gap-lg">
+<div class="col-span-7">
+<div class="signature-pad h-48 border-2 border-dashed border-outline-variant rounded-xl flex items-center justify-center relative bg-surface-container-lowest group hover:border-primary transition-colors">
+<p class="text-on-surface-variant opacity-50 font-label-md">Signez ici à l'aide de votre souris ou tablette</p>
+<div class="absolute bottom-4 right-4 flex gap-sm">
+<button class="bg-surface border border-outline-variant px-md py-unit rounded font-label-md text-on-surface hover:bg-surface-container-high transition-colors">Effacer</button>
+</div>
+</div>
+</div>
+<div class="col-span-5 flex flex-col justify-center gap-md bg-surface-container-low p-md rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase">Signataire</span>
+<span class="font-title-md text-primary">Jean-Marc DUPONT</span>
+<span class="text-on-surface-variant text-xs">Directeur de Cabinet Adjoint</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase">Date du jour</span>
+<span class="font-title-md text-primary">23 Octobre 2023 - 14:32</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-on-surface-variant uppercase">ID Transaction</span>
+<span class="font-mono text-[10px] text-on-surface-variant">EDD-Q3-2023-FR-9981-ABX</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Actions -->
+<div class="flex items-center justify-between pt-lg border-t border-outline-variant">
+<button class="flex items-center gap-sm px-lg py-md border border-outline text-primary font-title-md rounded hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined">arrow_back</span>
+                        Retour à l'étape 2
+                    </button>
+<div class="flex gap-md">
+<button class="px-lg py-md text-on-surface-variant font-title-md hover:underline transition-all">Enregistrer en brouillon</button>
+<button class="flex items-center gap-sm px-xl py-md bg-primary-container text-on-primary font-title-md rounded hover:bg-primary transition-all shadow-md active:scale-95">
+                            Approuver & Soumettre la contribution
+                            <span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Context -->
+<aside class="w-80 flex flex-col gap-lg">
+<!-- Détails de la demande -->
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm">
+<h4 class="font-label-md text-on-surface-variant uppercase border-b border-outline-variant pb-sm mb-md">Détails de la demande</h4>
+<div class="space-y-md">
+<div class="flex flex-col gap-xs">
+<span class="text-[11px] font-bold text-on-surface-variant">RÉFÉRENCE</span>
+<span class="font-title-md text-primary">REP-2023-Q3-SYN</span>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-[11px] font-bold text-on-surface-variant">ÉCHÉANCE</span>
+<span class="font-title-md text-error flex items-center gap-unit">
+<span class="material-symbols-outlined text-[18px]">event_busy</span>
+                                Dans 2 jours
+                            </span>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-[11px] font-bold text-on-surface-variant">NIVEAU DE CONFIDENTIALITÉ</span>
+<span class="px-sm py-unit bg-primary/10 text-primary border border-primary/20 rounded font-label-md text-center">Interne - Restreint</span>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-[11px] font-bold text-on-surface-variant">DESTINATAIRE</span>
+<span class="font-title-md text-primary">Haut-Commissariat aux Comptes</span>
+</div>
+</div>
+</div>
+<!-- Ressources Utiles -->
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant shadow-sm">
+<h4 class="font-label-md text-on-surface-variant uppercase border-b border-outline-variant pb-sm mb-md">Ressources utiles</h4>
+<ul class="space-y-sm">
+<li class="flex items-center gap-sm p-sm hover:bg-surface-container-low rounded transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">menu_book</span>
+<div class="flex flex-col">
+<span class="font-label-md text-primary">Guide de rédaction Q3</span>
+<span class="text-[10px] text-on-surface-variant">Manuel officiel (PDF)</span>
+</div>
+</li>
+<li class="flex items-center gap-sm p-sm hover:bg-surface-container-low rounded transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">policy</span>
+<div class="flex flex-col">
+<span class="font-label-md text-primary">Politique de signature</span>
+<span class="text-[10px] text-on-surface-variant">Conformité légale</span>
+</div>
+</li>
+<li class="flex items-center gap-sm p-sm hover:bg-surface-container-low rounded transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">contact_support</span>
+<div class="flex flex-col">
+<span class="font-label-md text-primary">Support Technique</span>
+<span class="text-[10px] text-on-surface-variant">Réponse sous 2h</span>
+</div>
+</li>
+</ul>
+</div>
+<!-- Visual Asset / Ambient Info -->
+<div class="relative h-48 rounded-xl overflow-hidden shadow-sm border border-outline-variant">
+<div class="absolute inset-0 bg-primary/40 z-10 mix-blend-multiply"></div>
+<div class="w-full h-full bg-cover bg-center" data-alt="A macro photograph of high-end, textured executive stationary with a silver fountain pen resting on it. The image uses a cool, professional lighting scheme with deep blue shadows and golden highlights, reflecting a mood of solemnity and administrative authority." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBik5p5Gx68ns8ZXuuALCR-FxG8PoxxiRfMz1XSYKt9BZha7ENZ7p5U_JIGshh8QS-wowEG6huYBhU2aOKxsX4CLFCuEYf26qlAfTskQrtJOmowjUOGUMwqN6IirFXwZAMYkMXyezKccezAZSAsCIkoeLD44VIpkoDx--DkKfWEjMnbGHQnqX6DCBxWFx7lnpYKkFn5cbRsfSwqK1mx3eUyfspwGzFebG_xTrYTGkv46CjN9tUe9_m_u56vhcXFH8i4DAMV-2RMfLM')"></div>
+<div class="absolute bottom-4 left-4 right-4 z-20 text-white">
+<p class="font-title-md mb-xs">Secrétariat Général</p>
+<p class="text-[11px] opacity-80 leading-tight">Votre contribution est essentielle à la transparence de nos institutions.</p>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+        // Micro-interaction for the signature pad
+        const sigPad = document.querySelector('.signature-pad');
+        sigPad.addEventListener('mousedown', () => {
+            sigPad.classList.add('border-primary');
+            sigPad.classList.remove('border-outline-variant');
+        });
+
+        // Toggle active navigation highlighting based on prompt context
+        // Cycle Mission is already set as active in the HTML but this ensures logic consistency
+        function setActiveNav(label) {
+            const items = document.querySelectorAll('aside nav a');
+            items.forEach(item => {
+                if (item.querySelector('span:last-child').innerText === label) {
+                    item.classList.add('bg-primary-fixed', 'text-primary', 'border-l-[3px]', 'border-secondary', 'font-bold');
+                    item.classList.remove('text-on-surface-variant');
+                } else {
+                    item.classList.remove('bg-primary-fixed', 'text-primary', 'border-l-[3px]', 'border-secondary', 'font-bold');
+                    item.classList.add('text-on-surface-variant');
+                }
+            });
+        }
+    </script>
+</body></html>

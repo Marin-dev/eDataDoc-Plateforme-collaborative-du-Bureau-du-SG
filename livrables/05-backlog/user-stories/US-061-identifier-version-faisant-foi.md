@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P01 — SGL (et P02 — SGM), je veux identifier sans aucune ambiguïté la version faisant foi (Source of Truth) d'un Final Document, afin de ne jamais m'appuyer sur une version non courante ou non signée en croyant qu'elle est finale (RUX3).
@@ -32,41 +33,45 @@ Plusieurs versions d'un Final Document peuvent coexister. Le consommateur mobile
 - **SEC-REQ-22** : une seule source de vérité — un seul FinalDocument peut être `isCurrentSourceOfTruth` par périmètre.
 - Abuse case : un utilisateur tente d'ouvrir une version supersédée via lien direct comme si elle était finale -> la version est clairement marquée « non courante », le badge « Version faisant foi » n'apparaît pas, action journalisée.
 
+## Découpage Back / Front
+- **Back** : calcul serveur de la version faisant foi (`isCurrentSourceOfTruth`, une seule par périmètre — SEC-REQ-22 / R-FIN-01), le client ne peut pas la recomputer ; validation du statut de version (signé / non signé) avant exposition ; marquage explicite des versions supersédées / non signées comme « non courantes » ; journalisation de l'ouverture d'une version non courante ; contrôle d'autorisation sur le Final Document (non-révélation d'existence).
+- **Front** : écran `02-ui/ecrans/consultation-mobile-sg.md` ; badge « Version faisant foi » (EN: Source of Truth) label + icône (jamais couleur seule, R3), `role="status"`, libellé bilingue FR + tooltip/`aria-label` EN ; indicateur de statut « non final » ; états **Vide** (avec sortie) / **Erreur** (aucune version par défaut) / **Permission refusée** (sans révéler l'existence) ; composants `02-ui/ui-kit/` (badge de statut, aperçu document).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: La version faisant foi est clairement identifiée
+Scenario: [front] La version faisant foi est clairement identifiée
 Given je consulte un Final Document dont une version est Source of Truth
 When j'ouvre le document
 Then le badge "Version faisant foi" (EN: Source of Truth) est affiché sur la version courante
 And le badge combine label et icône (jamais couleur seule)
 And le marqueur porte role="status"
 
-Scenario: Une version non courante n'est jamais présentée comme finale (abuse)
+Scenario: [serveur] Une version non courante n'est jamais présentée comme finale (abuse)
 Given une version supersédée "v2" existe alors que "v3" fait foi
 When je tente d'ouvrir "v2" via un lien direct
 Then "v2" est clairement marquée "non courante"
 And aucun badge "Version faisant foi" n'apparaît sur "v2"
 And l'ouverture de la version non courante est journalisée
 
-Scenario: Version non signée non présentée comme finale
+Scenario: [front] Version non signée non présentée comme finale
 Given un Final Document existe en version non signée
 When je consulte le document
 Then la version non signée n'est pas marquée "Version faisant foi"
 And un indicateur explicite de statut non final est affiché
 
-Scenario: État Vide
+Scenario: [front] État Vide
 Given une mission n'a encore aucun Final Document publié
 When j'ouvre la mission
 Then aucun badge "Version faisant foi" n'est affiché
 And un état vide explicite est présenté avec action de sortie
 
-Scenario: État Erreur
+Scenario: [front] État Erreur
 Given le statut de version ne peut être déterminé côté serveur
 When j'ouvre le document
 Then un message d'erreur clair est affiché
 And aucune version n'est présentée par défaut comme faisant foi
 
-Scenario: État Permission refusée
+Scenario: [serveur] État Permission refusée
 Given je ne suis pas autorisé sur le Final Document
 When je tente de l'ouvrir
 Then l'accès est refusé sans révéler l'existence du document

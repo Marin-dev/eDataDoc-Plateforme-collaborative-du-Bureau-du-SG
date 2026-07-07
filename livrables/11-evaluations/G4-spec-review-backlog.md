@@ -70,3 +70,41 @@ Aucun.
 developpement (G5). Les ameliorations ci-dessus sont editoriales/organisationnelles et n'empechent
 pas l'engagement du backlog. Recommandation : @qa challenge la testabilite au moment du sprint
 planning ; @appsec-reviewer confirme les abuse cases lors de l'implementation des US sensibles.
+
+---
+
+## Addendum — Re-revue conformite delimitation Back / Front (2026-07-03)
+
+**Contexte.** Depuis la revue initiale (2026-07-02), le contrat @po (`.claude/agents/po.md`) et la
+Definition of Ready (`.claude/rules/quality-gates.md`) ont ete **durcis** : toute US visible-utilisateur
+doit desormais declarer explicitement sa portee couche par couche — champ **`Portee technique`**
+(`Full-stack` / `Back-only` / `Front-only`), section **`## Decoupage Back / Front`** (Back = regles/ports/
+persistance ; Front = ecran(s) `02-ui/ecrans/`, etats Chargement/Vide/Erreur + Permission refusee/Offline,
+composants `02-ui/ui-kit/`), et **prefixe `[serveur]`/`[front]`** sur chaque scenario Gherkin. Les 46 US
+avaient ete redigees sous l'ancien contrat et ne portaient aucun de ces elements : contre la DoR **actuelle**,
+elles echouaient sur le critere de delimitation Back/Front.
+
+**Correction (mise en conformite additive, @po).** Les 46 fichiers `US-*.md` ont ete mis en conformite de
+facon **strictement additive** — aucun perimetre nouveau, fond et Statut « Prete » inchanges. La delimitation
+Back/Front a ete **derivee du contenu deja present** (invariants -> Back ; liens UI + etats obligatoires -> Front).
+
+**Verification mecanique (posture @spec-reviewer).**
+
+| Critere DoR Back/Front | Verdict | Preuve |
+|---|---|---|
+| Champ `Portee technique` present sur les 46 US | OK | 46/46 (38 `Full-stack`, 8 `Back-only`, 0 `Front-only`) |
+| Section `## Decoupage Back / Front` presente | OK | 46/46 (Back derive des invariants ; Front = ecran + etats + ui-kit, ou `N/A (Back-only)`) |
+| Scenarios Gherkin etiquetes `[serveur]`/`[front]` | OK | **229/229** scenarios etiquetes, 0 non etiquete |
+| Etats obligatoires cote Front (Chargement/Vide/Erreur, + Permission refusee si cloisonnement, + Offline mobile) | OK | US-060/US-062 portent explicitement l'etat **Offline / degrade** |
+| US visible-utilisateur non `Back-only` ne peut plus etre `Prete` avec un front implicite | OK | Front explicite (ecran + etats) sur les 38 Full-stack ; les 8 Back-only justifient `N/A` par renvoi a l'ecran consommateur |
+
+**Back-only justifiees** (garde/regle/job/persistance serveur sans ecran interactif propre, effets rendus par
+un ecran consommateur) : US-003 (garde d'acces), US-004 (audit append-only), US-013 (cloisonnement calendrier),
+US-037 (notifications d'echeances -> rendu par US-005), US-038 (cloisonnement inter-Department), US-044 (figer
+la version -> reflet par US-043/050), US-052 (blocage transmission sans sign-off), US-053 (tracer les decisions
+-> AuditTrail de US-051).
+
+**Decision.** **PASS maintenu** — les 46 US satisfont desormais la DoR **durcie** (delimitation Back/Front
+explicite). Aucun blocage. Cette conformite est coherente avec DEC-0097 (« tout construire maintenant ») et le
+chantier front F1..F6 deja livre : le front des US visible-utilisateur est un perimetre engage, jamais un report
+implicite.

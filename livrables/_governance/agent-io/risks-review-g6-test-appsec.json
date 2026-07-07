@@ -1,0 +1,62 @@
+[
+  {
+    "id": "R-G6-REFONTE",
+    "title": "Gate G6 non re-consolide sur le front refondu (ADR-024) ; re-verification @qa manquante",
+    "description": "Depuis la revue G6 du 2026-07-04, une refonte UI complete a atterri (ADR-024, vagues V1-V6, ~22 ecrans, migration @fluentui -> fondation DaisyUI, suppression du dernier @fluentui du front execute ; gate G5-consolidation-refonte-ui.md PASS 2026-07-06). Le test-reviewer a RE-EXECUTE les suites au HEAD (back 92/92, front 194/194 vitest, tsc 0 : tout vert, 0 regression) et l'e2e navigateur refonte est a 22/24. MAIS le gate refonte exige explicitement que @qa repare les 2 fixtures e2e (MIS-0001 non semee) ET re-verifie la matrice 5 etats x ecrans + gating nav AVANT bascule G6 ; cette passe @qa independante n'est pas enregistree. Aucune couche produit n'est absente (front refondu construit, cable au back reel, prouve L3/UI 22/24) : residu d'assurance, pas un FAIL.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "mitigating",
+    "mitigation": "Reparer les 2 fixtures e2e (semer MIS-0001), re-passer Playwright 24/24, enregistrer la re-verification @qa de la matrice 5 etats x ecrans refondus + gating nav, puis re-consolider G6-verification-done.md sur le perimetre refondu. Condition de sortie du FAIL G6R (avant re-recette @end-user).",
+    "note": "2026-07-06 (re-revue independante test/appsec post-refonte) : cree. Portion automatisee deja re-executee verte au HEAD par le test-reviewer (194/194 vitest, 92/92 back, tsc 0) ; reste la passe @qa de re-verification de la refonte + reparation fixtures e2e."
+  },
+  {
+    "id": "R-G6-SECRET-LOCAL",
+    "title": "secret.txt (identifiants Azure en clair) present dans l'arborescence de travail",
+    "description": "Le fichier secret.txt a la racine du depot contient des identifiants Azure en clair (AZURE_CLIENT_SECRET, subscription/client/tenant IDs) et une URL SharePoint. Il est .gitignore ET non suivi par git (git ls-files secret.txt = vide) : la checklist 'secrets non commites' est satisfaite, ce n'est pas une fuite versionnee. C'est un secret de dev local coherent avec Q-0083 (secrets disponibles pour le deploiement non-prod).",
+    "severity": "low",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@devops",
+    "status": "accepted",
+    "mitigation": "Maintenir secret.txt hors depot (deja gitignore/non suivi) ; migrer vers un coffre (Key Vault / secrets CI) au provisioning ; ne jamais le committer ni le logger.",
+    "note": "2026-07-06 : identifie par la re-revue AppSec au HEAD. Non-bloquant G6 (non commite)."
+  },
+  {
+    "id": "R-G5-12",
+    "title": "Revue AppSec formelle des surfaces HTTP admin/remind/reuse non produite",
+    "description": "Les surfaces HTTP apparues apres la synthese AppSec du 2026-07-02 — AdministrationApiEndpoints (profils/ACL/sign-off, US-090/092), POST /drafts/{id}/remind (US-036/037), GET editable-missions + POST reuse (US-082) — exposent des donnees sensibles reservees a des profils habilites. Le spot-check en lecture du test-reviewer/appsec-reviewer confirme les seams ADR-015 neutres (403/404), l'autorisation + cloisonnement + audit en service teste, et le filtrage cote serveur sans fuite : aucune faille active. Il manque la revue AppSec FORMELLE par US de ces surfaces avant cloture G6/G7.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@appsec-reviewer",
+    "status": "mitigating",
+    "mitigation": "Produire les revues AppSec par US (US-090/092, US-036/037, US-082) : confirmer 403 neutre hors habilitation, journalisation des mutations, innocuite du statut garde-fou. Cible avant G7-complet.",
+    "note": "2026-07-04 (revue independante test/appsec) : passe Identifie -> mitigating apres spot-check code host (seams neutres, controles en service teste, 0 faille active) ; l'artefact de revue formelle reste a produire."
+  },
+  {
+    "id": "R-G6R-06",
+    "title": "Audit BC-10 (consultation/reutilisation/refus) non confirme sur la surface HTTP KC reelle",
+    "description": "Les evenements d'audit BC-10 du Knowledge Centre (consultation, reutilisation aboutie, refus cloisonnement) sont specifies mais non confirmes live sur les endpoints HTTP reels.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Smoke @qa sur la surface HTTP reelle verifiant l'emission des evenements d'audit ; preuve rattachee au maillon Audit de la matrice (T-012-QA-AUDIT-BC10-HTTP).",
+    "note": "2026-07-04 (revue independante) : confirme comme residu d'assurance G6, routage @qa existant maintenu."
+  },
+  {
+    "id": "R-G6-REVERIF",
+    "title": "Re-verification @qa independante (live-smoke) des derniers deltas non enregistree",
+    "description": "Les builds atterris apres le 2026-07-03 (DEC-0101 Relancer, DEC-0102 recap lecture, selecteur de reutilisation F5, libelle Direction, nav /audit reservee) ont ete auto-attestes par @developpeur (Playwright 6/6 live) mais la passe @qa INDEPENDANTE de live-smoke n'est pas enregistree (T-007-qa, T-012-SELECTEUR-qa, T-012-QA-REVERIF-DIRECTION, T-011-qa, T-013-QA-verif-nav-audit = todo). Le test-reviewer a RE-EXECUTE les suites automatisees au HEAD (back 92/92, front 155/155, tsc 0, tout vert), ce qui reduit fortement le risque, mais le live-smoke des nouveaux parcours reste a consigner cote @qa.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "mitigating",
+    "mitigation": "Cloturer T-007-qa (live-smoke Relancer + recap sur host :5099 NonProduction) et les T-012/011/013-qa ; consigner les preuves L3 live. Condition de sortie du FAIL G6R (avant re-recette @end-user).",
+    "note": "2026-07-04 : cree par la revue independante. Portion automatisee deja ré-executee verte par le test-reviewer ; reste le live-smoke @qa."
+  }
+]

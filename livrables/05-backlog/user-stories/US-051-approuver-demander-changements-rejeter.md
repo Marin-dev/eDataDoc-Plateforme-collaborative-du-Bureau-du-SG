@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P02 — SGM, je veux approuver, demander des changements ou rejeter une version, afin d'exercer ma décision d'approbation et faire avancer (ou stopper) le Sign-off.
@@ -33,39 +34,43 @@ L'approbateur habilité prend une Approval Decision sur une version en revue (`I
 - Classification : le SignOffPanel respecte le cloisonnement C3 de la version cible.
 - Abuse case : un rôle non-approbateur tente d'approuver -> refus + journalisation.
 
+## Découpage Back / Front
+- **Back** : machine SignOff `InReview` --approve--> `Approved` (émet `PackageReadyForTransmission` sur la dernière étape), --requestChanges--> `ChangesRequested` (retour `InPreparation`), --reject--> `Rejected` ; `Approved` terminal lié à la version figée ; R-SGN-02 (chaque ApprovalDecision immuable : approbateur/horodatage/version) ; R-SGN-04 (approve d'une étape non finale ouvre l'étape k+1) ; décision acceptée seulement depuis `InReview` sur la version figée courante ; SEC-REQ-05 (seul l'approbateur habilité au niveau/étape k décide) ; SEC-REQ-17 (horodatage serveur, trace append-only, US-053) ; cloisonnement C3 ; refus + journalisation d'un rôle non-approbateur.
+- **Front** : écran `02-ui/ecrans/sign-off-approbation.md` (SignOffPanel) — actions `Approuver` / `Demander des changements` / `Rejeter`, StatusBadge et « Étape k/n » jamais couleur seule ; actions **conditionnées état + rôle** (masquées si non habilité au niveau k, pas seulement désactivées) ; états **Chargement** (soumission de décision), **Vide** (aucune version en revue), **Erreur** (cause claire), **Permission refusée** (aucune action de décision proposée) ; notifications uniquement via la plateforme ; composants `02-ui/ui-kit/` (SignOffPanel, StatusBadge, boutons de décision).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Nominal - approbation finale mono-étape
+Scenario: [front] Nominal - approbation finale mono-étape
 Given je suis P02 approbateur habilité, SignOff sur v1 en "InReview" (n=1)
 When je clique "Approuver"
 Then le SignOff passe à "Approved" (terminal)
 And l'événement "PackageReadyForTransmission" est émis
 And une ApprovalDecision immuable (moi / horodatage serveur / v1) est enregistrée
 
-Scenario: Multi-étapes - approbation d'une étape non finale
+Scenario: [front] Multi-étapes - approbation d'une étape non finale
 Given SignOff en "InReview" à l'étape 1/2, je suis approbateur habilité niveau 1
 When j'approuve l'étape 1
 Then l'étape 2/2 s'ouvre en "InReview"
 And aucun "PackageReadyForTransmission" n'est encore émis
 
-Scenario: Demande de changements
+Scenario: [front] Demande de changements
 Given SignOff en "InReview" sur v1
 When je clique "Demander des changements"
 Then le SignOff passe à "ChangesRequested"
 And le document revient en "InPreparation"
 
-Scenario: Rejet
+Scenario: [front] Rejet
 Given SignOff en "InReview" sur v1
 When je clique "Rejeter"
 Then le SignOff passe à "Rejected"
 
-Scenario: Permission refusée - rôle non habilité au niveau k
+Scenario: [front] Permission refusée - rôle non habilité au niveau k
 Given je suis un utilisateur non habilité comme approbateur au niveau k
 When j'ouvre le SignOffPanel
 Then les actions de décision ne me sont pas proposées
 And toute tentative directe est refusée par le serveur (SEC-REQ-05)
 
-Scenario: Abuse - rôle non-approbateur tente d'approuver
+Scenario: [serveur] Abuse - rôle non-approbateur tente d'approuver
 Given un rôle non-approbateur émet une requête d'approbation directe
 When la requête atteint le serveur
 Then elle est refusée

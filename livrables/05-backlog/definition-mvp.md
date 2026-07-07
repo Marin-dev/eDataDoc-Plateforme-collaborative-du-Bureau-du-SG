@@ -44,6 +44,16 @@ Repris de `perimetre-mvp.md` (exclusions de profondeur, jamais de parcours) :
 | Responsable de contribution nominatif redevable | Post-MVP (tracabilite via Audit Trail) |
 | CMK / Key Vault pour C3, MFA, politique reseau | Durcissement post-MVP |
 
+## Chantier front engage (DEC-0097, 2026-07-03)
+
+**Decision Chef de projet : « Tout construire maintenant ».** Le **front** des 21 US encore en
+placeholder ou non reflete dans l'UI (back deja teste, 66 verts) **cesse d'etre un risque
+residuel** (R-G5-05, porte en G7) et devient du **perimetre engage**. Aucun report front n'est
+autorise sur ces US : une US visible-utilisateur sans front est **`FAIL`** (`quality-gates.md`),
+pas un risque accepte. Le cadrage, le decoupage en tranches (F1..F6) et le sequencement par
+vagues sont detailles dans **`plan-construction-front.md`** (ce dossier). Vague 1 = boucle
+collaborative Core (F1 Demandes/Contributions + F2 Assemblage/Version finale).
+
 ## Sequence de livraison (tranches verticales)
 
 Ordre recommande (la priorisation finale reste @po ; alignee sur `handoff-dev.md`) :

@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: L
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03, je veux disposer d'un espace central de mission affichant lisiblement son statut d'avancement et reliant réunions, demandes, contributions, documents et décisions, afin de piloter la préparation et l'exécution sans perdre le fil entre plusieurs outils.
@@ -33,9 +34,21 @@ Le MissionWorkspace est le cockpit du Parcours 1/2/3. Le statut suit la Mission 
 - Manipulation selon classification : l'accès aux sections du workspace respecte la classification (C0..C3) des éléments rattachés.
 - Abuse case : une tentative de transition hors garde (ex. Delivered sans SignedOff) est refusée côté serveur et journalisée.
 
+## Découpage Back / Front
+- **Back** :
+  - Machine à états Mission Lifecycle : transitions légales uniquement, avec gardes R-MIS-02 (Delivered exige SignedOff) et R-MIS-03 (Archived exige Executed + Mission Report renseigné).
+  - Autorisation serveur : seul P03 (orchestrateur) déclenche une transition ; lecture cloisonnée selon profil et classification (C0..C3) des éléments rattachés.
+  - Émission d'un événement journalisable à chaque transition (R-MIS-05, SEC-REQ-15) et journalisation des transitions refusées hors garde.
+  - Agrégation en lecture des réunions, demandes, contributions, documents et décisions rattachés.
+- **Front** :
+  - Écran : `02-ui/ecrans/espace-mission-workspace.md`.
+  - États : **Chargement** (rendu perçu fluide) / **Vide** (mission sans demande/contribution, avec action de sortie « créer une demande ») / **Erreur** (message + action de reprise) ; **Permission refusée** (lecture cloisonnée : sections hors périmètre non rendues).
+  - Composants `02-ui/ui-kit/` : StatusBadge (libellé FR + terme canonique EN, jamais couleur seule, R3), onglets de sections, état vide, bannière d'erreur.
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` selon la couche testée.
 ```gherkin
-Scenario: Lecture nominale du statut d'avancement
+Scenario: [front] Lecture nominale du statut d'avancement
 Given je suis authentifié avec le profil P03
 And une mission est à l'état InPreparation
 When j'ouvre l'espace de mission
@@ -43,14 +56,14 @@ Then le StatusBadge affiche le libellé FR et le terme canonique EN en tooltip/a
 And le statut n'est pas signalé par la couleur seule
 And les réunions, demandes, contributions, documents et décisions rattachés sont accessibles
 
-Scenario: Transition guidée légale
+Scenario: [serveur] Transition guidée légale
 Given je suis authentifié avec le profil P03
 And une mission est à l'état AwaitingSignOff puis SignedOff
 When je fais transiter la mission vers Delivered
 Then la transition est acceptée (R-MIS-02 satisfait)
 And un événement de transition est journalisé (R-MIS-05, SEC-REQ-15)
 
-Scenario: Abuse - transition interdite Delivered sans SignedOff (R-MIS-02)
+Scenario: [serveur] Abuse - transition interdite Delivered sans SignedOff (R-MIS-02)
 Given je suis authentifié avec le profil P03
 And une mission est à l'état PackageAssembled (jamais SignedOff)
 When je tente de faire transiter la mission vers Delivered
@@ -58,19 +71,19 @@ Then la transition est refusée côté serveur
 And un message explique la garde non satisfaite
 And la tentative est journalisée
 
-Scenario: Abuse - Archived sans Executed + Report (R-MIS-03)
+Scenario: [serveur] Abuse - Archived sans Executed + Report (R-MIS-03)
 Given je suis authentifié avec le profil P03
 And une mission n'est pas à l'état Executed ou son Mission Report n'est pas renseigné
 When je tente de faire transiter la mission vers Archived
 Then la transition est refusée et journalisée
 
-Scenario: État Vide - mission sans demande
+Scenario: [front] État Vide - mission sans demande
 Given je suis authentifié avec le profil P03
 And une mission ne contient aucune demande ni contribution
 When j'ouvre l'espace de mission
 Then un état Vide explicite est affiché avec une action de sortie (créer une demande)
 
-Scenario: État Erreur
+Scenario: [front] État Erreur
 Given je suis authentifié avec le profil P03
 And le service de lecture du workspace est indisponible
 When j'ouvre l'espace de mission

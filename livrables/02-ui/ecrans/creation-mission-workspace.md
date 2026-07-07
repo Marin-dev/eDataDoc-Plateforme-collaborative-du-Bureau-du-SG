@@ -5,7 +5,9 @@
 **Source domaine**: BC-02 Mission Orchestration — Aggregate `MissionWorkspace`, VO `MissionLifecycleStatus`, `MissionProvisioningService` (< 30 s) ; BC-01 `Engagement`/`EngagementDecision` ; invariants R-ENG-04 / R-MIS-01 (workspace seulement si `Engagement` Approved), R-ENG-01 (DateRange), R-ENG-02 (Meeting), BC-08 confidentialité choisie à la création
 **Persona**: P03 (DSG, pivot), P05 (Support)
 **User Story / Flow**: Parcours 1 « Invitation -> mission prête » — créer mission + workspace + meetings en < 30 s (**moment de vérité RUX1**) ; enchaînement ecran 2 -> **3** -> 4
-**Status**: Draft
+**Route**: `/missions/nouvelle` (+ `/missions/nouvelle/:engagementId`)
+**Prototype**: `livrables/02-ui/prototypes/creation-mission-workspace.html` (pas de source Stitch — conçu depuis la spec + l'exemplar `espace-mission-workspace.html` + `design-system.md`)
+**Status**: Ready for review
 
 ## Intention
 
@@ -41,6 +43,28 @@ Champs `radius.s` ; barre d'action `elevation.card` collée en bas ; largeur de 
 | `StatusBadge` (Mission Lifecycle) | Statut initial post-création | MissionLifecycleStatus = Provisioned | Créée (info) | Affiché à l'arrivée sur le workspace (ecran 4) |
 | `ErrorState` (récupérable) | Échec de création non silencieux | message + « Réessayer » | — | « La création a échoué. Vos informations sont conservées, réessayer. » (anti RUX1) |
 | `PermissionDeniedState` | Rôle non habilité / Engagement non Approved | message + sortie | — | Garde R-ENG-04 : pas de création sans Engagement Approved |
+
+## Composants ui-kit référencés (par classe)
+- Shell : `.shell`, `.topbar`, `.simbanner`, `.nav` (actif Missions `aria-current="page"`), `.content`, `.skip`.
+- Récap engagement hérité (read-only) : bloc `.inherit` (spécifique écran) portant `.badge.b-success` (Engagée).
+- Formulaire : `.card` + `.field`/`.input`/`.select`/`.textarea`, `.fieldrow` (2 colonnes), `.field.invalid` + `.err` (R-ENG-01 dates), `.badge` d'impact confidentialité.
+- Réunions quick-add : `.meetrow` + `.meetlist` (spécifiques écran), `.btn` Ajouter.
+- Barre d'action sticky : `.actionbar` (récap + `.btn.primary` Créer + `.btn` Annuler).
+- Provisioning : overlay `.provisioning` (spinner, `role="status"` `aria-live="assertive"`, compteur < 30 s).
+- États : `.skeleton`, `.empty` (guidage), `.errorstate`, `.denied`.
+
+## Liaison données
+- **Entité / agrégat** : `MissionWorkspace` (Aggregate Root, BC-02) + VO `MissionLifecycleStatus` ; consomme `Engagement`/`EngagementDecision` (BC-01) pour le préremplissage + la garde ; crée `Meeting[]` (R-ENG-02).
+- **Clients API** :
+  - `engagementApi.getEngagement(engagementId)` (`src/web/src/modules/planning/engagementApi.ts`) — récap read-only + garde `decision.status === 'Approved'`.
+  - `missionApi.createMission({engagementId, title, type, dateRange, confidentialityLevel, meetings[]})` (`src/web/src/app/apis.ts` → `src/web/src/modules/mission/missionApi.ts`) — provisioning (< 30 s), émet `MissionWorkspaceProvisioned`.
+- **Champs** : hérités read-only `engagement.title/source/eventDate/decision.status` ; éditables `title`, `missionType`, `dateRange.start/end`, `confidentialityLevel`, `meetings[].title/date`.
+- **Rendu / garde** : si `engagementId` absent → état Guidage ; si `decision.status !== 'Approved'` → état Accès refusé (R-MIS-01) ; succès → navigation `/missions/:id` (workspace).
+
+## Actions
+- `Créer la mission` → `missionApi.createMission(...)` → overlay provisioning → à la résolution, redirection `/missions/:id`. Erreur → `.errorstate` récupérable, saisie conservée (anti-RUX1).
+- `Ajouter une réunion` (quick-add) → ajoute une ligne au payload `meetings[]` (rattachée à l'`Engagement`, R-ENG-02).
+- `Annuler` → retour sans création.
 
 ## Alignement domaine
 - **Termes métier utilisés** : Mission Workspace (Espace de travail de mission), Mission Lifecycle Status, Meeting, DateRange, Confidentiality Level, Document Template / Type de mission, Engagement / Engagement Decision. Libellés FR + noms EN canoniques en attribut/tooltip (d2).

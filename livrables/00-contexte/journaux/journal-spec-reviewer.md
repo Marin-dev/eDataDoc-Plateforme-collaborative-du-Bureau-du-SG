@@ -12,6 +12,13 @@
     US-080 (recherche cloisonnée). Revue de conformité de structure sur l'ensemble.
   - Rapport : `livrables/11-evaluations/G4-spec-review-backlog.md`.
 
+- **Re-revue conformité Back/Front (2026-07-03)** : après durcissement de la DoR (`quality-gates.md`,
+  contrat @po), re-vérification que les 46 US portent le champ `Portée technique`, la section
+  `## Découpage Back / Front` et des scénarios étiquetés `[serveur]`/`[front]`. Vérification mécanique :
+  46/46 conformes, **229/229 scénarios étiquetés**, 0 manquant. Les 8 Back-only (US-003, 004, 013, 037,
+  038, 044, 052, 053) justifient leur Front `N/A` par renvoi à l'écran consommateur. **PASS maintenu** ;
+  addendum dans le rapport de revue, gate `G4-story-ready.md` re-validée.
+
 ## Décisions
 
 - **Verdict : PASS** — moyenne 4,5/5 (rubrique Spec Judge), aucun critère < 3.

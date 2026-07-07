@@ -1,0 +1,35 @@
+[
+  {
+    "id": "R-G2-UIF-01",
+    "title": "Journal d'audit : fuite possible de nominatif / d'existence d'entree hors perimetre",
+    "description": "L'ecran journal-audit expose 'qui a agi' (nominatif) et peut referencer des missions confidentielles. Sans filtrage COTE SERVEUR par perimetre d'AccessProfile et minimisation du nominatif (et du contenu de l'export CSV), il y a risque de fuite d'existence d'entrees ou de nominatif au-dela du strict necessaire (analogie R-NOT-01 / R-AUD-01). Mitigation en place cote design : note lecture seule + nominatif minimal, 403 neutre documente, mapping etats/libelles consomme (jamais recalcule).",
+    "severity": "medium",
+    "phaseId": "G2",
+    "gate": "G2",
+    "owner": "@appsec-reviewer",
+    "status": "open",
+    "mitigation": "T-UIF-02 : revue AppSec (nominatif minimal + filtrage serveur + export). T-UIF-01 : confirmer le catalogue d'eventType rendus et la portee du nominatif."
+  },
+  {
+    "id": "R-G2-UIF-02",
+    "title": "Notifications : payload/lien pouvant exposer un contenu ou objet hors perimetre",
+    "description": "Une Notification (BC-09) doit rester minimale (R-NOT-01) et son lien ne doit mener qu'a un objet du perimetre de l'utilisateur (cloisonnement BC-08). Risque si le payload embarque un titre d'objet confidentiel ou si la navigation n'est pas verifiee serveur. Mitigation design : etat .denied neutre sur objet lie hors perimetre, payload minimal specifie, verif serveur exigee dans le handoff.",
+    "severity": "low",
+    "phaseId": "G2",
+    "gate": "G2",
+    "owner": "@appsec-reviewer",
+    "status": "open",
+    "mitigation": "T-UIF-02 : verifier payload minimal + cloisonnement du lien. T-UIF-03 : client notifications avec verif perimetre de l'objet lie cote back."
+  },
+  {
+    "id": "R-G2-UIF-03",
+    "title": "Administration : structure d'onglets de la spec F6 divergente de l'ecran livre",
+    "description": "La spec administration-acces avait ete redigee a 3 onglets (design cible G2) alors que l'ecran livre F6 porte 4 onglets (US-090..093) et que la publication reelle est portee par US-072. Risque de desalignement spec/implementation. Mitigation : reconciliation effectuee (structure 4 onglets faisant foi, section dediee dans la spec) + prototype administration-acces.html aligne ; le design cible 3 onglets/Supervision est marque superseded.",
+    "severity": "low",
+    "phaseId": "G2",
+    "gate": "G2",
+    "owner": "@ui-designer",
+    "status": "resolved",
+    "mitigation": "Reconciliation ecrite (spec + prototype 4 onglets) ; rubrique Supervision superseded ; PublishToggle rattache a US-072 pour la construction. Reste : validation @po (T-UIF-04) et coherence @ux."
+  }
+]

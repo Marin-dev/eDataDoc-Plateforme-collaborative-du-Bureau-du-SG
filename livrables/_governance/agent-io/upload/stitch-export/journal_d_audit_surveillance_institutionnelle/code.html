@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc — Journal d'audit</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "tertiary-container": "#6100cb",
+                    "outline": "#727780",
+                    "on-background": "#1b1b1b",
+                    "surface-variant": "#e5e2e1",
+                    "surface-container-low": "#f6f3f2",
+                    "surface-container-highest": "#e5e2e1",
+                    "surface-container-high": "#eae7e7",
+                    "secondary-fixed": "#ffdea7",
+                    "outline-variant": "#c2c7d1",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed": "#271900",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#caabff",
+                    "surface-tint": "#2d6197",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "on-primary-fixed": "#001c37",
+                    "tertiary": "#450093",
+                    "surface-container": "#f0eded",
+                    "on-secondary-container": "#795a19",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed-variant": "#07497d",
+                    "inverse-primary": "#a0c9ff",
+                    "surface": "#fcf9f8",
+                    "on-tertiary-fixed": "#270058",
+                    "primary-container": "#0f4c81",
+                    "secondary-container": "#ffd488",
+                    "on-surface": "#1b1b1b",
+                    "surface-dim": "#dcd9d9",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed-dim": "#eac076",
+                    "secondary": "#785919",
+                    "tertiary-fixed": "#ebdcff",
+                    "error-container": "#ffdad6",
+                    "background": "#fcf9f8",
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "primary-fixed": "#d2e4ff",
+                    "primary": "#00355f",
+                    "on-primary": "#ffffff",
+                    "surface-bright": "#fcf9f8",
+                    "inverse-surface": "#313030",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#8ebdf9",
+                    "inverse-on-surface": "#f3f0ef",
+                    "on-tertiary": "#ffffff",
+                    "on-surface-variant": "#42474f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "sidebar-width": "280px",
+                    "sidebar-collapsed": "64px",
+                    "md": "16px",
+                    "xl": "32px",
+                    "unit": "4px",
+                    "max-content-width": "1440px",
+                    "sm": "8px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Segoe UI"],
+                    "headline-lg": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "body-md": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"],
+                    "title-lg": ["Segoe UI"],
+                    "headline-md": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"],
+                    "title-md": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #F5F6F8; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #D1D1D1; border-radius: 10px; }
+    </style>
+</head>
+<body class="font-body-md text-body-md text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full h-16 bg-surface z-50 border-b border-outline-variant flex justify-between items-center px-lg">
+<div class="flex items-center gap-md">
+<h1 class="font-title-lg text-title-lg font-bold text-primary">eDataDoc</h1>
+<div class="h-6 w-px bg-outline-variant mx-sm"></div>
+<div class="flex items-center gap-xs px-md py-1 bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] rounded-full">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">MODE SIMULÉ</span>
+</div>
+</div>
+<div class="flex-1 max-w-xl px-xl hidden md:block">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="Recherche globale..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex gap-sm">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<div class="text-right hidden sm:block">
+<p class="font-label-md text-label-md text-primary leading-tight">Secrétaire Général</p>
+<p class="text-xs text-on-surface-variant">Administration Centrale</p>
+</div>
+<img class="w-10 h-10 rounded-full border-2 border-primary object-cover" data-alt="A professional headshot of a high-ranking government official in a formal suit, set against a blurred office background with French institutional flags. The lighting is soft and authoritative, reflecting the modern corporate SaaS aesthetic with a focus on trust and leadership. Deep blue tones dominate the composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0ka4nZ5Y6Tiilkc3X2eSZ6j_o0UIJAfOYuUa9TF26VDh9BN-Hi6R7hcGUKpT4GMXBELi8GQvk4c3-XavC0HpqiOglWIDd4fVyjk9GdKJ1ZQe6bEUiXRavZiH20pqKzep4wxxTGc8_hS9DmNQr-_PvxtM3_-3GRc-OXl96duWbbxKqlkMrQ4n-vjK5bt9a2h4WlpcBoUFaXVM1pEfyDe7S51pXZ3FImhab4ZtmL7xRW0ELFDlfvD2UGc_Xx9nfpIh4pMi76jrOTEc"/>
+</div>
+</div>
+</header>
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md z-40">
+<div class="px-md mb-lg">
+<div class="flex items-center gap-md p-md bg-white rounded-lg shadow-sm border border-outline-variant">
+<img class="w-10 h-10" data-alt="A minimalist architectural logo representing a government institution, using clean lines and a geometric shield shape. The color palette is restricted to navy blue and a diplomatic gold accent. The style is sharp, professional, and communicates sovereign authority." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWM_5Zy42DRZlM690xqLahI7pAEA1CmSoSs4GlLJVQUFdJ6ZXfBWpH_YSqFVkqy9SA_Hj7nyYO8yWN5K5L6DaJ0I2kWYTUM-ykU7NHizddoUwbxrdrGo9N6qkz9vdQcoMYVTL5lKdbW8Aa1fArse2iAwxiK4HFMaowlq7dEsrWAMUgiMabOc64H8gYlmR7btN5dqeOLGhZRYWZC1Cagz8Iy3ZBbpPA-8_zc7ASXr9HOcWOO_k8ek7XbcAMLT3BZ7-6xO2HqqHr5o0"/>
+<div>
+<p class="font-title-md text-title-md text-primary">eDataDoc</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Sovereign Admin</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-sm space-y-md custom-scrollbar overflow-y-auto">
+<div>
+<p class="px-md mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Mon Espace</p>
+<div class="space-y-1">
+<a class="flex items-center gap-md px-md py-2.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Tableau de bord</span>
+</a>
+<a class="flex items-center gap-md px-md py-2.5 bg-on-primary-container text-primary border-l-4 border-secondary font-bold rounded-r-lg" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span>Journal d'audit</span>
+</a>
+</div>
+</div>
+<div>
+<p class="px-md mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Cycle Mission</p>
+<div class="space-y-1">
+<a class="flex items-center gap-md px-md py-2.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span>Missions en cours</span>
+</a>
+</div>
+</div>
+<div>
+<p class="px-md mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Collaboration</p>
+<div class="space-y-1">
+<a class="flex items-center gap-md px-md py-2.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Équipes & Groupes</span>
+</a>
+</div>
+</div>
+<div>
+<p class="px-md mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Connaissance</p>
+<div class="space-y-1">
+<a class="flex items-center gap-md px-md py-2.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span>Bibliothèque</span>
+</a>
+</div>
+</div>
+</nav>
+<div class="px-sm pt-md border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-md px-md py-2.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-2.5 text-error hover:bg-error-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Déconnexion</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-sidebar-width pt-16 min-h-screen">
+<div class="max-w-[1440px] mx-auto p-lg">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-lg">
+<div>
+<nav class="flex items-center gap-2 text-xs text-on-surface-variant mb-2">
+<a class="hover:text-primary" href="#">Gouvernance</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-primary font-bold">Journal d'audit</span>
+</nav>
+<h2 class="font-headline-lg text-headline-lg text-primary">Journal d'audit — Surveillance Institutionnelle</h2>
+<p class="text-on-surface-variant mt-1">Registre immuable des activités critiques de la plateforme eDataDoc.</p>
+</div>
+<div class="flex gap-md">
+<button class="flex items-center gap-sm px-md py-2 bg-white border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined">download</span>
+<span>Exporter CSV</span>
+</button>
+<button class="flex items-center gap-sm px-md py-2 bg-primary text-white rounded-lg hover:bg-[#0B3A63] transition-all">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+<span>Rapport PDF</span>
+</button>
+</div>
+</div>
+<!-- Search & Filters -->
+<div class="bg-white p-md rounded-xl border border-outline-variant shadow-sm mb-lg">
+<div class="grid grid-cols-1 md:grid-cols-5 gap-md">
+<div class="col-span-1 md:col-span-2">
+<label class="block text-xs font-bold text-on-surface-variant mb-1 uppercase tracking-wider">Recherche d'entrée</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="w-full bg-surface-container-low border-outline-variant rounded-lg pl-9 py-2 text-sm focus:ring-primary focus:border-primary" placeholder="Utilisateur, Cible ou IP..." type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant mb-1 uppercase tracking-wider">Type d'action</label>
+<select class="w-full bg-surface-container-low border-outline-variant rounded-lg py-2 text-sm focus:ring-primary focus:border-primary">
+<option>Toutes les actions</option>
+<option>Connexion</option>
+<option>Modification de document</option>
+<option>Signature électronique</option>
+<option>Suppression de données</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant mb-1 uppercase tracking-wider">Sévérité</label>
+<div class="flex gap-2">
+<button class="flex-1 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-xs font-bold hover:bg-surface-container-high transition-colors">INFO</button>
+<button class="flex-1 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-xs font-bold hover:bg-surface-container-high transition-colors text-secondary">WARN</button>
+<button class="flex-1 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-xs font-bold hover:bg-surface-container-high transition-colors text-error">CRIT</button>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant mb-1 uppercase tracking-wider">Période</label>
+<input class="w-full bg-surface-container-low border-outline-variant rounded-lg py-2 text-sm focus:ring-primary focus:border-primary" type="date"/>
+</div>
+</div>
+</div>
+<!-- Audit Table -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Date & Heure</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Utilisateur</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Action</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Cible</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Adresse IP</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Statut</th>
+<th class="px-md py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-md py-4 whitespace-nowrap">
+<p class="font-bold text-primary">12 Oct 2023</p>
+<p class="text-xs text-on-surface-variant">14:24:02</p>
+</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-sm">
+<img class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A high-quality avatar of a female professional administrator wearing a dark navy blazer, set against a clean white background. The image is crisp, with studio lighting that emphasizes clarity and professionalism, suitable for a sovereign digital infrastructure interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApO_X4iThZ0hlJLbw8n5eHkZu1EIYxVhB166pV9CYd1tH53WhBz4DhKEjO6p175cH-2HRbfJQH9rGHEZSqa21sMDR30DDC362dy9-WEl8U1vQVeSBhBn0JFQhpfKK9Z4MwLMBR9U2M92ALTOq9ZNtBpyNlcojGT6fRMqGlv8h0_Z9I8elxPdGfzx6nCusewXxMSdrujmg7gaf7VHz8eaEKhqNTBmVcY1g4nFAXTu_6IyJaRANrQV1tUtF-AOKG1--j2vKFAuN5ReM"/>
+<div>
+<p class="font-bold text-on-surface">Marie Lefebvre</p>
+<p class="text-xs text-on-surface-variant">Admin N3</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4">
+<span class="flex items-center gap-xs text-on-surface">
+<span class="material-symbols-outlined text-sm">history_edu</span>
+                                    Signature Document
+                                </span>
+</td>
+<td class="px-md py-4">
+<p class="text-sm font-medium">Décret_2023_v4.pdf</p>
+<p class="text-xs text-on-surface-variant">ID: DOC-7721-FR</p>
+</td>
+<td class="px-md py-4 font-mono text-xs">192.168.1.142</td>
+<td class="px-md py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-200">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    SUCCÈS
+                                </span>
+</td>
+<td class="px-md py-4 text-right">
+<button class="p-2 hover:bg-primary/10 rounded-lg text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group bg-yellow-50/30">
+<td class="px-md py-4 whitespace-nowrap">
+<p class="font-bold text-primary">12 Oct 2023</p>
+<p class="text-xs text-on-surface-variant">14:18:55</p>
+</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-sm">
+<img class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A professional avatar of a male security officer in a grey formal suit, captured with a soft-focus office background. The visual style is consistent with high-end administrative software, using bright, natural lighting and a clean, modern aesthetic that conveys trust and sovereign authority." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV0YzfxJ_Dwm9ZQdKMzBBxnmiATtgD4co56BQZ65aJVhwi8MWV4xqwVlsniGBZMvZuRwGESogZFnkG2qlDl_XO52GWh_iNg8uJF_V3tlmNjO2yHC-xEMXZARHLFXmtwls0RfUeje_DUKHGu7hAOQaXyBd0fBBdSXqHT3e2xxqYGmCyLkoq7seJvPKnC28dSzxHC15ra9Ianckw1EIu9u8kvUD-DamdifdYLn3bufW3K5zUcxuQ5tZkL3jdNAIAm4ylcchmMxqo9uY"/>
+<div>
+<p class="font-bold text-on-surface">Jean-Luc Picard</p>
+<p class="text-xs text-on-surface-variant">Directeur Ops</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4">
+<span class="flex items-center gap-xs text-on-surface">
+<span class="material-symbols-outlined text-sm">login</span>
+                                    Connexion Échouée
+                                </span>
+</td>
+<td class="px-md py-4">
+<p class="text-sm font-medium">Portail Authentification</p>
+<p class="text-xs text-on-surface-variant">Tentative #3</p>
+</td>
+<td class="px-md py-4 font-mono text-xs">45.22.129.11</td>
+<td class="px-md py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold border border-red-200">
+<span class="material-symbols-outlined text-[14px]">error</span>
+                                    ÉCHEC
+                                </span>
+</td>
+<td class="px-md py-4 text-right">
+<button class="p-2 hover:bg-primary/10 rounded-lg text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-md py-4 whitespace-nowrap">
+<p class="font-bold text-primary">12 Oct 2023</p>
+<p class="text-xs text-on-surface-variant">13:55:10</p>
+</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">AS</div>
+<div>
+<p class="font-bold text-on-surface">Système Auto</p>
+<p class="text-xs text-on-surface-variant">Moteur de Cache</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4">
+<span class="flex items-center gap-xs text-on-surface">
+<span class="material-symbols-outlined text-sm">auto_delete</span>
+                                    Purge Documents
+                                </span>
+</td>
+<td class="px-md py-4">
+<p class="text-sm font-medium">Stockage Temporaire</p>
+<p class="text-xs text-on-surface-variant">Volume: 2.4GB</p>
+</td>
+<td class="px-md py-4 font-mono text-xs">Localhost</td>
+<td class="px-md py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                                    INFO
+                                </span>
+</td>
+<td class="px-md py-4 text-right">
+<button class="p-2 hover:bg-primary/10 rounded-lg text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-md py-4 whitespace-nowrap">
+<p class="font-bold text-primary">12 Oct 2023</p>
+<p class="text-xs text-on-surface-variant">12:10:45</p>
+</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-sm">
+<img class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A portrait of a male government digital specialist in a professional light blue shirt, with a background suggestive of a high-tech control center. The lighting is crisp and the style follows the Microsoft Fluent 2 aesthetic, focusing on professional detail and institutional reliability within the eDataDoc brand environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMVpEXhUx4KMP-OOTfygQChIbh3TXbEiv9smFDIVi_jUGCyj2abmrCniuejapW16iDBk7J8DWq4irRmRbqlhHPi3ZuJdSGlVZc_NB11RHA97E6v44xmOU8TRIjoOncKOAZHah8LkBiP-ufWEUps78UfCZekXyTPKLgkMPUUAaEjIBdpx25O7glSxFAFQreSMqier1aA5i5vXYOLulgjC0Uzdow2hrkjAhKOyt48U4ke5I0pd4CdHxe5qd8gsDFz62toDcAKwDOnGU"/>
+<div>
+<p class="font-bold text-on-surface">Thomas Bertrand</p>
+<p class="text-xs text-on-surface-variant">Support IT</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4">
+<span class="flex items-center gap-xs text-on-surface">
+<span class="material-symbols-outlined text-sm">edit_document</span>
+                                    Mise à jour Droits
+                                </span>
+</td>
+<td class="px-md py-4">
+<p class="text-sm font-medium">Utilisateur: SD-442</p>
+<p class="text-xs text-on-surface-variant">Promotion N2 -> N3</p>
+</td>
+<td class="px-md py-4 font-mono text-xs">10.0.0.52</td>
+<td class="px-md py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-200">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    SUCCÈS
+                                </span>
+</td>
+<td class="px-md py-4 text-right">
+<button class="p-2 hover:bg-primary/10 rounded-lg text-primary transition-all">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination -->
+<div class="px-md py-4 bg-surface-container-low flex justify-between items-center border-t border-outline-variant">
+<p class="text-xs text-on-surface-variant">Affichage de 1-4 sur 1,284 entrées</p>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 border border-outline-variant rounded bg-white text-on-surface-variant hover:bg-surface-container-high transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="px-3 py-1.5 border border-primary rounded bg-primary text-white font-bold text-xs">1</button>
+<button class="px-3 py-1.5 border border-outline-variant rounded bg-white text-on-surface-variant hover:bg-surface-container-high transition-colors text-xs">2</button>
+<button class="px-3 py-1.5 border border-outline-variant rounded bg-white text-on-surface-variant hover:bg-surface-container-high transition-colors text-xs">3</button>
+<span class="px-2 self-center">...</span>
+<button class="px-3 py-1.5 border border-outline-variant rounded bg-white text-on-surface-variant hover:bg-surface-container-high transition-colors text-xs">321</button>
+<button class="px-3 py-1.5 border border-outline-variant rounded bg-white text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Dashboard Analytics Preview (Bento Grid) -->
+<div class="mt-xl grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex items-center gap-md">
+<div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Score Intégrité</p>
+<p class="text-2xl font-bold text-primary">99.8%</p>
+<p class="text-[10px] text-green-600 font-bold">+0.2% depuis 7j</p>
+</div>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex items-center gap-md">
+<div class="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">priority_high</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Alertes Critiques</p>
+<p class="text-2xl font-bold text-secondary">12</p>
+<p class="text-[10px] text-on-surface-variant">Dernières 24 heures</p>
+</div>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex items-center gap-md">
+<div class="w-12 h-12 bg-error/10 rounded-full flex items-center justify-center text-error">
+<span class="material-symbols-outlined">report_problem</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Échecs d'accès</p>
+<p class="text-2xl font-bold text-error">45</p>
+<p class="text-[10px] text-on-surface-variant">Principalement IP externes</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Space -->
+<footer class="ml-sidebar-width py-md border-t border-outline-variant bg-white text-center">
+<p class="text-xs text-on-surface-variant uppercase tracking-widest">
+            eDataDoc Institutional Framework © 2023 | Confidentialité Niveau : <span class="text-primary font-bold">Secret Défense Appliqué</span>
+</p>
+</footer>
+<script>
+        // Simple Micro-interaction for table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', () => {
+                // Future expansion logic
+                console.log('Row clicked for audit detail extraction');
+            });
+        });
+
+        // Search bar animation focus
+        const mainSearch = document.querySelector('input[type="text"]');
+        mainSearch.addEventListener('focus', () => {
+            mainSearch.parentElement.classList.add('ring-2', 'ring-primary/20');
+        });
+        mainSearch.addEventListener('blur', () => {
+            mainSearch.parentElement.classList.remove('ring-2', 'ring-primary/20');
+        });
+    </script>
+</body></html>

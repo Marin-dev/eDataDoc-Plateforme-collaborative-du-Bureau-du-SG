@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Clôture & archivage</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .clos-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+  .rep-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .rep-actions .btn{width:100%;justify-content:center}
+  .rep-preview{background:var(--surface-alt);border:1px solid var(--stroke);border-radius:var(--radius-m);
+    padding:22px;text-align:center;color:var(--fg2)}
+  .rep-preview .art{width:44px;height:44px;color:var(--fg2);margin:0 auto 8px}
+  .rep-meta{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+  .rep-meta .row{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+  .rep-meta .row .k{color:var(--fg2)}
+  .arc-note{font-size:13px;color:var(--fg2);line-height:1.5;margin:0 0 14px}
+  .arc-card{border-left:4px solid var(--danger)}
+  .dtype{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.02em;
+    padding:3px 9px;border-radius:var(--radius-s);text-transform:none}
+  .dtype.commitment{background:var(--subtle);color:var(--brand)}
+  .dtype.decision{background:var(--info-bg);color:var(--info)}
+  .dtype.followup{background:var(--warning-bg);color:var(--warning)}
+  .who-cell{display:flex;align-items:center;gap:8px}
+  .who-cell .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);color:var(--brand);
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
+  .who-cell .meta{font-size:11px;color:var(--fg2)}
+  .statebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px;
+    padding:10px 12px;background:var(--surface-alt);border:1px solid var(--stroke);border-radius:var(--radius-m)}
+  .statebar .lbl{font-size:12px;font-weight:600;color:var(--fg2);margin-right:4px}
+  .capbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .capbar .lbl{font-size:12px;font-weight:600;color:var(--fg2);margin-right:4px}
+  .disabled-note{font-size:12px;color:var(--fg2);display:flex;gap:6px;align-items:flex-start;margin-top:6px}
+  .disabled-note svg{width:15px;height:15px;flex:0 0 15px;color:var(--warning);margin-top:1px}
+  .audit-scroll{max-height:280px;overflow:auto;padding-right:6px}
+  @media (max-width:1000px){.clos-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <!-- TopBar (couche partagée) -->
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une mission, un document…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 2 non lues">🔔<span class="dot" aria-hidden="true">2</span></button>
+    <button class="profile" id="profileBtn" aria-label="Profil actif : simulation de capacité — changer de profil"><span class="avatar" aria-hidden="true">P3</span><span id="profileName">P03 · Advisor (DSG)</span></button>
+  </header>
+
+  <div class="body">
+    <!-- SideNav groupée (couche partagée) -->
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup" role="group" aria-label="Mon espace"><p class="grouplabel">Mon espace</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Cycle mission"><p class="grouplabel">Cycle mission</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Invitations &amp; décisions</a>
+        <a href="#" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM4 9h16"/></svg>Missions</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Collaboration"><p class="grouplabel">Collaboration</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Request Centre</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z"/></svg>Suivi des demandes</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Connaissance"><p class="grouplabel">Connaissance</p>
+        <a href="recherche.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Recherche</a>
+        <a href="knowledge-centre.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>Knowledge Centre</a>
+      </div>
+      <div class="navgroup navfoot" role="group" aria-label="Gouvernance"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="main" id="main" tabindex="-1">
+      <div class="confbar" role="status" aria-label="Niveau de confidentialité : Confidentiel · Confidential">
+        <span class="dot"></span> Confidentiel — accès restreint aux membres de la mission
+        <span class="en">· Confidential</span>
+      </div>
+
+      <div class="content">
+        <div class="crumb"><a href="#">Missions</a> › <a href="espace-mission-workspace.html">Sommet Coopération Digitale</a> › Clôture &amp; archivage</div>
+
+        <!-- En-tête d'écran -->
+        <div class="pagehead">
+          <div class="pagehead-row">
+            <div>
+              <h1>Clôture &amp; archivage — Sommet Coopération Digitale</h1>
+              <div class="sub">Capturer les décisions, publier le rapport de mission, archiver l'espace. <span class="v">· Capture outcomes &amp; archive</span></div>
+              <div class="mmeta" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+                <span class="badge b-info" title="MissionLifecycleStatus: Executed">Réalisée <span class="en">· Executed</span></span>
+                <span class="badge b-conf" title="ConfidentialityLevel: Confidential">Confidentiel</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Démonstrateur d'états (bascule JS — non présent en prod : le vrai écran rend UN état) -->
+          <div class="statebar" role="group" aria-label="Démonstration des états de l'écran">
+            <span class="lbl">États&nbsp;:</span>
+            <div class="segmented" role="tablist" aria-label="Bascule d'état">
+              <button role="tab" aria-selected="true" data-state="success" aria-pressed="true">Succès</button>
+              <button role="tab" aria-selected="false" data-state="loading" aria-pressed="false">Chargement</button>
+              <button role="tab" aria-selected="false" data-state="empty" aria-pressed="false">Vide</button>
+              <button role="tab" aria-selected="false" data-state="error" aria-pressed="false">Erreur</button>
+              <button role="tab" aria-selected="false" data-state="denied" aria-pressed="false">Accès refusé</button>
+            </div>
+            <span class="capbar" style="margin-left:auto">
+              <span class="lbl">Capacité simulée&nbsp;:</span>
+              <div class="segmented" role="group" aria-label="Rôle / capacité simulé">
+                <button data-cap="P03" aria-pressed="true">P03 (capture/enrichit/archive)</button>
+                <button data-cap="P05" aria-pressed="false">P05 (capture)</button>
+                <button data-cap="P07" aria-pressed="false">P07 (publie/archive)</button>
+              </div>
+            </span>
+          </div>
+        </div>
+
+        <!-- ====================== ÉTAT SUCCÈS (nominal) ====================== -->
+        <div id="state-success">
+          <div class="clos-grid">
+            <!-- Bloc 1 — Décisions & outcomes -->
+            <section class="card" aria-labelledby="dec-h">
+              <div class="sectionhead">
+                <h2 id="dec-h">Décisions &amp; outcomes <span class="v">· Outcomes / Decision Records</span></h2>
+                <button class="btn primary" id="addDecisionBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ajouter une décision</button>
+              </div>
+
+              <!-- Formulaire de capture (DecisionCapture) — replié par défaut -->
+              <form id="decisionForm" hidden style="border:1px solid var(--stroke);border-radius:var(--radius-m);padding:16px;margin-bottom:16px;background:var(--canvas)">
+                <div class="fieldrow">
+                  <div class="field">
+                    <label for="dType">Type <span class="req" aria-hidden="true">*</span></label>
+                    <select class="select" id="dType" required>
+                      <option value="Commitment">Engagement · Commitment</option>
+                      <option value="Decision">Décision · Decision</option>
+                      <option value="FollowUpAction">Action de suivi · Follow-up Action</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="dOwner">Responsable <span class="hint">(optionnel · Owner)</span></label>
+                    <input class="input" id="dOwner" placeholder="Nom / rôle">
+                  </div>
+                </div>
+                <div class="field" style="margin-top:16px">
+                  <label for="dDesc">Description <span class="req" aria-hidden="true">*</span></label>
+                  <textarea class="textarea" id="dDesc" required placeholder="Engagement pris, décision actée ou action de suivi…"></textarea>
+                </div>
+                <div class="field" style="margin-top:16px;max-width:220px">
+                  <label for="dDue">Échéance <span class="hint">(optionnel · Due date)</span></label>
+                  <input class="input" id="dDue" type="date">
+                </div>
+                <div class="formfoot" style="background:transparent;border:none;padding:14px 0 0">
+                  <button type="button" class="btn ghost" id="cancelDecision">Annuler</button>
+                  <button type="submit" class="btn primary">Enregistrer la décision</button>
+                </div>
+              </form>
+
+              <div class="card" style="padding:6px 8px;box-shadow:none;border:1px solid var(--stroke)">
+                <table>
+                  <caption class="v" style="text-align:left;padding:8px 12px">Chaque décision affiche auteur + date (R-DEC-01)</caption>
+                  <thead><tr><th>Type</th><th>Description</th><th>Responsable</th><th>Capturée par</th></tr></thead>
+                  <tbody id="decisionRows">
+                    <tr>
+                      <td><span class="dtype commitment">Engagement <span class="v" style="font-weight:400">· Commitment</span></span></td>
+                      <td>Mise en place du fonds souverain numérique partagé (Phase 1).</td>
+                      <td>A. Berthier</td>
+                      <td><div class="who-cell"><span class="av" aria-hidden="true">DS</span><div><div>D. Secrétaire</div><div class="meta">P03 · 12 oct. 2024 14:22</div></div></div></td>
+                    </tr>
+                    <tr>
+                      <td><span class="dtype decision">Décision <span class="v" style="font-weight:400">· Decision</span></span></td>
+                      <td>Validation de l'interopérabilité des protocoles de données 5G.</td>
+                      <td>J. Lefebvre</td>
+                      <td><div class="who-cell"><span class="av" aria-hidden="true">DS</span><div><div>D. Secrétaire</div><div class="meta">P03 · 12 oct. 2024 14:18</div></div></div></td>
+                    </tr>
+                    <tr>
+                      <td><span class="dtype followup">Action de suivi <span class="v" style="font-weight:400">· Follow-up</span></span></td>
+                      <td>Audit de cybersécurité post-sommet.</td>
+                      <td>M. Morel <span class="v">· éch. 31/12/2024</span></td>
+                      <td><div class="who-cell"><span class="av" aria-hidden="true">CS</span><div><div>C. Support</div><div class="meta">P05 · 11 oct. 2024 11:30</div></div></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Colonne droite : Report + Archivage -->
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <!-- Bloc 2 — Mission report -->
+              <section class="card" aria-labelledby="rep-h">
+                <div class="sectionhead"><h2 id="rep-h" style="font-size:16px">Rapport de mission <span class="v">· Mission Report</span></h2></div>
+                <div class="rep-preview">
+                  <svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                  <div style="font-weight:600;color:var(--fg)">Rapport — Sommet Coopération Digitale</div>
+                  <div class="v" style="margin-top:4px">Métadonnées non nominatives · 14 participants (par catégorie)</div>
+                </div>
+                <div class="rep-meta">
+                  <div class="row"><span class="k">État éditorial</span><span class="badge b-neutral" title="ReportLifecycle: Enriched">Enrichi <span class="en">· Enriched</span></span></div>
+                  <div class="row"><span class="k">Statut de publication</span><span class="badge b-neutral" id="pubBadge" title="PublicationStatus: Unpublished">Non publié <span class="en">· Unpublished</span></span></div>
+                </div>
+                <div class="rep-actions">
+                  <!-- Enrichir : P03 -->
+                  <button class="btn cap-enrich" data-cap-for="P03"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Enrichir le rapport <span class="v">(P03)</span></button>
+                  <!-- Publier / Dépublier : P07 uniquement (masqué sinon) -->
+                  <button class="btn primary cap-publish" data-cap-for="P07" id="publishBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Publier (org-wide) <span class="v">(P07)</span></button>
+                </div>
+                <p class="disabled-note cap-publish-note" data-cap-for="P07" style="margin-top:10px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                  <span>La publication rend le rapport <b>visible org-wide</b> (R-REP-02) ; action <b>réversible</b> et confirmée.</span>
+                </p>
+              </section>
+
+              <!-- Bloc 3 — Archivage -->
+              <section class="card arc-card" aria-labelledby="arc-h">
+                <div class="sectionhead"><h2 id="arc-h" style="font-size:16px">Archivage <span class="v">· Archived Mission</span></h2></div>
+                <p class="arc-note">L'archivage fige l'espace de mission et le rend accessible <b>en lecture seule</b> (préservant, R-ARC-02). Rétention 10 ans (DEC-0022).</p>
+                <div class="field" style="margin-bottom:14px">
+                  <label for="arcTags">Tags d'archivage <span class="hint">(alimente la recherche · optionnel)</span></label>
+                  <div class="chips" id="arcTags">
+                    <span class="chip">Coopération digitale <button aria-label="Retirer le tag Coopération digitale">×</button></span>
+                    <span class="chip">Souveraineté <button aria-label="Retirer le tag Souveraineté">×</button></span>
+                  </div>
+                </div>
+                <!-- Archiver : P03/P07 (masqué pour P05) -->
+                <button class="btn danger cap-archive" data-cap-for="P03 P07" id="archiveBtn" style="width:100%;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M10 12h4"/></svg>Archiver la mission</button>
+                <p class="disabled-note cap-archive-note" data-cap-for="P03 P07" style="margin-top:8px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                  <span>Conditions remplies&nbsp;: mission <b>Réalisée</b> et rapport existant (R-ARC-01).</span>
+                </p>
+              </section>
+            </div>
+          </div>
+
+          <!-- AuditTrail -->
+          <section class="card" style="margin-top:20px" aria-labelledby="aud-h">
+            <div class="sectionhead">
+              <h2 id="aud-h" style="font-size:16px">Journal d'audit de clôture <span class="v">· Audit trail (append-only)</span></h2>
+              <span class="badge b-neutral" title="Immutable, append-only (R-AUD-01)">Preuve de conformité</span>
+            </div>
+            <div class="audit-scroll">
+              <ul class="dl">
+                <li><div class="who"><div class="t">Décision capturée — OutcomeCaptured</div><div class="s">D. Secrétaire (P03) · 12/10/2024 14:22 · Commitment</div></div></li>
+                <li><div class="who"><div class="t">Rapport enrichi — MissionReportEnriched</div><div class="s">D. Secrétaire (P03) · 12/10/2024 09:15</div></div></li>
+                <li><div class="who"><div class="t">Décision capturée — OutcomeCaptured</div><div class="s">C. Support (P05) · 11/10/2024 11:30 · Follow-up</div></div></li>
+                <li><div class="who"><div class="t">Rapport pré-généré — MissionReportCreated</div><div class="s">Système · 10/10/2024 18:45</div></div></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- ====================== ÉTAT CHARGEMENT ====================== -->
+        <div id="state-loading" hidden aria-busy="true" aria-label="Chargement de l'écran de clôture">
+          <div class="clos-grid">
+            <div class="card"><div class="skeleton line" style="width:40%"></div><div class="skeleton row"></div><div class="skeleton row"></div><div class="skeleton row"></div></div>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div class="card"><div class="skeleton line" style="width:55%"></div><div class="skeleton row" style="height:96px"></div><div class="skeleton row"></div></div>
+              <div class="card"><div class="skeleton line" style="width:45%"></div><div class="skeleton row"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================== ÉTAT VIDE (aucune décision) ====================== -->
+        <div id="state-empty" hidden>
+          <div class="clos-grid">
+            <section class="card empty" aria-label="Aucune décision capturée">
+              <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+              <h4>Aucune décision capturée pour l'instant</h4>
+              <p>Capturez les engagements, décisions et actions de suivi de la mission pour remplacer les échanges informels.</p>
+              <button class="btn primary" onclick="setState('success')">Ajouter la première décision</button>
+            </section>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <section class="card">
+                <div class="sectionhead"><h2 style="font-size:16px">Rapport de mission</h2></div>
+                <div class="rep-preview">
+                  <svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/></svg>
+                  <div class="v">Brouillon pré-généré disponible (R-REP-01) — le rapport n'est jamais réellement vide.</div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================== ÉTAT ERREUR ====================== -->
+        <div id="state-error" hidden>
+          <div class="card errorstate" role="alert" aria-label="Erreur d'enregistrement">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+            <h4>L'enregistrement de la décision a échoué</h4>
+            <p>Une erreur temporaire est survenue. Votre saisie n'a pas été perdue — réessayez.</p>
+            <button class="btn primary" onclick="setState('success')">Réessayer</button>
+          </div>
+        </div>
+
+        <!-- ====================== ÉTAT ACCÈS REFUSÉ (par capacité / cloisonnement) ====================== -->
+        <div id="state-denied" hidden>
+          <div class="card denied" role="alert" aria-label="Permission refusée">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h4>Permission refusée</h4>
+            <p>Vous n'avez pas la capacité requise pour clore ou archiver cette mission dans votre périmètre.<br>Un rapport non publié reste restreint tant qu'il n'est pas publié (R-ACC-06).</p>
+            <a class="btn" href="espace-mission-workspace.html">Retour à l'espace mission</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay de confirmation (publication org-wide — portée large, réversible) -->
+<div class="dialog" id="pubDialog" hidden role="dialog" aria-modal="true" aria-labelledby="pubDlgTitle" aria-describedby="pubDlgDesc">
+  <div class="dialog-card">
+    <h2 id="pubDlgTitle">Publier le rapport (org-wide) ?</h2>
+    <p id="pubDlgDesc">Ce rapport de mission deviendra <b>visible par toute l'organisation</b> (R-REP-02). Cette action est <b>réversible</b> : vous pourrez le dépublier ensuite. Elle sera journalisée.</p>
+    <div class="dialog-foot">
+      <button class="btn ghost" id="pubCancel">Annuler</button>
+      <button class="btn primary" id="pubConfirm">Confirmer la publication</button>
+    </div>
+  </div>
+</div>
+
+<!-- Accusés (live region) -->
+<div id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></div>
+
+<script>
+  // R3 — marquer tout SVG purement décoratif comme masqué aux lecteurs d'écran
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  const live = document.getElementById('live');
+  function announce(msg){ live.textContent=''; setTimeout(()=>live.textContent=msg,50); }
+
+  /* --------- Bascule d'états (démonstrateur — un seul état visible) --------- */
+  const stateIds = ['success','loading','empty','error','denied'];
+  function setState(s){
+    stateIds.forEach(id=>{ document.getElementById('state-'+id).hidden = (id!==s); });
+    document.querySelectorAll('[data-state]').forEach(b=>{
+      const on = b.dataset.state===s;
+      b.setAttribute('aria-selected', on); b.setAttribute('aria-pressed', on);
+    });
+  }
+  document.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>setState(b.dataset.state)));
+
+  /* --------- Capacité simulée (R5 : actions masquées, pas grisées) --------- */
+  const profileNames = {
+    P03:'P03 · Advisor (DSG)', P05:'P05 · Support', P07:'P07 · Admin eDataDoc'
+  };
+  function setCapability(cap){
+    document.querySelectorAll('[data-cap]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.cap===cap));
+    document.getElementById('profileName').textContent = profileNames[cap];
+    document.querySelector('.avatar').textContent = cap.replace('P','P');
+    // Chaque bloc capacité : rendu SEULEMENT si la capacité courante est listée dans data-cap-for
+    document.querySelectorAll('[data-cap-for]').forEach(el=>{
+      const allowed = el.dataset.capFor.split(' ');
+      el.hidden = !allowed.includes(cap);
+    });
+  }
+  document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>setCapability(b.dataset.cap)));
+
+  /* --------- Formulaire de capture de décision --------- */
+  const form = document.getElementById('decisionForm');
+  document.getElementById('addDecisionBtn').addEventListener('click',()=>{
+    form.hidden=false; document.getElementById('dType').focus();
+  });
+  document.getElementById('cancelDecision').addEventListener('click',()=>{ form.hidden=true; });
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const type=document.getElementById('dType');
+    const typeLbl={Commitment:['Engagement','commitment'],Decision:['Décision','decision'],FollowUpAction:['Action de suivi','followup']}[type.value];
+    const desc=document.getElementById('dDesc').value||'(sans description)';
+    const owner=document.getElementById('dOwner').value||'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><span class="dtype '+typeLbl[1]+'">'+typeLbl[0]+'</span></td><td>'+desc.replace(/</g,'&lt;')+'</td><td>'+owner.replace(/</g,'&lt;')+'</td>'+
+      '<td><div class="who-cell"><span class="av" aria-hidden="true">DS</span><div><div>D. Secrétaire</div><div class="meta">P03 · à l\'instant</div></div></div></td>';
+    document.getElementById('decisionRows').prepend(tr);
+    form.reset(); form.hidden=true;
+    announce('Décision enregistrée : '+typeLbl[0]);
+  });
+
+  /* --------- Dialog de publication (P07) --------- */
+  const dlg=document.getElementById('pubDialog');
+  let lastFocus=null;
+  document.getElementById('publishBtn').addEventListener('click',()=>{
+    lastFocus=document.activeElement; dlg.hidden=false; document.getElementById('pubConfirm').focus();
+  });
+  function closeDlg(){ dlg.hidden=true; if(lastFocus)lastFocus.focus(); }
+  document.getElementById('pubCancel').addEventListener('click',closeDlg);
+  document.getElementById('pubConfirm').addEventListener('click',()=>{
+    closeDlg();
+    const badge=document.getElementById('pubBadge');
+    badge.className='badge b-success'; badge.setAttribute('title','PublicationStatus: Published');
+    badge.innerHTML='Publié (org-wide) <span class="en">· Published</span>';
+    announce('Rapport de mission publié (org-wide).');
+  });
+  dlg.addEventListener('keydown',e=>{ if(e.key==='Escape')closeDlg(); });
+  dlg.addEventListener('click',e=>{ if(e.target===dlg)closeDlg(); });
+
+  /* --------- Archiver (confirmation légère via même dialog serait idéal ; ici accusé direct) --------- */
+  document.getElementById('archiveBtn').addEventListener('click',()=>{
+    announce('Mission archivée (lecture seule, préservante).');
+  });
+
+  // Init
+  setState('success'); setCapability('P03');
+</script>
+</body>
+</html>

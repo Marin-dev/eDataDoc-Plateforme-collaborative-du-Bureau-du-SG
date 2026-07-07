@@ -8,6 +8,7 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03 — DSG / Advisor (et P07 — Admin DataDoc), je veux archiver une mission dans une archive préservante (Archived Mission), afin d'en faire la source of record ; le lien calendaire pointe alors vers l'archive.
@@ -32,9 +33,13 @@ Une fois la mission exécutée et son Mission Report présent, elle peut être a
 - **Classification** : l'Archived Mission conserve la classification (C0..C3) des matériaux archivés ; rétention 10 ans (DEC-0022).
 - Abuse case : un utilisateur tente d'archiver une mission non Executed ou sans Mission Report -> action bloquée côté serveur + journalisée ; une tentative de modification d'une Archived Mission est refusée (immuabilité).
 
+## Découpage Back / Front
+- **Back** : contrôle serveur que seuls P03 (autorisé sur la mission) et P07 archivent ; vérification des préconditions (mission Executed ET Mission Report existant — R-ARC-01) avant tout archivage ; création d'une Archived Mission immuable comme source of record (R-ARC-02, toute modification refusée et journalisée) ; repointage du lien calendaire vers l'archive (R-MIS-03) ; application de la rétention 10 ans (DEC-0022) et conservation de la classification C0..C3 ; journalisation de l'archivage ; port de persistance ArchivedMission (BC-06).
+- **Front** : écran `02-ui/ecrans/capture-decisions-archivage.md` ; action d'archivage conditionnée état + rôle (hide hors P03 autorisé / P07) ; états **Chargement** / **Erreur** (reprise sans archive partielle) / **Permission refusée** ; libellés bilingues FR + EN Archived Mission ; composants `02-ui/ui-kit/` (boutons d'action, états, confirmation).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Archiver une mission exécutée avec Report
+Scenario: [front] Archiver une mission exécutée avec Report
 Given la mission "M-2026-014" est en statut Executed
 And un Mission Report existe pour cette mission
 And je suis P03 autorisé (ou P07)
@@ -44,30 +49,30 @@ And le lien calendaire pointe désormais vers l'archive
 And l'archivage est journalisé
 And la rétention appliquée est de 10 ans (DEC-0022)
 
-Scenario: Archivage bloqué si mission non Executed (abuse)
+Scenario: [serveur] Archivage bloqué si mission non Executed (abuse)
 Given la mission "M-2026-021" n'est pas en statut Executed
 When je tente de l'archiver
 Then l'action est bloquée côté serveur
 And le blocage est journalisé
 
-Scenario: Archivage bloqué si Mission Report absent (abuse)
+Scenario: [serveur] Archivage bloqué si Mission Report absent (abuse)
 Given la mission "M-2026-022" est Executed mais sans Mission Report
 When je tente de l'archiver
 Then l'action est bloquée côté serveur
 And le blocage est journalisé
 
-Scenario: Immuabilité de l'archive (abuse)
+Scenario: [serveur] Immuabilité de l'archive (abuse)
 Given une Archived Mission "A-2026-014" existe
 When je tente de modifier son contenu
 Then la modification est refusée
 And la tentative est journalisée
 
-Scenario: État Permission refusée
+Scenario: [front] État Permission refusée
 Given je ne suis ni P03 autorisé ni P07
 When j'accède à l'action d'archivage
 Then l'action ne m'est pas offerte
 
-Scenario: État Erreur avec reprise
+Scenario: [front] État Erreur avec reprise
 Given les préconditions d'archivage sont remplies
 When l'archivage échoue côté serveur
 Then un message d'erreur clair est affiché

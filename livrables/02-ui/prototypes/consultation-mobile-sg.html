@@ -1,0 +1,226 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>eDataDoc — Consultation mobile du SG</title>
+<!-- COUCHE PARTAGÉE : tokens + ui-kit (jamais recopiée). Vue MOBILE-FIRST dédiée. -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN — variante mobile de l'AppShell (pas de SideNav desktop) */
+  body{background:var(--canvas)}
+  .mobile{max-width:520px;margin:0 auto;min-height:100vh;background:var(--canvas);display:flex;flex-direction:column}
+  /* Barre supérieure mobile (topbar réduite, sans recherche) */
+  .mtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:var(--brand);
+    color:#fff;padding:0 16px;height:52px}
+  .mtop .logo{font-size:var(--fs-300)}
+  .mtop .title{font-weight:600;font-size:14px;margin-left:2px}
+  .mtop .spacer{flex:1}
+  .mtop .profile{min-height:40px}
+  /* Bandeaux */
+  .mconf{display:flex;align-items:center;gap:8px;background:var(--highly-bg);color:var(--danger);
+    border-bottom:1px solid var(--danger-line);padding:9px 16px;font-size:12px;font-weight:600}
+  .mconf .dot{width:8px;height:8px;border-radius:50%;background:var(--highly-confidential)}
+  .moff{display:flex;align-items:flex-start;gap:8px;background:var(--warning-bg);color:var(--warning);
+    border-bottom:1px solid var(--accent-line);padding:10px 16px;font-size:12px;font-weight:600}
+  .moff svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}
+  /* Liste de missions (cartes) */
+  .mlist{padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .mcard{background:var(--bg);border:1px solid var(--stroke);border-radius:var(--radius-l);
+    box-shadow:var(--shadow-card);padding:16px;text-align:left;width:100%;cursor:pointer;
+    display:flex;flex-direction:column;gap:10px;min-height:44px;font-family:inherit;color:var(--fg)}
+  .mcard:hover{border-color:var(--brand)}
+  .mcard .top{display:flex;align-items:flex-start;gap:10px}
+  .mcard .top .t{font-size:16px;font-weight:600;flex:1;line-height:1.3}
+  .mcard .when{color:var(--fg2);font-size:13px}
+  .mcard .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mcard .chev{color:var(--brand)}
+  .mcard .updated{font-size:12px;color:var(--fg2)}
+  /* Vue document plein écran */
+  .docview{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;
+    max-width:520px;margin:0 auto}
+  .docview[hidden]{display:none}
+  .dvtop{display:flex;align-items:center;gap:10px;padding:0 12px;height:52px;background:var(--brand);color:#fff;position:sticky;top:0}
+  .dvtop .back{background:rgba(255,255,255,.14);border:none;color:#fff;width:40px;height:40px;
+    border-radius:var(--radius-s);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .dvtop .t{font-weight:600;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dvhead{padding:14px 18px;border-bottom:1px solid var(--stroke);display:flex;flex-direction:column;gap:8px}
+  .dvhead h2{margin:0;font-size:18px;color:var(--brand)}
+  .dvbody{padding:18px;overflow:auto;flex:1;font-size:15px;line-height:1.7}
+  .dvbody h3{font-size:16px;color:var(--brand);margin:0 0 6px}
+  .dvbody .sec{margin-bottom:20px}
+  .statepick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 16px 0}
+  .statepick .lbl{font-size:12px;color:var(--fg2);width:100%}
+  [data-view]{display:none}
+  [data-view].on{display:block}
+  /* Cibles tactiles ≥44px déjà garanties par ui-kit @media(pointer:coarse) ; renforcé ici */
+  .mcard, .segmented button{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip" href="#mmain">Aller au contenu</a>
+<div class="mobile">
+  <!-- Barre supérieure mobile (pas de recherche, pas de sidebar) -->
+  <header class="mtop">
+    <span class="logo"><span style="color:var(--accent)">e</span>DataDoc</span>
+    <span class="title">Mes missions</span>
+    <span class="spacer"></span>
+    <button class="profile" aria-label="Profil actif : Secrétaire général — consultation seule"><span class="avatar" aria-hidden="true">SG</span></button>
+  </header>
+
+  <div class="mconf" role="status" aria-label="Niveau de confidentialité : Fortement confidentiel">
+    <span class="dot"></span> Fortement confidentiel — consultation seule <span class="en" style="font-weight:400;opacity:.8">· Highly confidential</span>
+  </div>
+
+  <!-- Sélecteur d'états (démonstration) -->
+  <div class="statepick" role="group" aria-label="Aperçu des états de l'écran">
+    <span class="lbl">États :</span>
+    <div class="segmented">
+      <button type="button" aria-pressed="false" data-state="loading">Chargement</button>
+      <button type="button" aria-pressed="true" data-state="success">Succès</button>
+      <button type="button" aria-pressed="false" data-state="empty">Vide</button>
+      <button type="button" aria-pressed="false" data-state="error">Erreur</button>
+      <button type="button" aria-pressed="false" data-state="offline">Hors ligne</button>
+    </div>
+  </div>
+
+  <main id="mmain" tabindex="-1">
+    <!-- ÉTAT : Chargement -->
+    <div data-view="loading">
+      <div class="mlist" aria-busy="true">
+        <div class="skeleton row" style="height:96px"></div>
+        <div class="skeleton row" style="height:96px"></div>
+        <div class="skeleton row" style="height:96px"></div>
+      </div>
+    </div>
+
+    <!-- ÉTAT : Succès (nominal) -->
+    <div data-view="success" class="on">
+      <ul class="mlist" style="list-style:none;margin:0" aria-label="Mes prochaines missions">
+        <li>
+          <button class="mcard" data-open="doc">
+            <div class="top">
+              <span class="t">Comité Budget — Trimestre 3 2026</span>
+              <span class="chev" aria-hidden="true">›</span>
+            </div>
+            <span class="when">Séance : 8 juil. 2026 · 14:00</span>
+            <div class="tags">
+              <span class="badge b-success" title="Delivered — livrée au SG">Livrée au SG</span>
+              <span class="sotbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Version faisant foi</span>
+            </div>
+            <span class="updated">Mise à jour le 02/07/2026 · package prêt</span>
+          </button>
+        </li>
+        <li>
+          <button class="mcard" aria-disabled="true">
+            <div class="top">
+              <span class="t">Réunion bilatérale — Genève</span>
+            </div>
+            <span class="when">Séance : 11 juil. 2026 · 09:30</span>
+            <div class="tags">
+              <span class="badge b-warning" title="AwaitingSignOff — en attente d'approbation">En attente d'approbation</span>
+            </div>
+            <span class="updated">Le document n'est pas encore ouvrable — jamais un brouillon présenté comme final.</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ÉTAT : Vide -->
+    <div data-view="empty">
+      <div class="mlist">
+        <div class="empty" role="status">
+          <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+          <h4>Aucun package prêt</h4>
+          <p>Les documents apparaîtront ici dès qu'ils seront approuvés pour vos prochaines missions.<br><span class="en">No package ready for your upcoming missions.</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAT : Erreur récupérable (distincte de hors ligne) -->
+    <div data-view="error">
+      <div class="mlist">
+        <div class="errorstate" role="alert">
+          <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <h4>Impossible de charger vos missions</h4>
+          <p>Une erreur serveur est survenue. <span class="en">A server error occurred.</span></p>
+          <button class="btn primary">Réessayer <span class="en">· Retry</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAT : Hors ligne / dégradé (obligatoire, RUX5) -->
+    <div data-view="offline">
+      <div class="moff" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l22 22M16.7 11.3a6 6 0 0 0-8.4 0M5 9a10 10 0 0 1 4-2.4M19 9a10 10 0 0 0-4-2.4M12 20h.01"/></svg>
+        <div>Hors ligne — vous consultez le dernier contenu chargé le <strong>02/07/2026 08:40</strong>. <span class="en" style="font-weight:400">· Offline, cached content</span></div>
+      </div>
+      <ul class="mlist" style="list-style:none;margin:0" aria-label="Mes prochaines missions (cache)">
+        <li>
+          <button class="mcard" data-open="doc">
+            <div class="top"><span class="t">Comité Budget — Trimestre 3 2026</span><span class="chev" aria-hidden="true">›</span></div>
+            <span class="when">Séance : 8 juil. 2026 · 14:00</span>
+            <div class="tags">
+              <span class="badge b-success" title="Delivered — livrée au SG">Livrée au SG</span>
+              <span class="sotbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Version faisant foi</span>
+            </div>
+            <span class="updated">En cache — lisible hors ligne</span>
+          </button>
+        </li>
+        <li>
+          <button class="mcard" aria-disabled="true">
+            <div class="top"><span class="t">Réunion bilatérale — Genève</span></div>
+            <span class="updated">Indisponible hors ligne — non préchargé.</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </main>
+</div>
+
+<!-- Vue document plein écran (empilée après tap) — lecture seule, aucune action d'édition/partage -->
+<section class="docview" id="docview" aria-label="Lecture du document faisant foi" hidden>
+  <header class="dvtop">
+    <button class="back" id="doc-back" aria-label="Retour à la liste des missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <span class="t">Dossier Comité Budget T3</span>
+  </header>
+  <div class="dvhead">
+    <h2>Dossier Comité Budget — Trimestre 3 2026</h2>
+    <div class="tags" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="sotbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Version faisant foi</span>
+      <span class="badge b-conf" title="Highly confidential">Fortement confidentiel</span>
+    </div>
+    <span style="font-size:12px;color:var(--fg2)">Version faisant foi · mise à jour le 02/07/2026 · rendu dans la plateforme (M365/SharePoint)</span>
+  </div>
+  <div class="dvbody">
+    <div class="sec"><h3>Note de cadrage budgétaire</h3>Contexte et objectifs financiers du trimestre, arbitrages proposés au Comité stratégique. Le contenu est présenté en lecture seule, sans possibilité d'édition, de téléchargement sortant ni de partage.</div>
+    <div class="sec"><h3>Éléments RH — nomination</h3>Synthèse des propositions de nomination soumises par le Bureau RH pour décision du Comité.</div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  const views = document.querySelectorAll('[data-view]');
+  const pick = document.querySelectorAll('[data-state]');
+  pick.forEach(btn=>btn.addEventListener('click',()=>{
+    pick.forEach(b=>b.setAttribute('aria-pressed', b===btn));
+    const s = btn.dataset.state;
+    views.forEach(v=>v.classList.toggle('on', v.dataset.view===s));
+  }));
+
+  // Ouverture du document (1 tap depuis la carte package prêt)
+  const docview = document.getElementById('docview');
+  let lastFocus = null;
+  document.querySelectorAll('[data-open="doc"]').forEach(b=>b.addEventListener('click',()=>{
+    lastFocus=b; docview.hidden=false; document.getElementById('doc-back').focus();
+  }));
+  document.getElementById('doc-back').addEventListener('click',()=>{
+    docview.hidden=true; if(lastFocus) lastFocus.focus();
+  });
+  // Cartes « en attente » non ouvrables (aria-disabled) — pas de navigation
+  document.querySelectorAll('.mcard[aria-disabled="true"]').forEach(b=>b.addEventListener('click',e=>e.preventDefault()));
+</script>
+</body>
+</html>

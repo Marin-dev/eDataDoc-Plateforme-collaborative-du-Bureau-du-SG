@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P02 habilité, je veux tracer la décision de participer ou non à un engagement (Approve/Decline) avec auteur, date et justification, afin de gouverner l'agenda du Secrétaire Général et d'autoriser ou bloquer le provisioning de la mission en aval.
@@ -33,9 +34,13 @@ Un Engagement enregistré est à l'état Pending. Seul un décideur habilité (P
 - Manipulation selon classification : la décision hérite de la classification de l'engagement ; la justification est traitée au niveau de confidentialité de l'engagement.
 - Abuse case : P03 ou P05 tente de décider -> refus côté serveur + tentative journalisée comme événement de sécurité.
 
+## Découpage Back / Front
+- **Back** : machine d'états Pending -> Approved (guard P02 habilité) / Declined ; enregistrement de l'EngagementDecision (auteur, horodatage serveur SEC-REQ-17, justification) ; immutabilité de la décision (nouvelle entrée tracée, pas d'écrasement) ; justification obligatoire pour Decline ; autorisation SEC-REQ-05 (refus serveur de tout rôle non-P02) ; validation/anti-XSS de la justification ; garde R-ENG-04 (workspace autorisé seulement si Approved) ; journalisation inaltérable SEC-REQ-15 et tentatives non autorisées comme événement de sécurité.
+- **Front** : écran `02-ui/ecrans/invitation-decision-engagement.md` ; états **Chargement** (validation en cours), **Erreur** (échec d'enregistrement, avec reprise, état d'engagement inchangé), **Permission refusée** (action Approuver/Décliner non exposée aux rôles non habilités) ; libellés FR « Approuver »/« Décliner » + termes canoniques EN en tooltip/aria-label ; état de décision jamais signalé par la couleur seule ; composants `02-ui/ui-kit/` (actions décision, champ justification, messages d'erreur de champ).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Décision nominale Approve par un P02 habilité
+Scenario: [front] Décision nominale Approve par un P02 habilité
 Given je suis authentifié avec le profil P02 habilité
 And un engagement est à l'état Pending
 When je saisis une justification et je valide "Approuver"
@@ -43,13 +48,13 @@ Then l'engagement passe à l'état Approved
 And la décision est journalisée avec auteur, horodatage serveur et justification
 And le provisioning aval devient autorisé (R-ENG-04)
 
-Scenario: Décision Decline avec justification obligatoire
+Scenario: [front] Décision Decline avec justification obligatoire
 Given je suis authentifié avec le profil P02 habilité
 And un engagement est à l'état Pending
 When je valide "Décliner" sans justification
 Then l'enregistrement est refusé avec une erreur de champ sur la justification
 
-Scenario: Abuse - un rôle non habilité tente de décider (SEC-REQ-05)
+Scenario: [serveur] Abuse - un rôle non habilité tente de décider (SEC-REQ-05)
 Given je suis authentifié avec le profil P03 ou P05
 And un engagement est à l'état Pending
 When je tente d'enregistrer une décision Approve/Decline
@@ -57,12 +62,12 @@ Then la décision est refusée côté serveur
 And la tentative est journalisée comme événement de sécurité
 And l'état de l'engagement reste Pending
 
-Scenario: Horodatage serveur (SEC-REQ-17)
+Scenario: [serveur] Horodatage serveur (SEC-REQ-17)
 Given je suis authentifié avec le profil P02 habilité
 When j'enregistre une décision
 Then l'horodatage retenu est celui du serveur et non une valeur fournie par le client
 
-Scenario: État Erreur à l'enregistrement
+Scenario: [front] État Erreur à l'enregistrement
 Given je suis authentifié avec le profil P02 habilité
 And le service de décision est indisponible
 When je valide une décision

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "T-REUI-V0",
+    "title": "Vague 0 — Socle : couche partagée + AppShell nav groupée",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "Construire UNE fois la couche partagée depuis livrables/02-ui/ui-kit/ (tokens.css + ui-kit.css) : AppShell (topbar bleu + banniere « Mode simule », SideNav groupee en 5 sections, item Administration non rendu hors P07, drawer <900px), ProfileSwitcher, StatusBadge, ConfidentialityBanner, SourceOfTruthBadge, etats (Skeleton/Empty/Error/PermissionDenied), DataTable+Pager, Field/Input/Switch/Chips/Dropzone, Tabs ARIA, Dialog, Stepper. Mapping 1:1 avec les classes de ui-kit.css. Remplace la nav a plat de AppShell.NAV. Debloque toutes les vagues.",
+    "inputs": ["livrables/02-ui/ui-kit/", "livrables/02-ui/handoff-dev.md (§A,§C)", "src/web/src/app/AppShell.tsx"]
+  },
+  {
+    "id": "T-REUI-V1",
+    "title": "Vague 1 — Cycle mission coeur (BC-01/BC-02)",
+    "profile": "developpeur",
+    "status": "open",
+    "context": "Assembler les ecrans #2 calendrier, #3 invitations-liste, #4 enregistrer-invitation, #5 decision-engagement (placeholder), #6 creation-mission, #7 espace-mission — depuis prototypes/ + ecrans/ (liaison donnees). Gardes : pas de mission sans engagement Approved (R-MIS-01), decision reservee P02, cloisonnement onglet Logistique. Prerequis V0.",
+    "inputs": ["livrables/02-ui/prototypes/{calendrier-missions,invitations-liste,enregistrer-invitation,invitation-decision-engagement,creation-mission-workspace,espace-mission-workspace}.html", "livrables/02-ui/ecrans/*.md"]
+  },
+  {
+    "id": "T-REUI-V2",
+    "title": "Vague 2 — Collaboration (BC-03)",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "FAIT (2026-07-06) : #8 creer-demande, #9 suivi-demandes, #10 request-centre, #11 draft-zone reconstruits a l'identique du pilote (ADR-024, Tailwind/DaisyUI edatadoc, @fluentui supprime des 4 ecrans), logique/cablage requestsApi/gating R5 conserves. P03 cree / P05 relance (CTA masque, pas grise) ; >=1 Direction + AR non-DataDoc (#8) ; Relancer + alerte d'echeance active (#9, couvre T-013) ; cloisonnement Direction (#10, P04->P04-FIN) ; accuse role=status immediat (#11). 5 etats couverts. Preuves : tsc BC-03 0 erreur, vitest 21/21, Playwright 12/12 (6 BC-03 + 6 smoke) contre le back local :5000 ; ports liberes. Impl : 06-dev/vertical-slices/T-REUI-V2-collaboration-refonte-impl.md ; gate G5-V2-collaboration-bc03-ui.md.",
+    "inputs": ["livrables/02-ui/prototypes/{creer-demande-input,suivi-demandes-tableau-bord,request-centre-department,espace-contribution-draftzone}.html"]
+  },
+  {
+    "id": "T-REUI-V3",
+    "title": "Vague 3 — Production & sign-off (BC-04/BC-05)",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "Ecrans #12 consolidation-assemblage, #13 sign-off. Seules Contributions Submitted assemblables (R-CON-03) ; version figee (R-FIN-04) ; pas de livraison sans Approved sur la version exacte (R-SGN-01) ; « Etape k/n ». Prerequis V0, V2. FAIT (2026-07-06) : @fluentui supprime des 4 fichiers de la lane, fondation+DaisyUI edatadoc assembles a l'identique du pilote (ADR-024), logique/cablage (documentsApi/signoffApi)/gating R5 conserves, 5 etats couverts, historique append-only rendu depuis SignOffView.decisions (anti-collision AuditTrail BC-10). Preuves : vitest 19/19 (suite complete 185/185) ; Playwright L3/UI 2/2 contre le back local :5000, chaine reelle BC-04->BC-05 (FDOC-0001 -> Sign-off FVER-0001). Voir 06-dev/vertical-slices/T-REUI-V3-production-signoff-impl.md.",
+    "inputs": ["livrables/02-ui/prototypes/{consolidation-assemblage-document,sign-off-approbation}.html"]
+  },
+  {
+    "id": "T-REUI-V4",
+    "title": "Vague 4 — Livraison SG mobile (BC-02)",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "Ecran #14 consultation-mobile-sg : mobile-first, lecture seule, jamais brouillon comme final, cibles >=44px, etat Offline/degrade. Prerequis V0, V3. FAIT (2026-07-06) : @fluentui supprime, fondation+DaisyUI edatadoc assembles a l'identique du pilote (ADR-024), logique/cablage/gating conserves, 5 etats + Offline. Preuves : vitest 4/4 + concordance 40/40 ; Playwright L3/UI 1/1 contre le back local :5000. Voir 06-dev/vertical-slices/T-REUI-V4-mobile-refonte-impl.md.",
+    "inputs": ["livrables/02-ui/prototypes/consultation-mobile-sg.html"]
+  },
+  {
+    "id": "T-REUI-V5",
+    "title": "Vague 5 — Cloture & memoire (BC-06/BC-07)",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "DONE 2026-07-06 : #15 cloture, #16 recherche, #17 knowledge-centre reassembles sur la fondation (Tailwind+DaisyUI, @fluentui retire), logique/cablage/gating conserves, 5 etats. Preuves SSR 27/27 + suite 185/185 + smoke live back (search filtre serveur R-SRC-02 ; publier=P07 403 sinon R-REP-03 ; reutiliser=P03 403 sinon R5). Cf. 06-dev/vertical-slices/V5-cloture-memoire-refonte-ui-impl.md. Publier = P07 seul confirme+reversible (R-REP-02/03) ; recherche filtree serveur (R-SRC-02) distincte du KC ; « Reutiliser » reserve P03. Prerequis V0, V3.",
+    "inputs": ["livrables/02-ui/prototypes/{capture-decisions-archivage,recherche,knowledge-centre}.html"]
+  },
+  {
+    "id": "T-REUI-V6",
+    "title": "Vague 6 — Gouvernance & transverses (BC-08/09/10)",
+    "profile": "developpeur",
+    "status": "done",
+    "context": "FAIT (2026-07-06). Ecrans #1 accueil role-aware (modules/home/HomeDashboard + homeContent, remplace DashboardScreen ; CTA/1er ecran varient P01->P07 + onboarding 1re visite), #18 journal-audit (lecture seule append-only, nominatif parcimonieux), #19 administration (reserve P07, 403 neutre, onglets US-090..093, lien /audit), #20 notifications (plateforme uniquement, groupees par mission) reconstruits a l'identique du pilote (Tailwind + DaisyUI edatadoc, sans Fluent). Gating explicitement demande : item de nav /audit reserve au role habilite (ADR-022, canReadAuditTrail) + /administration (R-ACC-06). Ancien RequestsDashboard (Fluent) supprime. Preuves : tsc 0, vitest 192/192, build OK, Playwright L3/UI live 7/7 contre le back :5000. Voir 06-dev/vertical-slices/T-REUI-V6-gouvernance-transverses-impl.md + gate G5-V6.",
+    "inputs": ["livrables/02-ui/prototypes/{accueil-role,journal-audit,administration-acces,notifications}.html"]
+  },
+  {
+    "id": "T-REUI-V7",
+    "title": "Vague 7 — Ecrans support NOUVEAUX (DIFFERES post-MVP)",
+    "profile": "developpeur",
+    "status": "cancelled",
+    "context": "FERMEE. Ecrans #21 analyses-reporting, #22 parametres-profil, #23 parametres-securite : NOUVEAUX, hors inventaire E01-E20. DECISION DEC-0107 (2026-07-04) : DIFFERES post-MVP, hors perimetre MVP. NE PAS developper au MVP. Specs + prototypes conserves comme graine pour reprise post-MVP (cadrage BC/read-model/auth reelle prealable).",
+    "inputs": ["livrables/02-ui/prototypes/{analyses-reporting,parametres-profil,parametres-securite}.html"]
+  }
+]

@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que contributeur Department, je veux déclarer explicitement « No Inputs Intended » (Aucune contribution prévue) sur une demande, afin de clore proprement ma ligne sans créer de Contribution et sans laisser la demande en attente indéfinie.
@@ -32,29 +33,33 @@ Certaines demandes ne nécessitent pas de contribution de la part d'une Departme
 - Classification : aucune donnée nouvelle de contenu ; le Draft conserve son niveau (C1..C3).
 - Abuse case : un contributeur d'une autre Department tente de déclarer NoInputsIntended sur un Draft qui ne lui est pas adressé ; l'action est refusée côté serveur (403) et journalisée.
 
+## Découpage Back / Front
+- **Back** : transition DraftDocument Pending -> NoInputsIntended uniquement depuis Pending (R-INP-04), sans création de Contribution et sans écrasement d'historique ; autorisation serveur contributeur de la Department du Draft (403 sinon) ; validation/échappement du motif optionnel ; journalisation de la transition ; conservation du niveau de classification.
+- **Front** : écran `02-ui/ecrans/request-centre-department.md` (action « No Inputs Intended » avec confirmation légère, ligne marquée « Aucune contribution prévue ») ; états **Chargement** (application en cours), **Vide** (sans objet), **Erreur** (transition refusée), **Permission refusée** (rôle non contributeur du Draft) ; état **Succès** (statut mis à jour) ; composants du `02-ui/ui-kit/` (bouton/action, dialog de confirmation, badge de statut).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Déclaration nominale "No Inputs Intended"
+Scenario: [serveur] Déclaration nominale "No Inputs Intended"
 Given je suis contributeur de Department A avec un Draft en Draft Status = Pending
 When je déclare "No Inputs Intended" et je confirme
 Then le Draft passe en Draft Status = NoInputsIntended
 And aucune Contribution n'est créée
 And l'action est journalisée avec mon identité et l'horodatage
 
-Scenario: Erreur - transition depuis un statut non Pending
+Scenario: [front] Erreur - transition depuis un statut non Pending
 Given un Draft est en Draft Status = Submitted
 When je tente de déclarer "No Inputs Intended"
 Then l'action est refusée
 And un message explique que la déclaration n'est possible que depuis un Draft en attente (Pending)
 
-Scenario: Abuse - déclaration sur un Draft d'une autre Department
+Scenario: [serveur] Abuse - déclaration sur un Draft d'une autre Department
 Given je suis contributeur de Department A
 And un Draft appartient à Department B
 When je tente de déclarer "No Inputs Intended" sur ce Draft
 Then l'action est refusée côté serveur (403)
 And l'événement est journalisé
 
-Scenario: Permission refusée - rôle non contributeur
+Scenario: [serveur] Permission refusée - rôle non contributeur
 Given je ne suis pas contributeur de la Department du Draft
 When je tente de déclarer "No Inputs Intended"
 Then l'action est refusée et rien n'est modifié

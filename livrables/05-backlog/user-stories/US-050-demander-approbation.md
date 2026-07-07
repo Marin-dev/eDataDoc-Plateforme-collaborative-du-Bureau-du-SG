@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03 — DSG/Advisor, je veux demander l'approbation d'une version précise, afin de lancer le processus de Sign-off qui autorisera la transmission au SG.
@@ -33,9 +34,13 @@ Le DSG/Advisor soumet une version précise (FinalDocId@version ou MissionPackage
 - Classification : le SignOff hérite de la classification (C2/C3) de la version cible ; le cloisonnement C3 s'applique à sa visibilité.
 - Abuse case : demander l'approbation d'une version inexistante ou non figeable -> refus.
 
+## Découpage Back / Front
+- **Back** : création d'un SignOff au statut `Requested` sur une cible FinalDocId@version ou MissionPackage@version ; R-SGN-04 (profondeur 1..N configurable, défaut mono-étape) ; figement de la version soumise (lien R-FIN-04, US-044) ; machine à états `Requested` -> `InReview` ; autorisation P03 habilité vérifiée serveur ; validation cible figeable et existante sinon refus ; journal append-only (qui/quand/cible/version, horodatage serveur) ; héritage classification C2/C3 et cloisonnement C3.
+- **Front** : écran `02-ui/ecrans/sign-off-approbation.md` — action de soumission au Sign-off, StatusBadge (jamais couleur seule) et « Étape k/n » visible dès la création ; états **Chargement** (soumission en cours), **Vide** (aucune version faisant foi soumissible), **Erreur** (cause claire, aucune version figée), **Permission refusée** (soumission indisponible pour un P03 non habilité) ; composants `02-ui/ui-kit/` (StatusBadge, indicateur d'étape, bouton de soumission).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Nominal - demande d'approbation mono-étape
+Scenario: [front] Nominal - demande d'approbation mono-étape
 Given je suis P03 habilité sur M1
 And une version faisant foi v1 existe pour un FinalDocument de M1
 When je demande l'approbation de FinalDocId@v1
@@ -43,25 +48,25 @@ Then un SignOff "Requested" est créé sur FinalDocId@v1
 And v1 est figée
 And "Étape 1/1" est affichée
 
-Scenario: Nominal - Mission Package multi-étapes configuré
+Scenario: [front] Nominal - Mission Package multi-étapes configuré
 Given un preset multi-étapes 1..N est configuré pour M1 (n=2)
 When je demande l'approbation de MissionPackage@v1
 Then un SignOff "Requested" est créé
 And "Étape 1/2" est affichée
 
-Scenario: Etat Erreur - échec de soumission
+Scenario: [front] Etat Erreur - échec de soumission
 Given je suis P03 habilité sur M1
 When la soumission au Sign-off échoue
 Then un message d'erreur explicite s'affiche
 And aucune version n'est figée
 
-Scenario: Permission refusée - demande sur mission non habilitée
+Scenario: [serveur] Permission refusée - demande sur mission non habilitée
 Given je suis P03 non habilité sur M9
 When je tente de demander l'approbation d'une version de M9
 Then le serveur refuse l'opération
 And le refus est journalisé
 
-Scenario: Abuse - demander l'approbation d'une version inexistante
+Scenario: [serveur] Abuse - demander l'approbation d'une version inexistante
 Given je référence une version inexistante ou non figeable
 When je demande l'approbation
 Then le serveur rejette la demande

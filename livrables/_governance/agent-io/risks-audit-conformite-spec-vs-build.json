@@ -1,0 +1,122 @@
+[
+  {
+    "id": "R-AUDIT-01",
+    "title": "US-052 : garde de transmission Sign-off jamais cablee au chemin reel (securite non effective en prod)",
+    "description": "Le blocage 'pas de transmission au SG sans Sign-off approuve de la version exacte' (R-SGN-01 / SEC-REQ-16) n'existe que dans SignOffTransmissionGuard.CheckAsync (SignOffTransmissionGuard.cs:76-84), appele UNIQUEMENT par Us052TransmissionGuardTests. Le chemin reel MissionApiEndpoints.cs:62-69 -> MissionWorkspaceService.cs:203 -> MissionLifecycle.cs:42 ne fait qu'un controle de statut (Status != SignedOff), sans liaison a la version exacte. Une v2 non approuvee peut donc etre transmise. DEC-0046 liste 5 prises BC-02, pas la garde. Couche de securite Must absente = aurait du etre FAIL (quality-gates.md).",
+    "severity": "high",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Brancher SignOffTransmissionGuard sur MissionWorkspaceService.Transition avant SignedOff->Delivered ; etendre DEC-0046 (prise BC-02->BC-05). Test d'integration du chemin reel (piege v1/v2). P0.",
+    "note": "2026-07-06 (@developpeur) RESOLU : port BC-02 IMissionTransmissionGuard (defaut FAIL-CLOSED) appele par MissionWorkspaceService.Transition avant SignedOff->Delivered (refus=Conflict 409 + audit) ; adaptateur host HostMissionTransmissionGuard compose BC-04 (version faisant foi) + BC-05 (SignOffTransmissionGuard) sur la version EXACTE. Preuve CHEMIN REEL : tests/Host/EDataDoc.Api.Tests/Us052TransmissionGuardWiringTests.cs (v1 approuvee/v2 courante => 409 REFUSE ; exact => 200 AUTORISE ; aucune version => refuse). Back build 0/0, dotnet test 96/96. Voir 06-dev/vertical-slices/T-AUDIT-P0-securite-impl.md."
+  },
+  {
+    "id": "R-AUDIT-02",
+    "title": "US-038 / US-013 / US-053 : refus de LECTURE non journalises + oracle d'existence (404 vs 403)",
+    "description": "Les refus d'acces en LECTURE ne produisent aucune trace : RequestCentreReader.GetMyDraft (RequestCentreReader.cs:74-98) renvoie NotFound sans AuditDenied ; endpoint RequestsApiEndpoints.cs:66-69 hors AccessGuard ; EngagementSearchService (US-013) sans audit sink ; lecture audit (US-053) refusee 403 non tracee. De plus les chemins d'ECRITURE divulguent l'existence (SubmitContributionService.cs:70-78 et DraftLifecycleService.cs:47-55 : absent->404 vs hors-perimetre->403), oracle d'existence contraire a R-INP-06 et a la claim ADR-015:19 'Forbidden/NotFound neutres'.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Router lecture BC-03 + /calendar/search + lecture audit par la journalisation de refus (AccessGuard/audit sink) ; uniformiser 404 neutre sur les ecritures hors perimetre. Ajouter assertions d'audit. P0.",
+    "note": "2026-07-06 (@developpeur) RESOLU : (a) RequestCentreReader.GetMyDraft journalise le refus IDOR de lecture (InputRequestReadDenied/Denied) en gardant 404 neutre ; (b) SubmitContributionService + DraftLifecycleService.DeclareNoInputs renvoient 404 NEUTRE hors perimetre (oracle 403/404 supprime, audit conserve) ; (c) EngagementSearchService (US-013) emet audit acces (ConfidentialSearchAccessed) + tentative hors perimetre (ConfidentialSearchAttemptDenied), sink+clock injectes via PlanningModule ; (d) HostAuditReadAuthorization journalise le refus de lecture audit (AuditTrailReadDenied, flux security-access). Preuves : Us031/Us032/Us033/Us013 tests + HostAuditReadAuthorizationTests, tous verts (96/96). Residual = persistance catalogue ferme => R-AUDIT-10 (@architecte-technique). Voir T-AUDIT-P0-securite-impl.md."
+  },
+  {
+    "id": "R-AUDIT-03",
+    "title": "US-002 : Classification transportee mais jamais consultee pour masquer C2/C3 (accueil)",
+    "description": "DashboardReader.cs:67,86 transporte request.Classification / note.Classification mais le seul filtrage effectif est par Department ; HomeDashboard.tsx ne lit jamais classification et rend le titre inconditionnellement (HomeDashboard.test.tsx:21 : titre C2 en clair). Champ mort-cable = controle incomplet. Attenuant : cloisonnement Department (controle primaire) applique, read model limite a titre/statut/echeance.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Consommer Classification cote read model/front : masquer/anonymiser le titre C2/C3 sur les cartes et compteurs de l'accueil, marqueur de confidentialite. Test de non-fuite. P0.",
+    "note": "2026-07-06 (@developpeur) RESOLU : HomeDashboard.tsx consomme desormais classification (deja transportee) et ANONYMISE le titre C2/C3 en libelle neutre 'Element confidentiel' + marqueur de confidentialite (confidentialityLabel, jamais couleur seule R3) ; le titre confidentiel ne fuit ni en texte ni en aria-label. Preuve L3/UI : HomeDashboard.test.tsx prouve qu'un titre C2 ET C3 n'est PAS rendu en clair. Front lint 0, vitest 196/196, build OK. Voir T-AUDIT-P0-securite-impl.md."
+  },
+  {
+    "id": "R-AUDIT-04",
+    "title": "US-034 : boucle de feedback (renvoi pour revision) inoperante de bout en bout",
+    "description": "Le feedback de renvoi est persiste (DraftDocument.cs:121, RevisionHistory:39) mais JAMAIS projete vers le contributeur : RequestCentreItem (RequestsResults.cs:97-106) et RequestLineView (requestsApi.ts:14-24) sans champ feedback ; DraftZone.tsx:294 rouvre l'editeur sans afficher le motif ; un Pending post-renvoi est indistinguable d'un Pending initial. La fonctionnalite coeur de l'US est cassee. Spec request-centre-department.md:51,107 l'exige.",
+    "severity": "high",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Exposer RevisionHistory/RevisionFeedback dans le read model contributeur (getMyDraft) et l'afficher dans DraftZone (banniere de renvoi + motif). Preuve L3. P1.",
+    "note": "2026-07-06 (@developpeur) RESOLU : RequestCentreItem/RequestLineView portent LastRevision (RevisionReturnView, feedback deja neutralise serveur) projete par RequestCentreReader.Project ; DraftZone affiche une banniere 'Demande renvoyee pour revision' + motif (role=status) quand le Draft est Pending ET porte un renvoi -> Pending post-renvoi distinct d'un Pending initial. Preuves : SSR DraftZone.test.tsx (banniere+motif / pas de banniere sur Pending initial), Us034ReturnTests (GetMyDraft projette LastRevision, null avant renvoi), LIVE :5091 (P03 return DRF-0007 -> P04-FIN reopen: status=Pending + lastRevision.feedback). Back 99/99, front lint 0 + vitest 210/210 + build OK. Voir 06-dev/vertical-slices/T-AUDIT-P1-parcours-impl.md."
+  },
+  {
+    "id": "R-AUDIT-05",
+    "title": "US-032 : dropzone d'upload de contribution absente du front (back pret et teste)",
+    "description": "DraftZone.tsx n'a aucun input file/dropzone/multipart ; submitContribution poste un JSON {draftId,inlineContent,proposedTopics} ; attachmentRefs n'existe qu'en type non peuple (requestsApi.ts:94-96). Le back (SubmitContributionService, IAttachmentScanner, AB-07 Us032SubmitTests.cs:70-83) est pret et teste. DEC-0097 ordonnait 'Tout construire'. Reporte a tort vers US-042 (upload du document final, autre acteur/artefact) dans F1-front-impl.md:78-80.",
+    "severity": "high",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Construire la dropzone (drag&drop + parcourir, formats, liste, suppression) + pre-validation client type/taille + payload attachmentRefs cable au back existant ; etat 'format invalide' ; brouillon persistant serveur. Preuve L3. P1.",
+    "note": "2026-07-06 (@developpeur) RESOLU : (front) DraftZone -> dropzone (drag&drop + parcourir, role=button clavier Enter/Espace, accept PDF/DOCX/XLSX/PPTX), liste + suppression par item, etat 'format invalide' (role=alert, brouillon conserve), payload attachmentRefs cable a submitContribution (endpoint POST /drafts/{id}/contribution acceptait deja attachmentRefs -> IAttachmentScanner AB-07, verifie) ; pre-validation contributionUploadValidation.ts (distinct de documentsUploadValidation US-042). (back) Brouillon PERSISTANT serveur ajoute : DraftDocument.WorkingContent + SaveWork (Pending seul, pas de Contribution, pas d'evenement), DraftLifecycleService.SaveDraft (P04 + cloisonnement 404 neutre + audit), POST /drafts/{id}/save, restitution content/topics a la reouverture (Clone copy-on-read propage WorkingContent). Preuves : SSR DraftZone.test.tsx + contributionUploadValidation.test.ts, Us032SaveDraftTests (nominal/abuse403/cloisonnement404/conflit), LIVE :5091 (save DRF-0001 -> reopen restitue workingContent+topics ; contribution DRF-0004 avec attachmentRefs xlsx -> 200). Voir T-AUDIT-P1-parcours-impl.md."
+  },
+  {
+    "id": "R-AUDIT-06",
+    "title": "US-054 : couche front 'nouveau Sign-off requis / relance' entierement absente",
+    "description": "Apres ChangesRequested/Rejected, aucune banniere 'nouveau Sign-off requis', aucun bouton de relance (requestNewSignOff), aucun etat Vide dedie, aucune preuve L3 : SignOffPanel.tsx:187-199 n'affiche que 'Suivi — {etat}' + motif ; signoffApi.ts n'a que fetchSignOff/submitDecision ; SignOffPanel.test.tsx ne teste pas US-054. US-054-impl.md:60 l'affirme en prose sans code. C'est le cul-de-sac observe cote utilisateur.",
+    "severity": "high",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Construire banniere + bouton de relance + endpoint/appel requestNewSignOff + etats (Vide/Chargement/Permission) + tests L3 (apres ChangesRequested / apres Rejected). P1.",
+    "note": "2026-07-06 (@developpeur) RESOLU : (front) SignOffPanel.FollowUpState -> apres ChangesRequested/Rejected, banniere 'Nouveau Sign-off requis pour la nouvelle version' + motif ; action de relance masquee sauf pivot habilite (serveur canRequestNewSignOff, R5) ; etats Chargement ('Relance en cours...'), Vide ('aucune nouvelle version encore soumise' sur 409), Permission refusee (403) ; succes -> bascule sur le nouveau Sign-off (plus de cul-de-sac). (back) SignOffPanelView.CanRequestNewSignOff (etat clôture defavorable + P03) ; endpoint POST /signoffs/{id}/new-version compose BC-04 (version courante faisant foi) -> BC-04->BC-05 SubmitForSignOff (Sign-off reel), garde P03 + 409 si aucune nouvelle version (R-SGN-03), ADR-001. Preuves : SSR SignOffPanel.test.tsx (US-054: ChangesRequested/Rejected banniere+motif+relance ; non-pivot sans relance), Us054NewSignOffWiringTests (CHEMIN VIF: reject v1 -> Vide ; upload v2 -> nouveau Sign-off Requested distinct ; relance role non-pivot -> Forbidden). Back 99/99, front 210/210. Voir T-AUDIT-P1-parcours-impl.md."
+  },
+  {
+    "id": "R-AUDIT-07",
+    "title": "US-043 : badge Source of Truth 'state-blind' — version non signee mislabellisee 'Version faisant foi'",
+    "description": "MissionWorkspace.tsx:537 et SgMobileConsultation.tsx:283,334 rendent <SourceOfTruthBadge/> (foundation, hardcode 'Version faisant foi') sans lire d.badge (documentsApi.ts:40). Or le back marque une version courante NON signee badge=PendingApproval (Us043SourceOfTruthTests.cs:47-48). Deux composants badge divergent (foundation state-blind vs documents/ state-aware) -> NFR de coherence US-043:28 non tenue ; risque de confusion sur la source faisant foi (RUX3).",
+    "severity": "high",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Utiliser le composant state-aware partout (workspace + mobile) et lire d.badge pour distinguer 'En attente d'approbation' de 'Version faisant foi' ; unifier/supprimer le composant foundation state-blind. Tests de rendu. P1.",
+    "note": "2026-07-06 (@developpeur) RESOLU : MissionWorkspace (tableau documents, MissionDocumentsTable extrait/exporte) et SgMobileConsultation rendent le composant STATE-AWARE documents/SourceOfTruthBadge (state={d.badge} calcule serveur ; SourceOfTruth pour le SG qui ne recoit que des packages livres faisant foi) -> une version courante NON signee affiche \"En attente d approbation\", jamais \"Version faisant foi\". UNIFICATION : composant fondation state-blind foundation/SourceOfTruthBadge SUPPRIME (export + fichier + test) -> plus de deux composants divergents (NFR coherence US-043:28). Preuve : SSR MissionWorkspace.test.tsx (badge=PendingApproval -> attente d approbation et PAS version faisant foi ; badge=SourceOfTruth -> version faisant foi). Front lint 0 + vitest 210/210 + build OK. Voir T-AUDIT-P1-parcours-impl.md."
+  },
+  {
+    "id": "R-AUDIT-08",
+    "title": "Notes d'implementation trompeuses (US-011 defaut classification inverse, US-001 front orphelin)",
+    "description": "US-011-impl.md:76-77 affirme 'l'UI propose le plus restrictif applicable / pas de defaut silencieux' alors que le code impose PublicInternal (le MOINS restrictif) par defaut (RegisterEngagementService.cs:23, EngagementApiEndpoints.cs:175, RegisterInvitation.tsx:52). US-001-impl.md:32-33 designe comme front livre src/Access/frontend/ProfileSwitcher.tsx, composant orphelin (0 import dans src/web) — le front reel foundation/ProfileSwitcher.tsx n'a ni appel serveur ni aria-label EN canonique.",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "US-011 : defaut = plus restrictif applicable (ou ADR assumant l'inverse) + corriger la note. US-001 : rectifier la tracabilite vers le composant reel, ajouter aria-label EN 'Access Profile', cabler l'AC3 negatif (refus+audit) au chemin vif. P2.",
+    "note": "2026-07-06 (@developpeur) RESOLU. (US-011) Defaut de classification bascule FAIL-SAFE = le plus restrictif applicable (HighlyConfidential/C3) au domaine (RegisterEngagementCommand), a l'endpoint (POST /engagements '?? HighlyConfidential') et au front (RegisterInvitation.tsx pre-selectionne C3 + hint) — plus de retombee silencieuse sur PublicInternal ; ADR-026 arbitre ; note US-011-impl.md:76-77 rectifiee ; test Us011RegisterTests (commande sans classification -> C3). (US-001) Note US-001-impl.md rectifiee (front reel = src/web/src/foundation/ProfileSwitcher.tsx cable par AppShell ; composant orphelin src/Access/frontend ecarte) ; aria-label EN canonique 'Access Profile' ajoute (R4) + assertion foundation.render.test.tsx ; AC3 negatif CABLE AU CHEMIN VIF (SimulatedProfileValidationMiddleware sur /api : cookie x-sim-profile explicitement invalide -> 403 neutre + audit Denied 'SimulatedProfileRejected' ; cookie absent/session initiale -> defaut P03 ; P01..P07 + alias P04 -> passent). Preuves : back build 0/0 + dotnet test all green (Api.Tests 39 dont SimulatedProfileValidationTests 6) ; front lint 0, vitest 218/218, build OK ; LIVE :5099 (P99-GHOST/<script> -> 403 sur /requests/tracking ; no-cookie & P03 -> 200 ; P04 -> /request-centre 200 ; /health+bad cookie -> 200). Residuel : surface du code 'SimulatedProfileRejected' dans le journal interrogeable BC-10 depend de la promotion catalogue ferme -> R-AUDIT-10. Voir 06-dev/vertical-slices/T-AUDIT-P2A-notes-requests-impl.md."
+  },
+  {
+    "id": "R-AUDIT-09",
+    "title": "45 drops silencieux medium/low : exigences spec abandonnees sans arbitrage ADR/DEC",
+    "description": "Au-dela des ecarts high, ~45 elements de spec (filtres/actions US-036 x5, US-030 x4, US-031, US-010 x2, US-012, US-021, US-037 job echeance, US-041 reordonnancement/apercu, US-050 'Etape 1/1', US-053 x2, US-080 x3, US-081 x2, US-082 modal, US-091, US-093...) sont absents du produit sans aucun ADR/DEC les descopant. Chaque descope doit etre soit implemente, soit arbitre explicitement en gouvernance (pas enfoui en prose).",
+    "severity": "medium",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Tous les items sont traites : lot FONCTIONNEL P2 (A+B+C) implemente ou arbitre ADR/DEC ; finition P3 a11y/craft (US-050/080/082/042/091/093) livree.",
+    "note": "2026-07-07 (@developpeur) RESOLU : derniere sous-vague P3 (finition a11y/craft) livree + prouvee. US-050 : stepIndicator rend 'Etape 1/1' des la creation en mono-etape (avant : masque si depth<=1), aligne US-050:26/49 ; SignOffStatus exporte + rend le badge ; test fige corrige (toBeNull -> 'Etape 1/1') + 2 preuves L3/UI SSR. US-082 : le selecteur de mission cible (ReuseTargetPicker) est presente dans le composant fondation Dialog (role=dialog, aria-modal, FOCUS PIEGE, Echap=annuler, retour du focus a l'ouvrant) au lieu d'un panneau inline ; declencheur aria-haspopup=dialog ; capacite conservee (listEditableMissions filtre serveur, reuse) ; conforme knowledge-centre.md l.42/96 ; preuve L3/UI SSR (composition role=dialog/aria-modal/select) + e2e navigateur (ouverture focus piege + Echap ferme + focus revenu au declencheur, host reel :5000). US-042 : taille max annoncee EN AMONT (idle) via MAX_SIZE_LABEL derive de MAX_SIZE_BYTES (source unique, message d'erreur re-source), conforme US-042 Front l.37 ; preuve L3/UI SSR ('Taille maximale : 50 Mo'). Reste du lot P3 deja fait : US-080 (roving + facette Direction P2-C ; Date descopee ADR-029), US-091 (rendu 'Direction' + matrice 2D P2-C), US-093 (garde-fou mode simule bati+cable F6, lecture seule par conception fail-closed ; residu ProfileSwitcher arbitre DEC-0098). Preuves globales : back build 0/0 + dotnet test all green (Api.Tests 40, Audit 19, Requests 10, Documents 6, SignOff 6, Knowledge 6, Access 6, Mission 5, Planning 5, Notifications 3, Search 2) ; front lint 0, vitest 243/243, build OK ; e2e knowledge-reuse-modal 1/1 ; ports geres PAR PID (5173 stale libere par PID, host :5000 reutilise, aucun orphelin). Residuel low inchange R-AUDIT-10 (@architecte-technique). Voir 06-dev/vertical-slices/T-AUDIT-P3-a11y-impl.md."
+  },
+  {
+    "id": "R-AUDIT-10",
+    "title": "Codes d'evenement de REFUS emis au sink mais non persistes dans le journal BC-10 (catalogue ferme)",
+    "description": "Les nouveaux codes de refus (InputRequestReadDenied, ConfidentialSearchAttemptDenied, AuditTrailReadDenied, MissionTransmissionBlocked) sont EMIS au sink d'audit (captures par les tests de module) mais HostAuditSink.TryMapToCatalogue ne les mappe pas au catalogue ferme BC-10 : ils sont traces en journal APPLICATIF (Information), non dans le journal interrogeable (US-004). Comportement identique aux refus d'ecriture preexistants (SubmitContribution, etc.). N'affecte pas l'invariant de securite (le refus survient), seulement sa restituabilite dans l'ecran d'audit.",
+    "severity": "low",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@architecte-technique",
+    "status": "open",
+    "mitigation": "Decider de la promotion des codes de refus (lecture/ecriture/recherche/transmission) au catalogue ferme AuditEventType (ADR-014 / DEC-0082, deja note 'RESTE A TRANCHER' dans HostAuditSink.cs), puis completer TryMapToCatalogue.",
+    "note": "2026-07-06 (@developpeur) AJOUT : le nouveau code de refus 'SimulatedProfileRejected' (garde d'identite simulee US-001 AC3, SimulatedProfileValidationMiddleware) rejoint la meme situation — EMIS au sink d'audit (unit-teste, refus 403 effectif) mais non surface dans le journal interrogeable BC-10 (verifie live :5099 : absent de /api/v1/audit). A inclure dans la decision de promotion des codes de refus au catalogue ferme."
+  }
+]

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#eae7e7",
+                        "surface-container": "#f0eded",
+                        "surface-variant": "#e5e2e1",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "surface-bright": "#fcf9f8",
+                        "inverse-primary": "#a0c9ff",
+                        "secondary": "#785919",
+                        "on-primary": "#ffffff",
+                        "on-background": "#1b1b1b",
+                        "surface-dim": "#dcd9d9",
+                        "on-surface-variant": "#42474f",
+                        "surface-container-highest": "#e5e2e1",
+                        "surface": "#fcf9f8",
+                        "surface-container-low": "#f6f3f2",
+                        "on-secondary-container": "#795a19",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#d4bbff",
+                        "tertiary-fixed": "#ebdcff",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#5e4200",
+                        "on-surface": "#1b1b1b",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#ffdea7",
+                        "primary": "#00355f",
+                        "tertiary": "#450093",
+                        "secondary-container": "#ffd488",
+                        "on-secondary": "#ffffff",
+                        "outline": "#727780",
+                        "on-primary-fixed": "#001c37",
+                        "primary-fixed": "#d2e4ff",
+                        "on-primary-fixed-variant": "#07497d",
+                        "on-primary-container": "#8ebdf9",
+                        "inverse-on-surface": "#f3f0ef",
+                        "background": "#fcf9f8",
+                        "on-tertiary-container": "#caabff",
+                        "on-secondary-fixed": "#271900",
+                        "inverse-surface": "#313030",
+                        "on-error": "#ffffff",
+                        "surface-tint": "#2d6197",
+                        "on-tertiary-fixed-variant": "#5d00c2",
+                        "tertiary-container": "#6100cb",
+                        "secondary-fixed-dim": "#eac076",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed": "#270058",
+                        "outline-variant": "#c2c7d1",
+                        "primary-container": "#0f4c81"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "md": "16px",
+                        "xl": "32px",
+                        "sidebar-collapsed": "64px",
+                        "sidebar-width": "280px",
+                        "lg": "24px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "max-content-width": "1440px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Segoe UI"],
+                        "title-lg": ["Segoe UI"],
+                        "headline-md": ["Segoe UI"],
+                        "label-md": ["Segoe UI"],
+                        "headline-lg": ["Segoe UI"],
+                        "body-lg": ["Segoe UI"],
+                        "label-sm": ["Segoe UI"],
+                        "display": ["Segoe UI"],
+                        "title-md": ["Segoe UI"],
+                        "headline-lg-mobile": ["Segoe UI"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #F5F6F8; /* Fluent 2 Level 0 */
+        }
+        .fluent-card {
+            background-color: #ffffff;
+            border: 1px solid #D1D1D1;
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+        }
+        /* Custom Gold Left Border for Active Nav Item */
+        .nav-active-indicator {
+            border-left: 3px solid #C8A15A;
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TOP NAV BAR (Shared Component) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-lg h-16 bg-surface-container-lowest dark:bg-surface-container-lowest border-b border-outline-variant dark:border-outline">
+<!-- SIMULATED MODE BANNER -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 px-4 py-0.5 bg-[#FFFCE6] text-[#785919] border-x border-b border-[#D1D1D1] rounded-b-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+<span class="text-label-sm font-label-sm tracking-wide">MODE SIMULÉ</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="text-title-lg font-title-lg font-bold text-primary dark:text-primary-fixed-dim">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<div class="flex items-center bg-surface-container px-sm py-1 rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-64" placeholder="Rechercher..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-high transition-colors rounded-full relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<div class="text-right">
+<p class="text-label-md font-label-md text-on-surface">Secrétariat Général</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Admin</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined">account_circle</span>
+</div>
+</div>
+</div>
+</header>
+<!-- SIDE NAVIGATION (Shared Component) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[280px] z-40 flex flex-col py-md bg-surface dark:bg-surface-dim border-r border-outline-variant dark:border-outline overflow-y-auto">
+<nav class="flex-1 px-sm space-y-1">
+<!-- Group: Cycle Mission -->
+<div class="pb-2">
+<p class="px-md py-2 text-label-md font-label-md uppercase text-on-surface-variant opacity-70">Cycle Mission</p>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Accueil</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span>Calendrier des missions</span>
+</a>
+<!-- ACTIVE ITEM: Invitations & décisions -->
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md bg-surface-container-high dark:bg-primary-container text-primary dark:text-on-primary-container nav-active-indicator font-bold transition-all" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span>Invitations & décisions</span>
+</a>
+</div>
+<!-- Group: Collaboration -->
+<div class="pb-2 pt-2">
+<p class="px-md py-2 text-label-md font-label-md uppercase text-on-surface-variant opacity-70">Collaboration</p>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span>Request Centre</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">pending_actions</span>
+<span>Suivi des demandes</span>
+</a>
+</div>
+<!-- Group: Connaissance -->
+<div class="pb-2 pt-2">
+<p class="px-md py-2 text-label-md font-label-md uppercase text-on-surface-variant opacity-70">Connaissance</p>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">library_books</span>
+<span>Knowledge Centre</span>
+</a>
+</div>
+</nav>
+<!-- Sidebar Footer -->
+<div class="px-sm pt-4 border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-body-md font-body-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Aide</span>
+</a>
+</div>
+</aside>
+<!-- MAIN CONTENT CANVAS -->
+<main class="ml-[280px] pt-16 min-h-screen flex flex-col">
+<div class="max-w-[1440px] mx-auto w-full px-lg py-xl flex-1 flex flex-col">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant mb-md">
+<a class="hover:text-primary" href="#">Invitations & décisions</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface">Enregistrer une invitation</span>
+</nav>
+<div class="flex-1 flex items-center justify-center py-xl">
+<!-- FORM CARD (Max 640px) -->
+<div class="w-full max-w-[640px] fluent-card rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+<!-- Header -->
+<div class="px-xl py-lg bg-surface-container-low border-b border-outline-variant">
+<div class="flex items-center gap-md mb-2">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-white">
+<span class="material-symbols-outlined">post_add</span>
+</div>
+<div>
+<h1 class="text-headline-md font-headline-md text-primary">Nouvelle Invitation</h1>
+<p class="text-body-md text-on-surface-variant">Saisissez les détails pour enregistrer l'invitation dans le système.</p>
+</div>
+</div>
+</div>
+<!-- Form Body -->
+<form class="p-xl space-y-lg" id="invitationForm">
+<!-- Objet Field -->
+<div class="space-y-xs">
+<label class="block text-label-md font-label-md text-on-surface" for="objet">
+                                Objet <span class="text-error">*</span>
+</label>
+<div class="relative">
+<input class="w-full px-md py-2.5 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all text-body-md placeholder:text-on-surface-variant/40" id="objet" name="objet" placeholder="Ex: Réunion de coordination trimestrielle" required="" type="text"/>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Décrivez brièvement l'objet de l'invitation.</p>
+</div>
+<div class="grid grid-cols-2 gap-lg">
+<!-- Date Field -->
+<div class="space-y-xs">
+<label class="block text-label-md font-label-md text-on-surface" for="date">
+                                    Date de l'événement <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">calendar_today</span>
+<input class="w-full pl-10 pr-md py-2.5 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all text-body-md" id="date" name="date" required="" type="date"/>
+</div>
+</div>
+<!-- Source Field -->
+<div class="space-y-xs">
+<label class="block text-label-md font-label-md text-on-surface" for="source">
+                                    Source / Expéditeur <span class="text-error">*</span>
+</label>
+<div class="relative">
+<input class="w-full px-md py-2.5 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all text-body-md" id="source" name="source" placeholder="Nom de l'entité ou personne" required="" type="text"/>
+</div>
+</div>
+</div>
+<!-- Note Field -->
+<div class="space-y-xs">
+<label class="block text-label-md font-label-md text-on-surface" for="note">Note complémentaire</label>
+<textarea class="w-full px-md py-2.5 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all text-body-md resize-none" id="note" name="note" placeholder="Détails additionnels, contexte ou instructions particulières..." rows="4"></textarea>
+<div class="flex justify-end">
+<span class="text-label-sm font-label-sm text-on-surface-variant" id="charCount">0 / 500 caractères</span>
+</div>
+</div>
+<!-- Info Banner -->
+<div class="p-md bg-primary/5 border border-primary/10 rounded-lg flex gap-md">
+<span class="material-symbols-outlined text-primary">info</span>
+<p class="text-label-md font-label-md text-primary-container">
+                                L'enregistrement créera automatiquement une entrée dans le journal d'audit institutionnel.
+                            </p>
+</div>
+<!-- Footer Actions -->
+<div class="flex items-center justify-end gap-md pt-md border-t border-outline-variant mt-xl">
+<button class="px-lg py-2.5 text-body-md font-title-md text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" onclick="handleCancel()" type="button">
+                                Annuler
+                            </button>
+<button class="px-xl py-2.5 bg-primary text-white text-body-md font-title-md hover:bg-[#0B3A63] active:scale-95 transition-all rounded-lg shadow-sm flex items-center gap-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">check</span>
+                                Enregistrer
+                            </button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<!-- System Footer (Thin) -->
+<footer class="px-lg py-4 border-t border-outline-variant bg-surface flex justify-between items-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">© 2024 eDataDoc v4.2.1 - Secrétariat Général</span>
+<div class="flex gap-md">
+<span class="flex items-center gap-xs text-label-sm font-label-sm text-[#0F4C81]">
+<span class="w-2 h-2 rounded-full bg-green-500"></span> Serveur Opérationnel
+                </span>
+</div>
+</footer>
+</main>
+<script>
+        // Micro-interactions and Form Logic
+        const form = document.getElementById('invitationForm');
+        const textarea = document.getElementById('note');
+        const charCount = document.getElementById('charCount');
+
+        textarea.addEventListener('input', (e) => {
+            const count = e.target.value.length;
+            charCount.textContent = `${count} / 500 caractères`;
+            if (count > 450) charCount.classList.add('text-error');
+            else charCount.classList.remove('text-error');
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Basic validation check visualization
+            const inputs = form.querySelectorAll('input[required]');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (!input.value) {
+                    input.classList.add('border-error', 'ring-1', 'ring-error');
+                    isValid = false;
+                } else {
+                    input.classList.remove('border-error', 'ring-1', 'ring-error');
+                }
+            });
+
+            if (isValid) {
+                const btn = e.target.querySelector('button[type="submit"]');
+                const originalContent = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Traitement...';
+                
+                // Simulate success
+                setTimeout(() => {
+                    alert('Invitation enregistrée avec succès dans le cycle de mission.');
+                    btn.disabled = false;
+                    btn.innerHTML = originalContent;
+                    form.reset();
+                    charCount.textContent = `0 / 500 caractères`;
+                }, 1500);
+            }
+        });
+
+        function handleCancel() {
+            if (confirm('Voulez-vous vraiment annuler ? Les informations saisies seront perdues.')) {
+                window.location.reload();
+            }
+        }
+
+        // Active state scaling interaction
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.classList.add('scale-95'));
+            btn.addEventListener('mouseup', () => btn.classList.remove('scale-95'));
+            btn.addEventListener('mouseleave', () => btn.classList.remove('scale-95'));
+        });
+    </script>
+</body></html>

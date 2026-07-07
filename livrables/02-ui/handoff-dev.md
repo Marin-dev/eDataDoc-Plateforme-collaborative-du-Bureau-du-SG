@@ -1,167 +1,137 @@
-# Handoff Développeur - eDataDoc (UI G2)
+# Handoff Développeur — eDataDoc (manifeste de build, refonte UI G2)
 
 **Agent**: @ui-designer
-**Date**: 2026-07-01
+**Date**: 2026-07-04
 **Project**: eDataDoc — Plateforme collaborative du Bureau du SG
 **Inputs used**:
-- `livrables/02-ui/design-system.md`, `ecrans/*.md`, `flows/*.md` (ce dossier)
-- `livrables/02-ux/personas.md`, `user-journeys.md`, `wireframes.md`
-- `livrables/03-architecture-metier/domain-model.md`, `ubiquitous-language.md`, `bounded-contexts.md`
-- `livrables/01-vision/perimetre-mvp.md`, `project/edatadoc/stack.md`, `security-context.md`
-**Status**: Accepted (convergence G2, 2026-07-02) — décisions structurantes tranchées ; prêt pour consommation @po/@developpeur/@qa
+- `livrables/02-ui/ui-kit/` (couche partagée : `tokens.css`, `ui-kit.css`, `README.md`)
+- `livrables/02-ui/prototypes/*.html` (23 prototypes production-grade)
+- `livrables/02-ui/ecrans/*.md` (specs + liaison données), `design-system.md`, `design-brief-export.md`, `inventaire-export-stitch.md`
+- `livrables/03-architecture-metier/bounded-contexts.md`, `ubiquitous-language.md`
+- `src/web/src/app/AppShell.tsx`, `routes.tsx`, `screens.tsx`, `ProfileContext.tsx`, `apis.ts`
+**Status**: Accepted — manifeste de construction consommable par @developpeur (vagues de dev par BC)
 
-## But de ce document
+## But
 
-Point d'entrée unique pour @po (rattacher les User Stories aux écrans), @developpeur
-(implémenter les tranches verticales) et @qa (dériver les cas de test). Il **synthétise** et
-**ne duplique pas** : il pointe vers le design system, les 13 écrans et les 7 flows.
+Ce document n'est plus de la doc : c'est le **manifeste de construction**. Le dossier `02-ui/` est
+désormais un **kit** : `tokens.css` + `ui-kit.css` (couche partagée, construite **une fois**) +
+`prototypes/*.html` (un écran assemblé par fichier, réutilisant la couche) + specs avec **liaison
+données**. Le développeur **assemble** les écrans avec la couche partagée — **jamais de CSS recopié**.
 
-> **Décisions structurantes tranchées (G2, 2026-07-02)** — `_governance/agent-io/answers.json` :
-> - **d1 (DEC-0019) ACCEPTÉ** — Socle **Fluent 2** ; `@fluentui/react-components` **approuvé**
->   (utilisable librement). Brand ramp eDataDoc fourni au thème Fluent.
-> - **q1 (Q-0020) DÉLÉGUÉ → exécuté** — pas de charte client ; **identité visuelle propre
->   « eDataDoc »** créée et appliquée (logo `assets/`, palette de marque fixe dans le design system).
-> - **d2 (DEC-0021) ACCEPTÉ** — libellés **bilingues** : FR affiché + entités EN canoniques.
->
-> Items de convergence G2 clos (voir `ubiquitous-language.md` §Convergence) : Direction/Département
-> (niveau plat unique au MVP), vocabulaire **Logistique/Réunions**, Engagement vs Mission Workspace
-> (un seul mot UI « Mission »), responsable de contribution (non modélisé, tracé via Audit Trail).
->
-> Décisions amont absorbées (maquettées en options, **non reposées**) : accueil calendrier
-> vs suivi (d1 UX), canal de notification plateforme/e-mail (d2 UX), profondeur du sign-off
-> 1-2 niveaux (q2 UX / R-SGN-04).
+## A. Nouvelle navigation groupée (remplace la liste à plat de `AppShell.NAV`)
 
-## Cartographie écrans → parcours → personas → Bounded Context
+Voir le rendu dans n'importe quel prototype (`.nav` + `.navgroup`). La TopBar conserve **Recherche
+globale**, **Notifications**, **Sélecteur de profil**, et la bannière permanente **« Mode simulé »**.
 
-| # | Écran (spec) | Route | Parcours | Personas | BC principal |
-|---|---|---|---|---|---|
-| 1 | [calendrier-missions](ecrans/calendrier-missions.md) | `/calendrier` | 1 | P03,P05,P02,(P01) | BC-01 |
-| 2 | [invitation-decision-engagement](ecrans/invitation-decision-engagement.md) | `/invitations/{id}` | 1 | P05,P02 | BC-01 |
-| 3 | [creation-mission-workspace](ecrans/creation-mission-workspace.md) | `/missions/nouvelle` | 1 | P03,P05 | BC-01→BC-02 |
-| 4 | [espace-mission-workspace](ecrans/espace-mission-workspace.md) | `/missions/{id}` | 1,2,3,5 | P03,P05,P06 | BC-02 |
-| 5 | [creer-demande-input](ecrans/creer-demande-input.md) | `/missions/{id}/demandes/nouvelle` | 2 | P03,P05 | BC-03 |
-| 6 | [request-centre-department](ecrans/request-centre-department.md) | `/request-centre`, `/request-centre/{id}` | 2 | P04 | BC-03 |
-| 7 | [consolidation-assemblage-document](ecrans/consolidation-assemblage-document.md) | `/missions/{id}/documents/assembler` | 3 | P03 | BC-04 |
-| 8 | [sign-off-approbation](ecrans/sign-off-approbation.md) | `/missions/{id}/documents/{docId}/signoff` | 3 | P02,P03 | BC-05 |
-| 9 | [consultation-mobile-sg](ecrans/consultation-mobile-sg.md) | `/m/missions` | 4 | P01 | BC-02/BC-08 |
-| 10 | [capture-decisions-archivage](ecrans/capture-decisions-archivage.md) | `/missions/{id}/cloture` | 5 | P03,P05,P07 | BC-06 |
-| 11 | [suivi-demandes-tableau-bord](ecrans/suivi-demandes-tableau-bord.md) | `/suivi-demandes` | 2 | P05,P03 | BC-03 |
-| 12 | [recherche-knowledge-centre](ecrans/recherche-knowledge-centre.md) | `/recherche`, `/knowledge-centre` | 6 | Tous | BC-07/BC-06 |
-| 13 | [administration-acces](ecrans/administration-acces.md) | `/administration` | Admin | P07 | BC-08 |
+```
+▸ MON ESPACE          • Accueil (/)                      [role-aware + onboarding]
+▸ CYCLE MISSION       • Calendrier des missions (/calendrier)
+                      • Invitations & décisions (/invitations)
+                        └ contextuels : /invitations/nouvelle · /invitations/:id
+                        └ contextuels : /missions/nouvelle · /missions/:id (+ assembler, signoff, cloture)
+▸ COLLABORATION       • Request Centre (/request-centre)   [P04 ; └ /request-centre/:id]
+                      • Suivi des demandes (/suivi-demandes)[P03 crée / P05 relance ; └ /missions/:id/demandes/nouvelle]
+▸ CONNAISSANCE        • Recherche (/recherche)             [distinct du KC]
+                      • Knowledge Centre (/knowledge-centre)
+▸ GOUVERNANCE         • Journal d'audit (/audit)
+                      • Administration des accès (/administration)  [RÉSERVÉ P07 — non rendu sinon]
 
-Flows de bout en bout : [P1](flows/parcours-1-invitation-mission-prete.md) ·
-[P2](flows/parcours-2-demander-recevoir-inputs.md) ·
-[P3](flows/parcours-3-consolider-assembler-signer.md) ·
-[P4](flows/parcours-4-consultation-sg.md) ·
-[P5](flows/parcours-5-decisions-et-archivage.md) ·
-[P6](flows/parcours-6-reutiliser-connaissance.md) ·
-[Admin](flows/parcours-admin-configuration-acces.md).
+Hors sections : Consultation SG mobile (/m/missions, P01) · Notifications (/notifications)
+                [ Paramètres (/parametres/*) · Analyses (/analyses) — DIFFÉRÉS post-MVP (DEC-0107) ]
+```
 
-## Ordre d'implémentation suggéré (tranches verticales)
+Règles de rendu : titres de section non cliquables (`.grouplabel`) ; item **Administration non
+rendu** hors P07 (masqué, pas désactivé) ; item actif = plus long préfixe (`AppShell.activeNavPath` à
+conserver) ; filet **or** 3 px sur l'actif = seul usage décoratif ; < 900 px → drawer.
 
-Séquence proposée à @po/@developpeur pour réduire le risque d'intégration (la priorisation
-finale des epics reste @po, G4) :
+## B. Manifeste ordonné : écran → route → cible src/web → BC → données → états → acceptation
 
-1. **Socle** : `AppShell` + `TopBar` + `SideNav` + `ProfileSwitcher` (connexion simulée, BC-08)
-   + tokens du design system + `StatusBadge` + `ConfidentialityBanner`. Débloque tous les écrans.
-2. **Cycle mission cœur** : écrans 1 → 2 → 3 → 4 (BC-01/BC-02) — provisioning < 30 s (RUX1).
-3. **Collaboration** : écrans 5 → 6 → 11 (BC-03) + notifications (BC-09) + Request Centre.
-4. **Production & sign-off** : écrans 7 → 8 (BC-04/BC-05) — source de vérité + audit (cœur MVP).
-5. **Livraison SG** : écran 9 (mobile, RUX5).
-6. **Clôture & mémoire** : écrans 10 → 12 (BC-06/BC-07).
-7. **Administration** : écran 13 (BC-08) — peut avancer en parallèle dès le socle.
+Cible src/web = composant à créer sous `src/web/src/app/screens/` (ou module dédié), consommant un
+client de `src/web/src/app/apis.ts`. Critère d'acceptation = condition de « Done » propre à l'écran
+(en plus des états transverses et de l'a11y).
 
-## Bibliothèque de composants partagés (contrats)
+| # | Écran (prototype + spec) | Route | Cible src/web | BC | Client API | États | Critère d'acceptation clé |
+|---|---|---|---|---|---|---|---|
+| 1 | `accueil-role` | `/` | `screens/HomeScreen` (role-aware, remplace `DashboardScreen`) | BC-08/03 | `requestsApi`,`missionApi` | Ch·V(onboarding)·S·E | CTA + 1er écran **varient par rôle** (P01→P07) ; onboarding 1re visite |
+| 2 | `calendrier-missions` | `/calendrier` | `screens/CalendarScreen` | BC-01 | `calendarApi`,`engagementApi` | mois/sem/liste·V·Ch·E·cloisonné | titres confidentiels **non rendus** aux non-habilités |
+| 3 | `invitations-liste` | `/invitations` | `screens/InvitationsScreen` | BC-01 | `engagementApi` | Ch·V·S·E·AR | CTA « Enregistrer » visible **P05 seul** (masqué) |
+| 4 | `enregistrer-invitation` | `/invitations/nouvelle` | `screens/RegisterInvitationScreen` | BC-01 | `engagementApi` | saisie·S·E·AR | validation champs requis ; **AR si ≠ P05** |
+| 5 | `invitation-decision-engagement` ⚑ | `/invitations/:id` | `screens/EngagementDecisionScreen` | BC-01 | `engagementApi` | Ch·V·S·E·AR | décision **P02 seul** ; « Créer la mission » actif **si Approved** (R-ENG-04) |
+| 6 | `creation-mission-workspace` | `/missions/nouvelle` | `screens/CreateMissionScreen` | BC-02 | `missionApi`,`engagementApi` | Ch·V(guidage)·S·E·AR | **pas de mission sans engagement Approved** (R-MIS-01) ; < 30 s |
+| 7 | `espace-mission-workspace` | `/missions/:id` | `screens/MissionWorkspaceScreen` (onglets) | BC-02 | `missionApi`,`requestsApi`,`documentsApi` | Ch·V·S·E·AR | onglet **Logistique cloisonné** par domaine (R-ACC-04) ; 1 version faisant foi |
+| 8 | `creer-demande-input` ⚑ | `/missions/:id/demandes/nouvelle` | `screens/CreateInputRequestScreen` | BC-03 | `requestsApi` | saisie·S·E·AR | **≥ 1 Direction** ; 1 Draft/Direction (R-INP-01/02) ; AR non-DataDoc |
+| 9 | `suivi-demandes-tableau-bord` | `/suivi-demandes` | `screens/RequestsTrackingScreen` | BC-03 | `requestsApi` | Ch·V·S·E·AR | **P03 crée / P05 relance** (actions masquées, pas grisées) |
+| 10 | `request-centre-department` | `/request-centre` | `screens/RequestCentreScreen` | BC-03 | `requestsApi` | Ch·V·S·E·AR | **seules les demandes de la Direction** du contributeur (cloisonnement) |
+| 11 | `espace-contribution-draftzone` | `/request-centre/:id` | `screens/ContributionScreen` (wizard) | BC-03 | `requestsApi` | brouillon·soumis(accusé)·invalide·Ch·E·AR | accusé de réception `role="status"` immédiat |
+| 12 | `consolidation-assemblage-document` | `/missions/:id/documents/assembler` | `screens/AssemblyScreen` | BC-04 | `documentsApi`,`requestsApi` | V·sélection·S·E·AR | **seules Contributions Submitted** assemblables (R-CON-03) ; version figée (R-FIN-04) |
+| 13 | `sign-off-approbation` | `/missions/:id/documents/:docId/signoff` | `screens/SignOffScreen` | BC-05 | `documentsApi` | états sign-off·Ch·E·AR | **pas de livraison sans Approved** sur la version exacte (R-SGN-01) ; « Étape k/n » |
+| 14 | `consultation-mobile-sg` | `/m/missions` | `screens/mobile/SgConsultationScreen` | BC-02/08 | `missionApi`,`documentsApi` | Ch·V·S·E·**Offline** | **lecture seule** ; jamais brouillon comme final ; cibles ≥ 44 px |
+| 15 | `capture-decisions-archivage` ⚑ | `/missions/:id/cloture` | `screens/ClosureScreen` | BC-06 | `knowledgeApi`,`missionApi` | Ch·V·S·E·AR(capacité) | **publier = P07 seul**, confirmé + réversible (R-REP-02/03) |
+| 16 | `recherche` | `/recherche` | `screens/SearchScreen` | BC-07 | `knowledgeApi`/`searchApi` | Ch·V·résultats·E·cloisonné | **résultats filtrés serveur** (R-SRC-02) ; distinct du KC |
+| 17 | `knowledge-centre` | `/knowledge-centre` | `screens/KnowledgeCentreScreen` | BC-06 | `knowledgeCentreApi` | Ch·V·S·E·AR | **« Réutiliser » réservé P03** ; hors périmètre non rendu |
+| 18 | `journal-audit` | `/audit` | `screens/AuditScreen` | BC-10 | `adminApi`/`auditApi` | Ch·V·S·E | **lecture seule, append-only** ; nominatif parcimonieux |
+| 19 | `administration-acces` ⚑ | `/administration` | `screens/AdministrationScreen` (onglets) | BC-08 | `adminApi` | Ch·V·S·E·**AR(403)** | **écran + item de nav réservés P07** (R-ACC-06) ; actions tracées |
+| 20 | `notifications` | `/notifications` | `screens/NotificationsScreen` | BC-09 | `adminApi`/`notificationsApi` | Ch·V·non lues/lues·E | **plateforme uniquement** (DEC-0015) ; groupé par mission |
+| 21 | `analyses-reporting` **DIFFÉRÉ post-MVP** | `/analyses` | *(hors MVP)* | BC-10 *(à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (agrégats seulement, P02/P07) |
+| 22 | `parametres-profil` **DIFFÉRÉ post-MVP** | `/parametres/profil` | *(hors MVP)* | BC-08 *(profil, à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (rôle lecture seule) |
+| 23 | `parametres-securite` **DIFFÉRÉ post-MVP** | `/parametres/securite` | *(hors MVP)* | BC-08 *(à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (auth réelle liée à Entra ID, DEC-0077) |
 
-Contrats côté implémentation, indépendants du socle retenu (d1). Détails par composant dans
-`design-system.md` § Composants réutilisables.
+> États transverses obligatoires par écran : **Chargement · Vide(guidant) · Succès · Erreur(reprise)
+> · Accès refusé** (+ **Offline** pour #14). Chaque état a une **action de sortie** (zéro cul-de-sac).
+> A11y : contraste AA, focus visible, ARIA, clavier complet, bilingue FR + EN canonique (`title`).
 
-| Composant | Props/état clés | Source de données (BC) | Règles à respecter |
+## C. Analyse d'écart vs `src/web` actuel
+
+| Défaut actuel (constaté) | Correctif porté par ce kit | Action @developpeur |
+|---|---|---|
+| **Nav à plat** (`AppShell.NAV`, 10 items) | Nav **groupée en 5 sections** (`.nav`/`.navgroup`) | Restructurer `AppShell` : groupes, filet or actif, item Admin conditionné P07, drawer < 900 px |
+| **Doublon** `/recherche` (« Recherche & KC ») vs `/knowledge-centre` | **Séparation nette** : `/recherche` (BC-07, résultats) ≠ `/knowledge-centre` (BC-06, parcours) | Retirer le libellé combiné ; 2 écrans distincts (#16, #17) ; TopBar alimente `/recherche` |
+| **4 placeholders** non implémentés | Conçus (⚑) : #5, #8, #15, #19 | Implémenter les 4 écrans depuis prototype + spec |
+| **Rôles P03/P05 mélangés** (`isDataDocRole = P03\|\|P05`) | **Actions différenciées** : P03 crée / P05 relance | Conditionner les actions au rôle (masquer, pas griser) sur #3, #8, #9 |
+| **Accueil unique** (`DashboardScreen`) sans onboarding | Accueil **role-aware** + onboarding | Remplacer par `HomeScreen` role-aware (#1) |
+| **CSS/composants ad hoc par écran** | **Couche partagée** `tokens.css` + `ui-kit.css` | Construire le kit **une fois** (Vague 0), puis assembler |
+
+**Composants à construire une fois (Vague 0, débloque tout)** : `AppShell` (topbar+nav groupée+
+bannière Mode simulé), `ProfileSwitcher`, `StatusBadge`, `ConfidentialityBanner`, `SourceOfTruthBadge`,
+`EmptyState`/`ErrorState`/`PermissionDeniedState`/`Skeleton`, `DataTable`+`Pager`, `Field`/`Input`/
+`Switch`/`Chips`/`Dropzone`, `Tabs` (ARIA), `Dialog`, `Stepper`/`Timeline`. Mapping 1:1 avec les
+classes de `ui-kit.css` (voir `ui-kit/README.md` pour props/variantes/états/a11y).
+
+**Cleanup mineur** : ~10 teintes hex encore en dur dans 7 prototypes (fonds subtils : tints or/bleu/
+danger). À promouvoir en variables `--*-bg` lors de l'implémentation (non bloquant).
+
+## D. Vagues de dev regroupées PAR Bounded Context
+
+Ordre pensé pour réduire le risque d'intégration (priorisation finale des epics = @po, G4).
+Une **tâche @developpeur par vague** est déposée dans `_governance/agent-io/tasks-*.json`.
+
+| Vague | Thème (BC) | Écrans | Prérequis |
 |---|---|---|---|
-| `ProfileSwitcher` | role P01–P07/Admin, onSelect | AccessProfile (BC-08) | Change le périmètre de tout l'écran ; émet `AccessProfileSelected` |
-| `StatusBadge` | state (EN canonique), bc | machines à états | Libellé FR + couleur du mapping design-system ; jamais couleur seule |
-| `ConfidentialityBanner` | level | ConfidentialityLevel (BC-08) | Contenu hors périmètre non rendu (pas grisé), R-ACC-04 |
-| `SourceOfTruthBadge` | isCurrentSourceOfTruth, version, date | FinalDocument (BC-04) | Une seule version « faisant foi » (R-FIN-01) ; « en attente d'approbation » si non signé |
-| `SignOffPanel` | signOff, decisions[], depth 1..n | SignOff (BC-05) | Version figée (R-FIN-04) ; audit immuable (R-SGN-02) ; absorbe q2 |
-| `AuditTrail` | events[] | BC-10 | Lecture seule, append-only ; qui/quand/version |
-| `RequestTable`/`RequestCard` | requests[], per-recipient status | InputRequest/Draft (BC-03) | Filtré par droits (R-ACC-03) ; « en retard » dérivé |
-| `AssemblyPanel` | selectableContributions[] | Contribution (BC-03/04) | Seules Contributions `Submitted` + sélectionnables (R-CON-03) |
-| `SearchResultsList` | query, filters, results[] | SearchIndexEntry (BC-07) | Non-IA (R-SRC-01) ; résultats cloisonnés (R-SRC-02) |
-| `NotificationCenter` | notifications[] groupées | BC-09 | Anti-surcharge (RUX6) ; min. de données sensibles (R-NOT-01) |
+| **V0** | Socle / couche partagée (BC-08) | AppShell, ProfileSwitcher, kit `ui-kit.css`, tokens | — |
+| **V1** | Cycle mission cœur (BC-01/BC-02) | #2, #3, #4, #5⚑, #6, #7 | V0 |
+| **V2** | Collaboration (BC-03) | #8⚑, #9, #10, #11 | V0, V1(#7) |
+| **V3** | Production & sign-off (BC-04/BC-05) | #12, #13 | V0, V2 |
+| **V4** | Livraison SG (BC-02, mobile) | #14 | V0, V3 |
+| **V5** | Clôture & mémoire (BC-06/BC-07) | #15⚑, #16, #17 | V0, V3 |
+| **V6** | Gouvernance & transverses (BC-08/09/10) | #1(accueil), #18, #19⚑, #20 | V0 |
+| ~~**V7**~~ | ~~Support (NOUVEAU)~~ **DIFFÉRÉ post-MVP (DEC-0107)** | #21, #22, #23 | **Hors périmètre MVP — vague fermée, ne pas développer** |
 
-## Invariants prioritaires à câbler dans l'UI (garde-fous)
+## E. Renvois sécurité (@appsec-reviewer) & questions ouvertes
 
-À implémenter côté UI **et** à protéger côté domaine (l'UI ne doit jamais permettre de violer) :
-
-| Invariant | Impact UI | Écrans/flows |
-|---|---|---|
-| R-ENG-04 / R-MIS-01 | Pas de création de mission sans engagement `Approved` | 2, 3 ; flow P1 |
-| R-FIN-01 | Une seule version « faisant foi » par (mission, type) | 4, 7, 9, 12 ; flows P3/P4/P6 |
-| R-FIN-04 | Version soumise au sign-off = figée (édition → nouvelle version) | 7, 8 ; flow P3 |
-| R-SGN-01/02/03 | Pas de livraison SG sans sign-off `Approved` sur la version exacte ; trace immuable ; nouvelle version → nouveau sign-off | 8, 9 ; flows P3/P4 |
-| R-INP-01/02 | Champs obligatoires + ≥1 Department ; un Draft par Department | 5 ; flow P2 |
-| R-CON-01/03 | Contribution seulement depuis Draft `Submitted` ; assemblage sur inputs valides | 6, 7 ; flows P2/P3 |
-| R-ACC-03/04 | Cloisonnement Departments + confidentialité RH/Finance/protocole dès le MVP | 4, 6, 8, 9, 12, 13 ; tous flows |
-| R-REP-02/03 / R-ARC-01 | Publication org-wide et archivage seulement si conditions remplies (admin, report existant, Executed) | 10, 13 ; flow P5 |
-
-## États transverses obligatoires (rappel QA)
-
-Chaque écran implémente : **Chargement**, **Vide** (guidant), **Succès**, **Erreur**
-(explicite + reprise), **Permission refusée**, et **Offline/dégradé** (écran 9). Voir la
-section « États de l'écran » de chaque spec pour les libellés exacts. Aucun cul-de-sac.
-
-## Accessibilité (critères d'acceptation UI)
-
-- Contraste AA (4.5:1 texte / 3:1 composants) ; couleur jamais seul porteur d'information.
-- Navigation clavier complète, focus visible, modales piégeant le focus (Echap ferme).
-- Rôles/live regions ARIA sur badges d'état, bannière de confidentialité, accusés/erreurs.
-- Vue mobile SG : cibles ≥ 44px, texte redimensionnable 200%, `prefers-reduced-motion`.
-- Termes EN canoniques (mode bilingue) accompagnés d'un `aria-label`/tooltip FR.
-
-## Données sensibles & sécurité (renvois @appsec-reviewer)
-
-- **Aucune donnée ne sort** de la plateforme / SharePoint / M365 (G0 q8) : aperçus de
-  documents rendus in-app, pas de service externe, pas de partage sortant (écran 9).
-- **Trace nominative** des décisions/approbations/publications (écrans 2, 8, 10, 13) → audit
-  BC-10 ; à revoir par @appsec (exposition de nominatif, surface org-wide du report).
-- **Cloisonnement** RH/Finance/protocole : masquage sans fuite d'existence (écrans 4, 6, 8, 12).
-- **Connexion simulée** (MVP) : le `ProfileSwitcher` ne doit pas être exploitable pour
-  contourner le cloisonnement côté serveur — les gardes d'accès restent serveur (R-ACC-06).
-
-## Questions ouvertes consolidées (par owner)
-
-### Décisions G2 — tranchées (2026-07-02)
-
-| Ref | Question | Décision |
-|---|---|---|
-| DEC-0019 (d1 UI) | Socle Fluent 2 + librairie ? | **Fluent 2** acté ; `@fluentui/react-components` approuvé |
-| Q-0020 (q1 UI) | Charte graphique officielle ? | Aucune ; **identité propre eDataDoc** créée et appliquée (design system §Identité) |
-| DEC-0021 (d2 UI) | Langue des libellés | **Bilingue** (FR affiché + EN canonique) |
-| DEC-0014 (d1 UX) | Accueil calendrier vs suivi | **Accueil = tableau de bord « Mes tâches / demandes »** (écran 11) ; calendrier = entrée SideNav |
-| DEC-0015 (d2 UX) | Canal notification | **Plateforme uniquement** au MVP (pas d'e-mail) |
-| DEC-0016 (q2 UX) | Profondeur du sign-off | **Multi-étapes configurable** (1 à N) ; StatusBadge + « Étape k/n » |
-| Conv. G2 | Direction vs Département | Niveau plat unique `Department` au MVP ; hiérarchie différée |
-| Conv. G2 | Vocabulaire Logistique/Réunions | `Logistics Item`→« Logistique », `Meeting`→« Réunions » ; onglet « Matériel »→« Logistique » |
-| Conv. G2 | Engagement vs Mission Workspace | Un seul mot UI : « Mission » |
-| Conv. G2 | Responsable de contribution | Non modélisé au MVP ; tracé via Audit Trail |
-
-### Points restants — renvoyés à G3/G4 (non bloquants pour G2)
-
-| Question | Owner |
-|---|---|
-| Un ou plusieurs documents finaux typés par mission (défaut : multi-types) | @architecte-metier (G4) |
-| Templates d'input imposés vs libres (ContributionEditor gère les deux) | @architecte-metier (G4) |
-| Jeu de métadonnées/tags minimal à l'archivage (valeur de la recherche) | @architecte-metier/@ux (G4) |
-| Configuration par défaut du sign-off multi-étapes (mono vs DSG→SGM) | @po/@security-architect (G3/G4) |
-| Portée fine des permissions (P05 « toutes demandes ») | @security-architect (G3) |
-| Stratégie temps réel (poll vs push) | @architecte-technique (G3) |
-| Mode hors-ligne réel vs best-effort (SG, écran 9) | @architecte-technique/@appsec (G3) |
-| — | Jeu de rôles simulés minimal au MVP | @security-architect (G3) | Écran 13 : rôles P01–P07 + Admin |
+- **Cloisonnement serveur** : le `ProfileSwitcher` (connexion simulée) ne doit jamais contourner les
+  gardes d'accès **côté serveur** (#7 Logistique, #10 Direction, #16 recherche, #19 Admin).
+- **Nominatif** : décisions/approbations/publications tracées (#5, #13, #15, #18, #19) → exposition à
+  revoir par @appsec (Journal d'audit, surface org-wide du report, payload des notifications).
+- **Aucune sortie de données** : aperçus in-app (#14, #16), pas de service externe.
+- **Écrans NOUVEAUX** (#21–#23) : **arbitrés — DIFFÉRÉS post-MVP (DEC-0107)**. Hors périmètre MVP,
+  non développés ; specs/prototypes conservés comme graine. BC de rattachement (profil/préférences/
+  sécurité/reporting) et garde-fous (k-anonymat reporting, auth réelle) à confirmer **à la reprise
+  post-MVP** (@architecte-metier / @architecte-technique / @security-architect).
 
 ## Traçabilité
-
-- **Amont** : `design-system.md`, `ecrans/*.md`, `flows/*.md` ; UX (`personas`, `user-journeys`,
-  `wireframes`) ; domaine (`domain-model`, `ubiquitous-language`, `bounded-contexts`) ; `perimetre-mvp`.
-- **Aval** : @po (US par écran, G4), @developpeur (slices, G5), @qa (scénarios par état/invariant, G6),
-  @appsec-reviewer (données sensibles), @architecte-technique (socle/librairie, G3).
+- **Amont** : `ui-kit/` (couche partagée), `prototypes/*.html`, `ecrans/*.md`, `design-system.md`,
+  `design-brief-export.md`, `inventaire-export-stitch.md` ; UX (`personas`, `user-journeys`) ; domaine
+  (`bounded-contexts`, `ubiquitous-language`) ; export Stitch.
+- **Aval** : @po (US par écran, G4), @developpeur (vagues V0→V7, G5), @qa (états/matrice, G6),
+  @appsec-reviewer (données sensibles), @architecte-technique (clients API manquants, G3).
 - Matrice : `livrables/_governance/traceability-matrix.md`.

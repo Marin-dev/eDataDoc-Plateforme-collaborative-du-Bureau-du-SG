@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant qu'utilisateur habilite (selon mon Access Profile), je veux rechercher des personnes, projets, documents et missions a travers les missions et le Knowledge Centre via une recherche legere (non-IA), afin de retrouver rapidement l'information pertinente sans jamais voir de contenu auquel je n'ai pas droit.
@@ -23,7 +24,8 @@ La recherche du bureau electronique du Secretaire General doit rester simple : r
 ## Exigences non fonctionnelles
 - Latence de recherche p95 < 2s.
 - Etats couverts : Chargement (skeleton), Vide (message guidant vers reformulation/filtres), Erreur (avec retry).
-- Accessibilite AA ; navigation clavier ; libelles FR, entites EN (Search, Search Index Entry, Knowledge Centre, Access Profile, Confidentiality Level, Department).
+- Accessibilite AA ; navigation clavier ; libelles FR, entites EN (Search, Search Index Entry, Knowledge Centre, Access Profile, Confidentiality Level, `Department`).
+  Le filtre **`Department` s'affiche « Direction »** en UI FR (ADR-023 ; mapping `design-system.md`) — jamais le mot anglais brut.
 
 ## Exigences sécurité
 - **Autorisation** : filtrage serveur obligatoire selon l'Access Profile courant ; le client ne peut jamais elargir le perimetre (SEC-REQ-05, refus par defaut).
@@ -33,9 +35,14 @@ La recherche du bureau electronique du Secretaire General doit rester simple : r
 - **Residence** : index et moteur restent dans la frontiere de residence (SEC-REQ-23).
 - **Abuse case AB-06** : une recherche renvoyant un engagement/asset confidentiel a un non habilite doit retourner AUCUN resultat pour cet objet (pas de fuite d'existence).
 
+## Découpage Back / Front
+- **Back** : moteur de recherche legere non-IA, filtrage serveur selon l'Access Profile courant (Department + Confidentiality Level, refus par defaut, R-SRC-02) ; exclusion des objets C2/C3 non habilites (pas de fuite d'existence, AB-06) ; validation/bornage de la requete (longueur, caracteres, pagination) ; index et moteur maintenus dans la frontiere de residence (aucun envoi externe, R-SRC-01) ; journalisation de chaque recherche (auteur, horodatage, requete normalisee, nb de resultats).
+- **Front** : ecran `02-ui/ecrans/recherche-knowledge-centre.md` ; etats **Chargement** (skeleton), **Vide** (message guidant vers reformulation/filtres, sans suggerer d'objet non autorise), **Erreur** (avec retry, aucun contenu partiel non filtre). Composants `02-ui/ui-kit/` (champ de recherche, liste de resultats typee personne/projet/document/mission, badges de type, etats vides/erreur).
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` pour rendre visible la couche testée.
 ```gherkin
-Scenario: Resultats nominaux filtres selon les droits
+Scenario: [serveur] Resultats nominaux filtres selon les droits
 Given je suis authentifie avec un Access Profile habilite au Department "Protocole"
 And il existe des Search Index Entry C0/C1 pertinents dans ce Department
 When je recherche "note de synthese"
@@ -43,7 +50,7 @@ Then je vois les resultats pertinents auxquels j'ai droit
 And chaque resultat indique son type (personne, projet, document, mission)
 And le temps de reponse reste sous 2s au p95
 
-Scenario: Cloisonnement - aucun objet C2/C3 non habilite (abuse AB-06)
+Scenario: [serveur] Cloisonnement - aucun objet C2/C3 non habilite (abuse AB-06)
 Given je suis authentifie avec un Access Profile NON habilite au Department "RH"
 And il existe un Search Index Entry C3 dans le Department "RH" dont le titre contient "recherche"
 When je recherche "recherche"
@@ -51,19 +58,19 @@ Then ce Search Index Entry C3 n'apparait dans aucun resultat
 And aucun titre, snippet ou metadonnee de cet objet n'est expose
 And la tentative est journalisee sans exposer le contenu confidentiel
 
-Scenario: Etat Vide guidant
+Scenario: [front] Etat Vide guidant
 Given je suis authentifie
 When je recherche une chaine sans correspondance autorisee
 Then un etat Vide s'affiche avec un message guidant (reformuler, ajuster les filtres)
 And aucune existence d'objet non autorise n'est suggeree
 
-Scenario: Etat Erreur avec retry
+Scenario: [front] Etat Erreur avec retry
 Given le moteur de recherche est temporairement indisponible
 When je lance une recherche
 Then un etat Erreur s'affiche avec une action de reessai
 And aucun contenu partiel non filtre n'est affiche
 
-Scenario: Aucune sortie de la frontiere de residence (abuse externe)
+Scenario: [serveur] Aucune sortie de la frontiere de residence (abuse externe)
 Given une recherche est executee
 When le systeme construit et evalue la requete
 Then aucun contenu (titre, metadonnee, snippet) n'est transmis a un service externe

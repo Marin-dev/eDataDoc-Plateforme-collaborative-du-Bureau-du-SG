@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P05 (Support/Coordinator) ou P03 (DSG/Advisor), je veux un ecran d'accueil = tableau de bord "Mes taches / demandes", afin de voir immediatement apres connexion ce que je dois traiter, ce qui est en attente et ce qui est en retard, filtre par mes droits.
@@ -34,42 +35,46 @@ Decision UX d1 / DEC-0014 : l'ecran d'accueil apres connexion est le tableau de 
 - **Manipulation selon classification** : le tableau de bord n'affiche pas de contenu C2/C3 dans les cartes/compteurs ; seuls titre/statut autorises sont montres. Les elements hors droits ne sont pas rendus (pas grises).
 - **Abuse case** : un profil de Department A ne doit obtenir aucune donnee ni compteur relatif au Department B.
 
+## Découpage Back / Front
+- **Back** : calculer la projection en lecture des demandes/taches (en attente, a traiter, en retard) cote serveur en fonction du PermissionScope du profil actif (R-ACC-03, R-ACC-06) ; deriver l'etat "en retard" d'une echeance serveur (pas d'horloge client) ; valider les filtres soumis (statut, echeance) contre une liste autorisee ; exclure de la projection tout element hors PermissionScope (aucune fuite inter-Department, meme en agrege/compteur) ; ne pas exposer de contenu C2/C3.
+- **Front** : ecran d'accueil tableau de bord "Mes taches / demandes" (`02-ui/ecrans/suivi-demandes-tableau-bord.md` ; composants du `02-ui/ui-kit/`). Etats **Chargement** (skeleton, pas de frame blanche), **Vide** (message guidant avec action de sortie, jamais de cul-de-sac), **Erreur** (message + bouton "Reessayer"), **Permission refusee** (element hors droits non rendu — ni grise ni compte, sans reveler son existence). Ordre de tabulation logique, focus visible, libelles FR + canonique EN.
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Accueil = tableau de bord apres connexion (DEC-0014)
+Scenario: [front] Accueil = tableau de bord apres connexion (DEC-0014)
 Given je viens de selectionner mon profil (US-001) en tant que P05
 When l'application charge l'ecran d'accueil
 Then le tableau de bord "Mes taches / demandes" est affiche
 And le calendrier reste accessible depuis la SideNav
 
-Scenario: Affichage des demandes en attente, a traiter et en retard
+Scenario: [front] Affichage des demandes en attente, a traiter et en retard
 Given des demandes existent dans mon perimetre avec differents statuts
 When le tableau de bord est charge
 Then je vois les demandes "en attente", "a traiter" et "en retard"
 And le classement "en retard" est base sur l'echeance serveur
 
-Scenario: Etat Chargement (skeleton)
+Scenario: [front] Etat Chargement (skeleton)
 Given la projection n'est pas encore disponible
 When le tableau de bord s'ouvre
 Then un skeleton de chargement est affiche (pas de frame blanche)
 
-Scenario: Etat Vide guidant (pas de cul-de-sac)
+Scenario: [front] Etat Vide guidant (pas de cul-de-sac)
 Given je n'ai aucune tache en attente dans mon perimetre
 When le tableau de bord est charge
 Then un message guidant est affiche avec une action de sortie (ex. consulter le calendrier)
 
-Scenario: Etat Erreur avec reprise
+Scenario: [front] Etat Erreur avec reprise
 Given la lecture de la projection echoue
 When le tableau de bord tente de charger
 Then un message d'erreur est affiche avec un bouton "Reessayer"
 
-Scenario negatif: Pas de fuite inter-Department
+Scenario negatif: [serveur] Pas de fuite inter-Department
 Given je suis P05 avec un PermissionScope limite au Department A
 When le tableau de bord est charge
 Then aucune demande, tache, compteur ou libelle du Department B n'apparait
 And la projection serveur exclut les elements hors de mon PermissionScope
 
-Scenario: Etat Permission refusee (element hors droits)
+Scenario: [front] Etat Permission refusee (element hors droits)
 Given une demande hors de mon PermissionScope existe
 When le tableau de bord est rendu
 Then cette demande n'est pas rendue (ni grisee, ni comptee)

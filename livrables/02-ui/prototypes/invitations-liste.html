@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Invitations & décisions</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .filterbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .filterbar .chip-f{padding:6px 14px;border-radius:var(--radius-pill);border:1px solid var(--stroke);
+    background:var(--bg);color:var(--fg2);font-size:13px;font-weight:600;cursor:pointer}
+  .filterbar .chip-f[aria-pressed="true"]{background:var(--subtle);color:var(--brand);border-color:var(--brand)}
+  .src{display:flex;align-items:center;gap:8px}
+  .src .em{width:26px;height:26px;border-radius:var(--radius-s);background:var(--subtle);color:var(--brand);
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  tbody tr.click{cursor:pointer}
+  .panelwrap[hidden]{display:none}
+  .statectrls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+  .statectrls button{font-size:12px;padding:5px 12px;border:1px solid var(--stroke);border-radius:var(--radius-s);background:var(--bg);cursor:pointer;color:var(--fg2);font-weight:600}
+  .statectrls button[aria-pressed="true"]{background:var(--subtle);color:var(--brand);border-color:var(--brand)}
+  .switcher{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+  .switcher button{font-size:12px;padding:5px 12px;border:1px solid var(--stroke);border-radius:var(--radius-pill);background:var(--bg);cursor:pointer;color:var(--fg2);font-weight:600}
+  .switcher button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .demo-note{font-size:var(--fs-100);color:var(--fg2);margin:8px 0 0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une invitation…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 3 non lues">🔔<span class="dot" aria-hidden="true">3</span></button>
+    <button class="profile" aria-label="Profil actif — changer de profil"><span class="avatar" id="profileAvatar" aria-hidden="true">SC</span><span id="profileLabel">Support / Coordinateur</span></button>
+  </header>
+
+  <div class="body">
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup" role="group" aria-label="Mon espace"><p class="grouplabel">Mon espace</p>
+        <a href="./accueil-role.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Cycle mission"><p class="grouplabel">Cycle mission</p>
+        <a href="./calendrier-missions.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="./invitations-liste.html" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Invitations &amp; décisions</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Collaboration"><p class="grouplabel">Collaboration</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10M12 6v6l4 2"/></svg>Request Centre</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z"/></svg>Suivi des demandes</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Connaissance"><p class="grouplabel">Connaissance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2zM13 3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z"/></svg>Recherche</a>
+        <a href="#" lang="en"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg><span aria-label="Centre de connaissances">Knowledge Centre</span></a>
+      </div>
+      <div class="navgroup navfoot" role="group" aria-label="Gouvernance"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+      </div>
+    </nav>
+
+    <div class="main" id="main" tabindex="-1">
+      <div class="content">
+        <div class="crumb"><a href="./accueil-role.html">Accueil</a> › Invitations &amp; décisions</div>
+        <div class="pagehead pagehead-row">
+          <div>
+            <h1>Invitations &amp; décisions</h1>
+            <p class="sub">Centraliser les invitations reçues et suivre leur décision d'engagement <span lang="en" title="EngagementDecision">(Engagement Decision)</span>.</p>
+          </div>
+          <div class="actions">
+            <!-- CTA « Enregistrer une invitation » : VISIBLE seulement pour P05 (masqué sinon) -->
+            <button class="btn primary" id="registerCta" onclick="location.href='#'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Enregistrer une invitation</button>
+          </div>
+        </div>
+
+        <!-- Contrôles de démonstration (hors produit) -->
+        <div class="card" style="margin-top:8px;padding:14px 18px">
+          <p class="grouplabel" style="padding:0;margin:0 0 6px">Démonstration — rôle & états (hors produit)</p>
+          <div class="switcher" role="group" aria-label="Choisir un rôle simulé">
+            <button data-role="P05" aria-pressed="true">P05 · Support (acteur)</button>
+            <button data-role="P03" aria-pressed="false">P03 · DSG (consulte)</button>
+            <button data-role="P04" aria-pressed="false">P04 · Contributeur (hors périmètre)</button>
+          </div>
+          <div class="statectrls" role="group" aria-label="Choisir un état d'écran">
+            <button data-state="success" aria-pressed="true">Succès</button>
+            <button data-state="empty" aria-pressed="false">Vide</button>
+            <button data-state="loading" aria-pressed="false">Chargement</button>
+            <button data-state="error" aria-pressed="false">Erreur</button>
+            <button data-state="denied" aria-pressed="false">Accès refusé</button>
+          </div>
+          <p class="demo-note">En production, le rôle vient de <code>ProfileContext</code> et la garde d'accès est appliquée <b>côté serveur</b> ; ces bascules ne servent qu'à la revue G2.</p>
+        </div>
+
+        <!-- Filtres par statut de décision -->
+        <div class="filterbar" id="filterbar" role="group" aria-label="Filtrer par statut d'engagement">
+          <button class="chip-f" data-f="all" aria-pressed="true">Toutes</button>
+          <button class="chip-f" data-f="Pending" aria-pressed="false">À décider</button>
+          <button class="chip-f" data-f="Approved" aria-pressed="false">Engagées</button>
+          <button class="chip-f" data-f="Declined" aria-pressed="false">Refusées</button>
+        </div>
+
+        <!-- ÉTAT : Succès -->
+        <section class="panelwrap" id="s-success">
+          <div class="card" style="padding:6px 8px">
+            <table>
+              <thead><tr><th>Objet de l'invitation</th><th>Date de réception</th><th>Source / Émetteur</th><th>Statut d'engagement</th><th></th></tr></thead>
+              <tbody id="invBody"></tbody>
+            </table>
+            <div class="pager" aria-label="Pagination">
+              <span style="margin-right:auto;color:var(--fg2)">Affichage 1–4 sur 12 invitations</span>
+              <button aria-label="Page précédente" disabled>‹</button>
+              <button aria-current="page">1</button><button>2</button><button>3</button>
+              <button aria-label="Page suivante">›</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ÉTAT : Vide (avec CTA si P05, message neutre sinon) -->
+        <section class="panelwrap" id="s-empty" hidden>
+          <div class="card empty">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg></div>
+            <h4>Aucune invitation</h4>
+            <p id="emptyMsg">Aucune invitation reçue pour l'instant. Enregistrez la première pour lancer une décision d'engagement.</p>
+            <button class="btn primary" id="emptyCta" onclick="location.href='#'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Enregistrer une invitation</button>
+          </div>
+        </section>
+
+        <!-- ÉTAT : Chargement -->
+        <section class="panelwrap" id="s-loading" hidden aria-busy="true" aria-label="Chargement des invitations">
+          <div class="card" style="padding:14px 16px">
+            <div class="skeleton line" style="width:30%;height:16px"></div>
+            <div class="skeleton row"></div><div class="skeleton row"></div>
+            <div class="skeleton row"></div><div class="skeleton row"></div>
+          </div>
+        </section>
+
+        <!-- ÉTAT : Erreur (retry) -->
+        <section class="panelwrap" id="s-error" hidden>
+          <div class="card errorstate" role="alert">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <h4>Impossible de charger les invitations</h4>
+            <p>Le service n'a pas répondu. Réessayez dans un instant.</p>
+            <button class="btn primary" id="retryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 8a8 8 0 0 0-14-3M4 16a8 8 0 0 0 14 3"/></svg>Réessayer</button>
+          </div>
+        </section>
+
+        <!-- ÉTAT : Accès refusé (message neutre, aucune fuite d'existence, action de sortie) -->
+        <section class="panelwrap" id="s-denied" hidden>
+          <div class="card denied" role="alert">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h4>Accès non autorisé</h4>
+            <p>Vous n'avez pas les droits pour consulter cet espace. Aucune information n'est révélée.</p>
+            <button class="btn" onclick="location.href='./accueil-role.html'">Retour à l'accueil</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  // Invitations (démonstration ; en production via engagementApi.listInvitations()).
+  const INVITATIONS = [
+    {obj:'Sommet de la Coopération Digitale 2026', ref:'SG-2026-452', date:'12/10/2026', src:'Commission Européenne', em:'CE', status:'Pending',  lbl:'À décider', badge:'b-info'},
+    {obj:'Inauguration du Centre de Cybersécurité', ref:'SG-2026-448', date:'08/10/2026', src:'Ministère de l’Intérieur', em:'MI', status:'Approved', lbl:'Engagée',   badge:'b-success'},
+    {obj:'Conférence sur l’Éthique de l’IA',        ref:'SG-2026-439', date:'05/10/2026', src:'UNESCO',                  em:'UN', status:'Declined', lbl:'Refusée',   badge:'b-neutral'},
+    {obj:'Forum Mondial de la Gouvernance',         ref:'SG-2026-435', date:'01/10/2026', src:'OCDE',                    em:'OC', status:'Pending',  lbl:'À décider', badge:'b-info'},
+  ];
+  const esc = s => String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+  let currentFilter = 'all';
+
+  function renderTable(){
+    const rows = INVITATIONS.filter(i=>currentFilter==='all'||i.status===currentFilter);
+    document.getElementById('invBody').innerHTML = rows.map(i=>`
+      <tr class="click" tabindex="0" role="link" aria-label="Ouvrir la décision d'engagement : ${esc(i.obj)}" onclick="location.href='#'">
+        <td><b>${esc(i.obj)}</b><div class="v" style="font-size:11px">Réf : ${esc(i.ref)}</div></td>
+        <td class="v">${esc(i.date)}</td>
+        <td><div class="src"><span class="em" aria-hidden="true">${esc(i.em)}</span>${esc(i.src)}</div></td>
+        <td><span class="badge ${i.badge}" title="EngagementDecision : ${esc(i.status)}">${esc(i.lbl)}</span></td>
+        <td class="rowcta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:18px;height:18px;color:var(--fg2)"><path d="M9 6l6 6-6 6"/></svg></td>
+      </tr>`).join('');
+    // Touche Entrée sur la ligne (a11y)
+    document.querySelectorAll('tr.click').forEach(tr=>tr.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();tr.click();}
+    }));
+  }
+
+  // Rôle : contrôle la visibilité du CTA « Enregistrer une invitation » (P05 seul).
+  const ROLES = {
+    P05:{label:'Support / Coordinateur', avatar:'SC', canRegister:true,  denied:false},
+    P03:{label:'Advisor / DSG',          avatar:'DS', canRegister:false, denied:false},
+    P04:{label:'Contributeur Department',avatar:'DC', canRegister:false, denied:true},
+  };
+  function applyRole(code){
+    const r = ROLES[code];
+    document.getElementById('profileLabel').textContent = r.label;
+    document.getElementById('profileAvatar').textContent = r.avatar;
+    // CTA masqué (pas grisé) hors P05 — R5 conditions par rôle
+    document.getElementById('registerCta').style.display = r.canRegister ? '' : 'none';
+    document.getElementById('emptyCta').style.display = r.canRegister ? '' : 'none';
+    document.getElementById('emptyMsg').textContent = r.canRegister
+      ? 'Aucune invitation reçue pour l’instant. Enregistrez la première pour lancer une décision d’engagement.'
+      : 'Aucune invitation à afficher pour l’instant.';
+    // P04 (hors périmètre) : l'écran bascule sur Accès refusé
+    if(r.denied){ showState('denied'); }
+    else if(document.getElementById('s-denied').hidden===false){ showState('success'); }
+  }
+
+  // Filtres
+  const fbtns = document.querySelectorAll('#filterbar .chip-f');
+  fbtns.forEach(b=>b.addEventListener('click',()=>{
+    fbtns.forEach(x=>x.setAttribute('aria-pressed', x===b));
+    currentFilter = b.dataset.f; renderTable();
+  }));
+
+  // Bascule de rôle
+  const roleBtns = document.querySelectorAll('.switcher button');
+  roleBtns.forEach(b=>b.addEventListener('click',()=>{
+    roleBtns.forEach(x=>x.setAttribute('aria-pressed', x===b));
+    applyRole(b.dataset.role);
+  }));
+
+  // Bascule d'état
+  const stateBtns = document.querySelectorAll('.statectrls button');
+  const STATES = ['success','empty','loading','error','denied'];
+  function showState(id){
+    STATES.forEach(s=>document.getElementById('s-'+s).hidden=(s!==id));
+    stateBtns.forEach(x=>x.setAttribute('aria-pressed', x.dataset.state===id));
+    // Filtres non pertinents hors succès
+    document.getElementById('filterbar').style.display = id==='success' ? '' : 'none';
+  }
+  stateBtns.forEach(b=>b.addEventListener('click',()=>showState(b.dataset.state)));
+  document.getElementById('retryBtn').addEventListener('click',()=>{
+    showState('loading'); setTimeout(()=>showState('success'),900);
+  });
+
+  renderTable();
+  applyRole('P05');
+  showState('success');
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Contribution Submission Step 2</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for sovereign look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0f4c81; }
+
+        .gold-border-active {
+            border-left: 3px solid #C8A15A;
+        }
+        
+        /* Glassmorphism subtle effect for focused cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#e5e2e1",
+                        "on-tertiary-fixed-variant": "#5d00c2",
+                        "on-primary-fixed": "#001c37",
+                        "on-tertiary-fixed": "#270058",
+                        "tertiary-fixed": "#ebdcff",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-primary": "#a0c9ff",
+                        "tertiary-container": "#6100cb",
+                        "surface-dim": "#dcd9d9",
+                        "outline-variant": "#c2c7d1",
+                        "on-secondary-fixed-variant": "#5e4200",
+                        "primary": "#00355f",
+                        "on-surface-variant": "#42474f",
+                        "on-background": "#1b1b1b",
+                        "error": "#ba1a1a",
+                        "surface-container-low": "#f6f3f2",
+                        "primary-fixed": "#d2e4ff",
+                        "tertiary": "#450093",
+                        "outline": "#727780",
+                        "on-primary-fixed-variant": "#07497d",
+                        "inverse-on-surface": "#f3f0ef",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "on-secondary-container": "#795a19",
+                        "tertiary-fixed-dim": "#d4bbff",
+                        "surface-container": "#f0eded",
+                        "secondary-fixed-dim": "#eac076",
+                        "surface-bright": "#fcf9f8",
+                        "secondary-container": "#ffd488",
+                        "surface": "#fcf9f8",
+                        "on-secondary": "#ffffff",
+                        "surface-tint": "#2d6197",
+                        "secondary-fixed": "#ffdea7",
+                        "on-primary-container": "#8ebdf9",
+                        "primary-container": "#0f4c81",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "background": "#fcf9f8",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e5e2e1",
+                        "on-surface": "#1b1b1b",
+                        "surface-container-high": "#eae7e7",
+                        "on-primary": "#ffffff",
+                        "inverse-surface": "#313030",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#271900",
+                        "secondary": "#785919",
+                        "on-tertiary-container": "#caabff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sidebar-collapsed": "64px",
+                        "max-content-width": "1440px",
+                        "xl": "32px",
+                        "xs": "4px",
+                        "sm": "8px",
+                        "sidebar-width": "280px",
+                        "unit": "4px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "display": ["Segoe UI"],
+                        "body-md": ["Segoe UI"],
+                        "label-sm": ["Segoe UI"],
+                        "label-md": ["Segoe UI"],
+                        "headline-md": ["Segoe UI"],
+                        "title-md": ["Segoe UI"],
+                        "headline-lg-mobile": ["Segoe UI"],
+                        "title-lg": ["Segoe UI"],
+                        "headline-lg": ["Segoe UI"],
+                        "body-lg": ["Segoe UI"]
+                    },
+                    "fontSize": {
+                        "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased">
+<!-- MODE SIMULÉ Warning Banner -->
+<div class="fixed top-0 left-0 w-full z-[100] h-8 bg-secondary-fixed/30 flex items-center justify-center border-b border-secondary/20">
+<span class="flex items-center gap-2 text-secondary font-label-md uppercase tracking-widest">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+            MODE SIMULÉ : Environnement de test uniquement
+        </span>
+</div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-[64px] bg-surface flex items-center justify-between px-md z-50 border-b border-outline-variant mt-8">
+<div class="flex items-center gap-4">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</h1>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<span class="font-title-md text-title-md text-on-surface-variant">Contribution au Rapport de synthèse Q3</span>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative group cursor-pointer p-2 hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full border border-surface"></span>
+</div>
+<div class="cursor-pointer p-2 hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="help">help</span>
+</div>
+<div class="cursor-pointer p-2 hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="settings">settings</span>
+</div>
+<div class="flex items-center gap-2 pl-4 border-l border-outline-variant">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a senior administrative officer in a suit, soft studio lighting, focused on a clean white background, representing institutional authority and professional trust." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH7cWMpcBVxvMdtkSo0AwtkYY1x-eRo0sF-DhEru2tRBSMDXPCyblmADUWzsHtUR-kSEvLCjYiX-5HVlKFuqkWEmyN0efmF909R09hfE6Od7b0vIjTRG936K02MD0ShZpHz7OKTLNRWspt-IrsofFnzrN2bcz8syH6Wjx2i-nMuNDOo2RqRbcupj3xPiCrE1yYSHIyHTU6CdmYaKA2XPPBEhOM1RIKqK_7d0pswtQ8aY4w-ChCwcjMbSg6GCrqDro3jmr1vHb7uWY"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex pt-[96px] h-screen">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-[64px] h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md z-40 mt-8">
+<div class="px-md mb-lg">
+<p class="font-headline-md text-headline-md text-primary">eDataDoc</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Secrétariat Général</p>
+</div>
+<nav class="flex-1 space-y-1">
+<div class="px-md py-2">
+<span class="font-label-md text-label-md uppercase text-on-surface-variant">Principaux</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md uppercase">Mon Espace</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold">
+<span class="material-symbols-outlined mr-md" data-icon="assignment">assignment</span>
+<span class="font-label-md text-label-md uppercase">Cycle Mission</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="group">group</span>
+<span class="font-label-md text-label-md uppercase">Collaboration</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="menu_book">menu_book</span>
+<span class="font-label-md text-label-md uppercase">Connaissance</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="gavel">gavel</span>
+<span class="font-label-md text-label-md uppercase">Gouvernance</span>
+</div>
+</nav>
+<div class="mt-auto pt-lg border-t border-outline-variant">
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="help">help</span>
+<span class="font-label-md text-label-md uppercase">Aide</span>
+</div>
+<div class="group cursor-pointer duration-200 flex items-center px-md py-3 text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined mr-md" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md uppercase">Paramètres</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width flex-1 flex flex-col overflow-hidden bg-background">
+<!-- Stepper Header -->
+<div class="w-full bg-surface border-b border-outline-variant px-lg py-md shadow-sm">
+<div class="max-w-[1000px] mx-auto flex items-center justify-between relative">
+<!-- Progress Line -->
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-surface-container-highest -translate-y-1/2 z-0"></div>
+<div class="absolute top-1/2 left-0 w-1/2 h-[2px] bg-primary-container -translate-y-1/2 z-0 transition-all duration-500"></div>
+<!-- Step 1: Completed -->
+<div class="relative z-10 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center border-4 border-surface shadow-md">
+<span class="material-symbols-outlined text-[20px]" data-icon="check">check</span>
+</div>
+<span class="font-label-md text-label-md text-primary">Informations générales</span>
+</div>
+<!-- Step 2: Active -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface text-primary border-4 border-primary-container flex items-center justify-center shadow-lg ring-4 ring-primary-container/10">
+<span class="font-bold">2</span>
+</div>
+<span class="font-title-md text-title-md text-primary">Pièces jointes</span>
+</div>
+<!-- Step 3: Pending -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center border-4 border-surface">
+<span>3</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Validation & Signature</span>
+</div>
+</div>
+</div>
+<!-- Content Area with Sidebar -->
+<div class="flex-1 flex overflow-hidden">
+<!-- Submission Flow Main Area -->
+<div class="flex-1 overflow-y-auto p-lg">
+<div class="max-w-[860px] mx-auto space-y-lg">
+<!-- Header and Description -->
+<header>
+<h2 class="font-headline-md text-headline-md text-on-surface">Gestion des documents</h2>
+<p class="text-on-surface-variant mt-sm">Veuillez télécharger les pièces justificatives nécessaires pour la validation de votre rapport de synthèse du troisième trimestre.</p>
+</header>
+<!-- File Drop Zone -->
+<section class="border-2 border-dashed border-outline-variant rounded-xl p-xl bg-surface hover:border-primary-container hover:bg-primary-fixed/20 transition-all cursor-pointer group text-center">
+<div class="flex flex-col items-center gap-md">
+<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[32px]" data-icon="cloud_upload">cloud_upload</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Déposez vos fichiers ici</h3>
+<p class="text-on-surface-variant text-body-md mt-1">Ou cliquez pour parcourir vos dossiers locaux</p>
+</div>
+<div class="flex gap-4 mt-sm">
+<span class="text-label-sm text-on-surface-variant uppercase bg-surface-container-high px-2 py-1 rounded">PDF</span>
+<span class="text-label-sm text-on-surface-variant uppercase bg-surface-container-high px-2 py-1 rounded">XLSX</span>
+<span class="text-label-sm text-on-surface-variant uppercase bg-surface-container-high px-2 py-1 rounded">DOCX</span>
+<span class="text-label-sm text-on-surface-variant uppercase bg-surface-container-high px-2 py-1 rounded">MAX 25MB</span>
+</div>
+</div>
+</section>
+<!-- Document List -->
+<section class="space-y-md">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<h3 class="font-title-md text-title-md text-on-surface">Documents téléchargés (2)</h3>
+<span class="text-label-md text-on-surface-variant">Statut : En attente de vérification</span>
+</div>
+<div class="grid gap-md">
+<!-- File 1 -->
+<div class="flex items-center justify-between p-md bg-surface border border-outline-variant rounded-lg hover:shadow-md transition-shadow">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 bg-error-container/20 text-error rounded flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="picture_as_pdf">picture_as_pdf</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Annexes_Financières_Q3.pdf</p>
+<p class="text-label-sm text-on-surface-variant">1.2 MB • Uploadé le 24/10/2023 à 14:20</p>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors" title="Aperçu">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- File 2 -->
+<div class="flex items-center justify-between p-md bg-surface border border-outline-variant rounded-lg hover:shadow-md transition-shadow">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 bg-secondary-container/20 text-secondary rounded flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="table_chart">table_chart</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface">Justificatifs_Audit.xlsx</p>
+<p class="text-label-sm text-on-surface-variant">840 KB • Uploadé le 24/10/2023 à 14:25</p>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 hover:bg-surface-container-high rounded-full text-on-surface-variant transition-colors" title="Aperçu">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<button class="p-2 hover:bg-error-container hover:text-error rounded-full text-on-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Required Checklist -->
+<section class="bg-surface-container-low p-md rounded-lg border border-outline-variant">
+<h4 class="font-label-md text-label-md uppercase text-on-surface-variant mb-md">Vérification de complétude</h4>
+<div class="space-y-sm">
+<div class="flex items-center gap-sm text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-body-md">États financiers détaillés</span>
+</div>
+<div class="flex items-center gap-sm text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-body-md">Note de synthèse trimestrielle</span>
+</div>
+<div class="flex items-center gap-sm text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined text-[18px]" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span class="text-body-md italic">Preuve de signature déléguée (optionnel)</span>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Info Sidebar -->
+<aside class="w-[320px] bg-surface-container-lowest border-l border-outline-variant p-lg space-y-xl overflow-y-auto">
+<!-- Demand Details -->
+<div class="space-y-md">
+<h3 class="font-title-md text-title-md text-primary border-b border-primary/20 pb-2">Détails de la demande</h3>
+<div class="space-y-sm">
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant uppercase">Référence</span>
+<span class="font-body-md text-on-surface font-semibold">REF-2023-Q3-882</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant uppercase">Échéance</span>
+<span class="font-body-md text-error font-semibold">31 Octobre 2023</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant uppercase">Assigné à</span>
+<span class="font-body-md text-on-surface">Direction Financière (J. Dupont)</span>
+</div>
+</div>
+</div>
+<!-- Resources -->
+<div class="space-y-md">
+<h3 class="font-title-md text-title-md text-primary border-b border-primary/20 pb-2">Ressources utiles</h3>
+<div class="space-y-2">
+<a class="flex items-center gap-2 p-2 hover:bg-primary-fixed/20 rounded transition-colors group" href="#">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform" data-icon="menu_book">menu_book</span>
+<span class="text-body-md text-on-surface">Guide de soumission trimestrielle</span>
+</a>
+<a class="flex items-center gap-2 p-2 hover:bg-primary-fixed/20 rounded transition-colors group" href="#">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform" data-icon="file_download">file_download</span>
+<span class="text-body-md text-on-surface">Modèle de rapport financier (V2)</span>
+</a>
+</div>
+</div>
+<!-- Visual Context -->
+<div class="rounded-xl overflow-hidden border border-outline-variant shadow-sm aspect-square relative">
+<div class="absolute inset-0 bg-primary/10 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A clean, minimalist 3D rendering of architectural paper blueprints and a golden fountain pen resting on a bright white desk. Soft daylight illumination, professional corporate photography style, symbolizing precision, administrative order, and high-level governance documentation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb5gZdWrkl4j3mTh1ME3LTjdW2sp6ISFQkhby4at_Ivv1zte-WVtRPbuyrwyDWWQfZpeaqn8G3iNQehc3PNW6lwMesR2UYA94GMc3kDAnxHutNE2ztMdn_I5lNuNQTD0SzGEI9ImJ333iB8_62K-HOIbGH9u6Z_1EdW5aqE1uEhxJAV0ZgKiRYNPnfq2zoc6HuU0B4GYgCuczMYv2RBHCypbAZIopgsYfXjguwV53pU-ud93y4pyNJVdPZtBEM0__yuzLozMzXhtw"/>
+</div>
+</div>
+</aside>
+</div>
+<!-- Footer Actions -->
+<footer class="h-[80px] bg-surface border-t border-outline-variant px-lg flex items-center justify-between z-50">
+<button class="flex items-center gap-2 px-lg py-2 border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors rounded">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+<span class="font-title-md">Retour</span>
+</button>
+<div class="flex items-center gap-md">
+<button class="px-lg py-2 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded">
+<span class="font-title-md">Enregistrer en brouillon</span>
+</button>
+<button class="flex items-center gap-2 px-xl py-3 bg-primary text-white hover:bg-primary-container transition-all shadow-md rounded-lg active:scale-95">
+<span class="font-title-md">Suivant : Validation & Signature</span>
+<span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</footer>
+</main>
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.querySelector('section.border-dashed');
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('bg-primary-fixed/40', 'border-primary');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('bg-primary-fixed/40', 'border-primary');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('bg-primary-fixed/40', 'border-primary');
+                alert('Simulation: Fichier prêt pour le téléchargement');
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,7 @@
+[
+  {
+    "id": "T-047-approche-navigation",
+    "decision": "Approche B retenue : porter le MissionId canonique (projection serveur cloisonnée) dans l'item de calendrier et NAVIGUER par lui ; une ligne sans mission route vers l'espace engagement (US-012). Le repli EngagementRef côté GetWorkspace (approche A) n'est PAS ajouté.",
+    "rationale": "L'orchestrateur a délégué le choix A vs B (B = « alternative acceptable »). B est structurellement supérieure : (1) les opérations aval (transition US-021, demandes US-030, assemblage BC-04, clôture BC-06, logistique US-022) sont clefées par MissionId à travers plusieurs BC — naviguer par MissionId canonique les fait fonctionner sans repli d'identifiant, alors que A n'aurait corrigé QUE la lecture et cassé le reste ; (2) B élimine l'ambiguïté 404 « aucune mission » vs « refus de cloisonnement » sans probe front, donc pas de dead-end ; (3) cloisonnement préservé — le serveur n'expose le missionId qu'aux profils habilités à lire la mission (R-ACC-02), la garde réelle reste GetWorkspace au clic (404 neutre + audit Denied inchangés). Décision jugée non structurante au sens ADR (pas de nouveau pattern d'architecture : simple projection au composition root, invariant ADR-001 respecté) — pas d'ADR requis ; documentée en note d'implémentation T-047. À corriger par l'humain si un repli EngagementRef universel (tous BC) est ultérieurement souhaité."
+  }
+]

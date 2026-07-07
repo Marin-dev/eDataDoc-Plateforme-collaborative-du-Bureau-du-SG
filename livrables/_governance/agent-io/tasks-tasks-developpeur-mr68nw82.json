@@ -1,0 +1,38 @@
+[
+  {
+    "id": "T-007",
+    "title": "Construire l'action « Relancer » + l'alerte d'échéance active (DEC-0101)",
+    "description": "Action « Relancer » (US-036) construite et câblée sur le back testé (US-037). Back : DraftLifecycleService.SendReminder émet RequestDeadlineApproaching via le port BC-09 déjà branché (autorisation DataDoc/Coordinator + cloisonnement + garde d'état Pending + journalisation) ; endpoint host POST /api/v1/drafts/{id}/remind (seam ADR-015, aucune logique métier, aucune nouvelle librairie). Front : bouton « Relancer » conditionné rôle+statut (R5) dans RequestTrackingDashboard + reçu en région live. Preuves : Requests.Tests 8/8, vitest 151/151, tsc 0, Playwright 6/6 (POST /remind = 200 live). R-G6R-01 → resolved.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-008",
+    "title": "Reconstruire l'écran « Créer une mission » en récap-lecture (DEC-0102)",
+    "description": "CreateMissionWorkspace reconstruit en récap LECTURE : reprend les données héritées de l'engagement approuvé (titre/type/dates/confidentialité/réunions) via engagementApi.get, en lecture seule, + CTA unique « Créer la mission » (missionApi.provision). engagementId transmis depuis l'écran de décision via la route /missions/nouvelle/:engagementId (auparavant non transmis). États R2 complets, garde R-ENG-04, pas de cul-de-sac. Preuves : vitest 151/151, tsc 0, Playwright 6/6 (récap ENG-0003 approuvé + POST /api/v1/missions round-trip). R-G6R-02 → resolved.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-007-qa",
+    "title": "Re-vérifier US-036 « Relancer » + US-020 récap (G6)",
+    "description": "Re-vérifier la couche back+front livrée pour l'action « Relancer » (US-036/037) et le récap « Créer une mission » (US-020). Preuves de départ : livrables/06-dev/vertical-slices/US-036-impl.md (addendum T-007) et US-020-impl.md (addendum T-008), src/web/e2e/smoke.e2e.ts, Requests.Tests/Us036TrackingTests.cs. Confirmer les cas négatifs (409 sur Draft soumis, 404 cloisonnement, 403 contributeur) et les états d'écran.",
+    "targetProfile": "qa",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "todo"
+  },
+  {
+    "id": "T-008-enduser",
+    "title": "Re-recette métier « Relancer » + « Créer une mission » (G6R)",
+    "description": "Re-recetter les deux besoins arbitrés (DEC-0101 relance/échéance ; DEC-0102 récap lecture) désormais construits. Vérifier le parcours P05 (relancer au bon moment) et le parcours P03 (créer une mission depuis l'invitation approuvée sans ressaisie). Base : addendums US-036-impl / US-020-impl et smokes Playwright.",
+    "targetProfile": "end-user",
+    "priority": "high",
+    "phaseId": "G6R",
+    "status": "todo"
+  }
+]

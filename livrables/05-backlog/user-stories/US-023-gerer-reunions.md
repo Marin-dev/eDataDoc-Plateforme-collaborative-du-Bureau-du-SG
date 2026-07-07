@@ -8,6 +8,7 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03/P05, je veux ajouter et gérer les réunions d'une mission, afin de structurer une mission qui comporte plusieurs rendez-vous (une mission = plusieurs réunions) et de garder une vue cohérente dans le calendrier.
@@ -31,9 +32,22 @@ Une mission couvre généralement plusieurs réunions. Le libellé UI est « Ré
 - Manipulation selon classification : une réunion hérite de la classification de son engagement (C0..C3).
 - Abuse case : un rôle non autorisé (P06) tente d'ajouter/supprimer une réunion -> refus côté serveur et journalisé.
 
+## Découpage Back / Front
+- **Back** :
+  - Rattachement R-ENG-02 : un Meeting appartient à exactement un Engagement ; réunion avec au minimum un intitulé et un créneau (date/heure) valide.
+  - Suppression d'une réunion sans effet sur les autres réunions de l'engagement.
+  - Autorisation serveur : seuls P03/P05 ajoutent/modifient/suppriment une réunion sur une mission qu'ils pilotent ; refus des rôles non autorisés (P06).
+  - Validation des entrées : intitulé borné et neutralisé (anti-XSS), créneau cohérent ; héritage de classification de l'engagement (C0..C3).
+  - Journalisation ajout/modification/suppression (qui, quand, quelle mission) et des tentatives refusées.
+- **Front** :
+  - Écrans : `02-ui/ecrans/espace-mission-workspace.md` et `02-ui/ecrans/calendrier-missions.md`.
+  - États : **Chargement** / **Vide** (aucune réunion, avec action de sortie « ajouter une réunion ») / **Erreur** (avec reprise, sans perte de saisie) ; **Permission refusée** (rôle non habilité).
+  - Composants `02-ui/ui-kit/` : liste/section « Réunions » (libellé FR + terme canonique EN Meeting en tooltip/aria-label), formulaire de réunion pilotable au clavier, état vide, bannière d'erreur.
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` selon la couche testée.
 ```gherkin
-Scenario: Ajout nominal d'une réunion
+Scenario: [serveur] Ajout nominal d'une réunion
 Given je suis authentifié avec le profil P03
 And une mission liée à un engagement existe
 When j'ajoute une réunion avec un intitulé et un créneau valides
@@ -41,25 +55,25 @@ Then la réunion est rattachée à l'engagement de la mission (R-ENG-02)
 And elle apparaît dans l'espace de mission et dans le calendrier selon sa classification
 And le libellé "Réunions" est affiché avec "Meeting" en tooltip/aria-label
 
-Scenario: Validation - créneau invalide
+Scenario: [serveur] Validation - créneau invalide
 Given je suis authentifié avec le profil P05
 And le créneau saisi est incohérent (heure de fin avant heure de début)
 When je soumets la réunion
 Then l'ajout est refusé avec un message de validation sur le créneau
 
-Scenario: Abuse - rôle non autorisé (SEC)
+Scenario: [serveur] Abuse - rôle non autorisé (SEC)
 Given je suis authentifié avec le profil P06
 And une mission existe
 When je tente d'ajouter ou de supprimer une réunion
 Then l'opération est refusée côté serveur et journalisée
 
-Scenario: État Vide
+Scenario: [front] État Vide
 Given je suis authentifié avec le profil P03
 And la mission ne contient aucune réunion
 When j'ouvre la section "Réunions"
 Then un état Vide explicite est affiché avec une action de sortie (ajouter une réunion)
 
-Scenario: État Erreur
+Scenario: [front] État Erreur
 Given je suis authentifié avec le profil P05
 And le service de gestion des réunions est indisponible
 When je tente d'ajouter une réunion

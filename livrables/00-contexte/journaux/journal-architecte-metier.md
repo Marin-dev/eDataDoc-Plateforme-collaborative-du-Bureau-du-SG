@@ -29,11 +29,14 @@
 | **[2026-07-02] Organisation = niveau plat `Department` au MVP** | Convergence G2 : la `Direction` parente n'est qu'une métadonnée de filtrage ; hiérarchie multi-niveaux différée (simplicité G0). |
 | **[2026-07-02] Responsable de contribution non modélisé** | Convergence G2 : `Department` = unité redevable, contributeur tracé via Audit Trail ; rôle nominatif différé. |
 | **[2026-07-02] Vocabulaire figé : `Logistics Item`→« Logistique », `Meeting`→« Réunions »** | Application de la règle bilingue (DEC-0021) ; « Logistique » couvre matériel + voyage + programme. |
+| **[2026-07-04] Libellé FR de `Department` figé « Direction » ; parent renommé « Pôle » (ADR-023, T-012)** | Recette G6R (R-G6R-07) : « Department » anglais rendu en UI FR. Entité canonique EN inchangée ; libellé FR « Direction » (vocabulaire institutionnel : RH/Finance/protocole = Directions) ; collision avec le parent levée en le renommant « Pôle » ; mapping FR↔EN figé dans design-system.md (l'UI ne recalcule plus). |
 
 ## Points d'attention
 
-- Convergence G2 avec @ux : confirmer le double sens Mission/Workspace, le vocabulaire terrain,
-  la granularité Direction/Département, la responsabilité interne d'une demande (q1).
+- ~~granularité Direction/Département~~ **TRANCHÉ (ADR-023, 2026-07-04)** : `Department` (EN) affiché
+  « Direction » ; parent renommé « Pôle » ; mapping figé dans design-system.md. Reste l'application
+  front (@developpeur, T-012-DEV) + re-vérif @qa (R-G6R-07).
+- Convergence G2 avec @ux : double sens Mission/Workspace et vocabulaire terrain confirmés (G2).
 - Volume élevé (~200 docs/événement) et forte charge de décision à la consolidation (PM-07) :
   l'UI M6 doit outiller tri/filtre.
 - Auth simulée : cloisonnement RH/Finance/protocole exigé dès le MVP (R-ACC-04) malgré l'absence d'IdP.
@@ -47,6 +50,8 @@
 |---|---|---|
 | 2026-07-01 | Production initiale des livrables d'architecture métier G2 | 03-architecture-metier/ubiquitous-language.md, bounded-contexts.md, context-map.md, domain-model.md, capability-map.md, modules-fonctionnels.md ; _governance/agent-io/pending-input-g2-metier.json |
 | 2026-07-02 | Intégration des décisions G2 et clôture de la convergence UX/Domaine ; gate G2 PASS | ubiquitous-language.md (§Convergence, langue, sign-off, notifications, organisation), bounded-contexts.md (BC-05 sign-off) ; _governance/gates/G2-domaine-ux-ui-ready.md ; _governance/agent-io/resolutions.json |
+| 2026-07-04 | T-012 : trancher « Department » en UI FR (réserve recette G6R §4 Lane F(c)/§6, R-G6R-07). Libellé FR « Direction » figé, parent renommé « Pôle », mapping FR↔EN inscrit dans le design-system ; application front routée @developpeur, re-vérif @qa | _governance/decisions/ADR-023-libelle-fr-department-direction-langage-ubiquitaire.md ; 03-architecture-metier/ubiquitous-language.md ; 02-ui/design-system.md ; 02-ui/ecrans/administration-acces.md ; 02-ui/ecrans/recherche-knowledge-centre.md ; 05-backlog/user-stories/US-090,US-080,US-091 ; _governance/agent-io/{risks,tasks,pending-input}-tasks-architecte-metier-mr69wohs.json |
+| 2026-07-04 | **DEC-0107** : arbitrage sur les 3 écrans NOUVEAUX Stitch → **différés post-MVP**. Le rattachement domaine de ces écrans (préférences utilisateur / sécurité de compte / read-model d'agrégats de reporting) n'était **pas modélisé au MVP** ; la décision de différer **évite d'ouvrir ces agrégats/BC** au MVP. Tâche de cadrage `T-UIG-02` (BC profil/préférences + sessions/historique) reclassée **post-MVP** ; aucun impact sur les BC-01..BC-10 ni sur le langage ubiquitaire. | _governance/decisions/DEC-0107-*.md ; _governance/agent-io/tasks-ui-designer-vague-g-support.json (T-UIG-02) |
 
 ## Questions/décisions émises (protocole)
 

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Créer une demande d'inputs</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        /* Custom scrollbar for Fluent 2 feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d1d1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        .fluent-shadow {
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+        }
+        .gold-indicator {
+            box-shadow: inset 3px 0 0 0 #C8A15A;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error-container": "#ffdad6",
+                      "primary": "#00355f",
+                      "on-secondary-container": "#795a19",
+                      "surface-container-highest": "#e5e2e1",
+                      "primary-fixed": "#d2e4ff",
+                      "outline": "#727780",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-fixed-dim": "#eac076",
+                      "background": "#fcf9f8",
+                      "on-secondary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-surface-variant": "#42474f",
+                      "on-error": "#ffffff",
+                      "secondary-fixed": "#ffdea7",
+                      "on-error-container": "#93000a",
+                      "surface-dim": "#dcd9d9",
+                      "on-surface": "#1b1b1b",
+                      "surface-container-high": "#eae7e7",
+                      "on-primary-fixed-variant": "#07497d",
+                      "inverse-on-surface": "#f3f0ef",
+                      "tertiary-container": "#6100cb",
+                      "tertiary-fixed": "#ebdcff",
+                      "on-primary-fixed": "#001c37",
+                      "on-tertiary-container": "#caabff",
+                      "on-tertiary-fixed-variant": "#5d00c2",
+                      "inverse-primary": "#a0c9ff",
+                      "on-secondary-fixed-variant": "#5e4200",
+                      "on-background": "#1b1b1b",
+                      "secondary": "#785919",
+                      "on-tertiary-fixed": "#270058",
+                      "surface-bright": "#fcf9f8",
+                      "surface-variant": "#e5e2e1",
+                      "primary-container": "#0f4c81",
+                      "tertiary": "#450093",
+                      "error": "#ba1a1a",
+                      "surface-container-low": "#f6f3f2",
+                      "tertiary-fixed-dim": "#d4bbff",
+                      "surface-container": "#f0eded",
+                      "secondary-container": "#ffd488",
+                      "on-tertiary": "#ffffff",
+                      "surface": "#fcf9f8",
+                      "primary-fixed-dim": "#a0c9ff",
+                      "outline-variant": "#c2c7d1",
+                      "on-primary-container": "#8ebdf9",
+                      "inverse-surface": "#313030"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "md": "16px",
+                      "xl": "32px",
+                      "sidebar-width": "280px",
+                      "sidebar-collapsed": "64px",
+                      "max-content-width": "1440px",
+                      "unit": "4px",
+                      "sm": "8px",
+                      "lg": "24px"
+              },
+              "fontFamily": {
+                      "title-md": ["Segoe UI"],
+                      "body-lg": ["Segoe UI"],
+                      "headline-md": ["Segoe UI"],
+                      "label-sm": ["Segoe UI"],
+                      "headline-lg": ["Segoe UI"],
+                      "title-lg": ["Segoe UI"],
+                      "display": ["Segoe UI"],
+                      "body-md": ["Segoe UI"],
+                      "label-md": ["Segoe UI"]
+              },
+              "fontSize": {
+                      "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface-container-low font-body-md text-on-surface">
+<!-- Simulated Mode Banner -->
+<div class="fixed top-0 left-0 w-full h-8 bg-[#FFF9EB] flex items-center justify-center z-[100] border-b border-[#FFE5A0]">
+<div class="flex items-center gap-2 text-secondary font-label-md">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span>MODE SIMULÉ</span>
+</div>
+</div>
+<!-- Top Navigation Bar -->
+<header class="fixed top-8 left-0 w-full h-16 bg-surface-container-lowest border-b border-outline-variant z-50 flex items-center justify-between px-lg">
+<div class="flex items-center gap-lg">
+<img alt="eDataDoc Logo" class="h-8 w-auto" src="https://lh3.googleusercontent.com/aida/AP1WRLtE5A8kUDUZBzKQuD92NcO97J8DZCj1jgjiDrNsw4y1RZwD2y9aZuD6SOITXNYIQzjpDT5fIhV4Ts2xWLHoESNhwPn8vzi9qpa5wqToCYATjxbK_Vgjr7CTirf4HH0MCyYyqkEJB4qPzUOFjJqDdmHWTxYG50OYDheIP24JnxVt8Fr-xqq5BndXnHS-GeF4mWdqy0Av1uRbipiYLz4iexX03clFQSrqIAT7chWYwDNK5-FenzicZWqW1Z8"/>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<nav class="hidden md:flex items-center gap-md">
+<a class="text-on-surface-variant font-label-md hover:text-primary transition-colors" href="#">ACCUEIL</a>
+<a class="text-on-surface-variant font-label-md hover:text-primary transition-colors" href="#">MISSIONS</a>
+<a class="text-primary font-bold font-label-md border-b-2 border-primary pb-1" href="#">COLLABORATION</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-all active:scale-95">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<div class="text-right">
+<p class="text-label-md font-bold leading-none">P03 Orchestrateur</p>
+<p class="text-label-sm text-on-surface-variant leading-none mt-1">Secrétariat Général</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+                    SG
+                </button>
+</div>
+</div>
+</header>
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-24 h-[calc(100vh-96px)] w-[280px] bg-surface border-r border-outline-variant z-40 py-md flex flex-col overflow-y-auto">
+<div class="px-md mb-md">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-sm">Collaboration</p>
+<nav class="space-y-1">
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="text-body-md">Request Centre</span>
+</a>
+<a class="flex items-center gap-md px-sm py-3 bg-surface-container-high text-primary gold-indicator font-bold rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">pending_actions</span>
+<span class="text-body-md">Suivi des demandes</span>
+</a>
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span class="text-body-md">Invitations & décisions</span>
+</a>
+</nav>
+</div>
+<div class="px-md mb-md">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider mb-sm">Outils</p>
+<nav class="space-y-1">
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="text-body-md">Recherche</span>
+</a>
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">library_books</span>
+<span class="text-body-md">Knowledge Centre</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto px-md">
+<nav class="space-y-1 border-t border-outline-variant pt-md">
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-body-md">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-sm py-3 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-body-md">Aide</span>
+</a>
+</nav>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-[280px] mt-24 p-lg flex flex-col items-center">
+<div class="max-w-[1440px] w-full">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-label-md text-on-surface-variant mb-lg">
+<a class="hover:text-primary transition-colors" href="#">Collaboration</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Suivi des demandes</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-bold text-on-surface">Nouvelle demande d'inputs</span>
+</nav>
+<header class="mb-xl">
+<h1 class="text-headline-lg font-headline-lg text-primary">Créer une demande d'inputs</h1>
+<p class="text-body-lg text-on-surface-variant max-w-2xl mt-sm">Initialisez une nouvelle collecte de données auprès des directions ciblées. Les contributeurs recevront une notification et pourront soumettre leurs éléments directement sur la plateforme.</p>
+</header>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-xl items-start">
+<!-- Form Section -->
+<div class="xl:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant fluent-shadow p-xl">
+<form class="space-y-xl" id="inputRequestForm">
+<!-- Topic -->
+<div class="space-y-sm">
+<label class="block text-label-md font-bold text-on-surface" for="topic">OBJET DE LA DEMANDE</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none" id="topic" name="topic" oninput="updatePreview('previewTopic', this.value)" placeholder="Ex: Rapport de synthèse trimestriel Q3" type="text"/>
+</div>
+<!-- Directions -->
+<div class="space-y-sm">
+<label class="block text-label-md font-bold text-on-surface">DIRECTIONS CIBLÉES</label>
+<p class="text-label-sm text-on-surface-variant mb-xs">Sélectionnez au moins une entité responsable.</p>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-md">
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Direction Juridique"/>
+<span class="text-body-md">Direction Juridique</span>
+</label>
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Finances"/>
+<span class="text-body-md">Finances</span>
+</label>
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Ressources Humaines"/>
+<span class="text-body-md">RH</span>
+</label>
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Logistique"/>
+<span class="text-body-md">Logistique</span>
+</label>
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Cabinet"/>
+<span class="text-body-md">Cabinet</span>
+</label>
+<label class="flex items-center gap-sm p-3 bg-surface border border-outline-variant rounded-lg cursor-pointer hover:border-primary transition-all has-[:checked]:bg-primary-container/10 has-[:checked]:border-primary">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" name="directions" onchange="updateDirectionsPreview()" type="checkbox" value="Communication"/>
+<span class="text-body-md">Communication</span>
+</label>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+<!-- Deadline -->
+<div class="space-y-sm">
+<label class="block text-label-md font-bold text-on-surface uppercase" for="deadline">Échéance</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none" id="deadline" name="deadline" oninput="updatePreview('previewDeadline', this.value)" type="date"/>
+</div>
+</div>
+<!-- Deliverable -->
+<div class="space-y-sm">
+<label class="block text-label-md font-bold text-on-surface uppercase" for="deliverable">Format attendu</label>
+<select class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none" id="deliverable" name="deliverable" onchange="updatePreview('previewFormat', this.value)">
+<option value="">Choisir un format...</option>
+<option value="Document Word (.docx)">Document Word (.docx)</option>
+<option value="Tableur Excel (.xlsx)">Tableur Excel (.xlsx)</option>
+<option value="Présentation PowerPoint (.pptx)">Présentation PowerPoint (.pptx)</option>
+<option value="Note PDF (.pdf)">Note PDF (.pdf)</option>
+<option value="Saisie libre (Text)">Saisie libre (Text)</option>
+</select>
+</div>
+</div>
+<!-- Audience -->
+<div class="space-y-sm">
+<label class="block text-label-md font-bold text-on-surface uppercase" for="audience">Public cible / Audience</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none resize-none" id="audience" name="audience" oninput="updatePreview('previewAudience', this.value)" placeholder="Décrivez le public visé ou le contexte de diffusion..." rows="3"></textarea>
+</div>
+<!-- Actions -->
+<div class="flex items-center justify-end gap-md pt-lg border-t border-outline-variant">
+<button class="px-lg py-3 rounded-lg text-body-md font-bold text-on-surface hover:bg-surface-container-high transition-all" type="button">
+                                Annuler
+                            </button>
+<button class="px-xl py-3 rounded-lg bg-primary-container text-on-primary text-body-md font-bold hover:bg-primary transition-all flex items-center gap-sm" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+                                Envoyer la demande
+                            </button>
+</div>
+</form>
+</div>
+<!-- Preview Card -->
+<div class="xl:col-span-4 sticky top-xl">
+<div class="bg-surface border border-outline-variant rounded-xl fluent-shadow overflow-hidden">
+<div class="bg-primary p-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-primary">visibility</span>
+<h2 class="text-title-md text-on-primary">Aperçu de la demande</h2>
+</div>
+<div class="p-xl space-y-lg">
+<div class="space-y-xs">
+<p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-tighter">Objet</p>
+<p class="text-title-md text-on-surface break-words italic text-on-surface-variant/50" id="previewTopic">Non renseigné</p>
+</div>
+<div class="space-y-xs">
+<p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-tighter">Directions sollicitées</p>
+<div class="flex flex-wrap gap-2" id="previewDirections">
+<span class="text-body-md italic text-on-surface-variant/50">Aucune sélection</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div class="space-y-xs">
+<p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-tighter">Échéance</p>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">calendar_today</span>
+<p class="text-body-md font-bold" id="previewDeadline">-- / -- / ----</p>
+</div>
+</div>
+<div class="space-y-xs">
+<p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-tighter">Format</p>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">draft</span>
+<p class="text-body-md" id="previewFormat">Standard</p>
+</div>
+</div>
+</div>
+<div class="space-y-xs">
+<p class="text-label-sm text-on-surface-variant font-bold uppercase tracking-tighter">Contexte / Audience</p>
+<p class="text-body-md text-on-surface line-clamp-4 italic text-on-surface-variant/50" id="previewAudience">Précisez le public cible...</p>
+</div>
+<div class="pt-md border-t border-outline-variant mt-lg">
+<div class="flex items-center gap-2 px-3 py-2 bg-secondary-container/20 rounded-lg border border-secondary/30">
+<span class="material-symbols-outlined text-secondary text-[20px]">info</span>
+<p class="text-label-sm text-on-secondary-container">Une notification sera envoyée à chaque point focal de direction.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        function updatePreview(elementId, value) {
+            const el = document.getElementById(elementId);
+            if (!value || value.trim() === "") {
+                el.classList.add('italic', 'text-on-surface-variant/50');
+                if (elementId === 'previewTopic') el.innerText = "Non renseigné";
+                if (elementId === 'previewAudience') el.innerText = "Précisez le public cible...";
+                if (elementId === 'previewDeadline') el.innerText = "-- / -- / ----";
+                if (elementId === 'previewFormat') el.innerText = "Standard";
+            } else {
+                el.classList.remove('italic', 'text-on-surface-variant/50');
+                if (elementId === 'previewDeadline') {
+                    const date = new Date(value);
+                    el.innerText = date.toLocaleDateString('fr-FR');
+                } else {
+                    el.innerText = value;
+                }
+            }
+        }
+
+        function updateDirectionsPreview() {
+            const checkboxes = document.querySelectorAll('input[name="directions"]:checked');
+            const previewContainer = document.getElementById('previewDirections');
+            
+            if (checkboxes.length === 0) {
+                previewContainer.innerHTML = `<span class="text-body-md italic text-on-surface-variant/50">Aucune sélection</span>`;
+                return;
+            }
+
+            previewContainer.innerHTML = '';
+            checkboxes.forEach(cb => {
+                const badge = document.createElement('span');
+                badge.className = 'inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-label-md';
+                badge.innerHTML = `<span class="material-symbols-outlined text-[14px]">corporate_fare</span> ${cb.value}`;
+                previewContainer.appendChild(badge);
+            });
+        }
+
+        document.getElementById('inputRequestForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const checked = document.querySelectorAll('input[name="directions"]:checked');
+            if (checked.length === 0) {
+                alert("Veuillez sélectionner au moins une Direction ciblée.");
+                return;
+            }
+            alert("Demande d'inputs envoyée avec succès !");
+        });
+    </script>
+</body></html>
