@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-02 — Mission Orchestration (module interne du monolithe modulaire, ADR-001).
+    Lane BC-02 : US-020 [int. BC-01], US-021, US-022, US-060 [int. BC-08], US-062.
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (Role, ConfidentialityLevel,
+    AccessProfile, IClock). Les frontières possédées par d'autres lanes sont branchées par PORT et
+    JAMAIS modifiées ici :
+      - BC-10 Audit  -> IMissionAuditSink
+      - BC-01 Planning (Engagement Approved, R-ENG-04) -> IEngagementStateProvider
+      - BC-08 Confidentialité C3 (R-ACC-04) -> IDomainConfidentialityPolicy
+      - BC-08 Autorisation mission (R-ACC-02) -> IMissionAccessPolicy
+      - BC-04 Final Document (aperçu in-app) -> IFinalDocumentPreviewProvider
+    Le domaine ne dépend NI d'EF Core, NI de HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Mission</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Mission</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddMissionModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

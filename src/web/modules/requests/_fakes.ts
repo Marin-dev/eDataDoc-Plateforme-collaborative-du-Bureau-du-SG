@@ -1,0 +1,37 @@
+// Doubles de test BC-03 (non collecté par vitest : ne matche pas *.test.*). Fournit un RequestsApi
+// complet dont chaque méthode a un défaut inerte, surchargeable par test. Aucune I/O réelle.
+import type {
+  ApiResult,
+  ContributionReceiptView,
+  CreateInputRequestPayload,
+  DashboardTaskView,
+  RequestLineView,
+  RequestsApi,
+  SubmitContributionPayload,
+} from './requestsApi';
+
+export function makeRequestsApi(overrides: Partial<RequestsApi> = {}): RequestsApi {
+  const ok = <T>(value: T): Promise<ApiResult<T>> => Promise.resolve({ kind: 'ok', value });
+  return {
+    listMyRequests: () => ok<RequestLineView[]>([]),
+    getMyDraft: () => Promise.resolve({ kind: 'notfound' }),
+    createRequest: (_: CreateInputRequestPayload) => ok({ requestId: 'REQ-TEST' }),
+    saveInputRequestDraft: () => ok({ draftRef: 'REQ-DRAFT-TEST' }),
+    submitContribution: (p: SubmitContributionPayload) =>
+      ok<ContributionReceiptView>({
+        contributionId: 'CON-TEST',
+        draftId: p.draftId,
+        requestId: 'REQ-TEST',
+        submittedAtUtc: '2026-07-03T00:00:00Z',
+        overdue: false,
+      }),
+    saveDraft: () => ok<null>(null),
+    declareNoInputs: () => ok<null>(null),
+    returnForRevision: () => ok<null>(null),
+    cancelDraft: () => ok<null>(null),
+    remind: () => ok<null>(null),
+    track: () => ok<RequestLineView[]>([]),
+    myTasks: () => ok<DashboardTaskView[]>([]),
+    ...overrides,
+  };
+}

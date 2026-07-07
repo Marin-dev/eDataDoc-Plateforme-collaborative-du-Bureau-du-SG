@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-10 — Audit & Traceability (module interne du monolithe modulaire, ADR-001).
+    Tranche verticale US-004 : journal d'audit append-only.
+    Auto-contenu : ce module ne référence AUCUN autre module BC. Les liens inter-BC
+    (garde d'accès US-003 / BC-08, dispatch outbox) sont exprimés par des PORTS
+    (interfaces) implémentés au moment de l'intégration transverse — cf. impl note.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Audit</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Audit</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core : approuvé (ADR-004). Provider SQL Server pour Azure SQL en production. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.6" />
+    <!-- API surface (lecture seule du journal) -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

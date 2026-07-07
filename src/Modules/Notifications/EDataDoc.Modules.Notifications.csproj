@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-09 — Notifications (module interne du monolithe modulaire, ADR-001).
+    Lane BC-09 : US-005 (Centre de notifications plateforme), US-037 [int. BC-03].
+
+    Portée : notifications PLATEFORME uniquement au MVP (DEC-0015) — aucun port e-mail/externe
+    (SEC-REQ-25 anti shadow IT). Le domaine ne dépend NI de HTTP (API dans un projet séparé).
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (AccessProfile, PermissionScope,
+    Department, ConfidentialityLevel, IClock, IConfidentialityPolicyStore). Le « filtrage serveur
+    par PermissionScope » exigé par US-005/US-037 s'appuie donc sur la garde réelle, pas sur une copie.
+    EF Core (ADR-004) est utilisé pour la persistance ; l'adaptateur InMemory sert le MVP et les tests.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Notifications</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Notifications</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- EF Core : approuvé (ADR-004). Provider SQL Server pour Azure SQL en production. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.6" />
+    <!-- Câblage DI du module (TryAdd*) sans dépendre d'AspNetCore ici. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

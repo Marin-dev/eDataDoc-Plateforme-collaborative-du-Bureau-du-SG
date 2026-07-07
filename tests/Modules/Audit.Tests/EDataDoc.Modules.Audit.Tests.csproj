@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests de la tranche verticale US-004 (BC-10 Audit). L1 domaine, L2 application,
+    L2/L3 infrastructure (SQLite relationnel en mémoire pour valider l'append-only et
+    l'index unique d'idempotence sans dépendre d'Azure SQL).
+    NOTE librairies : xUnit AUTORISÉ comme stack de test standard du projet (DEC-0034 ;
+    convergence des lanes vers xUnit = DEC-0060/DEC-0069). Ce projet est le patron de référence.
+    Microsoft.EntityFrameworkCore.Sqlite est rattaché à la famille EF Core (déjà approuvée),
+    usage test uniquement (in-memory).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Modules\Audit\EDataDoc.Modules.Audit.csproj" />
+  </ItemGroup>
+
+</Project>

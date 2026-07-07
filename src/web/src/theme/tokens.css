@@ -1,0 +1,92 @@
+/* ============================================================================
+   eDataDoc — Design tokens (copie locale, alignée sur la SOURCE DE VÉRITÉ)
+   ----------------------------------------------------------------------------
+   Source de vérité : livrables/02-ui/ui-kit/tokens.css (marque approuvée G2).
+   Cette copie locale existe parce que le front NE référence plus le CSS cross-repo
+   (../../../livrables/...) : les tokens sont désormais consommés depuis le paquet
+   front (build Tailwind/DaisyUI, ADR-024). Toute évolution de la marque se fait
+   dans le fichier source PUIS est répercutée ici — aucune divergence de valeurs.
+
+   Ces variables pilotent à la fois :
+   - le thème Tailwind (tailwind.config.js pointe chaque couleur vers un var(--token)),
+   - le thème DaisyUI « edatadoc »,
+   - la couche fondation (src/index.css @layer components).
+   Aucune valeur de couleur/espacement en dur ailleurs : uniquement ces variables.
+   ============================================================================ */
+
+:root {
+  /* --- Marque (brand ramp, seed #0F4C81) --------------------------------- */
+  --brand:          #0F4C81;   /* actions primaires, en-têtes actifs   */
+  --brand-hover:    #0B3A63;   /* survol/actif                          */
+  --brand-pressed:  #082B49;   /* enfoncé                               */
+  --subtle:         #E8EFF6;   /* fonds sélectionnés, surbrillance      */
+  --accent:         #C8A15A;   /* eDataDoc Gold — DÉCORATIF uniquement  */
+
+  /* --- Neutres ---------------------------------------------------------- */
+  --fg:             #1B1B1B;
+  --fg2:            #5C5C5C;
+  --stroke:         #D1D1D1;
+  --stroke-soft:    #EEEEEE;
+  --bg:             #FFFFFF;
+  --canvas:         #F5F6F8;
+  --surface-alt:    #F6F3F2;
+
+  /* --- Statuts (jamais couleur seule : toujours + libellé/icône) --------- */
+  --success:        #0E7A0D;   --success-bg:  #E7F3E7;
+  --warning:        #8A6D00;   --warning-bg:  #FBF3D9;
+  --danger:         #B10E1C;   --danger-bg:   #FBEAEC;
+  --info:           #0F6CBD;   --info-bg:     #EAF2FB;
+  --neutral-bg:     #EFEFEF;
+
+  /* --- Confidentialité (BC-08) — tokens custom -------------------------- */
+  --confidential:      #8A3FFC; --confidential-fg: #5B23B8; --confidential-bg: #F3EBFE;
+  --highly-confidential:#B10E1C;--highly-bg:       #FBEAEC;
+
+  /* --- Version faisant foi (Source of Truth, distinct de success) -------- */
+  --sot:            #107C10;   --sot-fg: #FFFFFF;
+
+  /* --- Traits & fonds subtils (R1 : aucun hex en dur dans les écrans) ---- */
+  --accent-line:    #EAD9A0;
+  --brand-line:     #C7DAEC;
+  --brand-line-2:   #CFE3F7;
+  --brand-hover-bg: #DCE8F4;
+  --info-line:      #CFE0F5;
+  --danger-line:    #F3C9CD;
+  --track-bg:       #EDEDED;
+  --success-hover:  #0A5F0A;
+  --conf-line:      #E0CDFB;   /* filet du bandeau confidentiel */
+
+  /* --- Typographie ------------------------------------------------------- */
+  --font: 'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --fs-100: 12px; --lh-100: 16px;
+  --fs-200: 14px; --lh-200: 20px;
+  --fs-300: 16px; --lh-300: 24px;
+  --fs-400: 20px; --lh-400: 28px;
+  --fs-500: 24px; --lh-500: 32px;
+  --fs-600: 32px; --lh-600: 40px;
+  --fs-display: 44px; --lh-display: 52px;
+  --fw-regular: 400; --fw-semibold: 600; --fw-bold: 700;
+
+  /* --- Espacement (grille 4 px) ----------------------------------------- */
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 16px; --sp-l: 24px; --sp-xl: 32px;
+
+  /* --- Rayon ------------------------------------------------------------- */
+  --radius-s: 4px; --radius-m: 8px; --radius-l: 12px; --radius-pill: 9999px;
+
+  /* --- Élévation --------------------------------------------------------- */
+  --shadow-card:    0 1px 2px rgba(0,0,0,.10);
+  --shadow-raised:  0 2px 4px rgba(0,0,0,.05);
+  --shadow-over:    0 8px 24px rgba(0,0,0,.20);
+
+  /* --- Layout ------------------------------------------------------------ */
+  --topbar-h: 48px;
+  --sidebar-w: 280px;
+  --sidebar-collapsed: 64px;
+  --content-max: 1440px;
+
+  /* --- Mouvement --------------------------------------------------------- */
+  --motion-fast: 100ms; --motion-normal: 200ms;
+
+  /* --- Focus ------------------------------------------------------------- */
+  --focus-ring: 2px solid var(--brand);
+}

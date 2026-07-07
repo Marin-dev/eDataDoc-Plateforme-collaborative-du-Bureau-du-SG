@@ -1,0 +1,12 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="eDataDoc">
+  <!-- App icon eDataDoc : surface institutionnelle (bleu profond) + document + noeud de collaboration (or) -->
+  <rect width="128" height="128" rx="28" fill="#0F4C81"/>
+  <!-- Document / source unique -->
+  <rect x="34" y="30" width="52" height="68" rx="8" fill="#FFFFFF"/>
+  <!-- Lignes de contenu -->
+  <rect x="44" y="46" width="32" height="5" rx="2.5" fill="#0F4C81" opacity="0.85"/>
+  <rect x="44" y="60" width="32" height="5" rx="2.5" fill="#0F4C81" opacity="0.55"/>
+  <rect x="44" y="74" width="22" height="5" rx="2.5" fill="#0F4C81" opacity="0.55"/>
+  <!-- Noeud de collaboration / version faisant foi -->
+  <circle cx="86" cy="34" r="12" fill="#C8A15A" stroke="#0F4C81" stroke-width="3"/>
+</svg>

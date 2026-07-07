@@ -1,0 +1,69 @@
+using Edatadoc.Access.Application;
+using EDataDoc.Modules.Requests.Application;
+using EDataDoc.Modules.Requests.Infrastructure;
+
+namespace EDataDoc.Modules.Requests;
+
+/// <summary>
+/// Composition root du Bounded Context BC-03 (Input Request &amp; Contribution).
+/// Expose les services applicatifs de la lane :
+/// <see cref="Creation"/> (US-030), <see cref="RequestCentre"/> (US-031), <see cref="Contribution"/> (US-032),
+/// <see cref="Lifecycle"/> (US-033/034/035), <see cref="Tracking"/> (US-036), <see cref="Dashboard"/> (US-002).
+///
+/// Réutilise le contrat transverse BC-08 (types <c>AccessProfile</c>, <c>Role</c>, <c>PermissionScope</c>,
+/// <c>ConfidentialityLevel</c>, port <c>IClock</c>) SANS le modifier. Les frontières possédées par d'autres
+/// lanes sont branchées par PORT : audit BC-10 (<see cref="IRequestsAuditSink"/>), notifications BC-09
+/// (<see cref="INotificationTaskSource"/>), antimalware (<see cref="IAttachmentScanner"/>), rattachement
+/// mission BC-02 (<see cref="IMissionRequestLinkPort"/>). Les adaptateurs réels sont fournis à l'intégration ;
+/// ici des doubles/adaptateurs MVP les implémentent.
+/// </summary>
+public sealed class RequestsModule
+{
+    public IInputRequestStore Requests { get; }
+    public IContributionStore Contributions { get; }
+    /// <summary>Brouillons de demande NON émis (US-030, R-AUDIT-09).</summary>
+    public IInputRequestDraftStore RequestDrafts { get; }
+
+    public CreateInputRequestService Creation { get; }
+    public RequestCentreReader RequestCentre { get; }
+    public SubmitContributionService Contribution { get; }
+    public DraftLifecycleService Lifecycle { get; }
+    public RequestTrackingReader Tracking { get; }
+    public DashboardReader Dashboard { get; }
+    /// <summary>Détection des échéances approchantes + émission RequestDeadlineApproaching (US-037, R-AUDIT-09).</summary>
+    public DeadlineScanService Deadlines { get; }
+
+    public RequestsModule(
+        IRequestsAuditSink audit,
+        INotificationTaskSource notifications,
+        IClock? clock = null,
+        IInputRequestStore? requestStore = null,
+        IContributionStore? contributionStore = null,
+        IAttachmentScanner? scanner = null,
+        IRequestIdFactory? idFactory = null,
+        IRequestsNotificationPort? notificationEmitter = null,
+        IMissionRequestLinkPort? missionLink = null,
+        IInputRequestDraftStore? requestDraftStore = null)
+    {
+        ArgumentNullException.ThrowIfNull(audit);
+        ArgumentNullException.ThrowIfNull(notifications);
+
+        var theClock = clock ?? new SystemClock();
+        Requests = requestStore ?? new InMemoryInputRequestStore();
+        Contributions = contributionStore ?? new InMemoryContributionStore();
+        RequestDrafts = requestDraftStore ?? new InMemoryInputRequestDraftStore();
+        var ids = idFactory ?? new SequentialRequestIdFactory();
+        var theScanner = scanner ?? new ConformanceAttachmentScanner();
+        var emitter = notificationEmitter ?? NoOpRequestsNotificationPort.Instance;
+        var missionLinkPort = missionLink ?? NoOpMissionRequestLinkPort.Instance;
+
+        Creation = new CreateInputRequestService(Requests, ids, audit, theClock, emitter, missionLinkPort, RequestDrafts);
+        RequestCentre = new RequestCentreReader(Requests, audit, theClock);
+        Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter);
+        Lifecycle = new DraftLifecycleService(Requests, Contributions, audit, theClock, emitter);
+        Tracking = new RequestTrackingReader(Requests, audit, theClock);
+        Dashboard = new DashboardReader(Requests, notifications, theClock);
+        // US-037 : déclencheur d'échéance approchante (émet vers le MÊME port BC-09 que « demande reçue »).
+        Deadlines = new DeadlineScanService(Requests, emitter, audit, theClock);
+    }
+}

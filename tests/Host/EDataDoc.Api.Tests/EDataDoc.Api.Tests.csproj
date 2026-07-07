@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests du HOST de composition (R-G5-04 / ADR-012). Prouvent :
+      (a) résolution fail-closed de l'environnement (HostSystemEnvironment.Resolve) ;
+      (b) barrière A-SIM : le login simulé n'est PAS enregistré en Production ;
+      (c) le graphe DI du host se compose (Access d'abord + tous les BC) sans dépendance manquante.
+    Aucun nouveau package hors politique : xUnit (approuvé) + FrameworkReference AspNetCore.App (déjà présent
+    via le host). Le harnais NE référence PAS Mvc.Testing/TestHost (non restaurés) ; la preuve /health 200 est
+    apportée au runtime (dotnet run + Invoke-WebRequest), cf. note d'impl R-G5-04.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Api.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.6" />
+  </ItemGroup>
+
+  <!-- Shared framework (déjà présent via le host) : rend DefaultHttpContext disponible pour tester la garde
+       HTTP d'identité simulée (US-001 AC3, R-AUDIT-08) SANS TestHost/Mvc.Testing. Pas un nouveau package. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Host\EDataDoc.Api\EDataDoc.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Audit\EDataDoc.Modules.Audit.csproj" />
+    <!-- A-DISC (G6) : le test de discipline d'appel compare les politiques de commande des modules
+         à la matrice partagée (DEC-0072). Références de projet uniquement — aucune nouvelle librairie. -->
+    <ProjectReference Include="..\..\..\src\Modules\Mission\EDataDoc.Modules.Mission.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Documents\EDataDoc.Modules.Documents.csproj" />
+  </ItemGroup>
+
+</Project>

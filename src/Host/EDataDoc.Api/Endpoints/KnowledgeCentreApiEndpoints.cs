@@ -1,0 +1,133 @@
+using Edatadoc.Access.Application;
+using EDataDoc.Api.Adapters;
+using EDataDoc.Modules.Knowledge;
+using EDataDoc.Modules.Knowledge.Application;
+using EDataDoc.Modules.Knowledge.Domain;
+
+namespace EDataDoc.Api.Endpoints;
+
+// ================================================================================================
+//  CORRECTIF D'INTÉGRATION G5/F5 — Surface HTTP du Knowledge Centre (BC-06, US-081 parcours / US-082 réemploi).
+//
+//  POURQUOI : les services BC-06 KnowledgeCentreReader (US-081) et ContentReuseService (US-082) étaient
+//  TESTÉS (verts) mais SANS surface HTTP ; le front (KnowledgeCentreBrowser) appelle /api/v1/knowledge-centre*
+//  qui n'existaient pas. Ces endpoints EXPOSENT les services déjà testés — ILS N'AJOUTENT AUCUNE LOGIQUE
+//  MÉTIER (INVARIANT ADR-001). Chaque endpoint : (1) résout le profil simulé courant (cookie x-sim-profile,
+//  NonProduction), (2) délègue au service applicatif BC-06, (3) traduit le KnowledgeResult en statut HTTP.
+//  Cloisonnement (R-SRC-02), R-REP-02 et autorisation de réemploi (P03) restent CÔTÉ SERVICE.
+//
+//  Contrat aligné sur knowledgeCentreApi.ts : camelCase (JsonSerializerDefaults.Web) + enums en chaîne
+//  (JsonStringEnumConverter, Program.cs) → category / confidentiality lisibles. La vue Browse est PROJETÉE
+//  en une liste ordonnée de catégories (au lieu d'un dictionnaire à clé enum) pour un contrat JSON stable.
+// ================================================================================================
+
+/// <summary>Corps de la commande de réemploi (US-082). Miroir de <c>ReusePayload</c> (front). L'EntryId vient de la route.</summary>
+internal sealed record ReuseBody(string? TargetMissionId);
+
+/// <summary>Une catégorie du Knowledge Centre et ses entrées habilitées (US-081). Category = valeur EN canonique.</summary>
+internal sealed record KnowledgeCentreCategoryDto(KnowledgeCategory Category, IReadOnlyList<KnowledgeCentreEntryView> Entries);
+
+/// <summary>Réponse du parcours (US-081) : catégories ordonnées + total visible + drapeau Vide + pagination bornée.</summary>
+internal sealed record KnowledgeCentreResponse(
+    IReadOnlyList<KnowledgeCentreCategoryDto> Categories, int TotalVisible, bool IsEmpty,
+    int Page, int PageSize, bool HasMore);
+
+/// <summary>Mappe les routes HTTP du Knowledge Centre consommées par le front sur les services applicatifs testés.</summary>
+public static class KnowledgeCentreApiEndpoints
+{
+    // Ordre d'affichage stable des catégories (US-081 : parcours par catégories).
+    private static readonly KnowledgeCategory[] CategoryOrder =
+    {
+        KnowledgeCategory.MissionReport,
+        KnowledgeCategory.Reference,
+        KnowledgeCategory.Template,
+        KnowledgeCategory.Guideline,
+        KnowledgeCategory.KeyCorporateDocument,
+    };
+
+    public static IEndpointRouteBuilder MapKnowledgeCentreApi(this IEndpointRouteBuilder app)
+    {
+        var v1 = app.MapGroup("/api/v1");
+
+        // --- US-081 : parcours cloisonné, regroupé par catégorie (sert l'état Vide / la sortie). ------
+        //     Paramètres BORNÉS/VALIDÉS côté serveur (SEC l.31 / NFR l.27) : page & pageSize sont clampés
+        //     par le service ; category est parsée contre l'ensemble FERMÉ de l'enum (valeur inconnue
+        //     ignorée → toutes catégories), jamais une erreur qui fuiterait les valeurs valides.
+        v1.MapGet("/knowledge-centre", (
+            int? page, int? pageSize, string? category,
+            HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+
+            KnowledgeCategory? categoryFilter =
+                Enum.TryParse<KnowledgeCategory>(category, ignoreCase: true, out var parsed) ? parsed : null;
+
+            var query = new KnowledgeCentreBrowseQuery
+            {
+                Page = page ?? 1,
+                PageSize = pageSize ?? KnowledgeCentreBrowseQuery.DefaultPageSize,
+                Category = categoryFilter,
+            };
+
+            var result = mod.KnowledgeCentre.Browse(profile, query);
+            if (!result.Success)
+                return Problem(result.Failure, result.Field, result.Message);
+
+            var view = result.Value!;
+            var categories = CategoryOrder
+                .Where(c => view.ByCategory.ContainsKey(c))
+                .Select(c => new KnowledgeCentreCategoryDto(c, view.ByCategory[c]))
+                .ToList();
+            return Results.Ok(new KnowledgeCentreResponse(
+                categories, view.TotalVisible, view.IsEmpty, view.Page, view.PageSize, view.HasMore));
+        });
+
+        // --- US-081 : consultation d'une entrée précise (journalisée ; refus NEUTRE si non habilitée). --
+        v1.MapGet("/knowledge-centre/{entryId}", (string entryId, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.KnowledgeCentre.Consult(profile, entryId));
+        });
+
+        // --- F5 / US-082 : missions ÉDITABLES par le profil (alimente le sélecteur de mission cible). ----
+        //     Route LITTÉRALE placée AVANT "/knowledge-centre/{entryId}" (le routage ASP.NET privilégie le
+        //     segment littéral) : liste filtrée par droits CÔTÉ SERVICE, jamais une saisie d'ID libre.
+        v1.MapGet("/knowledge-centre/editable-missions", (HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Reuse.ListEditableTargets(profile));
+        });
+
+        // --- US-082 : réutiliser un contenu autorisé dans une nouvelle mission (P03 ; compteur K8). -----
+        v1.MapPost("/knowledge-centre/{entryId}/reuse", (string entryId, ReuseBody body, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var command = new ReuseContentCommand
+            {
+                EntryId = entryId,
+                TargetMissionId = body.TargetMissionId ?? string.Empty,
+            };
+            return ToOk(mod.Reuse.Reuse(profile, command));
+        });
+
+        return app;
+    }
+
+    /// <summary>Traduit un <see cref="KnowledgeResult{T}"/> porteur de valeur en réponse HTTP (200 ou statut d'échec neutre).</summary>
+    private static IResult ToOk<T>(KnowledgeResult<T> result) =>
+        result.Success ? Results.Ok(result.Value) : Problem(result.Failure, result.Field, result.Message);
+
+    /// <summary>
+    /// Mappe la nature d'échec applicative BC-06 sur un statut HTTP. Forbidden/NotFound restent NEUTRES
+    /// (aucun corps révélateur — non-divulgation R-ACC-06) ; Validation/Conflict portent un message de champ.
+    /// </summary>
+    private static IResult Problem(FailureKind failure, string? field, string? message) => failure switch
+    {
+        FailureKind.Validation => Results.Json(new { field, message }, statusCode: StatusCodes.Status422UnprocessableEntity),
+        FailureKind.Forbidden => Results.StatusCode(StatusCodes.Status403Forbidden),
+        FailureKind.NotFound => Results.StatusCode(StatusCodes.Status404NotFound),
+        FailureKind.Conflict => Results.Json(new { message }, statusCode: StatusCodes.Status409Conflict),
+        FailureKind.Unavailable => Results.StatusCode(StatusCodes.Status503ServiceUnavailable),
+        _ => Results.StatusCode(StatusCodes.Status500InternalServerError),
+    };
+}

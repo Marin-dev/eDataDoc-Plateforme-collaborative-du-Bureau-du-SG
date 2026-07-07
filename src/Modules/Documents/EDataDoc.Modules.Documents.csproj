@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-04 — Document Production & Assembly (module interne du monolithe modulaire, ADR-001).
+    Lane BC-04 : US-040, US-041, US-042, US-043, US-044 [int. BC-05], US-061.
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (Role, ConfidentialityLevel,
+    AccessProfile, AuthorizationMatrix, IConfidentialityPolicyStore, IClock). Les frontières
+    possédées par d'autres lanes — journal d'audit BC-10, sign-off BC-05, catalogue des
+    Contributions BC-03, analyse antimalware, autorisation « sur la mission » BC-02 — sont
+    branchées par PORT et fournies à l'intégration. Le domaine ne dépend NI d'EF Core, NI de HTTP.
+    Aucune référence de projet vers une autre LANE de BC (BC-03/BC-05) : seuls des ports le relient,
+    pour respecter la règle anti-collision (pas de couplage entre lanes).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Documents</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Documents</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddDocumentsModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>
