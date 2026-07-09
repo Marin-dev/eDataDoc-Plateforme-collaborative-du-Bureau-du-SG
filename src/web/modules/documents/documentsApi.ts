@@ -24,6 +24,17 @@ export interface ContributionOptionView {
   classification: ConfidentialityCode;
 }
 
+/**
+ * US-082 — PROVENANCE d'un candidat d'assemblage : les contenus RÉUTILISÉS depuis le Knowledge Centre insérés
+ * dans la mission arrivent dans la liste retenable (catalogue back) avec un `contributionId` de forme
+ * « reused:<missionId>:<entryId> » (cf. HostContributionCatalog). Pure fonction de PRÉSENTATION : détecte cette
+ * provenance côté client pour afficher un badge « issu du Knowledge Centre » — aucune décision d'accès (le
+ * serveur reste seul juge de la sélectionnabilité R-CON-03).
+ */
+export function isReusedFromKnowledge(contributionId: string): boolean {
+  return contributionId.startsWith('reused:');
+}
+
 /** Vue d'une version d'un Final Document (US-043 / US-061). Le badge est calculé serveur. */
 export interface FinalDocumentVersionView {
   finalDocId: string;
@@ -176,6 +187,13 @@ export interface DocumentsApi {
     versionId: string,
     signal?: AbortSignal,
   ): Promise<ApiResult<StructuredPreviewView>>;
+  /**
+   * E4 (visualiseur) — URL (relative) du CONTENU d'une version d'un Final Document, pour l'afficher dans le
+   * visualiseur in-app (texte/markdown/PDF selon le type servi). L'adressage passe par l'identité
+   * (mission + finalDoc + version) ; la garde d'accès reste 100 % SERVEUR (403/404 neutre hors périmètre).
+   * Aucune décision de visibilité côté client : cette méthode ne fabrique qu'une URL (aucune I/O).
+   */
+  documentContentUrl(missionId: string, finalDocId: string, versionId: string): string;
 }
 
 export function createHttpDocumentsApi(baseUrl = ''): DocumentsApi {
@@ -255,6 +273,10 @@ export function createHttpDocumentsApi(baseUrl = ''): DocumentsApi {
       get<StructuredPreviewView>(
         `/api/v1/missions/${encodeURIComponent(missionId)}/documents/${encodeURIComponent(finalDocId)}/versions/${encodeURIComponent(versionId)}/preview`,
         signal,
+      ),
+    documentContentUrl: (missionId, finalDocId, versionId) =>
+      url(
+        `/api/v1/missions/${encodeURIComponent(missionId)}/final-documents/${encodeURIComponent(finalDocId)}/versions/${encodeURIComponent(versionId)}/content`,
       ),
   };
 }

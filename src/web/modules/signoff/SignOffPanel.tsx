@@ -105,46 +105,61 @@ export function SignOffPanel({ signOffId, onExit, documentsApi }: SignOffPanelPr
         )}
       </div>
 
-      {/* US-045 (ADR-030) — Aperçu STRUCTURÉ de la version figée (colonne Aperçu de la spec). P02 relit le
-          contenu consolidé (sections texte + sources + marqueur « version faisant foi ») AVANT de décider.
-          Rendu contre le vrai back ; garde de lecture serveur ; neutralisation au sink (ADR-013). */}
-      {signOff && documentsApi && (
-        <div className="mt-4">
-          <StructuredContentPreview
-            api={documentsApi}
-            missionId={signOff.missionId}
-            finalDocId={signOff.targetId}
-            versionId={signOff.version}
-            onExit={onExit}
-          />
+      {/* REFONTE E3 (Stitch « sign_off_approbation ») — DEUX PANNEAUX CÔTE À CÔTE : à gauche (≈60 %) l'aperçu
+          figé du document ; à droite (≈40 %, sticky) le bloc Décision (étape k/n en tête + 3 actions) puis la
+          timeline immuable. La logique (fetch / decision / append-only) est INCHANGÉE ; seule la disposition
+          change. Empilé en une colonne sous le point de rupture (lg). */}
+      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)] lg:items-start">
+        {/* Colonne GAUCHE — Aperçu STRUCTURÉ de la version figée (US-045, ADR-030). P02 relit le contenu
+            consolidé (sections texte + sources + marqueur) AVANT de décider. Garde de lecture serveur ;
+            neutralisation au sink (ADR-013). */}
+        <div className="min-w-0">
+          {signOff && documentsApi ? (
+            <StructuredContentPreview
+              api={documentsApi}
+              missionId={signOff.missionId}
+              finalDocId={signOff.targetId}
+              versionId={signOff.version}
+              onExit={onExit}
+            />
+          ) : (
+            <div className="card">
+              <p className="m-0 text-[13px] text-ink-soft" role="status">
+                L’aperçu du document figé s’affiche ici une fois la version chargée.
+              </p>
+            </div>
+          )}
         </div>
-      )}
 
-      {/* Région live : annonce les changements d'état aux lecteurs d'écran (R3). */}
-      <div role="status" aria-live="polite" className="mt-3">
-        {state === 'loading' && <Skeleton lines={2} variant="row" label="Chargement du sign-off" />}
-        {state === 'forbidden' && (
-          <PermissionDeniedState
-            title="Accès non autorisé"
-            description="Vous n'êtes pas habilité à consulter ce sign-off. Le serveur reste l'autorité."
-            action={{ label: 'Revenir à l’accueil', onClick: () => onExit?.() }}
-          />
-        )}
-        {state === 'error' && (
-          <ErrorState
-            title="Impossible de charger le sign-off"
-            description="Une erreur est survenue. Vous pouvez réessayer."
-            action={{ label: 'Réessayer', onClick: () => void load() }}
-          />
-        )}
-        {state === 'ready' && signOff && (
-          <ReadyState signOff={signOff} onDecided={(s) => setSignOff(s)} onReload={load} />
-        )}
+        {/* Colonne DROITE — Décision (sticky) + historique immuable. */}
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          {/* Région live : annonce les changements d'état aux lecteurs d'écran (R3). */}
+          <div role="status" aria-live="polite">
+            {state === 'loading' && <Skeleton lines={2} variant="row" label="Chargement du sign-off" />}
+            {state === 'forbidden' && (
+              <PermissionDeniedState
+                title="Accès non autorisé"
+                description="Vous n'êtes pas habilité à consulter ce sign-off. Le serveur reste l'autorité."
+                action={{ label: 'Revenir à l’accueil', onClick: () => onExit?.() }}
+              />
+            )}
+            {state === 'error' && (
+              <ErrorState
+                title="Impossible de charger le sign-off"
+                description="Une erreur est survenue. Vous pouvez réessayer."
+                action={{ label: 'Réessayer', onClick: () => void load() }}
+              />
+            )}
+            {state === 'ready' && signOff && (
+              <ReadyState signOff={signOff} onDecided={(s) => setSignOff(s)} onReload={load} />
+            )}
+          </div>
+
+          {/* Historique append-only en lecture seule (R-SGN-02 / R-AUD-01) — rendu depuis les décisions
+              immuables de la SignOffView (BC-05). Aucune édition/suppression possible côté UI. */}
+          {signOff && <DecisionHistory decisions={signOff.decisions} />}
+        </div>
       </div>
-
-      {/* Historique append-only en lecture seule (R-SGN-02 / R-AUD-01) — rendu depuis les décisions
-          immuables de la SignOffView (BC-05). Aucune édition/suppression possible côté UI. */}
-      {signOff && <DecisionHistory decisions={signOff.decisions} />}
     </section>
   );
 }

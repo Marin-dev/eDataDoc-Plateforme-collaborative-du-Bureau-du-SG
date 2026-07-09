@@ -25,8 +25,7 @@ import {
   type ConfidentialityLevel,
   type StatusTone,
 } from '../../src/foundation';
-import type { ContributionReviewItemView, RequestLineView, RequestsApi } from './requestsApi';
-import { ContributionPreviewContent } from './ContributionReviewPanel';
+import type { ContributionPreviewView, ContributionReviewItemView, RequestLineView, RequestsApi } from './requestsApi';
 import {
   confidentialityLabel,
   contributionReviewStatusLabel,
@@ -34,6 +33,12 @@ import {
   draftStatusLabel,
   requestsEntityLabels,
 } from './requestsLabels';
+import { formatFileSize } from './attachmentView';
+import {
+  DocumentViewerModal,
+  type DocumentViewerSource,
+  type ViewerConfidentiality,
+} from '../documents/DocumentViewer';
 
 type ViewState = 'loading' | 'ready' | 'notfound' | 'forbidden' | 'error';
 
@@ -49,7 +54,12 @@ const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 export interface SubmissionDetailProps {
   api: Pick<
     RequestsApi,
-    'track' | 'listContributionsToReview' | 'getContributionPreview' | 'validateContribution' | 'returnForRevision'
+    | 'track'
+    | 'listContributionsToReview'
+    | 'getContributionPreview'
+    | 'validateContribution'
+    | 'returnForRevision'
+    | 'attachmentContentUrl'
   >;
   missionId: string;
   draftId: string;
@@ -253,7 +263,7 @@ function Info({ label, en, value }: { label: string; en: string; value: string }
 }
 
 interface SubmissionContributionCardProps {
-  api: Pick<RequestsApi, 'getContributionPreview' | 'validateContribution' | 'returnForRevision'>;
+  api: Pick<RequestsApi, 'getContributionPreview' | 'validateContribution' | 'returnForRevision' | 'attachmentContentUrl'>;
   missionId: string;
   item: ContributionReviewItemView;
   /** Après une décision réussie (validation / renvoi) : le parent recharge le détail (statut de révision à jour). */
@@ -261,17 +271,19 @@ interface SubmissionContributionCardProps {
 }
 
 /**
- * Carte d'une contribution soumise : « premières infos » (extrait inerte + lien fichier US-046) toujours visibles,
- * puis « Voir le détail complet » qui charge à la demande l'aperçu INTÉGRAL (texte + pièces jointes) via
- * `getContributionPreview` — réutilise le rendu PUR `ContributionPreviewContent`. Le serveur reste l'autorité
- * (403/404 neutres repliés sur une reprise, sans fuite).
+ * Carte d'une contribution soumise — REFONTE E1 (Stitch « accepter_le_document ») : la « vraie porte » Accepter
+ * le document. L'aperçu du CONTENU est LISIBLE PAR DÉFAUT (déplié) : le texte intégral et les pièces jointes
+ * s'affichent au montage (`getContributionPreview`), plus de simple bloc replié. Chaque pièce jointe porte un
+ * bouton « Aperçu » ouvrant le VISUALISEUR E4 (modale) sur son contenu réel (garde d'accès 100 % serveur). Le
+ * bloc de décision `ContributionDecisionBlock` (Valider / Renvoyer pour révision) reste inchangé et visible
+ * seulement quand `reviewStatus === PendingReview`. Le serveur reste l'autorité (403/404 neutres, sans fuite).
  */
 function SubmissionContributionCard({ api, missionId, item, onDecision }: SubmissionContributionCardProps) {
-  const [expanded, setExpanded] = useState(false);
   const review = contributionReviewStatusLabel(item.reviewStatus);
   // Porte de révision US-039 portée SUR le détail de soumission (« Accepter le document ») : une contribution
   // encore en attente peut être validée (assemblable) ou renvoyée. Le serveur reste l'autorité (403 neutre).
   const pending = item.reviewStatus === 'PendingReview';
+  const confLevel = CONF_LEVEL[item.classification] ?? 'public';
 
   return (
     <li data-draft-id={item.draftId} className="rounded-m border border-stroke p-3">
@@ -284,12 +296,6 @@ function SubmissionContributionCard({ api, missionId, item, onDecision }: Submis
         </StatusBadge>
       </div>
 
-      {item.contentPreview ? (
-        <p className="m-0 mt-2 whitespace-pre-wrap rounded-s bg-surface-subtle px-3 py-2 text-[13px] text-ink">
-          {item.contentPreview}
-        </p>
-      ) : null}
-
       {item.sourceFileLink ? (
         <p className="m-0 mt-2 text-[13px]">
           Fichier source : <SourceFileLink href={item.sourceFileLink} name={item.deliverable} />
@@ -298,28 +304,16 @@ function SubmissionContributionCard({ api, missionId, item, onDecision }: Submis
         <p className="m-0 mt-2 text-[13px] text-ink-soft">Aucun lien de fichier source fourni pour cette contribution.</p>
       )}
 
-      <div className="mt-2">
-        <button
-          type="button"
-          className="btn ghost text-[13px]"
-          aria-expanded={expanded}
-          aria-controls={`sub-preview-${item.contributionId}`}
-          title="Preview contribution"
-          onClick={() => setExpanded((v) => !v)}
-        >
-          {expanded ? 'Masquer le détail complet' : 'Voir le détail complet'}
-        </button>
-      </div>
-
-      {expanded ? (
-        <SubmissionPreviewDetail
-          api={api}
-          missionId={missionId}
-          contributionId={item.contributionId}
-          deliverable={item.deliverable}
-          fallbackSourceFileLink={item.sourceFileLink}
-        />
-      ) : null}
+      {/* E1 — Aperçu du contenu LISIBLE PAR DÉFAUT (déplié), pas un simple bloc replié : le texte intégral et
+          les pièces jointes (chacune avec « Aperçu » → E4) sont montés d'emblée contre le vrai back. */}
+      <SubmissionPreviewDetail
+        api={api}
+        missionId={missionId}
+        contributionId={item.contributionId}
+        deliverable={item.deliverable}
+        confidentiality={confLevel}
+        fallbackSourceFileLink={item.sourceFileLink}
+      />
 
       {pending ? <ContributionDecisionBlock api={api} draftId={item.draftId} onDecision={onDecision} /> : null}
     </li>
@@ -442,24 +436,34 @@ function ContributionDecisionBlock({ api, draftId, onDecision }: ContributionDec
 type DetailState = 'loading' | 'ready' | 'empty' | 'error';
 
 interface SubmissionPreviewDetailProps {
-  api: Pick<RequestsApi, 'getContributionPreview'>;
+  api: Pick<RequestsApi, 'getContributionPreview' | 'attachmentContentUrl'>;
   missionId: string;
   contributionId: string;
   deliverable: string;
+  /** Confidentialité de la contribution (bandeau + filigrane du visualiseur E4). */
+  confidentiality: ViewerConfidentiality;
   fallbackSourceFileLink?: string | null;
 }
 
-/** Aperçu INTÉGRAL lazy-load d'une contribution (US-094) — réutilise le rendu pur `ContributionPreviewContent`. */
+/**
+ * Aperçu INTÉGRAL d'une contribution (US-094), monté d'emblée pour E1 (contenu LISIBLE, pas replié). Rend le
+ * texte intégral (échappé au sink par React — ADR-013) et la liste des pièces jointes ; chaque pièce jointe a
+ * un bouton « Aperçu » qui ouvre le VISUALISEUR E4 (modale) sur son contenu réel via
+ * `attachmentContentUrl(contributionId, index)`. La garde d'accès reste 100 % serveur (403/404 neutre dans E4).
+ */
 function SubmissionPreviewDetail({
   api,
   missionId,
   contributionId,
   deliverable,
+  confidentiality,
   fallbackSourceFileLink,
 }: SubmissionPreviewDetailProps) {
   const [state, setState] = useState<DetailState>('loading');
-  const [preview, setPreview] = useState<Awaited<ReturnType<RequestsApi['getContributionPreview']>> | null>(null);
+  const [preview, setPreview] = useState<ContributionPreviewView | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Pièce jointe actuellement ouverte dans le visualiseur E4 (index dans `preview.attachments`), ou null.
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     abortRef.current?.abort();
@@ -469,12 +473,13 @@ function SubmissionPreviewDetail({
 
     const result = await api.getContributionPreview(missionId, contributionId, controller.signal);
     if (controller.signal.aborted) return;
-    setPreview(result);
     if (result.kind === 'ok') {
+      setPreview(result.value);
       const hasText = result.value.fullContent.trim().length > 0;
       const hasAttachments = result.value.attachments.length > 0;
       setState(!hasText && !hasAttachments ? 'empty' : 'ready');
     } else {
+      setPreview(null);
       setState('error');
     }
   }, [api, missionId, contributionId]);
@@ -483,6 +488,17 @@ function SubmissionPreviewDetail({
     void load();
     return () => abortRef.current?.abort();
   }, [load]);
+
+  const openAttachment = preview && viewerIndex != null ? preview.attachments[viewerIndex] : null;
+  const viewerSource: DocumentViewerSource | null = openAttachment
+    ? {
+        filename: openAttachment.filename,
+        contentType: openAttachment.contentType,
+        sizeBytes: openAttachment.sizeBytes,
+        contentUrl: api.attachmentContentUrl(contributionId, viewerIndex!),
+        confidentiality,
+      }
+    : null;
 
   return (
     <div id={`sub-preview-${contributionId}`} className="mt-2 rounded-s border border-stroke bg-surface-subtle p-3" lang="fr">
@@ -507,8 +523,65 @@ function SubmissionPreviewDetail({
         </div>
       ) : null}
 
-      {state === 'ready' && preview && preview.kind === 'ok' ? (
-        <ContributionPreviewContent preview={preview.value} deliverable={deliverable} />
+      {state === 'ready' && preview ? (
+        <div>
+          {/* Texte INTÉGRAL — échappé au sink par React (ADR-013), jamais de HTML actif. Lisible par défaut. */}
+          {preview.fullContent.trim().length > 0 ? (
+            <p className="m-0 whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{preview.fullContent}</p>
+          ) : (
+            <p className="m-0 text-[13px] text-ink-soft">Cette contribution n’a pas de contenu texte.</p>
+          )}
+
+          {preview.attachments.length > 0 ? (
+            <div className="mt-3">
+              <h4 className="m-0 mb-1 text-[13px] font-semibold text-ink" title="Attachments">
+                Pièces jointes ({preview.attachments.length})
+              </h4>
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                {preview.attachments.map((a, idx) => (
+                  <li
+                    key={`${a.filename}-${idx}`}
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-s border border-stroke bg-surface px-2.5 py-1.5 text-[13px] text-ink"
+                    data-attachment
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" className="inline-block h-4 w-4 shrink-0 text-ink-soft">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    <span className="font-medium">{a.filename}</span>
+                    <span className="text-ink-soft">· {a.contentType}</span>
+                    <span className="text-ink-soft">· {formatFileSize(a.sizeBytes)}</span>
+                    <button
+                      type="button"
+                      className="btn ghost !px-2 !py-1 ml-auto text-[13px]"
+                      title="Preview attachment"
+                      aria-haspopup="dialog"
+                      onClick={() => setViewerIndex(idx)}
+                    >
+                      Aperçu
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {preview.sourceFileLink ? (
+            <p className="m-0 mt-3 text-[13px]">
+              Fichier source : <SourceFileLink href={preview.sourceFileLink} name={deliverable} />
+            </p>
+          ) : null}
+
+          {/* Visualiseur E4 (modale plein écran, focus piégé) — ouvert sur la pièce jointe sélectionnée. */}
+          {viewerSource ? (
+            <DocumentViewerModal
+              open={viewerIndex != null}
+              onClose={() => setViewerIndex(null)}
+              source={viewerSource}
+              title={`Aperçu — ${viewerSource.filename}`}
+            />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

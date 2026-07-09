@@ -6,6 +6,16 @@
     "targetProfile": "developpeur",
     "priority": "high",
     "phaseId": "G5",
+    "status": "done",
+    "note": "Fait (2026-07-09, refonte Stitch E2). ConsolidationAssembly.tsx : candidats reused:<mission>:<entry> distingues par un badge « Issu du Knowledge Centre » (helper pur isReusedFromKnowledge) dans la liste retenable ET dans l'ordre des sections ; selectionnables comme les contributions ; etats Chargement/Vide/Erreur conserves. Preuve L3/UI : modules/documents/reusedProvenance.test.tsx (SSR + fonction pure). E2E navigateur a rejouer par @qa. Voir 06-dev/vertical-slices/refonte-stitch-e1-e5-front-impl.md."
+  },
+  {
+    "id": "T-E5-KNOWLEDGE-CONTENT-READ",
+    "title": "Exposer un flux de LECTURE du contenu d'une entree Knowledge (apercu E4 reel dans E5)",
+    "description": "Le back E5 (ADR-040) INSERE le contenu reutilise comme candidat d'assemblage mais n'expose AUCUN endpoint de lecture du contenu d'une entree Knowledge. Consequence : le panneau d'apercu E4 docke de l'ecran E5 (KnowledgeCentreBrowser.tsx, ReusePanel) affiche un apercu TEXTE de metadonnees (titre/categorie/direction/confidentialite/provenance) au lieu du contenu reel. Ouvrir un endpoint garde (cloisonnement R-SRC-02, 403/404 neutre) rendant le contenu (texte/binaire) d'une entree habilitee, + une methode client knowledgeCentreApi.entryContentUrl(entryId) ; puis brancher DocumentViewerSource.contentUrl dans ReusePanel a la place de l'inlineText de metadonnees. Base : modules/knowledge/KnowledgeCentreBrowser.tsx, knowledgeCentreApi.ts, modules/documents/DocumentViewer.tsx.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G5",
     "status": "todo"
   },
   {

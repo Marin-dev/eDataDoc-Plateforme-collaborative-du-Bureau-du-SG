@@ -57,6 +57,8 @@ function fakeApi(overrides: Partial<DocumentsApi> = {}): DocumentsApi {
     listCurrentForMission: async () => ok([version]),
     getStructuredPreview: async () =>
       ok({ finalDocId: version.finalDocId, versionId: version.versionId, ordinal: version.ordinal, isSourceOfTruth: false, sections: [], sources: [], confidentialityCode: 'Confidential' }),
+    documentContentUrl: (missionId, finalDocId, versionId) =>
+      `/api/v1/missions/${missionId}/final-documents/${finalDocId}/versions/${versionId}/content`,
     ...overrides,
   };
 }

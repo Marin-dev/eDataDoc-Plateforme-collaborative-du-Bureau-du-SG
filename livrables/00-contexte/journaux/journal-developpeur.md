@@ -23,6 +23,22 @@
 
 ## Suivi du travail
 
+- **2026-07-09 — Refonte Stitch : réintégration front E1→E5 + visualiseur E4 (Front-only, aucun .cs).**
+  Réintègre les 5 maquettes Google Stitch en PRÉSENTATION (structure/layout uniquement ; Segoe UI conservée ;
+  tokens Material réconciliés vers DaisyUI/eDataDoc, aucun hex en dur). Logique/API/autorité serveur/états/
+  a11y/bilingue/confidentialité **préservés**. **E4** `DocumentViewer.tsx` NOUVEAU (modal + docké ; texte/image/
+  PDF/fallback ; états Chargement/Rendu/Non-prévisualisable/Erreur/Refusé neutre ; garde 100 % serveur ; object
+  URL Blob révoqué ; jamais `dangerouslySetInnerHTML` ; filigrane MODE SIMULÉ). **E1** aperçu lisible par défaut
+  + pièces jointes « Aperçu » → E4 (`attachmentContentUrl`, ADR-039). **E2** badge « Issu du Knowledge Centre »
+  sur candidats `reused:` (helper pur `isReusedFromKnowledge`) + aperçu E4 du document assemblé (nouvelle méthode
+  client `documentContentUrl` → endpoint texte ADR-039). **E3** layout deux colonnes (aperçu gauche / décision +
+  timeline droite sticky), append-only inchangé. **E5** panneau d'aperçu E4 docké de la ressource sélectionnée.
+  Gates : `npm run lint` (tsc) 0 erreur ; `npm run test` (vitest) **361/361** (+14 vs 347). E2E Playwright non
+  rejoués (host+navigateur ; aucun sélecteur existant ne cible une structure supprimée). Limite E5 : aperçu =
+  texte de métadonnées (pas de flux de lecture du contenu d'une entrée Knowledge côté back). Note d'impl :
+  `livrables/06-dev/vertical-slices/refonte-stitch-e1-e5-front-impl.md`. Worktree forké avant l'ajout de `src/`
+  → `main` mergé dans la branche de worktree pour matérialiser le code avant modification.
+
 - **2026-07-09 — ADR-039 : content store POC, aperçu in-app du CONTENU RÉEL (Back-only + contrat d'API, feedback point 3).**
   Ferme « POC peu parlant » (pièces jointes = métadonnées seules ; aperçu assemblé = texte concaténé non récupérable).
   **Décision ADR-039** (Proposed) : content store borné NonProduction, Production fail-closed (DEC-0077).

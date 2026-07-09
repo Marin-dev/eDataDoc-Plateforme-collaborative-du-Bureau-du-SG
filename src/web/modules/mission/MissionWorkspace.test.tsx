@@ -30,6 +30,8 @@ const documentsApiStub: DocumentsApi = {
   openVersion: () => Promise.resolve({ kind: 'notfound' }),
   listCurrentForMission: () => Promise.resolve({ kind: 'ok', value: [] }),
   getStructuredPreview: () => Promise.resolve({ kind: 'notfound' }),
+  documentContentUrl: (missionId, finalDocId, versionId) =>
+    `/api/v1/missions/${missionId}/final-documents/${finalDocId}/versions/${versionId}/content`,
 };
 
 const items: LogisticsItemView[] = [

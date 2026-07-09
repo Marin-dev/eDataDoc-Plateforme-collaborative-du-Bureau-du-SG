@@ -33,6 +33,14 @@ import { knowledgeCategoryLabel, knowledgeCentreEntityLabels } from './knowledge
 import { confidentialityLabel } from './knowledgeLabels';
 import { DataDocWallPanel } from './DataDocWallPanel';
 import { DirectoryPanel } from './DirectoryPanel';
+import { DocumentViewer, type DocumentViewerSource, type ViewerConfidentiality } from '../documents/DocumentViewer';
+
+/** Confidentialité (code serveur) → confidentialité visuelle du visualiseur E4 (filigrane + badge). */
+const VIEWER_CONF: Record<string, ViewerConfidentiality> = {
+  PublicInternal: 'public',
+  Confidential: 'confidential',
+  HighlyConfidential: 'highly',
+};
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -433,6 +441,24 @@ export function ReusePanel({ api, entry, canReuse, onOpenMission }: ReusePanelPr
   const cat = knowledgeCategoryLabel(entry.category);
   const conf = confidentialityLabel(entry.confidentiality);
 
+  // E5 — Source de l'aperçu VISUALISEUR E4 (panneau docké) de la ressource sélectionnée. Le contenu binaire
+  // du Knowledge n'est pas encore servi (chantier back E5 / IReuseTargetGateway — cahier §7) : on rend donc un
+  // aperçu TEXTE lisible (métadonnées + provenance) via `inlineText`, échappé au sink par React. Dès que le
+  // back exposera un `contentUrl`, il suffira de le brancher ici pour un rendu binaire réel (image/PDF).
+  const viewerSource: DocumentViewerSource = {
+    filename: entry.title,
+    contentType: 'text/plain',
+    confidentiality: VIEWER_CONF[entry.confidentiality] ?? 'public',
+    inlineText:
+      `${entry.title}\n` +
+      `Catégorie : ${cat.fr}\n` +
+      (entry.department ? `Direction : ${entry.department}\n` : '') +
+      `Confidentialité : ${conf.fr}\n` +
+      `${knowledgeCentreEntityLabels.reuseCount.fr} : ${entry.reuseCount}\n\n` +
+      `Aperçu de la ressource du Knowledge Centre. Le contenu détaillé est consultable dans la mission ` +
+      `après réutilisation ; l'origine (provenance) est tracée.`,
+  };
+
   const reuse = async () => {
     setError(null);
     if (target.trim().length === 0) {
@@ -485,6 +511,12 @@ export function ReusePanel({ api, entry, canReuse, onOpenMission }: ReusePanelPr
             {knowledgeCentreEntityLabels.reuseCount.fr} : {entry.reuseCount}
           </StatusBadge>
         </span>
+      </div>
+
+      {/* E5 — Panneau d'aperçu VISUALISEUR E4 (docké) de la ressource sélectionnée. Toolbar + confidentialité +
+          filigrane si classifié. Le rendu du contenu reste in-app (aucune redirection externe). */}
+      <div className="h-[320px]">
+        <DocumentViewer source={viewerSource} variant="docked" title={`Aperçu — ${entry.title}`} />
       </div>
 
       <p className="m-0 text-xs text-ink-soft">

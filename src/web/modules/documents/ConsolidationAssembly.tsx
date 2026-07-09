@@ -28,10 +28,11 @@ import {
   Stepper,
   type Step,
 } from '../../src/foundation';
-import type {
-  ContributionOptionView,
-  DocumentsApi,
-  FinalDocumentReceiptView,
+import {
+  isReusedFromKnowledge,
+  type ContributionOptionView,
+  type DocumentsApi,
+  type FinalDocumentReceiptView,
 } from './documentsApi';
 import {
   confidentialityLabel,
@@ -45,12 +46,20 @@ import {
 import { SourceOfTruthBadge } from './SourceOfTruthBadge';
 import { StructuredContentPreview } from './StructuredContentPreview';
 import { UploadFinalDocument } from './UploadFinalDocument';
+import { DocumentViewerModal, type ViewerConfidentiality } from './DocumentViewer';
 import { moveItem, toggleSelection } from './assemblyOrder';
 import { ContributionReviewPanel } from '../requests/ContributionReviewPanel';
 import type { RequestsApi } from '../requests/requestsApi';
 
 type ListState = 'loading' | 'ready' | 'empty' | 'error' | 'forbidden';
 type GenState = 'idle' | 'generating' | 'done' | 'error';
+
+/** Confidentialité (code serveur) → confidentialité visuelle du visualiseur E4 (filigrane + badge). */
+const CONF_VIEWER: Record<string, ViewerConfidentiality> = {
+  PublicInternal: 'public',
+  Confidential: 'confidential',
+  HighlyConfidential: 'highly',
+};
 
 const IconAssemble = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
@@ -86,6 +95,8 @@ export function ConsolidationAssembly({ api, missionId, requestsApi, onGoToReque
   const [receipt, setReceipt] = useState<FinalDocumentReceiptView | null>(null);
   // US-046 : lien/chemin fichier optionnel de la version assemblée.
   const [sourceLink, setSourceLink] = useState('');
+  // E4 — ouverture du visualiseur (modale) sur le RENDU réel du document assemblé (garde d'accès serveur).
+  const [viewerOpen, setViewerOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -279,6 +290,9 @@ export function ConsolidationAssembly({ api, missionId, requestsApi, onGoToReque
                           {c.departmentCode} — {c.deliverableLabel ?? documentTypeLabel(c.deliverableType ?? '').fr}
                         </span>
                       </label>
+                      {/* US-082 — Distinction de PROVENANCE : un candidat réutilisé depuis le Knowledge Centre
+                          (ref « reused: ») porte un badge dédié. Sélectionnable exactement comme une contribution. */}
+                      {isReusedFromKnowledge(c.contributionId) && <ReusedFromKnowledgeBadge />}
                       {conf.tone !== 'none' && (
                         <StatusBadge tone={conf.tone === 'highly' ? 'danger' : 'conf'} en={conf.en}>
                           {conf.fr}
@@ -402,6 +416,31 @@ export function ConsolidationAssembly({ api, missionId, requestsApi, onGoToReque
                 />
               </div>
 
+              {/* E4 — Prévisualiser le RENDU réel du document assemblé (modale plein écran). L'URL de contenu
+                  est adressée par identité (mission + finalDoc + version) ; la garde d'accès reste 100 % serveur. */}
+              <div className="mt-3">
+                <button
+                  type="button"
+                  className="btn"
+                  title="Preview the assembled document"
+                  aria-haspopup="dialog"
+                  onClick={() => setViewerOpen(true)}
+                >
+                  Prévisualiser le document assemblé
+                </button>
+                <DocumentViewerModal
+                  open={viewerOpen}
+                  onClose={() => setViewerOpen(false)}
+                  source={{
+                    filename: `${documentTypeLabel(documentType).fr} — v${receipt.ordinal}`,
+                    contentType: 'text/plain',
+                    contentUrl: api.documentContentUrl(missionId, receipt.finalDocId, receipt.versionId),
+                    confidentiality: (CONF_VIEWER[receipt.classification] ?? 'public') as ViewerConfidentiality,
+                  }}
+                  title={`Aperçu du document assemblé — v${receipt.ordinal}`}
+                />
+              </div>
+
               <div className="mt-3">
                 <button type="button" className="btn primary" title="Submit for sign-off" onClick={() => void submitForSignOff()}>
                   {IconSubmit}Soumettre au sign-off
@@ -432,6 +471,20 @@ export function ConsolidationAssembly({ api, missionId, requestsApi, onGoToReque
 function sectionLabel(c: ContributionOptionView): string {
   const deliverable = c.deliverableLabel ?? documentTypeLabel(c.deliverableType ?? '').fr;
   return `${c.departmentCode} — ${deliverable}`;
+}
+
+/**
+ * US-082 — Badge de PROVENANCE « issu du Knowledge Centre » : distingue visuellement un candidat réutilisé
+ * (ref « reused: ») des contributions natives. Jamais couleur seule (icône + libellé) ; EN canonique en title.
+ */
+export function ReusedFromKnowledgeBadge() {
+  return (
+    <span aria-label="Provenance : issu du Knowledge Centre (reused from Knowledge Centre)">
+      <StatusBadge tone="info" en="Reused from Knowledge Centre">
+        <span aria-hidden="true">♻ </span>Issu du Knowledge Centre
+      </StatusBadge>
+    </span>
+  );
 }
 
 export interface SectionOrderProps {
@@ -468,6 +521,7 @@ export function SectionOrder({ items, onMove }: SectionOrderProps) {
               {i + 1}
             </span>
             <span className="flex-1 text-[13px] text-ink">{sectionLabel(c)}</span>
+            {isReusedFromKnowledge(c.contributionId) && <ReusedFromKnowledgeBadge />}
             <div className="flex flex-none gap-1">
               <button
                 type="button"
