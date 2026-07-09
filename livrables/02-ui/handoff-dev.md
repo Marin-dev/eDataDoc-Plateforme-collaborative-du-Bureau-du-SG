@@ -75,6 +75,8 @@ client de `src/web/src/app/apis.ts`. Critère d'acceptation = condition de « Do
 | 21 | `analyses-reporting` **DIFFÉRÉ post-MVP** | `/analyses` | *(hors MVP)* | BC-10 *(à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (agrégats seulement, P02/P07) |
 | 22 | `parametres-profil` **DIFFÉRÉ post-MVP** | `/parametres/profil` | *(hors MVP)* | BC-08 *(profil, à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (rôle lecture seule) |
 | 23 | `parametres-securite` **DIFFÉRÉ post-MVP** | `/parametres/securite` | *(hors MVP)* | BC-08 *(à confirmer)* | *(à confirmer)* | — | **DEC-0107** : hors périmètre MVP, ne pas développer ; graine post-MVP (auth réelle liée à Entra ID, DEC-0077) |
+| 24 | `request-calendar-department` ⚑ **AJOUT MVP (US-095)** | `/request-calendar` (+ `/nouvelle`, `/{id}`, `/a-decider`) | `screens/ParticipationRequestScreen` (2 faces) | BC-01 | `engagementApi` *(surface à confirmer, ADR-036)* | saisie·Ch·V(CTA soumettre)·S·E·AR | **cloisonnement R-ACC-03** (une Direction ne voit que ses demandes, 404 neutre) ; **commentaire obligatoire au refus** ; décision **P02/P05 seul** (masqué) |
+| 25 | `knowledge-centre-datadoc-wall` **AJOUT MVP (O4)** | `/knowledge-centre/wall` + `/knowledge-centre/annuaires` | `screens/KnowledgeCentreScreen` (sous-onglets) | BC-06 | `knowledgeCentreApi` (étendu : `listWallPosts`/`publishWallPost`, `listDirectory`/`upsert`/`remove`) | Ch·V·S·E·AR | **publier = P03/P07**, **gérer annuaire = P05/P07** (masqués sinon) ; hors périmètre **non rendu** (R-ACC-04) ; sous-onglets du KC, pas un item de nav séparé |
 
 > États transverses obligatoires par écran : **Chargement · Vide(guidant) · Succès · Erreur(reprise)
 > · Accès refusé** (+ **Offline** pour #14). Chaque état a une **action de sortie** (zéro cul-de-sac).
@@ -127,6 +129,60 @@ Une **tâche @developpeur par vague** est déposée dans `_governance/agent-io/t
   non développés ; specs/prototypes conservés comme graine. BC de rattachement (profil/préférences/
   sécurité/reporting) et garde-fous (k-anonymat reporting, auth réelle) à confirmer **à la reprise
   post-MVP** (@architecte-metier / @architecte-technique / @security-architect).
+
+## F. Note d'interaction — Dépôt de fichiers par glisser-déposer (drag & drop, O5)
+
+**Décision de référence** : besoin d'usabilité P05 (O5, `09-feedback/couverture-intake-vs-mvp-2026-07-08.md`
+§O5 ; SRC-010 slide 7) **inclus au MVP** (arbitrage humain 2026-07-08). S'applique aux écrans où un
+utilisateur **dépose un fichier** : `espace-contribution-draftzone` (#11, contribution P04),
+`consolidation-assemblage-document` (#12, upload d'inputs P03), et tout champ de pièce jointe
+(`enregistrer-invitation` #4). S'appuie sur le composant **`Dropzone`** déjà présent dans la fondation
+(`.dropzone(.drag)` de `ui-kit.css` ; foundation `src/web/src/foundation/Form`). **Aucun nouveau
+composant** : on précise le patron d'interaction et d'a11y du `Dropzone` existant.
+
+### Patron d'interaction (progressive enhancement, jamais drag-only)
+
+- **Zone de dépôt visible** (`.dropzone`) portant un **libellé explicite** et un **bouton clic de
+  repli** : « Glissez un fichier ici ou **Parcourir** / Drag a file here or **Browse** ». Le drag & drop
+  est un **accélérateur**, jamais le seul moyen : l'`<input type="file">` (déclenché par « Parcourir »)
+  est **toujours** disponible et pleinement fonctionnel (fallback clic).
+- **États visuels** :
+  - `repos` — bordure discrète (`--stroke` en tireté), libellé + icône + bouton Parcourir.
+  - `survol de drag` (`.dropzone.drag`) — surbrillance `--subtle` + bordure `--brand`, message « Déposez
+    pour ajouter » ; déclenché sur `dragenter`/`dragover` (avec `preventDefault`), retiré sur
+    `dragleave`/`drop`.
+  - `dépôt en cours` — barre de progression + nom du fichier ; annulation possible.
+  - `succès` — fichier listé (nom, taille, type) + action « Retirer » ; accusé `role="status"`.
+  - `format/taille invalide` — message d'erreur **lié** (`aria-describedby`) rappelant les **formats
+    acceptés** et la **taille max** ; le fichier n'est pas ajouté ; les fichiers déjà valides sont conservés.
+  - `erreur réseau` — message + « Réessayer » ; saisie/contenu conservés (zéro perte).
+- **Multi-fichiers** : selon l'écran (assemblage #12 = multiple ; contribution #11 = souvent unique).
+  Chaque fichier a sa ligne, son état et son action « Retirer » individuelle.
+
+### Accessibilité (R3, non négociable)
+
+- **Opérable au clavier sans drag** : le bouton « Parcourir » est un vrai contrôle focusable
+  (`:focus-visible` ≥ 2 px) qui ouvre le sélecteur de fichiers natif ; la zone `.dropzone` **ne doit pas**
+  piéger ni exiger la souris. Le drag & drop souris/tactile est un **plus**, jamais un prérequis.
+- **Annonce lecteur d'écran** : `role="status"` / `aria-live="polite"` pour « Fichier ajouté : … »,
+  « Fichier retiré », progression ; erreurs en `aria-live="assertive"` reliées au champ.
+- **Libellé & contraintes associés** : label visible (jamais placeholder seul) ; formats acceptés et
+  taille max énoncés dans le libellé **et** en `aria-describedby` (pas seulement au message d'erreur).
+- **Cibles ≥ 44 px** sur vue tactile ; `prefers-reduced-motion` respecté (pas d'animation de survol
+  agitée). L'icône de la zone est décorative (`aria-hidden="true"`).
+
+### Sécurité & implémentation
+
+- **Validation client ET serveur** des formats acceptés et de la taille (le client ne fait que guider) ;
+  le serveur reste la garde. Contenu **inerte**, aucun aperçu via service externe (M365/SharePoint,
+  G0 q8). Renvoi @appsec-reviewer : validation de type réelle (pas seulement l'extension), bornes de
+  taille, anti-XSS sur les noms de fichiers affichés.
+- **Implémentation** : réutiliser `.dropzone` de `ui-kit.css` + la fondation
+  `src/web/src/foundation/Form` (composant `Dropzone` existant). Handlers `dragenter/over/leave/drop`
+  avec `preventDefault` sur le document pour éviter que le navigateur ouvre le fichier ; brancher sur le
+  même pipeline d'upload que le bouton « Parcourir » (un seul chemin de traitement). **Aucun CSS recopié**
+  (tokens + ui-kit). @qa : cas « dépôt souris », « ajout au clavier via Parcourir (sans drag) », « format
+  refusé (message lié + fichiers valides conservés) », « retrait d'un fichier », « annonce lecteur d'écran ».
 
 ## Traçabilité
 - **Amont** : `ui-kit/` (couche partagée), `prototypes/*.html`, `ecrans/*.md`, `design-system.md`,

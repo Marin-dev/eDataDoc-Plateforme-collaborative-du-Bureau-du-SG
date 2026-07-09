@@ -27,8 +27,11 @@ public static class Us032SubmitTests
 
             t.Check("Soumission réussie", result.Success);
             t.Check("Accusé de réception (référence Contribution)", !string.IsNullOrEmpty(result.Value!.ContributionId));
-            t.Check("Une Contribution créée et sélectionnable",
-                ctx.ContributionStore.ForDraft(DraftId.Of(draftId)).Single().SelectableForAssembly);
+            // US-039 (porte de révision #1) : une contribution reçue est EN ATTENTE DE RÉVISION et N'EST PAS
+            // sélectionnable pour l'assemblage tant qu'un DataDoc ne l'a pas validée (R-CON-03).
+            var submitted = ctx.ContributionStore.ForDraft(DraftId.Of(draftId)).Single();
+            t.Check("Une Contribution créée en attente de révision (non sélectionnable avant validation)",
+                !submitted.SelectableForAssembly && submitted.ReviewStatus == ContributionReviewStatus.PendingReview);
             t.Check("Soumission journalisée", ctx.Audit.Has("ContributionSubmitted", "Recorded"));
 
             var draft = ctx.RequestStore.All().SelectMany(r => r.Drafts).Single(d => d.Id.Value == draftId);

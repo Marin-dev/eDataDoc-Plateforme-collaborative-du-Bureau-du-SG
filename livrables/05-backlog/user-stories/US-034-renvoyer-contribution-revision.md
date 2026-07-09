@@ -10,6 +10,12 @@
 **Complexité estimée**: S
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #1)** : cette US porte la branche
+> **RENVOYER** de la porte de révision *avant assemblage*. La branche **VALIDER** et la règle bloquante
+> « seules les contributions validées passent à l'assemblage » sont portées par la nouvelle **US-039**
+> (qui complète aussi US-040). Ownership validé par l'humain : **P03 décide (valide/renvoie), P05 en
+> suivi/relance seulement** — le renvoi reste une prérogative DataDoc (déjà exprimée ci-dessous).
+
 ## User Story
 En tant que DSG/Advisor (DataDoc), je veux renvoyer une contribution soumise pour révision avec un feedback, afin que le contributeur Department la corrige, sans perdre l'historique de ce qui a déjà été fourni.
 

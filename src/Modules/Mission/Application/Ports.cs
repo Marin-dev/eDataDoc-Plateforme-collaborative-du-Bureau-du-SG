@@ -57,6 +57,27 @@ public interface IEngagementStateProvider
 }
 
 /// <summary>
+/// PORT vers BC-01 (Planning) : PROPAGATION des réunions de l'engagement à la mission au provisioning
+/// (ADR-037, R-MTG-03). BC-02 APPELLE cette prise DANS l'opération de provisioning (US-020) pour que TOUTES
+/// les réunions de l'engagement source héritent du <c>MissionId</c> (ajout de lien, pas de déplacement). BC-02
+/// DÉPEND de ce port mais NE l'implémente PAS : l'adaptateur réel (délégant à <c>MissionMeetingService</c>)
+/// est fourni par le host à l'intégration. Double de test / no-op par défaut : le provisioning reste possible
+/// même sans prise réelle (les <c>MeetingRefs</c> initiaux viennent déjà du contexte d'engagement).
+/// </summary>
+public interface IMissionMeetingPropagation
+{
+    /// <summary>Rattache toutes les réunions de l'engagement à la mission (idempotent). N'échoue jamais le provisioning.</summary>
+    void PropagateEngagementMeetings(string engagementId, string missionId);
+}
+
+/// <summary>Adaptateur NO-OP par défaut de <see cref="IMissionMeetingPropagation"/> : ne propage rien (tests isolés BC-02).</summary>
+public sealed class NoOpMissionMeetingPropagation : IMissionMeetingPropagation
+{
+    public static readonly NoOpMissionMeetingPropagation Instance = new();
+    public void PropagateEngagementMeetings(string engagementId, string missionId) { }
+}
+
+/// <summary>
 /// PORT vers BC-08 (Access &amp; Confidentiality) : habilitation d'un rôle au contenu C3 d'un domaine
 /// (R-ACC-04, US-022). BC-02 DÉPEND de ce port mais NE le possède PAS : l'ACL réelle (source de vérité
 /// SEC-REQ-32) est possédée par BC-08. Ici, un double de test l'implémente.

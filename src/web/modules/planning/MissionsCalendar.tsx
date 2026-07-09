@@ -31,12 +31,16 @@ import {
   type CalendarWindow,
   type EngagementCalendarItem,
 } from './calendarApi';
+import { type EngagementApi, type MeetingView } from './engagementApi';
 import {
   confidentialityLabel,
   confidentialityOptions,
   decisionStatusLabel,
   engagementTypeLabel,
   engagementTypeOptions,
+  lifecycleOptions,
+  planningEntityLabels,
+  type LifecycleCode,
 } from './planningLabels';
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'error' | 'forbidden' | 'unavailable';
@@ -54,6 +58,13 @@ const STATUS_TONE: Record<'info' | 'success' | 'neutral', StatusTone> = {
 export interface MissionsCalendarProps {
   api: CalendarApi;
   window: CalendarWindow;
+  /**
+   * Détail d'engagement (US-023) — sert au drill-down « mission-chapeau » (ADR-035) : au dépliage d'une
+   * ligne mission (`missionId` présent + `meetingCount > 0`), on charge ses réunions enfants via
+   * `engagementApi.get(id)` → `EngagementDetail.meetings[]` (visibilité DÉJÀ appliquée serveur, 404 neutre
+   * hors périmètre). Optionnel : sans lui, les lignes ne sont pas dépliables (rétro-compatibilité).
+   */
+  engagementApi?: EngagementApi;
   /** Action de sortie proposée dans les états Vide/Erreur (jamais un cul-de-sac) — ex. changer de période. */
   onChangePeriod?: () => void;
   /** Raccourci « + Créer une mission » (état Vide) — route /missions/nouvelle. */
@@ -74,6 +85,25 @@ const IconChevron = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" className="h-[18px] w-[18px] text-ink-soft"><path d="M9 6l6 6-6 6" /></svg>
 );
 
+/**
+ * Prédicat de la facette « Cycle de vie » (ADR-035) — dérivé côté FRONT des champs déjà exposés.
+ * PRÉSENTATIONNEL : il masque/affiche des items déjà reçus (déjà dans le périmètre du profil) et n'est
+ * JAMAIS une décision d'accès (la confidentialité reste filtrée serveur — R-ACC-02). Sans recouvrement :
+ * Mission = engagement provisionné (`missionId`) ; Invitation = « à décider » non provisionnée ; Refusée = Declined.
+ */
+function matchesLifecycle(item: EngagementCalendarItem, code: LifecycleCode): boolean {
+  switch (code) {
+    case 'mission':
+      return Boolean(item.missionId);
+    case 'invitation':
+      return !item.missionId && item.decisionStatus === 'Pending';
+    case 'declined':
+      return item.decisionStatus === 'Declined';
+    default:
+      return true;
+  }
+}
+
 /** Ouverture d'une ligne au clavier (Entrée/Espace) — parité clavier/souris (R3). */
 function onRowKey(event: KeyboardEvent<Element>, open: () => void) {
   if (event.key === 'Enter' || event.key === ' ') {
@@ -89,13 +119,17 @@ function rowAccessibleName(item: EngagementCalendarItem): string {
     : `Ouvrir l'invitation : ${item.title}`;
 }
 
-export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission, onOpenRow }: MissionsCalendarProps) {
+export function MissionsCalendar({ api, window, engagementApi, onChangePeriod, onCreateMission, onOpenRow }: MissionsCalendarProps) {
   const [state, setState] = useState<ViewState>('loading');
   const [items, setItems] = useState<EngagementCalendarItem[]>([]);
   const [viewMode, setViewMode] = useState<CalendarViewMode>('list');
   // US-010 (R-AUDIT-09) FilterBar : type d'engagement + niveau de confidentialité. Changement → RECHARGE
   // serveur (raffinage post-visibilité) : le front ne filtre jamais localement un objet de sécurité.
   const [filters, setFilters] = useState<CalendarFilters>({});
+  // Facette « Cycle de vie » (ADR-035) : affinage PRÉSENTATIONNEL côté client sur les items DÉJÀ chargés
+  // (Invitation / Mission). Contrairement à `filters`, il NE recharge PAS le serveur : c'est une dérivation
+  // sur des champs non sensibles (decisionStatus + missionId), pas une décision d'accès (R-ACC-02).
+  const [lifecycle, setLifecycle] = useState<LifecycleCode | ''>('');
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -129,10 +163,14 @@ export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission,
     return () => abortRef.current?.abort();
   }, [load]);
 
+  // Affinage front (non sécuritaire) de la facette Cycle de vie sur les items déjà reçus (ADR-035).
+  const visibleItems = lifecycle ? items.filter((it) => matchesLifecycle(it, lifecycle)) : items;
+  const hasFilters = Boolean(filters.type || filters.confidentiality || lifecycle);
+
   return (
     <section aria-labelledby="calendar-title" aria-roledescription="Missions Calendar" lang="fr">
       {/* Fil d'ariane + en-tête (patron pilote) */}
-      <div className="crumb"><a href="#/accueil">Accueil</a> › Calendrier des missions</div>
+      <div className="crumb"><a href="#/">Accueil</a> › Calendrier des missions</div>
       <div className="pagehead-row">
         <div>
           <h1
@@ -142,10 +180,8 @@ export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission,
           >
             Calendrier des missions
           </h1>
-          <p className="mt-1 text-[13px] text-ink-soft">
-            Planifier et cadrer les engagements{' '}
-            <span lang="en" title="Engagement / Mission Workspace" className="italic">(Engagement)</span>{' '}
-            dans le temps.
+          <p className="mt-1 text-[13px] text-ink-soft" title="Engagement / Mission Workspace">
+            Planifier et cadrer les engagements dans le temps.
           </p>
         </div>
         {onCreateMission ? (
@@ -188,6 +224,22 @@ export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission,
               ))}
             </select>
           </label>
+          {/* Facette « Cycle de vie » (ADR-035) : affinage PRÉSENTATIONNEL côté client (ne recharge PAS le
+              serveur) — Invitation (à décider) vs Mission (provisionnée). Libellés bilingues (planningLabels, R4). */}
+          <label className="flex items-center gap-1.5 text-[13px] text-ink-soft">
+            <span>Cycle de vie</span>
+            <select
+              className="select"
+              aria-label="Filtrer par cycle de vie de l'engagement (Engagement lifecycle)"
+              value={lifecycle}
+              onChange={(e) => setLifecycle(e.target.value ? (e.target.value as LifecycleCode) : '')}
+            >
+              <option value="">Tous les cycles</option>
+              {lifecycleOptions.map((opt) => (
+                <option key={opt.code} value={opt.code} title={opt.en}>{opt.fr}</option>
+              ))}
+            </select>
+          </label>
           <label className="flex items-center gap-1.5 text-[13px] text-ink-soft">
             <span>Confidentialité</span>
             <select
@@ -202,8 +254,8 @@ export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission,
               ))}
             </select>
           </label>
-          {(filters.type || filters.confidentiality) ? (
-            <button type="button" className="btn" onClick={() => setFilters({})}>Réinitialiser</button>
+          {hasFilters ? (
+            <button type="button" className="btn" onClick={() => { setFilters({}); setLifecycle(''); }}>Réinitialiser</button>
           ) : null}
         </div>
       </div>
@@ -230,9 +282,31 @@ export function MissionsCalendar({ api, window, onChangePeriod, onCreateMission,
             action={{ label: 'Réessayer', onClick: () => void load() }}
           />
         )}
-        {state === 'ready' && <CalendarList items={items} viewMode={viewMode} onOpenRow={onOpenRow} />}
+        {state === 'ready' &&
+          (visibleItems.length === 0 ? (
+            <LifecycleEmptyView onReset={() => setLifecycle('')} />
+          ) : (
+            <CalendarList items={visibleItems} viewMode={viewMode} onOpenRow={onOpenRow} engagementApi={engagementApi} />
+          ))}
       </div>
     </section>
+  );
+}
+
+// ---- État : le filtre « Cycle de vie » ne laisse aucun item (des engagements existent, mais pas dans ce
+// cycle). Jamais un cul-de-sac (R2) : on propose de lever le filtre présentationnel. -----------------
+function LifecycleEmptyView({ onReset }: { onReset: () => void }) {
+  return (
+    <div className="card empty" role="status">
+      <span className="ill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+      </span>
+      <h4>Aucun engagement pour ce cycle de vie</h4>
+      <p>Des engagements existent dans cette période, mais aucun ne correspond au cycle de vie sélectionné.</p>
+      <div className="flex flex-wrap justify-center gap-2.5">
+        <button type="button" className="btn" onClick={onReset}>Afficher tous les cycles</button>
+      </div>
+    </div>
   );
 }
 
@@ -279,74 +353,213 @@ function EmptyView({ onCreate, onChangePeriod }: { onCreate?: () => void; onChan
  * `viewMode` optionnel : par défaut « list » (rendu dense lisible, cible mobile). Les vues Mois/Semaine
  * réutilisent la même source d'items filtrée serveur (aucun objet hors périmètre — R-ACC-06).
  */
-export function CalendarList({ items, viewMode = 'list', onOpenRow }: { items: EngagementCalendarItem[]; viewMode?: CalendarViewMode; onOpenRow?: (item: EngagementCalendarItem) => void }) {
+export function CalendarList({ items, viewMode = 'list', onOpenRow, engagementApi }: { items: EngagementCalendarItem[]; viewMode?: CalendarViewMode; onOpenRow?: (item: EngagementCalendarItem) => void; engagementApi?: EngagementApi }) {
   if (viewMode === 'month') return <MonthView items={items} onOpenRow={onOpenRow} />;
   if (viewMode === 'week') return <WeekView items={items} onOpenRow={onOpenRow} />;
 
-  const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
   const navigable = typeof onOpenRow === 'function';
+  // Colonne « déplier » (mission-chapeau) toujours présente pour l'alignement ; + colonne d'ouverture si navigable.
+  const colSpan = 6 + (navigable ? 1 : 0);
   return (
     <div className="card !p-1.5">
       <table>
         <caption className="visually-hidden">Missions de la période</caption>
         <thead>
           <tr>
+            <th scope="col"><span className="visually-hidden">Déplier les réunions</span></th>
             <th scope="col">Engagement</th>
             <th scope="col">Type</th>
             <th scope="col">Date</th>
-            <th scope="col">Cycle de vie</th>
+            {/* Colonne RENOMMÉE « Décision » : elle rend le STATUT DE DÉCISION d'engagement (Engagée / À
+                décider / Refusée), à distinguer de la FACETTE « Cycle de vie » (Invitation / Mission) de
+                la barre de filtres — deux axes homonymes auparavant, source de confusion. */}
+            <th scope="col" title="Engagement decision status">Décision</th>
             <th scope="col">Confidentialité</th>
             {navigable ? <th scope="col"><span className="visually-hidden">Ouvrir</span></th> : null}
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => {
-            const type = engagementTypeLabel(item.type);
-            const status = decisionStatusLabel(item.decisionStatus);
-            const conf = confidentialityLabel(item.confidentiality);
-            // Patron « ligne = lien » (cf. InvitationsList) : la ligne ouvre l'espace mission (US-021) quand
-            // une mission est provisionnée+lisible (item.missionId), sinon l'espace engagement (US-012) —
-            // jamais un cul-de-sac (R2). Clavier (Enter/Espace) + focus visible (:focus-visible global) +
-            // aria-label explicite (R3). RENDU navigable seulement si onOpenRow est fourni (rétro-compat).
-            const open = navigable ? () => onOpenRow!(item) : undefined;
-            return (
-              <tr
-                key={item.engagementId}
-                {...(navigable
-                  ? {
-                      className: 'cursor-pointer',
-                      role: 'link',
-                      tabIndex: 0,
-                      'aria-label': rowAccessibleName(item),
-                      onClick: open,
-                      onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => onRowKey(event, open!),
-                    }
-                  : {})}
-              >
-                <td>
-                  {/* « Mission » côté UI ; canonique EN en title/aria-label (DEC-0021, R4). Le titre
-                      est déjà neutralisé serveur pour un non-habilité (R-ENG-03) : rendu tel quel. */}
-                  <span className="font-semibold text-ink" title={`Engagement — ${type.en}`} aria-label={`Mission (Engagement) : ${item.title}`}>
-                    {item.title}
-                  </span>
-                </td>
-                <td className="v" title={type.en}>{type.fr}</td>
-                <td className="v">
-                  <time dateTime={item.start}>{dateFmt.format(new Date(item.start))}</time>
-                </td>
-                <td>
-                  {/* StatusBadge : libellé FR + title EN ; le ton ne porte jamais l'info seul (R3). */}
-                  <StatusBadge tone={STATUS_TONE[status.tone] ?? 'neutral'} en={status.en}>{status.fr}</StatusBadge>
-                </td>
-                <td>
-                  <ConfidentialityMarker conf={conf} />
-                </td>
-                {navigable ? <td className="rowcta" aria-hidden="true">{IconChevron}</td> : null}
-              </tr>
-            );
-          })}
+          {items.map((item) => (
+            <CalendarRow
+              key={item.engagementId}
+              item={item}
+              navigable={navigable}
+              colSpan={colSpan}
+              onOpenRow={onOpenRow}
+              engagementApi={engagementApi}
+            />
+          ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/**
+ * Ligne du calendrier (vue Liste) — patron « ligne = lien » (cf. InvitationsList) + vue « mission-chapeau »
+ * (ADR-035). Une ligne dont l'engagement est une MISSION (`missionId` présent) et qui porte des réunions
+ * (`meetingCount > 0`) devient DÉPLIABLE : au dépliage, ses réunions enfants sont chargées via le détail
+ * engagement EXISTANT (`engagementApi.get` → `EngagementDetail.meetings[]`, visibilité déjà appliquée serveur,
+ * 404 neutre hors périmètre). États du sous-bloc : Chargement / Vide / Erreur (jamais un cul-de-sac — R2).
+ * A11y (R3) : bouton `aria-expanded` + `aria-controls`, région réunions annoncée.
+ */
+function CalendarRow({ item, navigable, colSpan, onOpenRow, engagementApi }: {
+  item: EngagementCalendarItem;
+  navigable: boolean;
+  colSpan: number;
+  onOpenRow?: (item: EngagementCalendarItem) => void;
+  engagementApi?: EngagementApi;
+}) {
+  const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+  const type = engagementTypeLabel(item.type);
+  const status = decisionStatusLabel(item.decisionStatus);
+  const conf = confidentialityLabel(item.confidentiality);
+
+  const expandable = Boolean(engagementApi) && Boolean(item.missionId) && item.meetingCount > 0;
+  const panelId = `meetings-${item.engagementId}`;
+  const [expanded, setExpanded] = useState(false);
+  const [meetState, setMeetState] = useState<'idle' | 'loading' | 'ready' | 'empty' | 'error'>('idle');
+  const [meetings, setMeetings] = useState<MeetingView[]>([]);
+
+  const loadMeetings = useCallback(async () => {
+    if (!engagementApi) return;
+    setMeetState('loading');
+    const res = await engagementApi.get(item.engagementId);
+    switch (res.kind) {
+      case 'ok':
+        setMeetings(res.value.meetings);
+        setMeetState(res.value.meetings.length === 0 ? 'empty' : 'ready');
+        break;
+      // 404/403 = NEUTRE (non-divulgation R-ENG-03) : aucune réunion visible, pas un état d'erreur.
+      case 'notfound':
+      case 'forbidden':
+        setMeetings([]);
+        setMeetState('empty');
+        break;
+      default:
+        setMeetState('error');
+        break;
+    }
+  }, [engagementApi, item.engagementId]);
+
+  const toggle = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (next && meetState === 'idle') void loadMeetings();
+  };
+
+  const open = navigable ? () => onOpenRow!(item) : undefined;
+  return (
+    <>
+      <tr
+        {...(navigable
+          ? {
+              className: 'cursor-pointer',
+              role: 'link',
+              tabIndex: 0,
+              'aria-label': rowAccessibleName(item),
+              onClick: open,
+              onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => onRowKey(event, open!),
+            }
+          : {})}
+      >
+        {/* Cellule de dépliage : neutralise la propagation pour que le bouton n'ouvre PAS la ligne-lien. */}
+        <td
+          className="w-9 align-middle"
+          onClick={expandable ? (e) => e.stopPropagation() : undefined}
+        >
+          {expandable ? (
+            <button
+              type="button"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-s text-ink-soft hover:bg-surface-alt"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              aria-label={expanded ? `Masquer les réunions : ${item.title}` : `Afficher les ${item.meetingCount} réunions : ${item.title}`}
+              onClick={(e) => { e.stopPropagation(); toggle(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" className={`h-4 w-4 transition-transform ${expanded ? 'rotate-90' : ''}`}><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          ) : null}
+        </td>
+        <td>
+          {/* « Mission » côté UI ; canonique EN en title/aria-label (DEC-0021, R4). Le titre
+              est déjà neutralisé serveur pour un non-habilité (R-ENG-03) : rendu tel quel. */}
+          <span className="font-semibold text-ink" title={`Engagement — ${type.en}`} aria-label={`Mission (Engagement) : ${item.title}`}>
+            {item.title}
+          </span>
+          {item.meetingCount > 0 ? (
+            <span className="ml-2 text-[11px] text-ink-soft" title={planningEntityLabels.meeting.en}>· {item.meetingCount} {planningEntityLabels.meeting.fr.toLowerCase()}(s)</span>
+          ) : null}
+        </td>
+        <td className="v" title={type.en}>{type.fr}</td>
+        <td className="v">
+          <time dateTime={item.start}>{dateFmt.format(new Date(item.start))}</time>
+        </td>
+        <td>
+          {/* StatusBadge : libellé FR + title EN ; le ton ne porte jamais l'info seul (R3). */}
+          <StatusBadge tone={STATUS_TONE[status.tone] ?? 'neutral'} en={status.en}>{status.fr}</StatusBadge>
+        </td>
+        <td>
+          <ConfidentialityMarker conf={conf} />
+        </td>
+        {navigable ? <td className="rowcta" aria-hidden="true">{IconChevron}</td> : null}
+      </tr>
+      {expandable && expanded ? (
+        <tr>
+          <td colSpan={colSpan} className="!bg-surface-alt">
+            <MeetingsPanel id={panelId} title={item.title} state={meetState} meetings={meetings} onRetry={() => void loadMeetings()} />
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Sous-bloc « Réunions » du drill-down mission-chapeau (ADR-035). Région annoncée (R3). Réunions =
+ * libellé « Réunions » FR + terme canonique « Meeting » EN en tooltip (DEC-0021, R4). États R2 complets :
+ * Chargement (skeleton) / Vide / Erreur avec reprise — jamais un cul-de-sac.
+ */
+function MeetingsPanel({ id, title, state, meetings, onRetry }: {
+  id: string;
+  title: string;
+  state: 'idle' | 'loading' | 'ready' | 'empty' | 'error';
+  meetings: MeetingView[];
+  onRetry: () => void;
+}) {
+  const fmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+  return (
+    <div id={id} role="region" aria-label={`Réunions de ${title}`} className="px-3 py-3">
+      <div className="mb-2 text-[13px] font-semibold text-ink" title={planningEntityLabels.meeting.en}>
+        {planningEntityLabels.meeting.fr}s
+      </div>
+      <div role="status" aria-live="polite">
+        {state === 'loading' && <Skeleton lines={2} variant="row" label="Chargement des réunions" />}
+        {state === 'empty' && (
+          <p className="text-[13px] text-ink-soft">Aucune réunion visible pour cette mission.</p>
+        )}
+        {state === 'error' && (
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+            <span>Impossible de charger les réunions.</span>
+            <button type="button" className="btn" onClick={onRetry}>Réessayer</button>
+          </div>
+        )}
+        {state === 'ready' && (
+          <ul className="dl" aria-label={`Réunions de ${title}`}>
+            {meetings.map((m) => (
+              <li key={m.meetingId}>
+                <div className="who">
+                  <div className="t">{m.title}</div>
+                  <div className="s">
+                    <time dateTime={m.start}>{fmt.format(new Date(m.start))}</time>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
@@ -358,7 +571,7 @@ function WeekView({ items, onOpenRow }: { items: EngagementCalendarItem[]; onOpe
   const navigable = typeof onOpenRow === 'function';
   return (
     <div className="card">
-      <h3 className="mt-0">Engagements de la semaine <span className="font-normal text-ink-soft">· Week</span></h3>
+      <h3 className="mt-0" title="Week">Engagements de la semaine</h3>
       <ul className="dl" aria-label="Missions de la semaine">
         {items.map((item) => {
           const type = engagementTypeLabel(item.type);

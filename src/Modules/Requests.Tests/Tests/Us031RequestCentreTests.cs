@@ -78,6 +78,24 @@ public static class Us031RequestCentreTests
             t.Check("Draft annulé → absent des vues actives", list.Value!.Count == 0);
         }
 
+        // Scenario (US-039 / R-COHSWEEP-01) : le Request Centre projette le verdict de révision de la contribution.
+        {
+            var ctx = new TestContext();
+            var created = ctx.CreateRequest(TestContext.DataDoc(), "DEPT-A");
+            var draftId = created.Value!.DraftFor(Department.Of("DEPT-A"))!.Id.Value;
+            ctx.Module.Contribution.Submit(TestContext.Contributor("DEPT-A"),
+                new SubmitContributionCommand { DraftId = draftId, InlineContent = "contenu" });
+
+            var before = ctx.Module.RequestCentre.ListMyRequests(TestContext.Contributor("DEPT-A"));
+            t.Check("Contribution soumise non validée → reviewStatus = PendingReview",
+                before.Value!.Single().ReviewStatus == ContributionReviewStatus.PendingReview);
+
+            ctx.Module.Review.ValidateContribution(TestContext.DataDoc(), draftId);
+            var after = ctx.Module.RequestCentre.ListMyRequests(TestContext.Contributor("DEPT-A"));
+            t.Check("Après validation par le DataDoc → reviewStatus = Validated",
+                after.Value!.Single().ReviewStatus == ContributionReviewStatus.Validated);
+        }
+
         // Scenario: État Erreur - service de lecture indisponible.
         {
             var ctx = new TestContext();

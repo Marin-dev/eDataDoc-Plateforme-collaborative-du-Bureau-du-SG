@@ -136,7 +136,7 @@ public sealed class TestContext
     /// <summary>Rattachements BC-03 → BC-02 capturés (compteur « Demandes d'inputs » de l'espace mission US-021).</summary>
     public RecordingMissionRequestLinkPort MissionLink { get; } = new();
 
-    public TestContext(IAttachmentScanner? scanner = null)
+    public TestContext(IAttachmentScanner? scanner = null, ILinkSchemePolicy? linkPolicy = null)
     {
         Module = new RequestsModule(
             Audit, Notifications, Clock,
@@ -145,7 +145,10 @@ public sealed class TestContext
             scanner: scanner ?? StubAttachmentScanner.AlwaysClean(),
             idFactory: new SequentialRequestIdFactory(),
             notificationEmitter: NotificationPort,
-            missionLink: MissionLink);
+            missionLink: MissionLink,
+            // US-046 : par défaut posture Production (https only) ; les tests NonProduction (file:/UNC)
+            // passent une politique relâchée.
+            linkPolicy: linkPolicy);
     }
 
     // --- Profils simulés (rôle + portée transverse BC-08). ---

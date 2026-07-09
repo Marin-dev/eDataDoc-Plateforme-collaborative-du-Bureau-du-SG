@@ -35,4 +35,10 @@ public static class KnowledgeCommandPolicy
 
     /// <summary>US-082 : P03 (DSG/Advisor) réutilise un contenu du Knowledge Centre dans une nouvelle mission.</summary>
     public static bool CanReuse(Role role) => role == Role.P03_DSG;
+
+    /// <summary>O4 : publication d'une annonce du DataDoc Wall réservée P03 (DSG/Advisor) et P07 (Admin DataDoc).</summary>
+    public static bool CanPublishWallPost(Role role) => role is Role.P03_DSG or Role.P07_Admin;
+
+    /// <summary>O4 : gestion des annuaires (Contacts / Hôtels) réservée P05 (Support/Coordinator) et P07 (Admin DataDoc).</summary>
+    public static bool CanManageDirectory(Role role) => role is Role.P05_Support or Role.P07_Admin;
 }

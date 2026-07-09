@@ -144,11 +144,12 @@ public sealed class HostAuditSink :
         ArgumentNullException.ThrowIfNull(record);
         if (TryMapToCatalogue(record.EventCode, out var eventType))
         {
+            var (resolvedRole, displayName) = ResolveActor(record.ActorId, record.ActorRole);
             var command = new RecordAuditEventCommand
             {
                 IdempotencyKey = record.IdempotencyKey,
                 EventType = eventType,
-                Actor = ActorRef.FromTrustedContext(record.ActorId, record.ActorRole),
+                Actor = ActorRef.FromTrustedContext(record.ActorId, resolvedRole, displayName),
                 Target = AuditTargetRef.Create(record.Target.AuditTargetType, record.Target.TargetId, record.Target.Version),
                 OccurredAt = record.OccurredAt,
                 Summary = Trim(record.Summary),
@@ -188,12 +189,17 @@ public sealed class HostAuditSink :
 
         try
         {
+            // Acteur LISIBLE (correctif cohérence audit) : le journal exposait actorDisplayName=null pour toutes
+            // les entrées (les ports de module ne portent qu'un id + un rôle souvent « unknown »). On résout ici
+            // un libellé d'acteur non sensible (ex. « Bureau du SG ») à partir du profil serveur, sans changer
+            // l'identité de confiance (SEC-REQ-17 : l'id reste la source serveur).
+            var (resolvedRole, displayName) = ResolveActor(actorId, actorRole);
             var command = new RecordAuditEventCommand
             {
                 IdempotencyKey = idempotencySeed,
                 EventType = eventType,
-                Actor = ActorRef.FromTrustedContext(string.IsNullOrWhiteSpace(actorId) ? "(unknown)" : actorId,
-                    string.IsNullOrWhiteSpace(actorRole) ? "unknown" : actorRole),
+                Actor = ActorRef.FromTrustedContext(
+                    string.IsNullOrWhiteSpace(actorId) ? "(unknown)" : actorId, resolvedRole, displayName),
                 Target = AuditTargetRef.Create(targetType, string.IsNullOrWhiteSpace(targetId) ? "(none)" : targetId),
                 OccurredAt = occurredAt,
                 Summary = Trim(detail),
@@ -209,6 +215,63 @@ public sealed class HostAuditSink :
             _logger.LogError(ex, "Echec de journalisation d'audit BC-10 pour {Code} sur {TargetType}:{TargetId}",
                 eventCode, targetType, targetId);
         }
+    }
+
+    /// <summary>
+    /// Résout un rôle non vide + un LIBELLÉ d'acteur LISIBLE et non sensible pour le journal (actorDisplayName).
+    /// Priorité : (1) le profil serveur amorcé (BC-08) fournit le rôle réel → libellé canonique du rôle ; (2) à
+    /// défaut, le rôle transmis par le port (souvent « unknown ») ; (3) repli sur l'id. N'expose que des
+    /// métadonnées (fonction/rôle), jamais de donnée personnelle (SEC-REQ-18).
+    /// </summary>
+    private (string Role, string? DisplayName) ResolveActor(string? actorId, string? actorRole)
+    {
+        // 1) Tente de résoudre le profil serveur pour obtenir le rôle réel (l'actorRole du port est souvent « unknown »).
+        if (!string.IsNullOrWhiteSpace(actorId))
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var profiles = scope.ServiceProvider.GetService<Edatadoc.Access.Application.IAccessProfileStore>();
+                if (profiles is not null && profiles.TryGet(actorId!, out var profile))
+                {
+                    var label = LabelForRole(profile.Role.ToString());
+                    return (profile.Role.ToString(), $"{label} ({actorId})");
+                }
+            }
+            catch
+            {
+                // La résolution de libellé ne doit jamais casser l'audit : repli silencieux sur les valeurs du port.
+            }
+        }
+
+        // 2/3) Repli : rôle du port si présent, libellé dérivé du rôle si connu, sinon l'id comme libellé minimal.
+        var role = string.IsNullOrWhiteSpace(actorRole) ? "unknown" : actorRole!;
+        var fallbackLabel = LabelForRole(role);
+        var display = fallbackLabel is not null
+            ? (string.IsNullOrWhiteSpace(actorId) ? fallbackLabel : $"{fallbackLabel} ({actorId})")
+            : (string.IsNullOrWhiteSpace(actorId) ? null : actorId);
+        return (role, display);
+    }
+
+    /// <summary>Libellé FR non sensible d'un rôle (préfixe « P0x » ou nom d'enum). Null si inconnu.</summary>
+    private static string? LabelForRole(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role)) return null;
+        // Normalise « P03_DSG » / « P03 » → clé « P0x ».
+        var code = role.Trim();
+        var sep = code.IndexOf('_');
+        if (sep > 0) code = code[..sep];
+        return code switch
+        {
+            "P01" => "Secrétaire Général",
+            "P02" => "Bureau du SG",
+            "P03" => "DataDoc (Deputy SG)",
+            "P04" => "Contributeur Direction",
+            "P05" => "Support / Coordination",
+            "P06" => "Mission / Protocole / RH / Finance",
+            "P07" => "Administrateur",
+            _ => null,
+        };
     }
 
     private static string? Trim(string? summary) =>
@@ -238,6 +301,8 @@ public sealed class HostAuditSink :
             "EngagementDecisionRecorded" => AuditEventType.EngagementDecisionRecorded,
             "MeetingAdded" => AuditEventType.MeetingAdded,
             "ApprovalRequested" => AuditEventType.ApprovalRequested,
+            "ParticipationRequestSubmitted" => AuditEventType.ParticipationRequestSubmitted,
+            "ParticipationDecisionRecorded" => AuditEventType.ParticipationDecisionRecorded,
             _ => null!,
         };
 

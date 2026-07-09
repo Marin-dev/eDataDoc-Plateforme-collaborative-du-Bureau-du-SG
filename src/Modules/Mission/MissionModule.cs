@@ -38,7 +38,8 @@ public sealed class MissionModule
         IProvisioningThrottle? throttle = null,
         MissionVisibilityPolicy? visibility = null,
         LogisticsFilePolicy? filePolicy = null,
-        IMissionTransmissionGuard? transmissionGuard = null)
+        IMissionTransmissionGuard? transmissionGuard = null,
+        IMissionMeetingPropagation? meetingPropagation = null)
     {
         ArgumentNullException.ThrowIfNull(audit);
         ArgumentNullException.ThrowIfNull(engagements);
@@ -55,7 +56,9 @@ public sealed class MissionModule
         // DÉFAUT FAIL-CLOSED (US-052) : sans adaptateur host réel, la transmission au SG est refusée.
         var theTransmissionGuard = transmissionGuard ?? FailClosedMissionTransmissionGuard.Instance;
 
-        Provisioning = new MissionProvisioningService(Workspaces, ids, engagements, theThrottle, audit, theClock);
+        // ADR-037 (R-MTG-03) : par défaut aucune propagation (tests isolés) ; le host branche la prise BC-01 réelle.
+        var theMeetingPropagation = meetingPropagation ?? NoOpMissionMeetingPropagation.Instance;
+        Provisioning = new MissionProvisioningService(Workspaces, ids, engagements, theThrottle, audit, theClock, theMeetingPropagation);
         Workspace = new MissionWorkspaceService(Workspaces, theVisibility, domainPolicy, audit, theClock, theTransmissionGuard);
         Logistics = new LogisticsService(Workspaces, ids, domainPolicy, theFilePolicy, audit, theClock);
         Consultation = new MissionConsultationService(Workspaces, accessPolicy, previews, audit, theClock);

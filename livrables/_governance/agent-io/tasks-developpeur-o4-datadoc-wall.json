@@ -1,0 +1,22 @@
+[
+  {
+    "id": "T-O4-APPSEC-REVIEW",
+    "title": "Revue AppSec de la tranche O4 (DataDoc Wall + Annuaires Contacts/Hotels)",
+    "description": "Relire la tranche verticale O4 (BC-06 additif, livree 2026-07-08 par @developpeur ; note 06-dev/vertical-slices/O4-datadoc-wall-impl.md). Points d'attention : (1) GARDES D'ECRITURE cote serveur — publication d'annonce reservee P03/P07 (KnowledgeCommandPolicy.CanPublishWallPost + DataDocWallService.Publish) et gestion d'annuaire reservee P05/P07 (CanManageDirectory + DirectoryService.Upsert) : 403 NEUTRE + audit (WallPostPublished/DirectoryEntryAdded|Updated Recorded ; UnauthorizedWallPublish/UnauthorizedDirectoryManage Denied) ; verifier qu'aucune decision d'autorisation n'est prise cote client (le front masque seulement les CTA). (2) CLOISONNEMENT R-ACC-04/R-SRC-02 — lecture filtree cote serveur via IKnowledgeAccessPolicy (HostKnowledgeAccessPolicy : portee Department + ACL C3) : une annonce/entree hors perimetre n'existe pas dans la reponse (jamais grisee), verifier l'absence d'oracle d'existence sur les entrees C2/C3 (annonce HR, contact Finance C3 de l'amorce). (3) DONNEES PERSONNELLES annuaire Contacts (nom/e-mail/telephone) + notes hotels (tarifs) : exposition minimale, cloisonnement ; base legale/retention RGPD = question ouverte (risque R-O4-SEC-01, owner @security-architect). (4) ANTI-XSS : corps d'annonce / notes stockes bruts (neutralisation caracteres de controle au domaine, ADR-013) et echappes au sink (rendu texte React) ; verifier qu'aucun chemin ne rend le corps en HTML. (5) HORODATAGE serveur (SEC-REQ-17), longueurs bornees (SEC-REQ-19). Rendre livrables/10-security/reviews/O4-appsec-review.md.",
+    "targetProfile": "appsec-reviewer",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "todo",
+    "note": "Route par @developpeur a l'implementation O4 (2026-07-08)."
+  },
+  {
+    "id": "T-O4-SEC-RGPD",
+    "title": "Trancher la doctrine RGPD des donnees de contact des annuaires O4",
+    "description": "Question ouverte de la spec ecran O4 (knowledge-centre-datadoc-wall.md) reprise a l'implementation : base legale, duree de retention et minimisation des donnees personnelles de contact (nom/e-mail/telephone) exposees par l'annuaire Contacts. Au MVP la garde technique est en place (cloisonnement R-ACC-04 cote serveur, C3 non rendu hors ACL, exposition minimale, textes bornes/neutralises) mais la doctrine de conformite n'est pas tranchee. Voir risque R-O4-SEC-01.",
+    "targetProfile": "security-architect",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "todo",
+    "note": "Route par @developpeur a l'implementation O4 (2026-07-08)."
+  }
+]

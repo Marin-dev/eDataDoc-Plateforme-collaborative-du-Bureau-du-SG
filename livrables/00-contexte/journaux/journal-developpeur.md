@@ -23,6 +23,296 @@
 
 ## Suivi du travail
 
+- **2026-07-08 — coherence-sweep-final : 3 câblages (T-COHSWEEP-BACK-01 + #13a + #13b).**
+  **#1 T-COHSWEEP-BACK-01 (Back-only)** — ferme l'anti-pattern « front câblé, back muet » du sweep-front (point 7).
+  `TrackingItem` (US-036) et `RequestCentreItem` (US-031) portent un champ OPTIONNEL `ReviewStatus`
+  (`RequestsResults.cs`, sérialisé camelCase `reviewStatus` par le host). `RequestTrackingReader` +
+  `RequestCentreReader` reçoivent `IContributionStore` et projettent le verdict de la contribution ACTIVE
+  (la plus récente par `SubmittedAtUtc`) **LU depuis `Contribution.ReviewStatus`** — JAMAIS recalculé
+  (`ContributionReviewService`/`Contribution` restent juges, US-039). Null si aucune contribution matérialisée.
+  Câblage `RequestsModule` (readers reçoivent `Contributions`). Le front (`requestsApi.ts` `RequestLineView.reviewStatus`)
+  consomme déjà le champ → badge « Validée (retenue pour l'assemblage) » + masquage « Renvoyer en révision »
+  (`RequestTrackingDashboard`/`RequestCentre`) deviennent **fonctionnels**. **R-COHSWEEP-01 → resolved**, tâche
+  **T-COHSWEEP-BACK-01 → done**. **#13a (Back-only)** — `ParticipationRequestReader.Mine` réservé aux rôles
+  CONTRIBUTEURS (`CanSubmit` = P04/P06) : un décideur (P02/P05, portée `AllDepartments` couvrant Finance) sur
+  `/mine` → **403 NEUTRE journalisé** (`ParticipationMineAttempt`, `SecurityEvent:Unauthorized`) ; cloisonnement
+  Direction R-PRQ-04 CONSERVÉ pour les contributeurs (cohérent avec le libellé front « Demandes de participation
+  de ma Direction »). Résiduel `R-COHSWEEP-FINAL-01` (low, @appsec) + tâche `T-APPSEC-COHSWEEP-MINE`. **#13b
+  (Front-only)** — `RegisterInvitation.tsx` : quand l'engagement est classé Confidentiel/Fortement confidentiel,
+  avertissement (`role="status"`/`aria-live`, tokens warning, icône+libellé R3) « n'apparaîtra pas dans votre
+  liste — seuls les profils habilités le verront ». **AUCUN `.cs` de politique** ; cloisonnement/droits inchangés.
+  **Gates** : `dotnet build EDataDoc.sln` **0/0** ; `npx tsc --noEmit` (src/web) **0**. **Tests** : Requests **13/13**
+  (US-036 + US-031 projection `reviewStatus`), Planning **7/7** (US-095 abuse `/mine` P02/P05 → 403 ; P04/P06 OK),
+  host Api **44/44**, front vitest touchés **8/8** (avertissement confidentiel SSR). Suites complètes rejouées par
+  l'orchestrateur. Host non démarré (gates statiques) — aucun nettoyage de port. Impl :
+  `06-dev/vertical-slices/coherence-sweep-final-impl.md`.
+
+- **2026-07-08 — sweep de cohérence BACK/SEED : 5 incohérences (croisement API live).** Périmètre
+  `.cs` uniquement (front en parallèle). **#1 BLOQUANT** (mission Executed / doc PendingApproval) : il
+  manquait le retour d'approbation BC-05 → BC-04. Ajout `SourceOfTruthService.RecordSignOffApproval`
+  (marque la version signée via `FinalDocument.MarkVersionSigned`, badge serveur SEC-REQ-22), appelé
+  dans `DemoMissionSeeder` après l'approbation P02, AVANT `SignedOff → Delivered → Executed` → la garde
+  de transmission réelle s'exerce sur une version faisant foi **signée** ; `current-versions` renvoie
+  `Approved/Signed/SourceOfTruth`. **#2 BLOQUANT** (SG détail 404) : `IFinalDocumentPreviewProvider`
+  était le seam null → `HostFinalDocumentPreviewProvider` projette la version faisant foi **signée**
+  (BC-04, identité seule, SEC-REQ-13) → `/sg/missions/{id}/documents/{docId}` = 200. **#3 BLOQUANT**
+  (accueil P04 vide) : `DashboardReader` Source 1 aussi alimentée pour le contributeur (`CanContribute`,
+  drafts Pending cloisonnés portée) sans impact P02/P03/P05. **#4 IMPORTANT** (recherche stub) :
+  `Program.cs` projette dans l'index BC-07 le contenu réellement seedé (KC catalogue, contacts/hôtels,
+  wall) — cloisonnement porté par l'entrée (R-SRC-02 préservé). **#5** audit `actorDisplayName` lisible
+  (`HostAuditSink.ResolveActor` via profil BC-08) + notifications `missionLabel` cohérent
+  (`HostMissionLabels`). Gate `dotnet build` 0/0. Tests modules impactés verts (Documents 8/8 avec
+  nouveau scénario `RecordSignOffApproval`, Requests 13/13, Mission/Search/Notifications/Knowledge/
+  Planning/Access verts). **Preuve intégration host LIVE** (port 5099 NonProduction) : #1 isSigned/
+  SourceOfTruth ; #2 SG détail 200 ; #3 my-tasks P04 non vide ; #4 hotel/Weber/protocole + cloisonnement
+  Ndiaye (P03 refusé / P06 habilité) ; #5 audit + notifs labelisés. Impl :
+  `06-dev/vertical-slices/coherence-sweep-back-impl.md`. R-COHSWEEP-BACK-01 (low, @qa) : suite host
+  complète rejouée par l'orchestrateur (cette session = modules impactés + vérif live).
+
+- **2026-07-08 — coherence-sweep-front : 7 incohérences d'affichage (Front-only, aucun `.cs`).**
+  Diagnostic live → correctifs de PRÉSENTATION (aucune donnée modifiée). (1) `SgMobileConsultation` :
+  badge de mission dérivé du VRAI `mission.status` (missionLabels) au lieu du statique « Livrée au SG ».
+  (2) Désambiguïsation BC-02 (compteur « Demandes d'inputs ») vs BC-03 (bloc « X contributions attendues
+  par Direction » + mention « une demande peut viser plusieurs Directions ») dans `MissionWorkspace` +
+  `MissionRequestsSummary`. (3) État « Validée (retenue pour l'assemblage) » rendu VISIBLE (badge distinct)
+  + « Renvoyer en révision » retiré sur contribution déjà validée dans `RequestTrackingDashboard`/
+  `RequestCentre`, via champ OPTIONNEL `RequestLineView.reviewStatus` — **dépendance back** signalée
+  (R-COHSWEEP-01, tâche T-COHSWEEP-BACK-01 : projeter `reviewStatus` dans le read model de suivi).
+  (4) Colonne « Émetteur » (rendait le type, redondant) RETIRÉE de `InvitationsList`. (5) Colonne calendrier
+  « Cycle de vie » (statut de décision) RENOMMÉE « Décision » dans `MissionsCalendar` (facette conservée).
+  (6) `auditLabels` : 5 libellés FR + tons ajoutés (catalogue front aligné 12/12 sur `AuditEventType.cs`).
+  (7) Titre Face A `RequestCalendarDepartment` « Mes demandes de participation » → « Demandes de participation
+  de ma Direction » (cloisonnement par Direction R-PRQ-04) + accord des fils d'Ariane. Gate : `npx tsc --noEmit`
+  (src/web) **0 erreur**. Suites NON relancées (rejeu orchestrateur) ; 3 `.test.tsx` synchronisés
+  (`MissionRequestsSummary`, `RequestTrackingDashboard` [nouveau cas US-039], `RequestCalendarDepartment`).
+  Impl : `06-dev/vertical-slices/coherence-sweep-front-impl.md`.
+
+- **2026-07-08 — Cohérence MIS-DEMO-01 (bug humain) : seed pilote par le VRAI pipeline + 5 bugs de câblage.**
+  Diagnostic (systematic-debugging) : le seed NonProduction **réhydratait** le workspace BC-02 directement à
+  `Executed` (fixture : `package: null`, `meetingRefs: []`) et semait chaque BC **sans réconciliation** → état
+  faux (compteur Réunions Aperçu ≠ onglet ; page SG `ListReadyMissions` vide car aucun package approuvé livré ;
+  garde de transmission jamais franchie). **Correctif A (décision humaine)** : nouveau
+  `Adapters/DemoMissionSeeder.cs` — **compose les services RÉELS testés** (ADR-001, zéro logique métier) et pilote
+  la mission de bout en bout : `Provision` avec **réunions réelles de l'engagement (BC-01)** → assemblage BC-04
+  depuis la contribution **validée** → sign-off BC-05 → **approbation P02 (US-051)** → package faisant foi →
+  transitions `MissionWorkspaceService.Transition` `SignedOff→Delivered` **franchit `HostMissionTransmissionGuard`
+  (R-SGN-01)** → `Executed`. Idempotent, fail-safe (jamais `Executed` sans package approuvé). `Program.cs` remplace
+  la réhydratation-fixture + le bloc US-055 par `DemoMissionSeeder.Seed(...)`. **B1** source unique demandes (Aperçu
+  et onglet = même `track` ; contribution soumise+validée + rattachement demande→workspace idempotent). **B2** CTA
+  « Ouvrir le suivi » conditionnés à `isRouteAllowed('/suivi-demandes')` (P03/P05) → plus de rebond accueil (App.tsx
+  `navigate('/')`) ; masqués R5. **B3** `GET /engagements/{id}` expose le `MissionId` canonique (projection BC-02
+  **cloisonnée** `ResolveReadableMissionId`) → `EngagementWorkspace` propose « Ouvrir l'espace mission » au lieu de
+  recréer une 2e mission. **B4** compteur réunions = corrigé par A (synchro BC-01→BC-02 au provisioning). **B5**
+  libellé/aria « Gérer les réunions sur l'invitation liée ». **PREUVE** : `dotnet build EDataDoc.sln` **0/0** ;
+  `npx tsc --noEmit` (src/web) **0** ; **`Us021DemoCoherenceTests` 1/1** (host, câblage réel : meetingCount cohérent,
+  ≥1 contribution validée via `track`, document approuvé livré visible côté SG `ListReadyMissions`) ; régression host
+  **44/44** ; Mission.Tests **5/5** ; vitest planning **16/16** + app **44/44**. Nettoyage host **par PID/port 5000**
+  (aucun mass-kill — agent-runtime-safety). Note : `livrables/06-dev/vertical-slices/coherence-mis-demo-01-impl.md`.
+
+- **2026-07-08 — UR5/W7 : nettoyage du « clutter bilingue » du front (`Front-only`, convention R4).**
+  Relocalisation systématique de l'anglais **INLINE dans le texte visible** vers `title`/`aria-label` (FR reste
+  visible ; EN **jamais supprimé**, seulement déplacé). Catégories corrigées : **boutons** « FR / EN » (Assembler /
+  Generate Document, Soumettre au sign-off / Submit for sign-off, Importer le document / Upload, Voir le détail /
+  Preview contribution), **onglets** « FR EN » (Aperçu/Overview, Réunions/Meetings, Demandes/Requests…), **titres /
+  sous-titres / labels de champ / KPI / stat** « FR · English », **badges** rendant l'EN. **Levier fondation** :
+  `Tabs.tsx` (`en` d'onglet → `title` du `role=tab`, fin du `.en` visible) et `ConfidentialityBanner.tsx` (`en` →
+  `title`) corrigent tous leurs consommateurs ; `StatusBadge` était **déjà** conforme (`en` en `title`) → les **3
+  usages `showEn`** restants retirés (CreateMissionWorkspace, EngagementWorkspace ×2). **US-095**
+  `RequestCalendarDepartment` + `EngagementWorkspace` : helper `EnHint` (EN visible) **supprimé** (EN → `title` des
+  headings) ; parenthèses EN inline `(ParticipationRequest)`/`(incoming ParticipationRequests)`/`(Engagement)`/
+  `(Engagement Decision)` **retirées** (EN déjà porté par `title`/`aria-label`). **O4** `DataDocWallPanel`/
+  `DirectoryPanel` : **inspectés, aucun changement** (EN déjà en `title` — « Bureau's news wall », « Directories » ;
+  le `· …` visible est une **glose FR**). Noms de produit « Request Centre » / « Knowledge Centre » **laissés**
+  (AppShell rend déjà `en` en `title`). **PREUVE** : `npx tsc --noEmit` (src/web) **0 erreur** (EXIT_CODE=0). Suites
+  **vitest/e2e NON lancées** (consigne : groupées en fin de chaîne) ; l'EN restant dans `title`, les `toContain(...)`
+  SSR restent verts → **aucun `.test.tsx` modifié** ; **2 sélecteurs e2e** mis à jour (`production-signoff` :
+  `/Assembler/`, `/Version figée/`). NE PAS TOUCHÉ respecté (logique/câblage inchangés, `09-feedback`, `Input client`).
+  Détail : `06-dev/vertical-slices/UR5-W7-bilingue-impl.md`.
+
+- **2026-07-08 — O4 : DataDoc Wall + Annuaires (Contacts/Hôtels), tranche verticale `Full-stack` (BC-06 additif ; O4 basculé MVP, révise DEC-0110).**
+  Complète le Knowledge Centre par ses deux composants nommés du périmètre KC encore absents, **en sous-onglets** (sobriété R6, pas de nouvelle nav ; reste sous `/knowledge-centre`). **BACK BC-06 additif** (zéro régression US-081/082) : read models `DataDocWallPost` / `DirectoryEntry` (enums `WallPostCategory`/`DirectoryEntryKind`, texte libre neutralisé/borné SEC-REQ-19, horodatage **serveur** SEC-REQ-17) ; `DataDocWallService` (`ListPosts` cloisonné anté-chrono + `Publish` gardé **P03/P07**) et `DirectoryService` (`ListDirectory` par type + filtre léger non-IA + `Upsert` gardé **P05/P07**) ; cloisonnement **R-ACC-04/R-SRC-02 côté serveur** via le port existant `IKnowledgeAccessPolicy` (adaptateur réel `HostKnowledgeAccessPolicy` déjà câblé) → **403 neutre + audit** hors droits ; gardes de rôle ajoutées à `KnowledgeCommandPolicy` (`CanPublishWallPost`, `CanManageDirectory`) sur le patron BC-06 ; ports + stores in-memory (`IDataDocWallStore`/`IDirectoryStore`, `SimulateReadUnavailable`) + `IKnowledgeIdFactory` étendu ; **4 endpoints minimal-API** délégant aux services (ADR-001, `x-sim-profile`) : `GET|POST /api/v1/knowledge-centre/wall`, `GET|POST /api/v1/knowledge-centre/directory?kind=contact|hotel` ; amorce démo NonProduction (annonces dont 1 HR C2, contacts dont 1 Finance C3, hôtels) prouvant le cloisonnement depuis l'UI. **FRONT** : `KnowledgeCentreBrowser` passe en **sous-onglets** (fondation `Tabs`, `role=tablist`) Parcourir/DataDoc Wall/Annuaires ; `DataDocWallPanel` (fil + composer modale P03/P07, corps **inerte anti-XSS au sink**) et `DirectoryPanel` (segmented Contacts/Hôtels `aria-pressed` + filtre `role=search` + `DataTable` + éditeur modale P05/P07) ; **CTA d'écriture rendus seulement pour les rôles habilités** (masqués sinon, R5) ; états R2, a11y R3, bilingue R4 ; `knowledgeCentreApi` + fakes + labels étendus ; `screens.tsx` calcule `canPublishWall`/`canManageDirectory` depuis le persona serveur. **PREUVES** : `npx tsc --noEmit` (src/web) **0 erreur** ; `dotnet build EDataDoc.sln` **0/0** (2026-07-08). Suites **xUnit** `O4_DataDocWall`/`O4_Directory` (nominal + abuse 403 + cloisonnement + anti-XSS + validation + Erreur) et **vitest** **AJOUTÉES mais NON lancées** (consigne : groupées en fin de chantier). O4 retiré des reports (DEC-0110 partiellement superseded). NE PAS TOUCHÉ respecté (`modules/home`, `MissionsCalendar`, `RequestCalendar*`, `09-feedback`, `Input client`). Détail : `06-dev/vertical-slices/O4-datadoc-wall-impl.md`.
+
+- **2026-07-08 — UR2 chantier (b) : filtres calendrier (2 facettes) + vue « mission-chapeau » (`Front-only` additif ; T-CAL-01 → done, ADR-035).**
+  Strictement selon ADR-035, **aucun changement serveur**. **(1) Facette « Cycle de vie »** {Tous / Invitation (à décider) / Mission (provisionnée)}, orthogonale au filtre « Type » (Nature), **dérivée côté front** de `decisionStatus` + `missionId` via `matchesLifecycle` — affinage **PRÉSENTATIONNEL** sur les items DÉJÀ reçus (donc déjà autorisés serveur), **jamais une décision d'accès** : la confidentialité reste filtrée serveur (R-ACC-02), aucune fuite. Contrairement à Type/Confidentialité, ce filtre **ne recharge PAS** le serveur. « Refusée » masquée par défaut (option ADR-035). Libellés bilingues ajoutés dans `planningLabels` (`lifecycleLabels`/`lifecycleOptions`, R4) ; appliqué aux **3 vues** (Mois/Semaine/Liste) ; état Vide-filtre guidant (`LifecycleEmptyView`). **(2) Vue « mission-chapeau »** : dans la vue Liste, une ligne mission (`missionId` + `meetingCount>0`) devient **dépliable** (`CalendarRow`) ; au dépliage, chargement des réunions enfants via `engagementApi.get(id)` → `EngagementDetail.meetings[]` (endpoint **EXISTANT** `GET /api/v1/engagements/{id}`, visibilité déjà appliquée serveur ; `notfound`/`forbidden` → **Vide neutre** R-ENG-03 ; `unavailable`/`error` → Erreur reprise). `engagementApi` câblé dans `CalendarScreen` (`screens.tsx`). Sous-bloc `MeetingsPanel` : états Chargement/Vide/Erreur ; a11y `aria-expanded` + `aria-controls` + région `role=region` annoncée (R3) ; `stopPropagation` pour préserver le patron « ligne = lien » (T-046). **Rétro-compat** : exports `CalendarList`/`MissionsCalendar` préservés (`engagementApi` optionnel → aucune ligne dépliable sans lui). **PREUVES** : `npx tsc --noEmit` (src/web) **0 erreur** (2026-07-08). Suites vitest/e2e **NON lancées** (groupées en fin de chaîne — consigne humaine) ; 3 tests SSR ajoutés dans `MissionsCalendar.test.tsx`, e2e `pilote-mission` à re-vérifier. NE PAS TOUCHÉ respecté (`modules/home`, `index.css`, `09-feedback`, `_governance` hors lecture ADR). Détail : `06-dev/vertical-slices/UR2-calendrier-filtres-chapeau-impl.md`.
+
+- **2026-07-08 — Correctifs revue front end-user (batch A–H, `Front-only` sauf H `Back-only` seed).**
+  Solution claire, sans élargissement de périmètre ; suites de tests NON lancées (groupées en fin de chaîne par l'orchestrateur), compilation garantie.
+  **A/IM2** `CreateInputRequest` : l'accusé « Demande envoyée à {N} Direction(s) » reste **visible** (suppression de l'appel auto `onCreated` au succès ; `onCreated`→`/suivi-demandes` déclenché par le bouton « Voir le suivi », `onExit` par « Terminer »).
+  **B/IM3** `SignOffPanel`/`DecisionBlock` : phrase de **conséquence** (Approuver/Rejeter définitifs, clôturent le sign-off) + **confirmation inline** Approuver/Rejeter (patron `DraftZone` Confirmer/Annuler ; « Demander des changements » garde son flux direct) + accusé **« Décision enregistrée »** (`role="status"`, verdict+version) porté par `ReadyState` (survit à la bascule d'état).
+  **C/IM4** vue mobile SG : `App.tsx` wrapper mobile en `<div>` (fin du **double `<main>`**, un seul `#mmain`) + **skip link** premier focusable vers `#mmain` ; `SgMobileConsultation` marque « eDataDoc » **cliquable** → `navigate('/')` (sélecteur de profil conservé).
+  **D/IM6** `SearchKnowledgeCentre` : prop `canBrowseKnowledgeCentre` **masque** « Parcourir / Ouvrir dans le Knowledge Centre » quand le rôle n'y a pas accès (calc. `isRouteAllowed(persona,'/knowledge-centre')` dans `SearchScreen`) — plus de rebond silencieux ; repli sortie neutre sur le Vide (R5 masqué≠grisé).
+  **E/IM7** `MissionWorkspace` onglet **Décisions** actionnable → `onOpenClosure` (`/missions/:id/cloture`).
+  **F/UR1/UR3/W4** `MissionWorkspace` : onglet **Demandes** embarque le résumé mission (`MissionRequestsSummary`) + CTA « Ouvrir le suivi des demandes » (`onOpenRequests`) ; onglet **Réunions** CTA « Gérer les réunions » (`onOpenEngagement` → invitation liée). Câblage dans `screens.tsx` (`MissionScreen`).
+  **G/W5** `/suivi-demandes` : `.rowcta` en `flex-wrap: wrap` + cellule Statut `whitespace-nowrap` → fin du chevauchement bouton « Ouvrir » ↔ badge de statut.
+  **H/W6** seed de démo NonProduction (`Program.cs`) : contenu **lisible** (phrase de briefing) avec charge d'injection **encadrée** conservée — libellés des preuves de neutralisation (« éléments budgétaires », `alert('xss-preview')`) intacts, aucun test XSS supprimé.
+  **PREUVES** : `npx tsc --noEmit` (src/web) **0 erreur** ; `dotnet build EDataDoc.sln -c Release` **0/0** (2026-07-08). Tests à ajouter/mettre à jour listés dans la note d'impl. Hors périmètre (routés @po/@archi/@ux) : IM5, IM8/W3, IM9, UR2, UR4/W1/W2, UR5/W7. Détail : `06-dev/vertical-slices/revue-front-correctifs-impl.md`.
+
+- **2026-07-07 — US-039 : porte de révision #1 « valider une contribution avant assemblage » (Full-stack ; T-RP-DEV-05-VALIDER-CONTRIB -> done, G5).**
+  Complète US-034 (branche RENVOYER) par la branche VALIDER + la règle bloquante (seules les contributions validées sont assemblables). **RÈGLE FONDATRICE INVERSÉE (ADR-033)** :
+  une contribution SOUMISE n'est PLUS sélectionnable par défaut — `Contribution.Submit` pose `SelectableForAssembly=false` + `ReviewStatus=PendingReview` ; elle ne devient assemblable
+  (R-CON-03) qu'après `Contribution.ValidateForAssembly(qui,quand)` par un DataDoc (P03). **BACK BC-03** : nouvel `ContributionReviewService` — `ListForReview(actor,missionId)` (file de révision :
+  Drafts Submitted du périmètre + contribution active + verdict + aperçu inerte + lien fichier) et `ValidateContribution(actor,draftId)` (garde **P03-only**, cloisonnement refus NEUTRE 404,
+  transition **depuis Submitted seulement** sinon 409, re-validation 409, journal append-only `ContributionValidated`) ; read model `ContributionReviewItem` ; endpoints `GET /api/v1/missions/{id}/contributions/review`
+  + `POST /api/v1/drafts/{id}/validate`. **AUTORISATION** : `CanValidateContribution`/`CanReviewContributions` = P03 (prédicat local) ; `AccessAction.ReturnForRevision` **retiré de P05** dans la matrice BC-08
+  (ownership humain : P05 ne décide pas) → `CanReturnForRevision` P03-only ; route `/suivi-demandes` inchangée pour P05 (dérive de CreateInputRequest/CancelRequest, lock de concordance vert). Motif de renvoi obligatoire
+  (déjà `SanitizeRequired` → 422). **BC-04 INCHANGÉ** : `ConsolidationReader`/`HostContributionCatalog` filtrent déjà `SelectableForAssembly` → la porte est **automatiquement appliquée** à la sélection d'assemblage.
+  Seed `Program.cs` : la contribution Finance amorcée est désormais **validée** (sinon la démo US-055 assemblage→sign-off n'a aucune contribution retenable). Copy-on-read (`InMemoryContributionStore`) + `Rehydrate`
+  propagent le verdict. **FRONT** : nouveau `ContributionReviewPanel.tsx` monté **SUR** `ConsolidationAssembly` (prop `requestsApi` injectée `screens.tsx`), au-dessus de la liste retenable — aperçu texte **inerte**
+  (échappé au sink React, ADR-013) + `SafeLink` (US-046) + badge de verdict (jamais couleur seule R3) + actions **Valider** / **Renvoyer** (champ motif OBLIGATOIRE, garde client + serveur) ; états **Chargement/Vide/Erreur/Succès** ;
+  **R5** : panneau **masqué entièrement** hors P03 (serveur 403 neutre → rendu null). `requestsApi.listContributionsToReview`/`validateContribution` + `contributionReviewStatusLabels`. **Tests EXÉCUTÉS** : `dotnet test` sln **Release 0 échec**
+  (Requests.Tests **12/12** — Us039 : nominal, non sélectionnable avant validation, file peuplée, Submitted-only 409, re-validation 409, abuse P04/P05 403 journalisés, renvoi P05 403, renvoi sans motif 422, file P04/P05 403 ;
+  Api.Tests **42/42** — `Us039ReviewGateWiring` chemin vif inter-BC RÉEL via `HostContributionCatalog` : soumise NON retenable → validée retenable → renvoyée retirée, P04/P05 validate 403 ; **117 xUnit**) ; front `npm run lint` **0** +
+  **vitest 303/303** (+3 SSR : panneau monté, rendu/absent selon injection BC-03) + `npm run build` OK ; **e2e Playwright `revision-porte1-us039` 1/1** (host frais :5000 NonProduction + Vite frais :5173) : P03 **valide** → **+1 case
+  sélectionnable** dans « Inputs reçus » ; renvoi **sans motif refusé** (alerte « commentaire obligatoire ») ; renvoi **avec motif** → l'item **disparaît** de la porte #1 (Draft repassé Pending), **non assemblable** ; **cas négatifs serveur**
+  P04/P05 `POST /validate` **403** et `GET /contributions/review` **403**. **Non-régression e2e 42/42** (baseline 41 ; production-signoff + mes-approbations-us055 verts grâce au seed validé). Us032/Us034 mis à jour (règle inversée assumée).
+  **DoD** : Back **O**, Front **O**, preuve L3/UI exécutée **O** (e2e + chemin vif inter-BC). Renvoi **@appsec-reviewer** (garde P03-only, non-fuite file 403 neutre, abuse P04/P05, journal append-only, classification inchangée). **ADR-033**.
+  Aucune nouvelle librairie. Serveurs gérés par Playwright, **libérés par port** (0 orphelin 5000/5173). Détail : `06-dev/vertical-slices/US-039-impl.md`.
+
+- **2026-07-07 — US-045 : aperçu STRUCTURÉ de la version consolidée (Full-stack ; T-RP-DEV-06-APERCU-STRUCTURE -> done, G5).**
+  Contrat 5 (contrats-techniques-partages §Contrat 5 / ADR-030 Accepted) câblé end-to-end ; US à enjeu sécurité (fuite C2/C3 + injection).
+  **BACK** (BC-04) : read model `StructuredPreview { FinalDocId, VersionId, Ordinal, IsSourceOfTruth, Sections[], Sources[], ConfidentialityCode }` + service
+  `StructuredPreviewReader.GetPreview` — **sections de contenu TEXTE dans l'ordre d'assemblage** (US-041 `DocumentVersion.SourceContributions`), **liste des sources**,
+  **marqueur « version faisant foi »** = `IsCurrentSourceOfTruth && IsSigned` (R-FIN-01, calcul serveur SEC-REQ-22 : jamais sur supersédée ni figée-en-attente).
+  **Garde d'accès serveur** (US-003) : `DocumentReadPolicy` (`ReadDocument` + ACL C3) + `IMissionAuthorization` ; hors portée / mission décalée / version inconnue →
+  **refus NEUTRE `NotFound`** (non-divulgation, journalisé `PreviewOpened`/`Denied`). **Aucun appel binaire externe** (seam M365 post-MVP) ; état **Vide** (0 section) en `Ok`.
+  Nouveau **port** `IContributionTextProvider` (+ `ContributionContent`) exposant le texte inline neutralisé BC-03 **par identité** (robuste à la sélectabilité) ; défaut
+  `CatalogContributionTextProvider`, host `HostContributionTextProvider` (lecture BC-03, aucun binaire). Endpoint
+  `GET /api/v1/missions/{m}/documents/{d}/versions/{v}/preview` + DI `DocumentsModule.Preview`. **FRONT** : composant RÉUTILISABLE `StructuredContentPreview.tsx`
+  (sections texte + sources + marqueur ; **NEUTRALISATION AU SINK** ADR-013 = nœud texte React, **jamais** `dangerouslySetInnerHTML` ; « Version faisant foi » UNIQUEMENT
+  si `isSourceOfTruth` ; états R2) câblé `ConsolidationAssembly` (P03 relit avant soumission) + `SignOffPanel` (P02 relit avant sign-off, prop `documentsApi`, `screens.tsx`) ;
+  `documentsApi.getStructuredPreview` + types. **Tests EXÉCUTÉS** : `dotnet build` 0/0 + `dotnet test` sln all green — `Documents.Tests` **8/8** (`Us045` : ordre, sources,
+  marqueur SoT-only, superseded, **injection verbatim**, upload→Vide, **refus neutre P04 sans `ReadDocument`**, **refus C3** puis P06 OK, mismatch, version inconnue) ;
+  front `npm run lint` 0 + **vitest 300/300** (+4 SSR : ordre+sources, marqueur SoT-only, **injection échappée en entités**) + `npm run build` OK ; **e2e Playwright
+  `apercu-structure-us045` 1/1** (host frais :5000 NonProduction + Vite frais :5173) — **P02** : `GET /signoffs/pending` → `GET …/preview` **200** ; « Mes approbations » →
+  « Décider » → SignOffPanel → **zone Aperçu montée** (contenu « éléments budgétaires » + sources + marqueur) ; **injection NEUTRALISÉE** (`alert('xss-preview')` en TEXTE
+  INERTE, **aucun dialogue**) ; **cas sécurité** contexte P04 dédié → `GET …/preview` **404 neutre**. **Non-régression e2e 39/40** : production-signoff #12/#13 2/2 (aperçu rendu),
+  navigation/smoke/mes-approbations verts ; **seul échec = gouvernance #18 (P03 /audit) PRÉ-EXISTANT** (RouteGuard US-008, déjà routé @qa T-QA-E2E-GOUV18-P03-AUDIT), hors US-045.
+  **DoD** : Back **O**, Front **O**, preuve L3/UI exécutée **O**. Renvoi **@appsec-reviewer** (garde de lecture preview + neutralisation + non-fuite) ; **@security-architect**
+  threat model (T-RP-SEC-01). **R-G4RP-05 → mitigating**. Aucune nouvelle librairie. Serveurs **libérés par port** (0 orphelin 5000/5173). Détail : `06-dev/vertical-slices/US-045-impl.md`.
+
+- **2026-07-07 — US-046 : lien / chemin de fichier sur contribution & document (Full-stack ; T-RP-DEV-07-LIEN-FICHIER -> done, G5).**
+  Contrat 4 (contrats-techniques-partages §Contrat 4 / DEC-0109) câblé end-to-end, US à enjeu sécurité. **VALIDATEUR PARTAGÉ**
+  (nouveau `Edatadoc.Access.Domain/SourceFileLink.cs`) : `SourceFileLinkValidator` + `ILinkSchemePolicy`/`FixedLinkSchemePolicy`
+  (une seule implémentation serveur, réutilisée BC-03+BC-04) — liste blanche `https` ; `file:`/UNC **gatés par le composition
+  root** (`Program.cs` : `allowLocalFileScheme = NonProduction`, Production/Unknown = https-only fail-safe SEC-REQ-02) ;
+  `javascript:`/`data:`/`vbscript:`/`http`/hors-liste **rejetés 422 AVANT stockage** ; bornage 2048 + caractères de contrôle
+  refusés ; valeur acceptée **stockée TELLE QUELLE** (pas de réécriture — DEC-0109). **BACK BC-03** : `Contribution.SourceFileLink`
+  + param optionnel EN FIN de `Submit`/`Rehydrate` (rétro-compat), validation dans `SubmitContributionService` (rejet avant
+  mutation, draft reste Pending), audit **`ContributionLinkSet`**, `ContributionReceipt.SourceFileLink` (echo affichage), endpoint
+  `SubmitBody`. **BACK BC-04** : `DocumentVersion.SourceFileLink` (**suit la version**, US-054) + `AddAssembledVersion`/
+  `AddUploadedVersion`/commands ; audit **`VersionLinkSet`** ; exposé en lecture `FinalDocumentVersionView`/`FinalDocumentReceipt`
+  (produit APRÈS la garde US-003) ; endpoints assemble/upload/submit-sign-off. **Copy-on-read corrigé** (les clones
+  `Contribution.Rehydrate`/`DocumentVersion.Rehydrate` des stores in-memory propagent le lien — bug attrapé par les tests).
+  **FRONT** : composant fondation **`SafeLink`** + helper pur `safeExternalHref` (**neutralisation au SINK** ADR-013 : ne fabrique
+  un `<a>` actif que pour un schéma autorisé, sinon texte inerte ; `rel="noopener noreferrer"` + `target=_blank` + nom accessible
+  explicite R3) ; saisie du lien dans `DraftZone` (BC-03), `ConsolidationAssembly` + `UploadFinalDocument` (BC-04) ; affichage en
+  lien ouvrable sûr dans l'accusé ; états Vide/Succès/Erreur. **Tests EXÉCUTÉS** : `dotnet build` 0/0 + `dotnet test` sln all green —
+  Access **8/8** (`Us046LinkValidator`), Requests **11/11** + Documents **7/7** (Us046 abuse cases + stockage tel quel + journalisation
+  + suit-version + état Vide) ; front `npm run lint` 0 + **vitest 296/296** (`SafeLink`) + `npm run build` OK ; **e2e Playwright
+  `lien-fichier-us046` 1/1** (host frais :5000 NonProduction + Vite frais :5173) — P04 (via demande Finance fraîche P03) : lien https
+  SharePoint → accusé **lien ouvrable sûr** (href exact, `rel=noopener noreferrer`, `target=_blank`) **ET abuse** `javascript:` →
+  **422** + message + **aucun lien actif**. **Non-régression e2e 38/39** : seul échec = **gouvernance #18 (P03 /audit)**,
+  **PRÉ-EXISTANT** (RouteGuard US-008, déjà routé @qa T-QA-E2E-GOUV18-P03-AUDIT), **hors US-046**. **DoD** : Back **O**, Front **O**,
+  preuve L3/UI exécutée **O**. Renvoi **@appsec-reviewer** (revue US-046) ; **R-G4RP-04 -> mitigating** (threat model formel =
+  @security-architect T-RP-SEC-01). Aucune nouvelle librairie. Serveurs **libérés par port** (0 orphelin). Détail :
+  `06-dev/vertical-slices/US-046-impl.md`.
+
+- **2026-07-07 — US-006 : accueil-cockpit rôle-aware, bloc « Vous êtes / responsabilités » (Front-only justifié ; T-RP-DEV-01-COCKPIT -> done, G5).**
+  Complète US-002/US-007. Comble le manque relevé en revue : l'accueil n'expliquait pas le rôle ni ses responsabilités.
+  **Choix Front-only justifié** : les responsabilités sont un MAPPING STATIQUE dérivé de `personas.md` (aucune donnée de
+  portée/Department, aucun contenu confidentiel) — résolues synchrone dans `homeContent.ts` (patron des libellés de CTA
+  déjà front-mappés) ; un endpoint pour du texte de rôle n'apporte aucune valeur de sécurité. Le volet à enjeu (CTA/raccourcis
+  ne pointent QUE des routes ouvertes au rôle, R-ACC-06) reste **validé serveur** via `homeRoleContentForPersona` → `isRouteAllowed`,
+  **verrouillé sur la table serveur** par `routeAccess.concordance.test.ts` (US-008). **Aucun C# touché** (82 xUnit inchangés).
+  **FRONT** : nouveau `RoleResponsibilitiesBlock` (« Vous êtes [rôle] » + responsabilités P01..P07, rendu synchrone dans TOUS
+  les états, bilingue R4 EN en title/aria, puce+libellé jamais couleur seule R3) ; `CtaCard` extraite ; **restructuration robuste**
+  — l'aside CTA+raccourcis est TOUJOURS rendu (hors skeleton), donc le cockpit reste utile en état **Erreur** (la file a son propre
+  état) et **Vide**. **Correction d'un cul-de-sac latent** : l'état Vide ne pointe plus « Ouvrir le Knowledge Centre » **en dur**
+  (route REFUSÉE à P04/P06) mais les **raccourcis filtrés** du rôle (R5). **Tests EXÉCUTÉS** : `npm run lint` **0** + **vitest
+  288/288** (6 nouveaux US-006 : bloc rôle P02/P03/P04, montage synchrone pendant le chargement de la file, raccourcis filtrés
+  P02/P04) + `npm run build` OK ; **e2e Playwright `accueil-cockpit-us006` 2/2** (host :5000 + Vite frais :5173) — **P02** : bloc
+  rôle+responsabilités, raccourcis filtrés (aucune route interdite), file « Mes tâches » **peuplée** ; **P04** : bloc rôle,
+  Request Centre seul, file intégrée. Non-régression **e2e US-007 2/2** (assertion P06 état Vide **corrigée** sur la sortie
+  AUTORISÉE — calendrier — au lieu du Knowledge Centre refusé), **US-008 4/4**, **US-055 2/2**. **DoD** : Back **N/A (justifié)**,
+  Front **O**, preuve L3/UI exécutée **O**. Renvoi @appsec-reviewer (responsabilités front-mappées statiques ; abuse case
+  raccourcis/CTA prouvé). Aucune nouvelle librairie. Serveurs gérés par Playwright, **libérés par port** (0 orphelin 5000/5173).
+  Détail : `06-dev/vertical-slices/US-006-impl.md`.
+
+- **2026-07-07 — US-007 : file « Mes tâches » de l'accueil ALIMENTEE, fin du seam vide (Full-stack ; T-RP-DEV-02 -> done, G5).**
+  Contrat 2 (contrats-techniques-partages §Contrat 2) cable end-to-end ; comble R-G4RP-02 (file toujours vide). **BACK**
+  (composition uniquement, ADR-001) : nouvel adaptateur host `HostNotificationTaskSource : INotificationTaskSource`
+  (`src/Host/.../Adapters/HostNotificationTaskSource.cs`, resolution paresseuse `IServiceProvider` — patron `HostSignOffGateway`)
+  qui compose les taches REELLES du profil : (1) **sign-offs en attente de sa decision** via `SignOffModule.PendingApprovals`
+  (US-055, reutilise `RoleBasedSignOffAuthorization.CanDecide` — aucune regle reecrite) -> Kind `SignOffPending` + MissionId ;
+  (2) **invitations a decider** (BC-01) filtrees `CalendarVisibilityPolicy.CanSee` + `EngagementCommandPolicy.CanDecideEngagement`
+  (decideur P02) -> Kind `EngagementDecision`. Enregistre dans `Program.cs` **A LA PLACE de** `SeamNotificationTaskSource`
+  (NonProduction ; seam VIDE conserve en Production, fail-closed DEC-0077). Garde `DashboardReader.MyTasks` **RELACHEE** :
+  tout profil authentifie obtient SES taches (plus de 403 pour P02/P04/P06) ; **Source 1 (demandes BC-03) reste calculee
+  uniquement pour P03/P05** (CanTrackRequests) ; cloisonnement `CoversDepartment` INCHANGE (aucune fuite inter-Department).
+  `NotificationTaskItem` + `DashboardTaskItem` portent desormais **Kind + MissionId** (additifs, retro-compat) pour le routage.
+  Endpoint `/api/v1/dashboard/my-tasks` **inchange de forme** (record serialise, champs `kind`/`missionId` ajoutes). **FRONT** :
+  `DashboardTaskView.kind/missionId` ; nouveau helper pur `modules/home/taskRoute.ts` (SignOffPending -> SignOffPanel de la
+  cible exacte `/missions/:m/documents/:signOffId/signoff` ; EngagementDecision -> `/invitations/:id` ; InputRequest -> suivi
+  P03/P05 ou request-centre P04 ; repli origin) cable dans `HomeScreen.onOpenTask` — **zero cul-de-sac** (coherent US-008 ;
+  la tache n'est projetee que si le serveur l'autorise). File d'accueil (`HomeDashboard`) deja etats Chargement/Vide/Erreur.
+  **Tests EXECUTES** : `dotnet test EDataDoc.sln` **0 echec** — Requests.Tests **10/10** (garde relachee : P04 non-suivi ->
+  succes sans Source 1 mais tache notification agregee ; Kind/MissionId propages ; InputRequest porte Kind), host **41/41**
+  (nouveau `Us007MyTasksSourceWiringTests` : P02 my-tasks contient le SignOffPending reel avec MissionId, P03 non-approbateur
+  exclu, plus de Forbidden) ; front `npm run lint` **0** + **vitest 282/282** (nouveau `taskRoute.test.ts` 7 cas) ;
+  **e2e Playwright `mes-taches-us007.e2e.ts` 2/2** (host :5000 + Vite frais :5173) : **P02** my-tasks 200 non vide (SignOffPending
+  porte missionId) -> accueil rend « Mes tâches / demandes » -> clic tache sign-off -> SignOffPanel de la cible + bloc Approuver ;
+  **P06** (sans tache) 200 **[]** (plus de 403) + accueil VIDE guidant (sortie Knowledge Centre), pas un mur. Non-regression
+  L3/UI : e2e **US-008 4/4** + **US-055 2/2** verts. **DoD** : Back **O**, Front **O**, preuve L3/UI executee **O**. Renvoi
+  @appsec-reviewer (relache de garde -> abuse case inter-Department + non-approbateur ; cloisonnement CoversDepartment inchange).
+  R-G4RP-02 -> **resolved**. Aucune nouvelle librairie. Serveurs geres par Playwright, **liberes par port** (0 orphelin sur
+  5000/5173, agent-runtime-safety). Detail : `06-dev/vertical-slices/US-007-impl.md`.
+
+- **2026-07-07 — US-055 : inbox « Mes approbations » P02, chainon manquant comble (Full-stack ; T-RP-DEV-04 -> done, G5).**
+  Contrat 3 (contrats-techniques-partages §Contrat 3) cable end-to-end. **BACK** (additif) : `ISignOffRepository.ListOpenAsync`
+  (Requested|InReview, ordre stable) + `PendingApprovalsReader.ForApproverAsync` (read model `PendingSignOffItem`) qui
+  **reutilise EXACTEMENT** `RoleBasedSignOffAuthorization.CanDecide` (SEC-REQ-05, R-SGN-04 ; aucune regle reecrite, ADR-001),
+  expose via `SignOffModule.PendingApprovals` ; endpoint `GET /api/v1/signoffs/pending` (identite serveur ; non-approbateur /
+  etape d'un autre approbateur / hors portee -> EXCLU -> [] 200, JAMAIS 403 revelateur) ; route `/mes-approbations` roles{P02}
+  ajoutee a `RouteAccessMap.cs` ; amorce NonProduction (`Program.cs`) : assemble la contribution Finance amorcee (P03) puis
+  soumet au sign-off -> Sign-off reel Requested mono-etape SGM=P02 attendant P02 (services BC-04 testes uniquement, idempotent).
+  **FRONT** : `signoffApi.listPendingApprovals` + type `PendingApproval` ; ecran `MesApprobations.tsx` monte+cable (etats
+  Chargement skeleton / Vide « Aucune approbation en attente » + sortie / Erreur Reessayer ; « Etape k/n » design-system ;
+  confidentialite doublee libelle R3) -> chaque item route vers `SignOffPanel` (`/missions/:missionId/documents/:signOffId/signoff`) ;
+  entree de nav `AppShell.tsx` + raccourci d'accueil `homeContent.ts` (P02), **rendus seulement si route autorisee** (routeAccess,
+  masquer pas griser R5) ; route ajoutee aux DEUX cotes (`routeAccess.ts` miroir) -> **lock de concordance vert**. **Tests EXECUTES** :
+  SignOff.Tests **7/7** (Us055 : liste P02, multi-etapes exclusion, non-approbateur vide, cloisonnement mission, cloture disparait) ;
+  Access.Tests **7/7** (Us008 : `/mes-approbations`={P02}) ; `dotnet build` **0/0** + `dotnet test EDataDoc.sln` **0 echec** ;
+  front `npm run lint` 0 + **vitest 275/275** (MesApprobations.test.tsx, AppShell.nav.test.tsx P02 voit/P04 non, concordance) +
+  `npm run build` OK ; **e2e Playwright 2/2** (`mes-approbations-us055.e2e.ts`, host :5000 + Vite frais :5173) : P02 entree ->
+  GET pending non vide -> clic « Decider » -> SignOffPanel avec bouton Approuver ; P03 entree non rendue + accces direct redirige +
+  pending 200 []. **DoD** : Back **O**, Front **O**, preuve L3/UI executee **O**. Renvoi @appsec-reviewer (non-fuite inbox +
+  garde CanDecide reutilisee). **Constat pre-existant hors US-055** : e2e gouvernance #18 (P03 /audit) echoue par timeout car le
+  RouteGuard US-008 (App.tsx, non commite) redirige P03 avant l'appel /api/v1/audit -> routee **@qa** (T-QA-E2E-GOUV18-P03-AUDIT).
+  Aucune nouvelle librairie. Serveurs liberes **par PID** (agent-runtime-safety), aucun orphelin. Detail : `06-dev/vertical-slices/US-055-impl.md`.
+
+- **2026-07-07 — US-008 : navigation filtree par role, ZERO CUL-DE-SAC (Full-stack ; T-RP-DEV-03 -> done, G5).**
+  Contrat 1 / ADR-032 cable end-to-end. **BACK** : nouveau `RouteAccessMap` (module Access BC-08) —
+  `RouteAccessRule` + `Default(AuthorizationMatrix)` materialisant la table §1.3 (derivee de la matrice,
+  refus par defaut) + `IsAllowed`/`AllowedRoutes` ; endpoint `GET /api/v1/access/my-routes`
+  (`AccessRoutesApiEndpoints`, monte dans Program.cs, borne NonProduction) = projection faisant autorite.
+  La garde serveur (AccessGuard, US-003) reste inchangee : 403 neutre journalise sur acces direct non
+  autorise (defense en profondeur). **FRONT** : nouveau `routeAccess.ts` (miroir table §1.3 +
+  `isRouteAllowed`/`allowedRoutes`) ; `AppShell.tsx` filtre generalise `isRouteAllowed(persona.code, it.path)`
+  sur NAV_GROUPS + NAV_FOOT (drapeaux ad hoc `adminOnly`/`auditOnly` supprimes de `NavItem`) ; `homeContent.ts`
+  `homeRoleContentForPersona` filtre shortcuts + masque CTA non autorise ; `App.tsx` **RouteGuard** sous
+  ProfileProvider (acces direct a une route non ouverte -> redirection sure vers `/`, pas le mur serveur).
+  **Defaut corrige** : « Request Centre » (P04) et « Suivi des demandes » (P03/P05) ne sont PLUS exposes a
+  tous les profils. **Tests EXECUTES** : Access.Tests **7/7** (Us008RouteAccess : table x 7 personas +
+  AllowedRoutes + defaut corrige) ; `dotnet test EDataDoc.sln` **0 echec** ; front `npm run lint` 0 erreur +
+  vitest **271/271** (dont 38 US-008 : `routeAccess.test.ts`, **lock de concordance** `routeAccess.concordance.test.ts`
+  qui recalcule depuis les sources C# RouteAccessMap.cs+AuthorizationMatrix.cs et exige front==serveur pour
+  P01..P07, `AppShell.nav.test.tsx` SSR) ; **e2e Playwright 4/4** (`navigation-filtree-us008.e2e.ts` contre
+  host :5000 + Vite :5173 frais) : P02 nav sans Suivi/Request Centre, P04 avec Request Centre, `/suivi-demandes`
+  P02 -> redirection sure vers l'accueil, `GET /access/my-routes` P02 exclut request-centre/suivi-demandes/administration.
+  **DoD** : Back **O**, Front **O**, preuve L3/UI executee **O**. **R-G4RP-06** (derive UI<->serveur) -> `mitigating`
+  (lock automatise). Aucune nouvelle librairie. Serveurs e2e libere/nettoyes **par port** (agent-runtime-safety).
+  Renvoi @appsec-reviewer : confirmer defense en profondeur nav (T-RP-SEC-02, deja tache).
+
 - **2026-07-07 — VAGUE P3 : finitions a11y/craft US-050/082/042 (R-AUDIT-09 -> resolved ; T-AUDIT-P3-A11Y -> done, G6).**
   Périmètre STRICT US-050/082/042 (fronts signoff/knowledge/documents) ; US-080 roving NON retouché (déjà P2-C).
   Front-only (aucun back modifié). **(US-050)** `stepIndicator` rend « Étape 1/1 » dès la création en mono-étape
@@ -1423,3 +1713,185 @@ check_sortie:
     - livrables/_governance/agent-io/tasks-cabler-le-point-d-entree-de-clot-mr929b1p.json
     - livrables/_governance/agent-io/pending-input-cabler-le-point-d-entree-de-clot-mr929b1p.json
 ```
+
+---
+
+## 2026-07-07 — US-094 Niveau 1 : aperçu d'une contribution au contrôle (ADR-034)
+
+**Périmètre** : tranche verticale MVP Niveau 1 (métadonnées PJ + texte intégral + lien source adapté). Le
+rendu binaire in-app des pièces jointes (Niveau 2) reste **hors scope / post-MVP** par ADR-034 (aucun flux
+d'octets serveur au MVP, viewer externe proscrit — G0 q8). Décision produit : US-094 = **MVP** (arbitrage
+humain 2026-07-07).
+
+**Back** (BC-03) :
+- `AttachmentRef.SizeBytes` — champ **additif** (`long SizeBytes = 0`, paramètre positionnel à défaut : aucun
+  appelant cassé), porté depuis `IncomingAttachment.SizeBytes` à la soumission (`SubmitContributionService`).
+- Read model `ContributionPreview` + `PreviewAttachment` (`RequestsResults.cs`, grain contribution) — **ne
+  réutilise pas** le conteneur `StructuredPreview` (clé par version consolidée, inexistante au contrôle), mais
+  projette le texte inline déjà neutralisé (`SubmittedContentRef`, même source que le seam US-045).
+- Query `ContributionReviewService.GetContributionPreview` — **mêmes gardes** que `ListForReview`/`ValidateContribution`
+  (P03 403 ; cloisonnement Department 404 neutre ; mission/introuvable 404 neutre indistinct ; consultation
+  journalisée `ContributionPreviewOpened` append-only).
+- Endpoint `GET /api/v1/missions/{missionId}/contributions/{contributionId}/preview` (dans `MapRequestsApi`,
+  déjà monté par `Program.cs`), délégation pure (ADR-001).
+
+**Front** (`src/web/modules/requests`) :
+- Client `getContributionPreview` + types `ContributionPreviewView`/`PreviewAttachmentView` (aucun `contentRef`).
+- `ContributionReviewPanel` : bouton « Voir le détail » (lazy-load) → `ContributionPreviewDetail` (états
+  Chargement/Vide/Erreur) rendant le texte intégral, la liste des PJ (nom · type · taille lisible via
+  `formatFileSize`, icône `aria-hidden` + libellé — R3) et le `SourceFileLink` **réutilisé** (non réécrit).
+  Bloc « prêt » extrait en `ContributionPreviewContent` (pur, testable SSR). Panneau masqué R5 hors P03.
+
+**Sécurité** : `AttachmentRef.ContentRef` jamais exposé (absent du read model et du contrat client) ; texte
+neutralisé au sink (ADR-013) ; aucun binaire/appel externe. Abuse cases testés (P04/P05→403 journalisé ;
+hors périmètre→404 neutre journalisé ; sentinelle `DO-NOT-LEAK` absente de l'aperçu back et du HTML front).
+
+**Preuves** : `dotnet build` 0/0 ; `dotnet test EDataDoc.sln` **118/118 facts** (Requests.Tests=13, dont
+`Us094_Preview`) ; `npx tsc --noEmit` 0 ; `npx vitest run` **325/325** (dont L3/UI SSR
+`ContributionReviewPanel.preview.test.tsx`). Note : `06-dev/vertical-slices/US-094-impl.md`.
+
+**Runtime-safety** : un host `.NET` (EDataDoc.Api, PID unique) verrouillait la sortie de build ; arrêté **par
+PID uniquement** (jamais de mass-kill par image). Aucun serveur laissé orphelin.
+
+**Risques** : R-US094-01 → **resolved** (faisabilité levée + livré) ; R-US094-02 **open** (fuite C3 du texte
+intégral, threat-model `@security-architect` en cours).
+
+```yaml
+check_sortie:
+  agent: "@developpeur"
+  journal_a_jour: "O"
+  changelog_impacte: "O"
+  traceabilite_impactee: "O"
+  fichiers_modifies:
+    - src/Modules/Requests/Domain/Contribution.cs
+    - src/Modules/Requests/Application/SubmitContributionService.cs
+    - src/Modules/Requests/Application/RequestsResults.cs
+    - src/Modules/Requests/Application/ContributionReviewService.cs
+    - src/Host/EDataDoc.Api/Endpoints/RequestsApiEndpoints.cs
+    - src/Modules/Requests.Tests/Tests/Us094PreviewTests.cs
+    - src/Modules/Requests.Tests/HarnessFacts.cs
+    - src/web/modules/requests/requestsApi.ts
+    - src/web/modules/requests/_fakes.ts
+    - src/web/modules/requests/attachmentView.ts
+    - src/web/modules/requests/ContributionReviewPanel.tsx
+    - src/web/modules/requests/ContributionReviewPanel.preview.test.tsx
+    - src/web/modules/requests/requestsApi.preview.test.ts
+    - src/web/modules/requests/attachmentView.test.ts
+    - livrables/06-dev/vertical-slices/US-094-impl.md
+    - livrables/_governance/traceability-matrix.md
+    - livrables/CHANGELOG-actions-agents.md
+    - livrables/_governance/agent-io/risks-us094-apercu-contribution.json
+    - livrables/_governance/agent-io/risks-archi-us094-apercu-contribution.json
+```
+
+## 2026-07-08 — Revue front batch 2 (6 correctifs : IM5, IM8/W3, UR1, UR3, IM9, O5)
+
+**Périmètre** : correctifs issus de `09-feedback/feedback-front-revue-complete-2026-07-08.md` (décisions
+humaines validées). Note d'impl : `06-dev/vertical-slices/revue-front-batch2-impl.md`. Chantiers exclus
+respectés (planning/home, clutter bilingue UR5/W7, US-095). Consigne : suites de tests NON lancées ;
+garantir `tsc --noEmit` = 0 et `dotnet build` = 0 → **les deux VERTS** (vérifiés).
+
+**Back** :
+- IM5 (`SubmitContributionService`, R-CON-01) : lien source (US-046) validé AVANT la garde de recevabilité ;
+  une contribution est recevable dès un input parmi {contenu, PJ, lien source} — un lien SEUL suffit. +2
+  scénarios `Us046SourceFileLinkTests`.
+- IM8/W3 : invariant domaine **R-MIS-06** (`MissionWorkspace.TransitionTo`) — `→PackageAssembled` exige un
+  document assemblé et `→AwaitingSignOff` une version soumise (matérialisés par le Mission Package). Refus
+  mappé en **Conflict 409** + journalisation `MissingArtifact` (`MissionWorkspaceService`). Démo (Rehydrate)
+  et chemin US-052 (SignedOff→Delivered) inchangés. `TestHarness.SeedWorkspace` auto-provisionne un package
+  dès statut ≥ PackageAssembled ; +3 scénarios `Us021LifecycleTests`.
+
+**Front** :
+- IM5 : garde de soumission `DraftZone` = {contenu | PJ | lien source}.
+- IM8/W3 : `MissionWorkspace` lit les documents réels (`listCurrentForMission`) → masque (R5) le bouton de
+  transition sans artefact, avec explication (`role="note"`) ; 409 serveur remonté (cas `conflict`).
+- UR1 : `MissionRequestsPanel` (nouveau) embarqué dans l'onglet Demandes — liste pilotable bornée mission
+  (Ouvrir/Relancer/Renvoyer/Annuler in situ, réutilise `TrackingTable`).
+- UR3 : `MissionMeetingsPanel` (nouveau) embarqué dans l'onglet Réunions — liste via détail engagement.
+- IM9 : `ConsolidationAssembly` en étapes (Stepper fondation) — progressive disclosure sans perte d'état.
+- O5 : `Dropzone` fondation enrichi (drag & drop natif + clavier + a11y + repli clic) utilisé par
+  `UploadFinalDocument` (`DraftZone` avait déjà un dépôt inline).
+
+**Risques** : R-BATCH2-01/02 (low, @qa) — suites non exécutées ; couverture SSR des 2 nouveaux composants à
+compléter au run groupé.
+
+## 2026-07-08 — US-095 Request Calendar (canal Direction self-service, back+front, ADR-036)
+
+**Périmètre** : tranche verticale US-095 décidée MVP (oubli O1). Cadrage : `ADR-036` +
+`tasks-archi-us095.json` (T-US095-DEV-IMPL) + spec écran `02-ui/ecrans/request-calendar-department.md`.
+Note d'impl : `06-dev/vertical-slices/US-095-impl.md`. Consigne respectée : suites de tests **non lancées**
+(regroupées G6) ; garantir `npx tsc --noEmit` (src/web) = 0 ET `dotnet build EDataDoc.sln` = 0 — **les deux
+VERTS** (vérifiés). Chantiers exclus respectés (home, MissionsCalendar, clutter bilingue UR5/W7, O4 Wall).
+
+**Back BC-01 (additif, aucun nouveau BC/module/librairie)** :
+- Domaine : `ParticipationRequest` (+ VO `ParticipationRequestId`) et `ParticipationDecision` (miroir
+  `Engagement`/`EngagementDecision`, réutilise l'enum `DecisionStatus`). Invariants R-PRQ-01..06 : Pending
+  initial, machine Pending→Approved/Declined seulement, décision terminale immuable, **commentaire obligatoire
+  au refus**, horodatage serveur (SEC-REQ-17), textes neutralisés/bornés (SEC-REQ-19).
+- Application : `ParticipationRequestPolicy` (délègue matrice BC-08) ; `SubmitParticipationRequestService`
+  (garde P04/P06 ; résolution Direction vs `Covers` — 404 neutre hors portée / 422 multi sans code ; audit
+  `ParticipationRequestSubmitted`) ; `ParticipationDecisionService` (miroir exact `EngagementDecisionService`,
+  garde P02/P05, commentaire obligatoire au refus, immutabilité, audit `ParticipationDecisionRecorded`) ;
+  `ParticipationRequestReader` (`Mine` cloisonné, `Incoming` réservé décideur, `Detail` demandeur/décideur,
+  404 neutre + événement de sécurité inter-Department). Ports + store in-memory + factory `PRQ`.
+- BC-08 : 2 `AccessAction` (`SubmitParticipationRequest` P04/P06 ; `DecideParticipationRequest` P02/P05) dans
+  l'enum fermé + `AuthorizationMatrix.Default()` + route `/request-calendar` dans `RouteAccessMap`.
+- BC-10 : 2 codes au catalogue fermé `AuditEventType` (+ `FromCode` + mapping `HostAuditSink`).
+- Host : `ParticipationRequestApiEndpoints.cs` (5 endpoints minimal-API délégant aux services, ADR-001) +
+  `MapParticipationRequestApi` dans `Program.cs` + amorce démo NonProduction (1 Pending + 1 approuvée/commentaire).
+
+**Front src/web** : `participationApi` (types + fetch réels) + fake ; `participationLabels` (bilingue) ; écran
+`RequestCalendarDepartment` monté et câblé au back — **Face A** (P04/P06 : soumettre + « Mes demandes » +
+statut + commentaire inerte) / **Face B** (P02/P05 : file « à décider » + Approuver/Refuser, commentaire
+obligatoire au refus). États R2, a11y R3, bilingue R4, cloisonnement R5. Route `/request-calendar` (routes +
+wrapper `RequestCalendarScreen`), nav AppShell (Cycle mission), `routeAccess.ts` miroir de la garde serveur ;
+lock hardcodé `Us008RouteAccessTests.cs` mis à jour ; lock dynamique `routeAccess.concordance.test.ts` reste
+cohérent (front⇄serveur).
+
+**Durcissement T-US094-SEC-HARDEN-AUDIT-CLASSIF (low)** : `ContributionReviewService.GetContributionPreview`
+journalise désormais `Detail: Contribution={id};Classification={C2|C3}` (additif, métadonnée non sensible).
+
+**Tests ajoutés (non exécutés)** : `Us095ParticipationTests` (14 scénarios) + pont `HarnessFacts` ;
+`RequestCalendarDepartment.test.tsx` (3 SSR). Preuve L3/UI = SSR + écran câblé au vrai back (amorce démo).
+
+**Risques** : R-US095-DEV-01 (low, @qa) — suites xUnit/vitest non exécutées cette session (regroupées G6) ;
+gates de compilation/typage verts, exécution des scénarios à faire au run groupé.
+
+**Tâches** : `T-US095-DEV-IMPL` → **done** ; `T-US094-SEC-HARDEN-AUDIT-CLASSIF` → **done**.
+
+---
+
+## 2026-07-08 — T-MTG-01 : Réunion liée à l'Engagement ET/OU à la Mission (ADR-037)
+
+**Contrat** : corriger le modèle Réunion (ADR-037) — `Meeting` porte deux liens optionnels
+`EngagementId?` + `MissionId?`, invariant **R-MTG-01** (≥1). Trois cas : engagement-only (R-MTG-02),
+deux-liens / héritage au provisioning (R-MTG-03), mission-only (R-MTG-04). Gestion sur l'espace mission ;
+retrait du renvoi « Gérer les réunions sur l'invitation liée ».
+
+**Back** : `Meeting` (deux liens + R-MTG-01 en fabrique + `LinkToMission` idempotent) ; `MeetingMissionId`
+(identité mission par référence, pas de FK dure) ; `Engagement.AddMeeting` stampe l'EngagementId,
+`LinkMeetingsToMission` propage. **`MissionMeetingService` (BC-01, nouveau)** : `List` UNION (héritées +
+mission-only, dédoublonnée), `Add` mission-only, `Update` (mission-only ou héritée), `Remove` (mission-only ;
+héritée → 404 neutre), `PropagateEngagementMeetingsToMission` (journalise `MeetingLinkedToMission`). Store
+`IMeetingStore` (mission-only, préfixe `MMTG` anti-collision). Prises inter-BC : `IMissionMeetingPropagation`
+(BC-02→BC-01, appelée dans `Provision`) et `IMissionMeetingRefSink` (BC-01→BC-02, cohérence `meetingCount`),
+adaptateurs host à résolution paresseuse. `MissionWorkspace.Add/RemoveMeetingRef` + `SetMeetingRef` → union.
+Endpoints `GET/POST/PUT/DELETE /api/v1/missions/{missionId}/meetings`. R-ENG-02 superséded (Us023 ré-aligné
+R-MTG-02). `DemoMissionSeeder` : réunion d'engagement héritée (propagée) + réunion mission-only (cas 3).
+
+**Front src/web** : `MissionMeetingsPanel.tsx` réécrit → surface de GESTION (lister + ajouter/éditer/supprimer
+in situ, `missionMeetingsApi`, états R2, a11y R3, écriture gatée P03/P05) ; renvoi retiré (lien de consultation
+conservé). `missionMeetingsApi.ts` + fakes ; `MissionWorkspace.tsx` onglet Réunions câblé sur
+`renderMeetingsPanel(missionId)` ; `apis.ts`/`screens.tsx` montent le panneau. `EngagementWorkspace` inchangé
+(gestion pré-mission US-023).
+
+**Gates & tests** : `dotnet build EDataDoc.sln` 0/0 ; `npx tsc --noEmit` (src/web) 0. Planning **7/7** (dont
+`TMTG01_MissionMeetings` : R-MTG-01 rejet, propagation deux-liens + idempotence + audit, union, abuse P06,
+suppression mission-only vs 404 héritée, édition + slot, cohérence meetingCount via RefSink). Mission **5/5**
+(US-020 : propagation R-MTG-03 déclenchée au provisioning). Front vitest planning+mission **46/46** (dont
+`MissionMeetingsPanel.test.tsx`). Suites complètes rejouées par l'orchestrateur.
+
+**Risques** : R-TMTG01-DEV-01 (low, @qa) — suites complètes non rejouées cette session (regroupement
+orchestrateur) ; gates build/tsc verts, scénarios ciblés verts.
+
+**Tâche** : `T-MTG-01` → **done**.

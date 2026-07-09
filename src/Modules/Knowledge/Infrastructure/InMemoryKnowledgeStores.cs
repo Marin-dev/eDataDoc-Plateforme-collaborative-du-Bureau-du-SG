@@ -175,6 +175,76 @@ public sealed class InMemoryKnowledgeCentreCatalog : IKnowledgeCentreCatalog
         KnowledgeCentreEntry.Rehydrate(e.Id, e.Category, e.Title, e.Department, e.Confidentiality, e.SourceReport, e.SourceMission, e.ReuseCount);
 }
 
+/// <summary>Adaptateur en mémoire du catalogue des annonces <see cref="DataDocWallPost"/> (O4). Copy-on-read.</summary>
+public sealed class InMemoryDataDocWallStore : IDataDocWallStore
+{
+    private readonly Dictionary<string, DataDocWallPost> _committed = new(StringComparer.Ordinal);
+
+    public bool SimulateReadUnavailable { get; set; }
+    public bool SimulateUnavailable { get; set; }
+
+    public void Save(DataDocWallPost post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+        if (SimulateUnavailable)
+            throw new KnowledgeStoreUnavailableException();
+        _committed[post.Id.Value] = Clone(post);
+    }
+
+    public IReadOnlyList<DataDocWallPost> All()
+    {
+        if (SimulateReadUnavailable)
+            throw new KnowledgeStoreUnavailableException();
+        return _committed.Values.Select(Clone).ToList();
+    }
+
+    private static DataDocWallPost Clone(DataDocWallPost p) =>
+        DataDocWallPost.Rehydrate(p.Id, p.Title, p.Body, p.Category, p.PublishedBy, p.PublishedAt,
+            p.Confidentiality, p.Department, p.RelatedMissionId);
+}
+
+/// <summary>Adaptateur en mémoire du catalogue des entrées d'annuaire <see cref="DirectoryEntry"/> (O4). Copy-on-read.</summary>
+public sealed class InMemoryDirectoryStore : IDirectoryStore
+{
+    private readonly Dictionary<string, DirectoryEntry> _committed = new(StringComparer.Ordinal);
+
+    public bool SimulateReadUnavailable { get; set; }
+    public bool SimulateUnavailable { get; set; }
+
+    public void Save(DirectoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (SimulateUnavailable)
+            throw new KnowledgeStoreUnavailableException();
+        _committed[entry.Id.Value] = Clone(entry);
+    }
+
+    public bool TryGet(DirectoryEntryId id, out DirectoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        if (SimulateReadUnavailable)
+            throw new KnowledgeStoreUnavailableException();
+        if (_committed.TryGetValue(id.Value, out var committed))
+        {
+            entry = Clone(committed);
+            return true;
+        }
+        entry = null!;
+        return false;
+    }
+
+    public IReadOnlyList<DirectoryEntry> All()
+    {
+        if (SimulateReadUnavailable)
+            throw new KnowledgeStoreUnavailableException();
+        return _committed.Values.Select(Clone).ToList();
+    }
+
+    private static DirectoryEntry Clone(DirectoryEntry e) =>
+        DirectoryEntry.Rehydrate(e.Id, e.Kind, e.Name, e.Role, e.Organization, e.Email, e.Phone, e.City,
+            e.ContactPhone, e.Notes, e.Country, e.Confidentiality, e.Department, e.Tags.ToList());
+}
+
 /// <summary>Fournisseur d'identités en mémoire (préfixe + compteur) — déterministe pour les tests.</summary>
 public sealed class SequentialKnowledgeIdFactory : IKnowledgeIdFactory
 {
@@ -182,9 +252,13 @@ public sealed class SequentialKnowledgeIdFactory : IKnowledgeIdFactory
     private int _decision;
     private int _archive;
     private int _entry;
+    private int _wall;
+    private int _directory;
 
     public string NewReportId() => $"REP-{++_report:D4}";
     public string NewDecisionId() => $"DEC-{++_decision:D4}";
     public string NewArchiveId() => $"ARC-{++_archive:D4}";
     public string NewEntryId() => $"KCE-{++_entry:D4}";
+    public string NewWallPostId() => $"WPO-{++_wall:D4}";
+    public string NewDirectoryEntryId() => $"DIR-{++_directory:D4}";
 }

@@ -108,6 +108,30 @@ public static class Us036TrackingTests
             t.Check("Filtre mission hors périmètre → aucune demande", none.Success && none.Value!.Count == 0);
         }
 
+        // Scenario (US-039 / R-COHSWEEP-01) : le suivi projette le verdict de révision de la contribution active.
+        {
+            var ctx = new TestContext();
+            var created = ctx.CreateRequest(TestContext.DataDoc(), "DEPT-A", "DEPT-B");
+            var draftA = created.Value!.DraftFor(Department.Of("DEPT-A"))!.Id.Value;
+            // DEPT-A soumet → sa contribution est PendingReview (non retenue) ; DEPT-B reste Pending (aucune contribution).
+            ctx.Module.Contribution.Submit(TestContext.Contributor("DEPT-A"),
+                new SubmitContributionCommand { DraftId = draftA, InlineContent = "contenu" });
+
+            var beforeValidation = ctx.Module.Tracking.Track(TestContext.Coordinator());
+            var lineABefore = beforeValidation.Value!.Single(i => i.DepartmentCode == "DEPT-A");
+            var lineB = beforeValidation.Value!.Single(i => i.DepartmentCode == "DEPT-B");
+            t.Check("Contribution soumise non validée → reviewStatus = PendingReview dans le suivi",
+                lineABefore.ReviewStatus == ContributionReviewStatus.PendingReview);
+            t.Check("Draft sans contribution matérialisée → reviewStatus null (aucune)",
+                lineB.ReviewStatus is null);
+
+            // Le DataDoc VALIDE la contribution (porte de révision #1, US-039).
+            ctx.Module.Review.ValidateContribution(TestContext.DataDoc(), draftA);
+            var afterValidation = ctx.Module.Tracking.Track(TestContext.Coordinator());
+            t.Check("Après validation → reviewStatus = Validated dans le suivi (retenue pour l'assemblage)",
+                afterValidation.Value!.Single(i => i.DepartmentCode == "DEPT-A").ReviewStatus == ContributionReviewStatus.Validated);
+        }
+
         // --- « Relancer » (US-036 · action) : émission d'une relance plateforme sur un Draft Pending. ---
 
         // Scenario: Relance nominale d'un Draft encore Pending → notification échéance émise + journalisée.

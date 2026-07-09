@@ -15,8 +15,8 @@
 // A11y (R3) : input fichier étiqueté, focus visible, statut annoncé (role="status"), jamais la couleur seule.
 // Bilingue (R4) : libellés FR affichés + terme canonique EN en aria-label/title.
 
-import { useRef, useState } from 'react';
-import { Field, Input, StatusBadge } from '../../src/foundation';
+import { useState } from 'react';
+import { Dropzone, Field, Input, SafeLink, StatusBadge } from '../../src/foundation';
 import type {
   DocumentsApi,
   FinalDocumentReceiptView,
@@ -69,10 +69,11 @@ export function UploadFinalDocument({
   const [precheck, setPrecheck] = useState<UploadPreCheck | null>(null);
   const [classification, setClassification] = useState<ConfidentialityCode>('Confidential');
   const [ownerDept, setOwnerDept] = useState('');
+  // US-046 : lien/chemin fichier optionnel de la version uploadée.
+  const [sourceLink, setSourceLink] = useState('');
   const [state, setState] = useState<UploadState>('idle');
   const [issue, setIssue] = useState<DocumentsIssueView | null>(null);
   const [receipt, setReceipt] = useState<FinalDocumentReceiptView | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onPick = (chosen: { name: string; size: number } | null) => {
     setIssue(null);
@@ -105,6 +106,8 @@ export function UploadFinalDocument({
         sizeBytes: file.size,
         contentRef: `upload://${file.name}`,
       },
+      // US-046 : lien/chemin fichier optionnel — validé/refusé côté serveur (liste blanche de schémas).
+      sourceFileLink: sourceLink.trim() || undefined,
     };
 
     const result = await api.upload(payload);
@@ -130,8 +133,8 @@ export function UploadFinalDocument({
   return (
     <section aria-labelledby="upload-title" lang="fr" className="mt-6">
       <div className="card">
-        <h2 id="upload-title" className="m-0 text-[15px] font-semibold text-ink">
-          Importer un document final <span className="font-normal text-ink-soft">· Upload final document</span>
+        <h2 id="upload-title" className="m-0 text-[15px] font-semibold text-ink" title="Upload final document">
+          Importer un document final
         </h2>
         <p className="mt-1 text-ink-soft">
           Alternative à l'assemblage : importez un document produit hors plateforme.
@@ -142,17 +145,16 @@ export function UploadFinalDocument({
           Formats acceptés : {ACCEPT_ATTRIBUTE} · Taille maximale : {MAX_SIZE_LABEL}
         </p>
 
+        {/* O5 : dépôt par GLISSER-DÉPOSER (composant fondation Dropzone) + repli CLIC « parcourir » conservé. */}
         <div className="mt-3">
-          <Field label="Fichier à importer" error={fileError}>
-            {({ controlId, describedBy }) => (
-              <input
-                ref={inputRef}
-                id={controlId}
-                aria-describedby={describedBy}
-                type="file"
+          <Field label={<span title="File to upload">Fichier à importer</span>} error={fileError}>
+            {({ describedBy }) => (
+              <Dropzone
+                onFiles={(files) => onPick(files[0] ? { name: files[0].name, size: files[0].size } : null)}
+                label={<><span aria-hidden="true">Glissez-déposez un fichier ici, ou </span><span className="underline">parcourir</span></>}
                 accept={ACCEPT_ATTRIBUTE}
-                aria-label="Choisir un fichier à importer (Choose a file to upload)"
-                onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+                ariaLabel="Choisir un fichier à importer par glisser-déposer ou parcourir (Choose a file to upload)"
+                describedBy={describedBy}
               />
             )}
           </Field>
@@ -163,7 +165,7 @@ export function UploadFinalDocument({
         )}
 
         <fieldset className="mt-4 m-0 border-0 p-0">
-          <legend className="mb-1.5 text-[11px] font-semibold text-ink">Confidentialité déclarée / Declared confidentiality</legend>
+          <legend className="mb-1.5 text-[11px] font-semibold text-ink" title="Declared confidentiality">Confidentialité déclarée</legend>
           <div className="flex flex-col gap-1.5">
             <label className="flex items-center gap-2">
               <input
@@ -212,9 +214,29 @@ export function UploadFinalDocument({
           </div>
         )}
 
+        {/* US-046 (DEC-0109) : lien/chemin fichier optionnel de la version. Stocké tel quel ; schéma
+            dangereux refusé côté serveur (message de champ). */}
+        <div className="mt-4 max-w-[520px]">
+          <Field
+            label={<span title="File link">Lien / chemin du fichier</span>}
+            hint="Optionnel. URL SharePoint (https://…) en production, ou chemin local (\\serveur\… / file:///…) en développement."
+          >
+            {({ controlId, describedBy }) => (
+              <Input
+                id={controlId}
+                aria-describedby={describedBy}
+                value={sourceLink}
+                onChange={(e) => setSourceLink(e.target.value)}
+                aria-label="Lien ou chemin du fichier source (canonical: source file link)"
+                placeholder="https://contoso.sharepoint.com/…/brief.docx"
+              />
+            )}
+          </Field>
+        </div>
+
         <div className="mt-4">
-          <button type="button" className="btn primary" disabled={!canUpload} onClick={() => void upload()}>
-            {IconUpload}Importer le document / Upload
+          <button type="button" className="btn primary" title="Upload" disabled={!canUpload} onClick={() => void upload()}>
+            {IconUpload}Importer le document
           </button>
         </div>
 
@@ -241,9 +263,15 @@ export function UploadFinalDocument({
               state={receipt.isCurrentSourceOfTruth ? 'PendingApproval' : 'Superseded'}
               ordinal={receipt.ordinal}
             />
+            {/* US-046 : lien fichier de la version → lien OUVRABLE et SÛR (rel=noopener, neutralisation au sink). */}
+            {receipt.sourceFileLink ? (
+              <p className="mt-2 text-[13px]">
+                Fichier source : <SafeLink href={receipt.sourceFileLink} label="Ouvrir le fichier source" />
+              </p>
+            ) : null}
             <div className="mt-3">
-              <button type="button" className="btn primary" onClick={() => void submitForSignOff()}>
-                {IconSubmit}Soumettre au sign-off / Submit for sign-off
+              <button type="button" className="btn primary" title="Submit for sign-off" onClick={() => void submitForSignOff()}>
+                {IconSubmit}Soumettre au sign-off
               </button>
             </div>
           </div>

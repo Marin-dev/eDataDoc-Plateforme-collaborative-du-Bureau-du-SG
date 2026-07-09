@@ -59,6 +59,29 @@ export const planningEntityLabels = {
   meeting: { fr: 'Réunion', en: 'Meeting' },
 } satisfies Record<string, BiLabel>;
 
+/**
+ * Facette « Cycle de vie » de l'engagement (ADR-035). Axe de LECTURE orthogonal à la Nature
+ * (EngagementType) : il est DÉRIVÉ côté front des champs déjà exposés dans EngagementCalendarItem
+ * (`decisionStatus` + `missionId`). Ce n'est PAS une dimension de confidentialité — la visibilité
+ * reste filtrée serveur (R-ACC-02) ; ce filtre ne fait que masquer/afficher des items DÉJÀ reçus.
+ */
+export type LifecycleCode = 'invitation' | 'mission' | 'declined';
+
+export const lifecycleLabels: Record<LifecycleCode, BiLabel> = {
+  invitation: { fr: 'Invitation (à décider)', en: 'Invitation (pending)' },
+  mission: { fr: 'Mission (provisionnée)', en: 'Mission (provisioned)' },
+  declined: { fr: 'Refusée', en: 'Declined' },
+};
+
+/**
+ * Options VISIBLES de la facette Cycle de vie. « Refusée » est intentionnellement masquée par défaut
+ * (option, ADR-035) : elle reste dérivable via `lifecycleLabels.declined` mais n'est pas proposée au MVP.
+ */
+export const lifecycleOptions: { code: LifecycleCode; fr: string; en: string }[] = [
+  { code: 'invitation', fr: lifecycleLabels.invitation.fr, en: lifecycleLabels.invitation.en },
+  { code: 'mission', fr: lifecycleLabels.mission.fr, en: lifecycleLabels.mission.en },
+];
+
 export function engagementTypeLabel(code: string): BiLabel {
   return engagementTypeLabels[code as EngagementTypeCode] ?? { fr: code, en: code };
 }

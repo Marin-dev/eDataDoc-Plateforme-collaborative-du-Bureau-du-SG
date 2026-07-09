@@ -25,6 +25,14 @@ export interface SearchKnowledgeCentreProps {
   onOpenResult?: (result: SearchResultView) => void;
   /** Action de sortie proposée dans les états non authentifié (jamais un cul-de-sac). */
   onExit?: () => void;
+  /** Terme initial transmis par la TopBar (IM1) — pré-remplit le champ et lance la recherche au montage. */
+  initialTerm?: string;
+  /**
+   * IM6 — Le rôle courant a-t-il accès au Knowledge Centre (BC-06) ? Faux => les affordances « Parcourir /
+   * Ouvrir dans le Knowledge Centre » sont MASQUÉES (pas de rebond silencieux vers une route interdite ;
+   * R5 masqué≠grisé). Calculé par le wrapper d'écran via `isRouteAllowed(persona, '/knowledge-centre')`.
+   */
+  canBrowseKnowledgeCentre?: boolean;
 }
 
 const DEBOUNCE_MS = 300;
@@ -41,8 +49,8 @@ const IconSearch = (
   </svg>
 );
 
-export function SearchKnowledgeCentre({ onOpenResult, onExit }: SearchKnowledgeCentreProps) {
-  const [term, setTerm] = useState('');
+export function SearchKnowledgeCentre({ onOpenResult, onExit, initialTerm = '', canBrowseKnowledgeCentre = false }: SearchKnowledgeCentreProps) {
+  const [term, setTerm] = useState(initialTerm);
   const [state, setState] = useState<ViewState>('idle');
   const [results, setResults] = useState<SearchResults | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -108,6 +116,13 @@ export function SearchKnowledgeCentre({ onOpenResult, onExit }: SearchKnowledgeC
     [],
   );
 
+  // IM1 : terme transmis par la TopBar → lance la recherche UNE fois au montage (pas de re-saisie).
+  useEffect(() => {
+    if (initialTerm.trim().length > 0) void runSearch(initialTerm);
+    // Montage uniquement : `runSearch` est stable, `initialTerm` est un instantané consommé une fois.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Facettes DIRECTION (Department affiché « Direction », ADR-023) construites UNIQUEMENT à partir des
   // résultats DÉJÀ autorisés (spec l.39) — jamais une source de nouvelles Directions.
   const directionOptions = useMemo(() => {
@@ -141,9 +156,9 @@ export function SearchKnowledgeCentre({ onOpenResult, onExit }: SearchKnowledgeC
       </div>
       <div className="pagehead">
         <h1 id="search-title">Recherche</h1>
-        <div className="sub">
+        <div className="sub" title="Search">
           Retrouver un élément précis à travers missions, documents et références — recherche légère, sans IA,
-          aucune sortie de données. <span className="v" title="Search">· Search</span>
+          aucune sortie de données.
         </div>
       </div>
 
@@ -228,7 +243,7 @@ export function SearchKnowledgeCentre({ onOpenResult, onExit }: SearchKnowledgeC
 
         {state === 'idle' && <IdleHint />}
         {state === 'loading' && <LoadingState />}
-        {state === 'empty' && <EmptyResults />}
+        {state === 'empty' && <EmptyResults canBrowse={canBrowseKnowledgeCentre} onExit={onExit} />}
         {state === 'invalid' && <InvalidState />}
         {state === 'unauthorized' && <UnauthorizedState onExit={onExit} />}
         {(state === 'unavailable' || state === 'error') && <ErrorResults onRetry={() => void runSearch(term)} />}
@@ -240,7 +255,7 @@ export function SearchKnowledgeCentre({ onOpenResult, onExit }: SearchKnowledgeC
               onSelect={(r) => setSelectedId(r.entryId)}
               onOpenResult={onOpenResult}
             />
-            <PreviewPane result={selected} onOpenResult={onOpenResult} />
+            <PreviewPane result={selected} onOpenResult={onOpenResult} canBrowseKnowledgeCentre={canBrowseKnowledgeCentre} />
           </div>
         )}
       </div>
@@ -269,14 +284,25 @@ function LoadingState() {
   );
 }
 
-function EmptyResults() {
+function EmptyResults({ canBrowse, onExit }: { canBrowse: boolean; onExit?: () => void }) {
   // Vide guidant, pas un cul-de-sac (R2). Aucune existence d'objet non autorisé n'est suggérée.
+  // IM6 : l'action « Parcourir le Knowledge Centre » n'est proposée qu'aux rôles qui y ont accès — sinon
+  // on offre une sortie neutre (retour accueil), sans rebond vers une route interdite. Le champ de
+  // recherche ci-dessus reste, dans les deux cas, le chemin de reprise principal.
   return (
     <div className="card">
       <EmptyState
         title="Aucun résultat"
-        description="Aucun élément autorisé ne correspond à votre recherche. Essayez un autre terme, ajustez les filtres, ou parcourez le Knowledge Centre."
-        action={{ label: 'Parcourir le Knowledge Centre', onClick: () => (window.location.hash = '#/knowledge-centre') }}
+        description={
+          canBrowse
+            ? 'Aucun élément autorisé ne correspond à votre recherche. Essayez un autre terme, ajustez les filtres, ou parcourez le Knowledge Centre.'
+            : 'Aucun élément autorisé ne correspond à votre recherche. Essayez un autre terme ou ajustez les filtres.'
+        }
+        action={
+          canBrowse
+            ? { label: 'Parcourir le Knowledge Centre', onClick: () => (window.location.hash = '#/knowledge-centre') }
+            : { label: "Revenir à l'accueil", onClick: () => onExit?.() }
+        }
         glyph="⌕"
       />
     </div>
@@ -425,9 +451,11 @@ export function ResultsList({
 function PreviewPane({
   result,
   onOpenResult,
+  canBrowseKnowledgeCentre,
 }: {
   result: SearchResultView | null;
   onOpenResult?: (result: SearchResultView) => void;
+  canBrowseKnowledgeCentre: boolean;
 }) {
   if (!result) {
     return (
@@ -438,8 +466,9 @@ function PreviewPane({
   }
   const kind = searchKindLabel(result.kind);
   const conf = searchConfidentialityLabel(result.confidentiality);
-  // Le pont vers le Knowledge Centre n'a de sens que pour un rapport/référence.
-  const canOpenInKc = result.kind === 'Mission' || result.kind === 'KnowledgeItem';
+  // Le pont vers le Knowledge Centre n'a de sens que pour un rapport/référence ET si le rôle courant y a
+  // accès (IM6 : sinon l'affordance est masquée — pas de rebond silencieux vers une route interdite).
+  const canOpenInKc = canBrowseKnowledgeCentre && (result.kind === 'Mission' || result.kind === 'KnowledgeItem');
   return (
     <aside className="card sticky top-4" aria-live="polite" aria-label="Aperçu du résultat sélectionné">
       <h3>{result.title}</h3>

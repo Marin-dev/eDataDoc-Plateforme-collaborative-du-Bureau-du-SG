@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-COHSWEEP-01",
+    "title": "État « Validée (retenue pour l'assemblage) » invisible dans le suivi tant que le back ne projette pas reviewStatus",
+    "description": "Correctif front (coherence-sweep, point 3) : RequestTrackingDashboard et RequestCentre rendent désormais un badge distinct « Validée (retenue pour l'assemblage) » et masquent « Renvoyer en révision » quand la ligne de suivi porte reviewStatus === 'Validated'. MAIS le read model de suivi (GET /api/v1/requests/tracking → RequestLineView) N'EXPOSE PAS encore reviewStatus. Tant qu'il est absent, une contribution validée reste affichée « Soumis » et « Renvoyer en révision » demeure proposé sur une contribution déjà retenue. Le front est prêt (champ optionnel + rendu conditionnel) ; il faut la projection back pour activer le comportement.",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Projeter reviewStatus (PendingReview/Validated) sur RequestLineView dans le RequestTrackingReader serveur (BC-03, US-039) ; puis vérifier en UI que la contribution validée affiche le badge distinct et n'offre plus le renvoi. Correctif back — hors périmètre de cette session Front-only.",
+    "note": "RESOLU le 2026-07-08 (coherence-sweep-final, T-COHSWEEP-BACK-01 done). TrackingItem/RequestCentreItem exposent ReviewStatus ; les deux readers projettent le verdict de la contribution active (LU, jamais recalcule) via IContributionStore. Le front (RequestTrackingDashboard/RequestCentre) rend deja le badge 'Validee (retenue pour l'assemblage)' et masque 'Renvoyer en revision' des reviewStatus==='Validated'. Gates dotnet 0/0 + tsc 0 ; Requests 13/13, host Api 44/44, front vitest 8/8. Preuve : 06-dev/vertical-slices/coherence-sweep-final-impl.md."
+  }
+]

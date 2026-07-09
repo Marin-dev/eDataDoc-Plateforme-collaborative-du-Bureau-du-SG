@@ -4,6 +4,8 @@
 import { createHttpMissionApi } from '../../modules/mission/missionApi';
 import { createHttpCalendarApi } from '../../modules/planning/calendarApi';
 import { createHttpEngagementApi } from '../../modules/planning/engagementApi';
+import { createHttpMissionMeetingsApi } from '../../modules/planning/missionMeetingsApi';
+import { createHttpParticipationApi } from '../../modules/planning/participationApi';
 import { createHttpRequestsApi } from '../../modules/requests/requestsApi';
 import { createHttpDocumentsApi } from '../../modules/documents/documentsApi';
 import { createHttpKnowledgeApi } from '../../modules/knowledge/knowledgeApi';
@@ -13,6 +15,8 @@ import { createHttpAdminApi } from '../../modules/admin/adminApi';
 export const missionApi = createHttpMissionApi();
 export const calendarApi = createHttpCalendarApi();
 export const engagementApi = createHttpEngagementApi();
+export const missionMeetingsApi = createHttpMissionMeetingsApi();
+export const participationApi = createHttpParticipationApi();
 export const requestsApi = createHttpRequestsApi();
 export const documentsApi = createHttpDocumentsApi();
 export const knowledgeApi = createHttpKnowledgeApi();

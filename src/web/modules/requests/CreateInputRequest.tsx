@@ -41,7 +41,8 @@ export interface CreateInputRequestProps {
   canCreate: boolean;
   /** Mission de rattachement (optionnelle : une demande peut être cadrée hors contexte mission). */
   missionId?: string;
-  /** Redirection après succès (vers le suivi ou la mission). */
+  /** IM2 — Déclenché par le bouton « Voir le suivi des demandes » de l'écran de succès (jamais au succès
+   *  automatiquement, pour laisser l'accusé visible). Doit router vers le suivi des demandes. */
   onCreated?: (requestId: string) => void;
   onExit?: () => void;
 }
@@ -152,9 +153,11 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
     const result = await api.createRequest(payload);
     switch (result.kind) {
       case 'ok':
+        // IM2 : on NE navigue PAS ici. L'accusé « Demande envoyée à {N} Direction(s) » doit rester
+        // VISIBLE et lu par l'utilisateur ; ce sont les boutons de l'écran de succès (« Voir le suivi
+        // des demandes » → onCreated ; « Terminer » → onExit) qui pilotent la navigation ensuite.
         setCreatedRequestId(result.value.requestId);
         setState('success');
-        onCreated?.(result.value.requestId);
         return;
       case 'invalid':
         setFieldError({ field: result.field ?? '(global)', message: result.message ?? 'Saisie invalide.' });
@@ -272,7 +275,7 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
       <div className="pagehead pagehead-row">
         <div>
           <h1 id="create-req-title" title={requestsEntityLabels.inputRequest.en}>
-            Créer une demande d’inputs <span className="v" style={{ fontSize: 14 }} aria-hidden="true">· New input request</span>
+            Créer une demande d’inputs
           </h1>
           <p className="sub">
             {missionId ? <>Mission <b>{missionId}</b> · </> : null}
@@ -309,7 +312,7 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
           }}
           style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-l)' }}
         >
-          <Field label={<>Titre <span className="v">· Title</span></>} required error={err('Title')}>
+          <Field label={<span title="Title">Titre</span>} required error={err('Title')}>
             {({ controlId, describedBy }) => (
               // Input natif (et non la primitive fondation) pour porter le ref de focus-sur-erreur (R3).
               <input
@@ -327,7 +330,7 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
             )}
           </Field>
 
-          <Field label={<>Livrables <span className="v">· Deliverables</span></>} required error={err('Deliverables')}>
+          <Field label={<span title="Deliverables">Livrables</span>} required error={err('Deliverables')}>
             {({ controlId, describedBy }) => (
               <Input
                 id={controlId}
@@ -341,7 +344,7 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
             )}
           </Field>
 
-          <Field label={<>Sujet <span className="v">· Topic</span></>} required error={err('Topic')}>
+          <Field label={<span title="Topic">Sujet</span>} required error={err('Topic')}>
             {({ controlId, describedBy }) => (
               <Input
                 id={controlId}
@@ -374,7 +377,7 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
           </div>
 
           <Field
-            label={<>Échéance (à rendre pour) <span className="v">· Send by</span></>}
+            label={<span title="Send by">Échéance (à rendre pour)</span>}
             required
             hint="La date doit être future."
             error={err('SendBy') ?? (sendBy && !isFuture ? 'L’échéance doit être une date future.' : undefined)}
@@ -412,8 +415,8 @@ export function CreateInputRequest({ api, canCreate, missionId, onCreated, onExi
 
           {/* Ciblage des Directions — au moins une (R-INP-01) ; 1 draft créé par Direction (R-INP-02). */}
           <div className={err('TargetDepartments') ? 'field invalid' : 'field'}>
-            <label id="dirs-label">
-              Directions destinataires <span className="req" aria-hidden="true">*</span> <span className="v">· Departments</span>
+            <label id="dirs-label" title="Departments">
+              Directions destinataires <span className="req" aria-hidden="true">*</span>
             </label>
             <p className="hint" id="dirs-hint">
               Sélectionnez au moins une Direction (Department). Un document draft sera créé pour chacune.

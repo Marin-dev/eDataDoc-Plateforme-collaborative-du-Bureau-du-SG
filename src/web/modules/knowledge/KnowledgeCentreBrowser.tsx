@@ -31,6 +31,8 @@ import type {
 } from './knowledgeCentreApi';
 import { knowledgeCategoryLabel, knowledgeCentreEntityLabels } from './knowledgeCentreLabels';
 import { confidentialityLabel } from './knowledgeLabels';
+import { DataDocWallPanel } from './DataDocWallPanel';
+import { DirectoryPanel } from './DirectoryPanel';
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -38,6 +40,10 @@ export interface KnowledgeCentreBrowserProps {
   api: KnowledgeCentreApi;
   /** US-082 : réutilisation réservée P03 (R5). Le serveur reste l'autorité — ceci ne conditionne que le RENDU. */
   canReuse: boolean;
+  /** O4 : publication d'annonce du DataDoc Wall réservée P03/P07 (R5). Ne conditionne que le RENDU du CTA. */
+  canPublishWall?: boolean;
+  /** O4 : gestion des annuaires réservée P05/P07 (R5). Ne conditionne que le RENDU de l'action. */
+  canManageDirectory?: boolean;
   /** Sortie « zéro cul-de-sac » depuis l'état Vide (revenir à la recherche). */
   onExitToSearch?: () => void;
   /** Navigation vers la mission cible après un réemploi abouti (traçabilité de l'origine). */
@@ -51,7 +57,86 @@ const IconSearch = (
   </svg>
 );
 
-export function KnowledgeCentreBrowser({ api, canReuse, onExitToSearch, onOpenMission }: KnowledgeCentreBrowserProps) {
+/**
+ * O4 — Knowledge Centre en SOUS-ONGLETS (sobriété R6 : pas de nouvelle entrée de nav ; tout reste sous
+ * `/knowledge-centre`). Trois sections : Parcourir (mémoire documentaire US-081/082, existant) · DataDoc Wall
+ * (fil d'annonces O4) · Annuaires (répertoires Contacts / Hôtels O4). Le patron fondation `Tabs` porte le
+ * `role="tablist"` (roving tabindex, flèches/Home/End — R3).
+ */
+export function KnowledgeCentreBrowser({
+  api,
+  canReuse,
+  canPublishWall = false,
+  canManageDirectory = false,
+  onExitToSearch,
+  onOpenMission,
+}: KnowledgeCentreBrowserProps) {
+  const sectionTabs: TabItem[] = [
+    {
+      id: 'parcourir',
+      label: 'Parcourir',
+      en: 'Browse',
+      panel: (
+        <ParcoursPanel api={api} canReuse={canReuse} onExitToSearch={onExitToSearch} onOpenMission={onOpenMission} />
+      ),
+    },
+    {
+      id: 'wall',
+      label: 'DataDoc Wall',
+      en: "Bureau's news wall",
+      panel: <DataDocWallPanel api={api} canPublish={canPublishWall} />,
+    },
+    {
+      id: 'annuaires',
+      label: 'Annuaires',
+      en: 'Directories',
+      panel: <DirectoryPanel api={api} canManage={canManageDirectory} />,
+    },
+  ];
+
+  return (
+    <section aria-labelledby="kc-title" lang="fr">
+      <div className="crumb">
+        <a href="#/">Connaissance</a> › Knowledge Centre
+      </div>
+      <div className="pagehead">
+        <div className="pagehead-row">
+          <div>
+            <h1 id="kc-title" title="Centre de connaissances">
+              Knowledge Centre
+            </h1>
+            <div className="sub" title="Access Profile">
+              Mémoire organisationnelle, actualités du Bureau et annuaires, filtrés selon votre profil d’accès.
+              <span className="v">· Centre de connaissances</span>
+            </div>
+          </div>
+          {/* Pont vers la Recherche (BC-07) — distinct du parcours. */}
+          {onExitToSearch && (
+            <div className="actions">
+              <button type="button" className="btn" onClick={onExitToSearch}>
+                {IconSearch}Rechercher
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-2">
+        <Tabs label="Sections du Knowledge Centre" tabs={sectionTabs} />
+      </div>
+    </section>
+  );
+}
+
+export interface ParcoursPanelProps {
+  api: KnowledgeCentreApi;
+  canReuse: boolean;
+  onExitToSearch?: () => void;
+  onOpenMission?: (missionId: string) => void;
+}
+
+/** Sous-onglet « Parcourir » (US-081/082) : parcours par catégories + réemploi. Logique de l'écran d'origine. */
+export function ParcoursPanel({ api, canReuse, onExitToSearch, onOpenMission }: ParcoursPanelProps) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [view, setView] = useState<KnowledgeCentreView | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -80,32 +165,7 @@ export function KnowledgeCentreBrowser({ api, canReuse, onExitToSearch, onOpenMi
   }, [load]);
 
   return (
-    <section aria-labelledby="kc-title" lang="fr">
-      <div className="crumb">
-        <a href="#/">Connaissance</a> › Knowledge Centre
-      </div>
-      <div className="pagehead">
-        <div className="pagehead-row">
-          <div>
-            <h1 id="kc-title" title="Centre de connaissances">
-              Knowledge Centre
-            </h1>
-            <div className="sub">
-              Parcourir la mémoire organisationnelle par catégorie et réemployer un élément existant, filtré selon
-              votre profil d’accès (Access Profile). <span className="v">· Centre de connaissances</span>
-            </div>
-          </div>
-          {/* Pont vers la Recherche (BC-07) — distinct du parcours. */}
-          {onExitToSearch && (
-            <div className="actions">
-              <button type="button" className="btn" onClick={onExitToSearch}>
-                {IconSearch}Rechercher
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
+    <div lang="fr">
       <div role="status" aria-live="polite">
         {phase === 'loading' && (
           <div aria-busy="true">
@@ -151,7 +211,7 @@ export function KnowledgeCentreBrowser({ api, canReuse, onExitToSearch, onOpenMi
           onOpenMission={onOpenMission}
         />
       )}
-    </section>
+    </div>
   );
 }
 
@@ -552,7 +612,7 @@ export function ReuseTargetPicker({ phase, targets, target, busy, onSelectTarget
           {/* Sélecteur des missions éditables (F5) — remplace la saisie d'ID libre. Convention bilingue R4. */}
           <div className="field">
             <label htmlFor={selectId} title="Mission Workspace">
-              Mission cible <span className="font-normal text-ink-soft">· Mission Workspace éditable</span>
+              Mission cible éditable
             </label>
             <select
               id={selectId}

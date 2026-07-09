@@ -62,8 +62,13 @@ public static class Us034ReturnTests
             t.Check("Resoumission réussie", resubmit.Success);
             var history = ctx.ContributionStore.ForDraft(DraftId.Of(draftId));
             t.Check("Deux Contributions (historique préservé)", history.Count == 2);
-            t.Check("Une seule Contribution sélectionnable (la resoumise)",
-                history.Count(c => c.SelectableForAssembly) == 1);
+            // US-039 (porte de révision #1) : la contribution resoumise repart EN ATTENTE DE RÉVISION — elle
+            // n'est PAS sélectionnable tant que le DataDoc ne l'a pas re-validée (R-CON-03). Aucune des deux
+            // (ni l'ancienne invalidée, ni la nouvelle en attente) n'est donc sélectionnable avant validation.
+            t.Check("Aucune Contribution sélectionnable avant nouvelle validation",
+                history.Count(c => c.SelectableForAssembly) == 0);
+            t.Check("La resoumise est en attente de révision",
+                history.OrderBy(c => c.SubmittedAtUtc).Last().ReviewStatus == ContributionReviewStatus.PendingReview);
         }
 
         // Scenario (R-AUDIT-04) : le read model CONTRIBUTEUR expose le dernier motif de renvoi. Un Pending

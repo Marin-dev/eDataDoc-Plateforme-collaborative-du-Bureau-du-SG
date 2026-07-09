@@ -369,7 +369,7 @@ export function MissionRecap({ detail, submit, conflictMessage, onCreate, onExit
                 {fmtDay(detail.start)} → {fmtDay(detail.end)}
               </span>
               <span aria-hidden="true">·</span>
-              <StatusBadge tone="success" en="Approved" showEn>
+              <StatusBadge tone="success" en="Approved">
                 Engagée
               </StatusBadge>
             </div>

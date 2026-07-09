@@ -186,6 +186,8 @@ public sealed class TestContext
     public InMemoryMissionReportStore ReportStore { get; } = new();
     public InMemoryArchivedMissionStore ArchiveStore { get; } = new();
     public InMemoryKnowledgeCentreCatalog Catalog { get; } = new();
+    public InMemoryDataDocWallStore WallStore { get; } = new();
+    public InMemoryDirectoryStore DirectoryStore { get; } = new();
 
     public KnowledgeModule Module { get; }
 
@@ -195,7 +197,8 @@ public sealed class TestContext
             Audit, MissionAccess, KnowledgeAccess, Archival, Calendar, ReuseGateway,
             clock: Clock,
             decisionStore: DecisionStore, reportStore: ReportStore, archiveStore: ArchiveStore, catalog: Catalog,
-            idFactory: new SequentialKnowledgeIdFactory());
+            idFactory: new SequentialKnowledgeIdFactory(),
+            wallStore: WallStore, directoryStore: DirectoryStore);
     }
 
     /// <summary>Profil simulé (rôle + portée transverse). La portée fine est gérée par les ports d'accès.</summary>
@@ -227,6 +230,41 @@ public sealed class TestContext
         var dept = department is null ? null : Department.Of(department);
         var entry = KnowledgeCentreEntry.Create(EntryId.Of(entryId), category, title, dept, level);
         Catalog.Save(entry);
+        return entry;
+    }
+
+    /// <summary>Amorce une annonce du DataDoc Wall directement dans le store (O4).</summary>
+    public DataDocWallPost SeedWallPost(
+        string id, string title, string body, WallPostCategory category = WallPostCategory.Announcement,
+        ConfidentialityLevel level = ConfidentialityLevel.PublicInternal, string author = "P07",
+        int daysAgo = 0, string? department = null)
+    {
+        var dept = department is null ? null : Department.Of(department);
+        var post = DataDocWallPost.Publish(WallPostId.Of(id), title, body, category, author,
+            Clock.UtcNow.AddDays(-daysAgo), level, dept);
+        WallStore.Save(post);
+        return post;
+    }
+
+    /// <summary>Amorce une entrée d'annuaire Contact directement dans le store (O4).</summary>
+    public DirectoryEntry SeedContact(
+        string id, string name, ConfidentialityLevel level = ConfidentialityLevel.PublicInternal, string? department = null)
+    {
+        var dept = department is null ? null : Department.Of(department);
+        var entry = DirectoryEntry.CreateContact(DirectoryEntryId.Of(id), name, "Fonction", "Organisation",
+            "contact@example.org", "+33 0 00 00 00 00", "France", level, dept);
+        DirectoryStore.Save(entry);
+        return entry;
+    }
+
+    /// <summary>Amorce une entrée d'annuaire Hôtel directement dans le store (O4).</summary>
+    public DirectoryEntry SeedHotel(
+        string id, string name, ConfidentialityLevel level = ConfidentialityLevel.PublicInternal, string? department = null)
+    {
+        var dept = department is null ? null : Department.Of(department);
+        var entry = DirectoryEntry.CreateHotel(DirectoryEntryId.Of(id), name, "Paris", "France",
+            "+33 0 00 00 00 00", "Notes de référence.", level, dept);
+        DirectoryStore.Save(entry);
         return entry;
     }
 

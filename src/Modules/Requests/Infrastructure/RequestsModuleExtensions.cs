@@ -30,7 +30,10 @@ public static class RequestsModuleExtensions
             notificationEmitter: sp.GetService<IRequestsNotificationPort>(),
             // Rattachement mission BC-02 (compteur « Demandes d'inputs » US-021) fourni par le host quand
             // disponible (réel), sinon no-op (défaut module) : aucune dépendance dure de BC-03 vers BC-02.
-            missionLink: sp.GetService<IMissionRequestLinkPort>()));
+            missionLink: sp.GetService<IMissionRequestLinkPort>(),
+            // US-046 : politique de sûreté des liens fichier (NonProduction relâche file:/UNC). Fournie par
+            // le composition root host ; sinon défaut fail-safe https only.
+            linkPolicy: sp.GetService<Edatadoc.Access.Domain.ILinkSchemePolicy>()));
         return services;
     }
 }

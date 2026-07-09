@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SgMobileConsultation, DocumentPane } from './SgMobileConsultation';
+import { ProfileProvider } from '../../src/app/ProfileContext';
 import type { FinalDocumentPreview } from './missionApi';
 import { makeMissionApi } from './_fakes';
 
@@ -25,11 +26,27 @@ const preview: FinalDocumentPreview = {
 
 describe('US-060 · Consultation SG mobile (SSR, refonte Tailwind/DaisyUI)', () => {
   it('monte la liste focalisée (titre + état Chargement) avec bandeau de confidentialité', () => {
-    const html = render(<SgMobileConsultation api={makeMissionApi()} />);
+    // Rendu SOUS ProfileProvider comme dans l'app (la topbar mobile héberge le sélecteur de profil).
+    const html = render(
+      <ProfileProvider>
+        <SgMobileConsultation api={makeMissionApi()} />
+      </ProfileProvider>,
+    );
     expect(html).toContain('Mes prochaines missions');
     expect(html).toContain('Chargement des missions');
     // Bandeau de confidentialité TOUJOURS présent sur cette vue (contenu hautement sensible).
     expect(html).toContain('Fortement confidentiel');
+  });
+
+  it('anti-cul-de-sac : la vue plein écran expose le sélecteur de profil (le SG peut sortir de son rôle)', () => {
+    // Régression du « piège SG » : /m/missions est rendu HORS AppShell ; sans ce sélecteur, le SG (P01),
+    // vers qui l'accueil redirige, ne pourrait NI changer de profil NI naviguer (US-093, commodité d'UI).
+    const html = render(
+      <ProfileProvider>
+        <SgMobileConsultation api={makeMissionApi()} />
+      </ProfileProvider>,
+    );
+    expect(html).toContain('Changer de profil');
   });
 
   it('US-061 : rend l’aperçu in-app avec marqueur « Version faisant foi » (libellé + icône)', () => {

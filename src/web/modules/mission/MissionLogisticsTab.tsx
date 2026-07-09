@@ -80,9 +80,8 @@ export function MissionLogisticsTab({ api, missionId, items, onAttached }: Missi
 
   return (
     <section aria-labelledby="logistics-title" lang="fr">
-      <h2 id="logistics-title" className="mb-3 text-lg font-semibold">
-        Logistique <span aria-hidden="true">·</span>{' '}
-        <span lang="en" className="text-sm font-normal text-ink-soft" aria-label="canonical term: Logistics">Logistics</span>
+      <h2 id="logistics-title" className="mb-3 text-lg font-semibold" title="Logistics">
+        Logistique
       </h2>
 
       {items.length === 0 ? (

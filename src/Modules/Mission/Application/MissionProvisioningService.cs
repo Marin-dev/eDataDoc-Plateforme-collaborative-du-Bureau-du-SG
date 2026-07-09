@@ -39,10 +39,12 @@ public sealed class MissionProvisioningService
     private readonly IProvisioningThrottle _throttle;
     private readonly IMissionAuditSink _audit;
     private readonly IClock _clock;
+    private readonly IMissionMeetingPropagation _meetingPropagation;
 
     public MissionProvisioningService(
         IMissionWorkspaceStore store, IMissionIdFactory ids, IEngagementStateProvider engagements,
-        IProvisioningThrottle throttle, IMissionAuditSink audit, IClock clock)
+        IProvisioningThrottle throttle, IMissionAuditSink audit, IClock clock,
+        IMissionMeetingPropagation? meetingPropagation = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _ids = ids ?? throw new ArgumentNullException(nameof(ids));
@@ -50,6 +52,8 @@ public sealed class MissionProvisioningService
         _throttle = throttle ?? throw new ArgumentNullException(nameof(throttle));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        // ADR-037 (R-MTG-03) : par défaut aucune propagation (tests isolés) ; le host fournit la prise réelle.
+        _meetingPropagation = meetingPropagation ?? NoOpMissionMeetingPropagation.Instance;
     }
 
     public MissionResult<ProvisionedMission> Provision(AccessProfile actor, ProvisionMissionCommand command)
@@ -108,6 +112,11 @@ public sealed class MissionProvisioningService
         // Sauvegarde en une opération. Échec -> aucun orphelin (copy-on-read), état Erreur récupérable.
         try { _store.Save(workspace); }
         catch (MissionStoreUnavailableException) { return MissionResult<ProvisionedMission>.Unavailable(); }
+
+        // ADR-037 (R-MTG-03) : PROPAGATION des réunions de l'engagement source à la mission — dans la même
+        // opération de provisioning (les réunions héritent du MissionId). La prise BC-01 journalise
+        // MeetingLinkedToMission (BC-10) et garde le meetingCount cohérent. N'échoue jamais le provisioning.
+        _meetingPropagation.PropagateEngagementMeetings(engagement.Value, workspace.Id.Value);
 
         // Événement journalisable de la transition initiale (R-MIS-05) : provisioning + report auto-créé.
         _audit.Record(new MissionAuditEntry(

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "T-COV-PO-01-REQUEST-CALENDAR",
+    "title": "Arbitrer le Request Calendar (demandes de participation initiées par les Departments)",
+    "description": "Oubli O1 (couverture-intake-vs-mvp-2026-07-08.md). La capability C1.5 (capability-map) « Gérer les demandes de participation de P01 (Request Calendar) » est marquée « À confirmer → @po » et n'a jamais été close ; SRC-008 §3-26 décrit un canal Department self-service (soumettre une demande, suivre Approved/Declined/Pending, lire les commentaires de décision). US-011 ne couvre que la saisie interne P05 et renvoie l'import Request Calendar en post-MVP, sans surface Department. Décision : rédiger une US Request Calendar (Department-facing) OU acter un report explicite (ADR/DEC post-MVP). Ne pas laisser « À confirmer » sans décision.",
+    "targetProfile": "po",
+    "priority": "medium",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : rédaction d'US. Créé US-095-request-calendar-department-facing.md (Statut Proposed, Should, BC-01, personas P04/P06 demandeur + P02/P05 décision, découpage Back/Front, Gherkin [serveur]/[front], sécurité cloisonnement R-ACC-03/AB-01 + SEC-REQ-05/15/17/19, liens US-011/US-012). Capability C1.5 close dans capability-map.md. Feature F01.3 ajoutée à features.md. R-COV-01 -> resolved. Inclusion MVP vs post-MVP = arbitrage humain @sponsor."
+  },
+  {
+    "id": "T-COV-PO-02-TRANSMISSION-NOTES",
+    "title": "Clore la trace Transmission Notes (TN) : in-scope / post-MVP / legacy",
+    "description": "Oubli O2. Le workflow TN (SRC-004 §400-415 : app .Net + SQL, import lettres/réponses, FAST Search) n'apparaît ni dans domain-model.md, ni dans une US, ni dans les tables Hors MVP ; seule trace = domaine seed d'intake. Décision @po : le rattacher explicitement (à couvrir / post-MVP / legacy à retirer) via une décision tracée, plutôt que le laisser implicite sous « migration legacy ».",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : legacy, hors périmètre applicatif MVP, rattaché au cadrage Migration de l'historique legacy (déjà hors MVP) ; correspondance active = post-MVP. Tracé DEC-0110 + ligne Hors MVP dans definition-mvp.md et perimetre-mvp.md."
+  },
+  {
+    "id": "T-COV-PO-03-CHANGE-TRACKING",
+    "title": "Trancher le « change tracking » (critère exprimé, non arbitré)",
+    "description": "Oubli O3. Change tracking cité comme critère de technologie récurrent (SRC-001 slide 4 ; fichiers 10/11/18). Partiellement servi par audit (US-004/053/070) + versioning (US-043/044) mais le suivi des modifications de contenu documentaire n'est ni construit ni reporté. Décision @po : confirmer que audit+versioning satisfont l'intention, sinon acter un report post-MVP nommé.",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : intention MVP SATISFAITE par audit append-only (US-004/053/070) + versioning/source unique de vérité (US-043/044/061). Le change tracking de contenu fin (diff intra-corps) est post-MVP (co-édition M365/OpenXML, DEC-0077). Tracé DEC-0110 + note dans definition-mvp.md/perimetre-mvp.md."
+  },
+  {
+    "id": "T-COV-PO-04-DATADOC-WALL-ANNUAIRES",
+    "title": "Statuer sur DataDoc Wall + annuaires (contacts/hôtels) du Knowledge Centre",
+    "description": "Oubli O4. Le KC nommé (SRC-004 §416-449) inclut DataDoc Wall + contacts + hotels ; US-081 couvre reports/references/templates/guidelines/key corporate documents mais pas le Wall ni les annuaires. Décision @po/@ux : confirmer si « references » absorbe contacts/hôtels ; acter le DataDoc Wall en post-MVP s'il est exclu.",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : post-MVP. « references » (US-081) n'absorbe pas les annuaires contacts/hôtels ni le DataDoc Wall ; composants KC périphériques reportés. Tracé DEC-0110 + ligne Hors MVP. @ui-designer noté pour re-priorisation post-MVP si feedback préversion."
+  },
+  {
+    "id": "T-COV-PO-05-DRAG-DROP",
+    "title": "Décider du drag & drop (besoin d'usabilité P05)",
+    "description": "Oubli O5. P05 exprime une interface simple avec drag & drop (SRC-010 slide 7) ; absent des specs UI/US et non reporté. Décision @po/@ux : ajouter aux écrans contribution/upload OU acter un report post-MVP tracé.",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : post-MVP (enhancement d'ergonomie ; sélecteurs de fichiers standard accessibles au MVP). Tracé DEC-0110 + ligne Hors MVP. Noté @ui-designer comme amélioration future des écrans contribution/upload."
+  },
+  {
+    "id": "T-COV-PO-06-PAGES-PAYS",
+    "title": "Rattacher explicitement les pages pays (country pages) au post-MVP",
+    "description": "Oubli O6. Pages pays agrégatives (SRC-004 §371-385) consommant speeches/media/experts/délégations ; leur source RSS/Media review est déjà tracée hors MVP mais la page pays elle-même n'est ni couverte ni reportée. Décision @po : la rattacher explicitement au post-MVP (avec RSS/Media review) pour fermer la trace.",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-08 — DÉCISION : post-MVP, groupée avec ses sources RSS/Media review déjà différées. Tracé DEC-0110 + ligne Hors MVP dans definition-mvp.md/perimetre-mvp.md."
+  }
+]

@@ -91,7 +91,7 @@ export function NotificationCenter({ query, onExit, onOpenMission }: Notificatio
     <section aria-labelledby="notifications-title" lang="fr">
       {/* Fil d'Ariane + en-tête d'écran (patron maquette : .crumb / .pagehead-row) */}
       <div className="crumb">
-        <a href="#/accueil">Mon espace</a> › Notifications
+        <a href="#/">Mon espace</a> › Notifications
       </div>
       <div className="pagehead-row">
         <div>

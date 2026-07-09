@@ -125,7 +125,11 @@ public sealed class InMemoryContributionStore : IContributionStore
         Contribution.Rehydrate(
             source.Id, source.DraftId, source.RequestId, source.Department, source.SubmittedContentRef,
             source.Classification, source.SubmittedAtUtc, source.SelectableForAssembly,
-            source.Attachments);
+            source.Attachments,
+            // US-046 : préserver le lien/chemin fichier à travers la copie (copy-on-read).
+            source.SourceFileLink,
+            // US-039 : préserver le verdict de révision + traçabilité de validation à travers la copie.
+            source.ReviewStatus, source.ValidatedByProfileId, source.ValidatedAtUtc);
 }
 
 /// <summary>Fournisseur d'identités déterministe (préfixe + compteur) — reproductible pour les tests.</summary>

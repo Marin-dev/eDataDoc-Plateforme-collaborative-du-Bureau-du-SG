@@ -38,22 +38,33 @@ public sealed class HostMissionAccessPolicy :
     EDataDoc.Modules.Knowledge.Application.IMissionAccessPolicy
 {
     private readonly HashSet<string> _authorizedMissions;
+    // NonProduction : sonde « la mission existe-t-elle réellement dans le référentiel BC-02 ? ». Permet de
+    // DÉVERROUILLER les missions provisionnées par l'app (créées à l'exécution) SANS ouvrir aux missions
+    // inexistantes/étrangères (celles-ci restent refusées — 403 neutre, cloisonnement préservé). Null hors
+    // NonProduction ⇒ comportement strictement fail-closed (seule l'allow-list explicite compte, prod bloquée).
+    private readonly Func<string, bool>? _isProvisioned;
 
-    public HostMissionAccessPolicy(IEnumerable<string>? authorizedMissions = null) =>
+    public HostMissionAccessPolicy(IEnumerable<string>? authorizedMissions = null, Func<string, bool>? isProvisioned = null)
+    {
         _authorizedMissions = new HashSet<string>(authorizedMissions ?? Array.Empty<string>(), StringComparer.Ordinal);
+        _isProvisioned = isProvisioned;
+    }
+
+    private bool IsAuthorized(string missionId) =>
+        _authorizedMissions.Contains(missionId) || (_isProvisioned?.Invoke(missionId) ?? false);
 
     public bool IsAuthorizedOnMission(AccessProfile profile, EDataDoc.Modules.Mission.Domain.MissionId missionId)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(missionId);
-        return _authorizedMissions.Contains(missionId.Value);
+        return IsAuthorized(missionId.Value);
     }
 
     public bool IsAuthorizedOnMission(AccessProfile profile, EDataDoc.Modules.Knowledge.Domain.MissionRef mission)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(mission);
-        return _authorizedMissions.Contains(mission.Value);
+        return IsAuthorized(mission.Value);
     }
 }
 
@@ -232,14 +243,21 @@ public sealed class HostReuseTargetGateway : IReuseTargetGateway
 public sealed class HostDocumentsMissionAuthorization : EDataDoc.Modules.Documents.Application.IMissionAuthorization
 {
     private readonly HashSet<string> _authorizedMissions;
+    // Voir HostMissionAccessPolicy : sonde NonProduction « mission provisionnée dans BC-02 ». Déverrouille la
+    // production documentaire (assemblage/sign-off) pour toute mission RÉELLEMENT créée par l'app, sans exposer
+    // les missions inexistantes (refus par défaut préservé). Null hors NonProduction ⇒ fail-closed strict.
+    private readonly Func<string, bool>? _isProvisioned;
 
-    public HostDocumentsMissionAuthorization(IEnumerable<string>? authorizedMissions = null) =>
+    public HostDocumentsMissionAuthorization(IEnumerable<string>? authorizedMissions = null, Func<string, bool>? isProvisioned = null)
+    {
         _authorizedMissions = new HashSet<string>(authorizedMissions ?? Array.Empty<string>(), StringComparer.Ordinal);
+        _isProvisioned = isProvisioned;
+    }
 
     public bool IsAuthorizedOnMission(AccessProfile profile, MissionRefDoc mission)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(mission);
-        return _authorizedMissions.Contains(mission.Value);
+        return _authorizedMissions.Contains(mission.Value) || (_isProvisioned?.Invoke(mission.Value) ?? false);
     }
 }

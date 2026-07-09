@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-TMTG01-DEV-01",
+    "title": "Suites complètes non rejouées pour T-MTG-01 (réunion Engagement/Mission)",
+    "description": "L'implémentation ADR-037 (Meeting deux liens + propagation R-MTG-03 + mission-only R-MTG-04 + gestion sur l'espace mission) passe les gates de compilation/typage (dotnet build EDataDoc.sln 0/0 ; npx tsc --noEmit src/web 0) et les scénarios ciblés (Planning 7/7 dont TMTG01 22 scénarios ; Mission 5/5 ; front vitest planning+mission 46/46 dont MissionMeetingsPanel.test.tsx). Les suites xUnit et vitest COMPLÈTES du dépôt n'ont pas été rejouées cette session (consigne : regroupement par l'orchestrateur).",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Rejouer dotnet test EDataDoc.sln + vitest run au run groupé ; confirmer 0 échec avant G6 (host inclus).",
+    "note": "Ouvert par @developpeur à l'implémentation T-MTG-01 (2026-07-08)."
+  },
+  {
+    "id": "R-BATCH2-02",
+    "title": "Couverture L3/SSR manquante pour MissionRequestsPanel et MissionMeetingsPanel",
+    "description": "MissionMeetingsPanel dispose désormais d'un test SSR/UI dédié (MissionMeetingsPanel.test.tsx : montage Chargement R2, absence du renvoi ADR-037, rendu union héritée+mission-only, actions gatées mission-only, R5 hors rôle). Le composant a en outre été réécrit (ADR-037) en surface de gestion. Reste MissionRequestsPanel (UR1) sans test SSR dédié.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "mitigating",
+    "mitigation": "MissionMeetingsPanel : COUVERT (test SSR ajouté). Ajouter encore un test SSR pour MissionRequestsPanel.",
+    "note": "Mis à jour par @developpeur à T-MTG-01 (2026-07-08) : volet MissionMeetingsPanel couvert."
+  }
+]

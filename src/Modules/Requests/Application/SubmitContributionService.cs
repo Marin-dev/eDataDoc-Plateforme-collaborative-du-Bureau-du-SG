@@ -15,6 +15,12 @@ public sealed record SubmitContributionCommand
     public string? InlineContent { get; init; }
     public IReadOnlyList<IncomingAttachment> Attachments { get; init; } = Array.Empty<IncomingAttachment>();
     public IReadOnlyList<string> ProposedTopics { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Lien/chemin de fichier source OPTIONNEL (US-046 / DEC-0109) : chemin local en dev, URL SharePoint
+    /// en prod. Validé (liste blanche de schémas) puis stocké tel quel. Null/vide = aucun lien.
+    /// </summary>
+    public string? SourceFileLink { get; init; }
 }
 
 /// <summary>
@@ -32,11 +38,12 @@ public sealed class SubmitContributionService
     private readonly IRequestsAuditSink _audit;
     private readonly IClock _clock;
     private readonly IRequestsNotificationPort _notifications;
+    private readonly ILinkSchemePolicy _linkPolicy;
 
     public SubmitContributionService(
         IInputRequestStore requests, IContributionStore contributions, IAttachmentScanner scanner,
         IRequestIdFactory ids, IRequestsAuditSink audit, IClock clock,
-        IRequestsNotificationPort? notifications = null)
+        IRequestsNotificationPort? notifications = null, ILinkSchemePolicy? linkPolicy = null)
     {
         _requests = requests ?? throw new ArgumentNullException(nameof(requests));
         _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
@@ -45,6 +52,8 @@ public sealed class SubmitContributionService
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _notifications = notifications ?? NoOpRequestsNotificationPort.Instance;
+        // US-046 : défaut fail-safe (https only) si le host ne fournit pas de politique (posture Production).
+        _linkPolicy = linkPolicy ?? FixedLinkSchemePolicy.ProductionDefault;
     }
 
     public RequestResult<ContributionReceipt> Submit(AccessProfile actor, SubmitContributionCommand command)
@@ -97,17 +106,32 @@ public sealed class SubmitContributionService
                 return RequestResult<ContributionReceipt>.Invalid(
                     "attachment", "Pièce jointe refusée (format non autorisé ou fichier non conforme).");
             }
+            // US-094 / ADR-034 : la taille (IncomingAttachment.SizeBytes) est portée sur l'AttachmentRef pour
+            // l'aperçu de contrôle (métadonnées). ContentRef reste interne (jamais surfacé en lien — US-046).
             scanned.Add(new AttachmentRef(
-                incoming.Filename, incoming.ContentType, incoming.ContentRef, request.Classification));
+                incoming.Filename, incoming.ContentType, incoming.ContentRef, request.Classification, incoming.SizeBytes));
         }
 
-        // 4. Contenu : au moins un contenu inline OU une pièce jointe (neutralisation du texte).
+        // 4. Contenu inline OPTIONNEL (neutralisation du texte).
         string? inline;
         try { inline = RequestsText.SanitizeOptional(command.InlineContent, "content"); }
         catch (RequestsValidationException ex) { return RequestResult<ContributionReceipt>.Invalid(ex.Field, ex.Message); }
 
-        if (inline is null && scanned.Count == 0)
-            return RequestResult<ContributionReceipt>.Invalid("content", "La contribution doit porter un contenu ou un fichier.");
+        // 4bis. Lien/chemin de fichier OPTIONNEL (US-046 / DEC-0109) : validation de schéma AVANT stockage
+        //       (liste blanche https, + file/UNC en NonProduction via le composition root). Un schéma
+        //       dangereux (javascript:/data:/vbscript:) ou hors liste est REJETÉ (422) et n'est jamais stocké.
+        //       Validé AVANT la garde de recevabilité pour qu'un lien source SEUL soit une contribution valide.
+        var linkCheck = SourceFileLinkValidator.Validate(command.SourceFileLink, _linkPolicy);
+        if (!linkCheck.Accepted)
+            return RequestResult<ContributionReceipt>.Invalid("sourceFileLink", linkCheck.RejectionReason!);
+        var sourceFileLink = linkCheck.Value; // accepté → stocké tel quel (null si aucun lien)
+
+        // 4ter. Recevabilité (R-CON-01, décision domaine IM5) : une contribution est recevable dès qu'elle
+        //        porte AU MOINS UN input parmi { contenu inline, pièce(s) jointe(s), lien source }. Un lien
+        //        source valide SEUL suffit désormais (l'input EST le fichier pointé — US-046). Tout vide → 422.
+        if (inline is null && scanned.Count == 0 && sourceFileLink is null)
+            return RequestResult<ContributionReceipt>.Invalid(
+                "content", "La contribution doit porter un contenu, un fichier ou un lien source.");
 
         // 5. Sujets proposés (borne de 5) + transition Pending → Submitted (R-CON-01).
         try
@@ -126,10 +150,13 @@ public sealed class SubmitContributionService
         var contribution = Contribution.Submit(
             ContributionId.Of(_ids.NewContributionId()),
             draft.Id, request.Id, draft.Department,
-            submittedContentRef: inline ?? scanned[0].ContentRef,
+            // IM5 : ordre de repli du contenu de référence — texte inline, sinon 1re pièce jointe, sinon le
+            // lien source (garanti non nul ici par la garde de recevabilité 4ter : au moins un des trois existe).
+            submittedContentRef: inline ?? (scanned.Count > 0 ? scanned[0].ContentRef : sourceFileLink!),
             classification: request.Classification,
             submittedAtUtc: _clock.UtcNow,
-            attachments: scanned);
+            attachments: scanned,
+            sourceFileLink: sourceFileLink);
 
         // 6. Persistance (draft muté + contribution). État Erreur si indisponible.
         try
@@ -146,6 +173,12 @@ public sealed class SubmitContributionService
             _clock.UtcNow, actor.ProfileId, "ContributionSubmitted", request.Id.Value, draft.Id.Value,
             "Recorded", Detail: $"Contribution={contribution.Id.Value}"));
 
+        // US-046 : journaliser la SAISIE du lien (qui/quand/quelle entité) — jamais le contenu pointé.
+        if (sourceFileLink is not null)
+            _audit.Record(new RequestsAuditEntry(
+                _clock.UtcNow, actor.ProfileId, "ContributionLinkSet", request.Id.Value, draft.Id.Value,
+                "Recorded", Detail: $"Contribution={contribution.Id.Value}"));
+
         // Émission plateforme (BC-09) : « contribution soumise » vers le pilote DataDoc (US-005/037). Idempotent.
         // Cloisonnée à la Department de la contribution (le pivot P03, portée transverse, la reçoit). R-NOT-01.
         _notifications.Emit(new RequestNotification(
@@ -158,7 +191,9 @@ public sealed class SubmitContributionService
 
         var receipt = new ContributionReceipt(
             contribution.Id.Value, draft.Id.Value, request.Id.Value, contribution.SubmittedAtUtc,
-            Overdue: request.SendBy.IsOverdue(_clock.UtcNow));
+            Overdue: request.SendBy.IsOverdue(_clock.UtcNow),
+            // US-046 : le lien accepté est renvoyé (tel quel) pour affichage immédiat en lien ouvrable sûr.
+            SourceFileLink: contribution.SourceFileLink);
         return RequestResult<ContributionReceipt>.Ok(receipt);
     }
 

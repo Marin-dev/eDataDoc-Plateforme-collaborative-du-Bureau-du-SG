@@ -31,6 +31,14 @@ internal sealed record SignOffPanelView(
     string StateCode, int CurrentStep, int Depth, string ConfidentialityCode,
     IReadOnlyList<ApprovalDecisionView> Decisions, bool CanDecideCurrentStep, bool CanRequestNewSignOff);
 
+/// <summary>
+/// US-055 — item de l'inbox « Mes approbations » (aligné sur signoffApi.ts:PendingApproval). Ne transporte
+/// aucun contenu documentaire : identités + méta non sensibles pour router vers le SignOffPanel de la cible.
+/// </summary>
+internal sealed record PendingApprovalView(
+    string SignOffId, string TargetId, string Version, string MissionId,
+    int CurrentStep, int Depth, string ConfidentialityCode);
+
 /// <summary>Mappe les routes HTTP BC-05 consommées par le front sur les services applicatifs testés.</summary>
 public static class SignOffApiEndpoints
 {
@@ -50,9 +58,23 @@ public static class SignOffApiEndpoints
             return Results.Ok(ToPanelView(profile, process));
         });
 
+        // --- US-055 : inbox « Mes approbations » — sign-offs OUVERTS attendant la décision du profil courant. -
+        //     Liste calculée CÔTÉ SERVEUR par PendingApprovalsReader (réutilise CanDecide — SEC-REQ-05).
+        //     Non-divulgation : un rôle non-approbateur (ou une étape/portée d'un autre approbateur) reçoit
+        //     [] — JAMAIS un 403 révélateur (US-055 §Sécurité). Chaque item pointe vers le SignOffPanel.
+        v1.MapGet("/signoffs/pending", async (
+            HttpContext ctx, SignOffModule mod, IAccessProfileStore profiles, CancellationToken ct) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var actor = SignOffActorMapping.ToActor(profile);
+            var items = await mod.PendingApprovals.ForApproverAsync(actor, ct);
+            return Results.Ok(items.Select(i => new PendingApprovalView(
+                i.SignOffId, i.TargetId, i.Version, i.MissionId, i.CurrentStep, i.Depth, i.ConfidentialityCode)).ToList());
+        });
+
         // --- US-051 : décision (approve / requestChanges / reject). Motif obligatoire côté service. -------
         v1.MapPost("/signoffs/{signOffId}/decisions", async (
-            string signOffId, SignOffDecisionBody body, HttpContext ctx, SignOffModule mod, IAccessProfileStore profiles, CancellationToken ct) =>
+            string signOffId, SignOffDecisionBody body, HttpContext ctx, SignOffModule mod, DocumentsModule docs, IAccessProfileStore profiles, CancellationToken ct) =>
         {
             var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
             var command = new RecordDecisionCommand
@@ -69,9 +91,23 @@ public static class SignOffApiEndpoints
             {
                 await mod.RecordDecision.DecideAsync(command, ct);
                 var refreshed = await mod.Repository.GetAsync(signOffId, ct);
-                return refreshed is null
-                    ? Results.StatusCode(StatusCodes.Status404NotFound)
-                    : Results.Ok(ToPanelView(profile, refreshed));
+                if (refreshed is null)
+                    return Results.StatusCode(StatusCodes.Status404NotFound);
+
+                // RETOUR BC-05 → BC-04 (R-SGN-02) — contrepartie documentaire de l'approbation, CÂBLÉE SUR LE CHEMIN
+                // VIF (auparavant faite UNIQUEMENT par le seeder de démo : l'approbation via l'API laissait la version
+                // « en attente d'approbation » côté BC-04, invisible du SG). Quand le sign-off atteint l'état terminal
+                // Approved sur une cible Final Document, on marque la version EXACTE « signée » via le service testé
+                // (idempotent, acteur système, badge calculé serveur). Best-effort : un échec n'invalide pas la
+                // décision BC-05 déjà enregistrée (source de vérité du verdict). Multi-étapes : ne se déclenche qu'à
+                // l'approbation FINALE (State == Approved), jamais sur une étape intermédiaire (InReview).
+                if (refreshed.State == SignOffState.Approved
+                    && refreshed.Target.Kind == SignOffTargetKind.FinalDocument)
+                {
+                    docs.SourceOfTruth.RecordSignOffApproval(refreshed.Target.TargetId, refreshed.Target.Version);
+                }
+
+                return Results.Ok(ToPanelView(profile, refreshed));
             }
             catch (SignOffAuthorizationException)
             {

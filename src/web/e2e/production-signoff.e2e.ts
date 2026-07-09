@@ -67,12 +67,12 @@ test('#13 Sign-off — chaîne réelle BC-04→BC-05 (assemblage → soumission 
   if (selectedInput) {
     // Chaîne réelle BC-04→BC-05 : assembler → soumettre au sign-off → le back crée un Sign-off réel et
     // renvoie son id ; l'écran #13 s'ouvre sur la cible exacte (T-006-F1).
-    await page.getByRole('button', { name: /Assembler \/ Generate Document/ }).click();
+    await page.getByRole('button', { name: /^Assembler$/ }).click();
     await expect(page.getByText(/Document final généré\./)).toBeVisible({ timeout: 15_000 });
     await page.getByRole('button', { name: /Soumettre au sign-off/ }).first().click();
 
     await expect(page.getByRole('heading', { name: /^Sign-off \(approbation\)$/ })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(/Version figée \/ Frozen version/)).toBeVisible();
+    await expect(page.getByText(/Version figée/)).toBeVisible();
     // Historique append-only (R-SGN-02 / R-AUD-01) rendu en lecture seule.
     await expect(page.getByRole('heading', { name: /Historique des décisions/ })).toBeVisible();
     await page.screenshot({ path: '_pilote-shots/production-signoff.png', fullPage: true });

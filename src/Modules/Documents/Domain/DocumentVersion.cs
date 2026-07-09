@@ -28,6 +28,15 @@ public sealed class DocumentVersion
     /// <summary>Référence du contenu produit (document assemblé ou fichier uploadé, stocké dans M365/SharePoint).</summary>
     public string ContentRef { get; private set; }
 
+    /// <summary>
+    /// Lien/chemin de fichier source OPTIONNEL (US-046 / DEC-0109) : chemin local en dev, URL SharePoint en
+    /// prod. <b>Stocké tel quel</b> après validation du schéma par la couche application (liste blanche).
+    /// <b>Suit la version</b> : une nouvelle version (US-054) porte son propre lien — cohérent avec
+    /// l'immuabilité d'une version figée. Informatif : le MVP ne récupère ni ne rend le contenu pointé.
+    /// Null = aucun lien.
+    /// </summary>
+    public string? SourceFileLink { get; }
+
     /// <summary>Classification héritée du contenu (la plus élevée des Contributions — C2/C3).</summary>
     public ConfidentialityLevel Classification { get; }
 
@@ -51,7 +60,8 @@ public sealed class DocumentVersion
 
     private DocumentVersion(
         DocumentVersionId id, int ordinal, DocumentOrigin origin, IEnumerable<ContributionRef> sources,
-        string contentRef, ConfidentialityLevel classification, DateTimeOffset createdAtUtc)
+        string contentRef, ConfidentialityLevel classification, DateTimeOffset createdAtUtc,
+        string? sourceFileLink)
     {
         Id = id;
         Ordinal = ordinal;
@@ -60,23 +70,25 @@ public sealed class DocumentVersion
         ContentRef = contentRef;
         Classification = classification;
         CreatedAtUtc = createdAtUtc;
+        SourceFileLink = sourceFileLink;
     }
 
     // --- Fabrication : réservée à l'Aggregate Root. ---
 
     internal static DocumentVersion New(
         DocumentVersionId id, int ordinal, DocumentOrigin origin, IEnumerable<ContributionRef> sources,
-        string contentRef, ConfidentialityLevel classification, DateTimeOffset createdAtUtc)
-        => new(id, ordinal, origin, sources, contentRef, classification, createdAtUtc);
+        string contentRef, ConfidentialityLevel classification, DateTimeOffset createdAtUtc,
+        string? sourceFileLink = null)
+        => new(id, ordinal, origin, sources, contentRef, classification, createdAtUtc, sourceFileLink);
 
     /// <summary>Reconstruit une version depuis un état persisté (clone / historique).</summary>
     public static DocumentVersion Rehydrate(
         DocumentVersionId id, int ordinal, DocumentOrigin origin, IEnumerable<ContributionRef> sources,
         string contentRef, ConfidentialityLevel classification, DateTimeOffset createdAtUtc,
         bool isCurrentSourceOfTruth, bool isFrozen, bool submittedForSignOff, bool isSigned,
-        bool signOffInvalidated, DateTimeOffset? frozenAtUtc)
+        bool signOffInvalidated, DateTimeOffset? frozenAtUtc, string? sourceFileLink = null)
     {
-        var v = new DocumentVersion(id, ordinal, origin, sources, contentRef, classification, createdAtUtc)
+        var v = new DocumentVersion(id, ordinal, origin, sources, contentRef, classification, createdAtUtc, sourceFileLink)
         {
             IsCurrentSourceOfTruth = isCurrentSourceOfTruth,
             IsFrozen = isFrozen,

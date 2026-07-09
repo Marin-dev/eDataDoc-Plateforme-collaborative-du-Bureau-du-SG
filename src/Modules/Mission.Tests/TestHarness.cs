@@ -47,6 +47,21 @@ public sealed class FakeEngagementStateProvider : IEngagementStateProvider
         _ctx.TryGetValue(engagementId, out var c) ? c : null;
 }
 
+/// <summary>
+/// Double du port BC-01 (ADR-037, R-MTG-03) : propagation des réunions de l'engagement à la mission au
+/// provisioning. Enregistre les appels pour prouver que <c>MissionProvisioningService.Provision</c> DÉCLENCHE
+/// la propagation DANS l'opération de provisioning.
+/// </summary>
+public sealed class FakeMissionMeetingPropagation : IMissionMeetingPropagation
+{
+    public List<(string EngagementId, string MissionId)> Calls { get; } = new();
+
+    public void PropagateEngagementMeetings(string engagementId, string missionId) =>
+        Calls.Add((engagementId, missionId));
+
+    public bool Propagated(string engagementId) => Calls.Any(c => c.EngagementId == engagementId);
+}
+
 /// <summary>Double du port BC-08 : habilitations de confidentialité par (rôle, domaine) — R-ACC-04.</summary>
 public sealed class FakeDomainConfidentialityPolicy : IDomainConfidentialityPolicy
 {
@@ -161,6 +176,7 @@ public sealed class TestContext
     public FakeMissionAccessPolicy AccessPolicy { get; } = new();
     public FakeFinalDocumentPreviewProvider Previews { get; } = new();
     public FakeTransmissionGuard TransmissionGuard { get; } = new();
+    public FakeMissionMeetingPropagation MeetingPropagation { get; } = new();
     public MissionModule Module { get; }
 
     public TestContext(int provisioningLimit = 100)
@@ -169,7 +185,7 @@ public sealed class TestContext
         Module = new MissionModule(
             Audit, Engagements, DomainPolicy, AccessPolicy, Previews,
             clock: Clock, store: Store, idFactory: new SequentialMissionIdFactory(),
-            throttle: throttle, transmissionGuard: TransmissionGuard);
+            throttle: throttle, transmissionGuard: TransmissionGuard, meetingPropagation: MeetingPropagation);
     }
 
     /// <summary>Profil simulé (rôle + portée transverse). La portée fine est gérée par les ports d'accès.</summary>
@@ -197,7 +213,11 @@ public sealed class TestContext
         foreach (var r in inputRequests ?? Array.Empty<string>())
             w.AddInputRequestRef(r);
 
-        if (withPackage)
+        // R-MIS-06 (IM8/W3) : marquer le package assemblé / lancer le sign-off exige un Mission Package. Pour
+        // seeder un workspace À/AU-DELÀ de PackageAssembled, la traversée légale (AdvanceTo) requiert donc un
+        // package. On l'assure automatiquement dès que le statut cible l'impose (sauf demande explicite inverse).
+        var ensurePackage = withPackage || status >= MissionLifecycleStatus.PackageAssembled;
+        if (ensurePackage)
         {
             var docs = (finalDocs ?? new[] { $"FD-{missionId}-1" }).Select(FinalDocumentRef.Of);
             var package = packageSourceOfTruth

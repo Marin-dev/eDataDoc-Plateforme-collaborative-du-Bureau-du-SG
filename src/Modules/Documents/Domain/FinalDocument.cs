@@ -76,7 +76,8 @@ public sealed class FinalDocument
     /// </summary>
     public DocumentVersion AddAssembledVersion(
         DocumentVersionId versionId, IReadOnlyList<ContributionRef> sources, string contentRef,
-        ConfidentialityLevel classification, Department? ownerDepartment, DateTimeOffset now)
+        ConfidentialityLevel classification, Department? ownerDepartment, DateTimeOffset now,
+        string? sourceFileLink = null)
     {
         ArgumentNullException.ThrowIfNull(versionId);
         if (sources is null || sources.Count == 0)
@@ -86,7 +87,8 @@ public sealed class FinalDocument
             throw new DocumentsValidationException("content", "La référence de contenu assemblé est requise.");
 
         var version = DocumentVersion.New(
-            versionId, NextOrdinal(), DocumentOrigin.Assembled, sources, contentRef, classification, now);
+            versionId, NextOrdinal(), DocumentOrigin.Assembled, sources, contentRef, classification, now,
+            sourceFileLink);
         _versions.Add(version);
         PromoteToSourceOfTruth(version);
         MergeOwnerDepartment(ownerDepartment, classification);
@@ -99,7 +101,7 @@ public sealed class FinalDocument
     /// </summary>
     public DocumentVersion AddUploadedVersion(
         DocumentVersionId versionId, string contentRef, ConfidentialityLevel classification,
-        Department? ownerDepartment, DateTimeOffset now)
+        Department? ownerDepartment, DateTimeOffset now, string? sourceFileLink = null)
     {
         ArgumentNullException.ThrowIfNull(versionId);
         if (string.IsNullOrWhiteSpace(contentRef))
@@ -107,7 +109,7 @@ public sealed class FinalDocument
 
         var version = DocumentVersion.New(
             versionId, NextOrdinal(), DocumentOrigin.Uploaded, Array.Empty<ContributionRef>(),
-            contentRef, classification, now);
+            contentRef, classification, now, sourceFileLink);
         _versions.Add(version);
         PromoteToSourceOfTruth(version);
         MergeOwnerDepartment(ownerDepartment, classification);

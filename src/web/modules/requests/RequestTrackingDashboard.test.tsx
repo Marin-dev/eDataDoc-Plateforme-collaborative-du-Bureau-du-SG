@@ -56,6 +56,19 @@ describe('US-036/034/035 · RequestTrackingDashboard (SSR)', () => {
     expect(html).not.toContain('Relancer');
   });
 
+  it('US-039 : une contribution VALIDÉE est visiblement acceptée (badge distinct) et n’offre plus « Renvoyer en révision »', () => {
+    const validatedRows: RequestLineView[] = [
+      { ...rows[0], reviewStatus: 'Validated' }, // Demande soumise + retenue pour l'assemblage
+    ];
+    const html = render(<TrackingTable rows={validatedRows} canManage onReturn={() => {}} onCancel={() => {}} onRemind={() => {}} />);
+    // Badge d'acceptation distinct (plus « seulement Soumis »).
+    expect(html).toContain('Validée (retenue pour l’assemblage)');
+    // Le renvoi en révision n'a plus de sens sur une contribution déjà retenue.
+    expect(html).not.toContain('Renvoyer en révision');
+    // Annuler reste possible (Submitted).
+    expect(html).toContain('Annuler');
+  });
+
   it('US-036 (R-AUDIT-09) : rend la colonne Progression « n / N » et l’action « Ouvrir »', () => {
     const withCounts: RequestLineView[] = [
       { ...rows[0], received: 1, target: 3, missionId: 'MIS-001' },

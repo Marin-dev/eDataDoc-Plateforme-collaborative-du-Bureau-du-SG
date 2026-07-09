@@ -24,5 +24,6 @@ public sealed class HarnessFacts
     [Fact] public Task Us052_TransmissionGuard() => RunScenarioGroupAsync(Us052TransmissionGuardTests.Run);
     [Fact] public Task Us053_AuditTrace() => RunScenarioGroupAsync(Us053AuditTraceTests.Run);
     [Fact] public Task Us054_NewSignOff() => RunScenarioGroupAsync(Us054NewSignOffTests.Run);
+    [Fact] public Task Us055_PendingApprovals() => RunScenarioGroupAsync(Us055PendingApprovalsTests.Run);
     [Fact] public Task Us092_DepthConfig() => RunScenarioGroupAsync(Us092DepthConfigTests.Run);
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-O4-DEV-01",
+    "title": "Suites de tests non rejouees sur la tranche O4 (DataDoc Wall + Annuaires)",
+    "description": "La tranche back+front O4 compile (npx tsc --noEmit src/web = 0 ; dotnet build EDataDoc.sln = 0/0) mais les suites xUnit (O4DataDocWallTests + O4DirectoryTests : fil ante-chrono, Vide, cloisonnement HR/Finance, publication P03/P07 + abuse 403, gestion annuaire P05/P07 + abuse 403 dont P03 refuse, validation 422, anti-XSS corps stocke brut/echappe au sink, etat Erreur) et les tests front vitest (sous-onglets Wall/Annuaires) n'ont PAS ete executes (consigne : regroupement par l'orchestrateur en fin de chantier). Le vert reste a confirmer au run groupe.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Rejouer dotnet test EDataDoc.sln (Facts HarnessFacts.O4_DataDocWall / O4_Directory) + vitest run au run groupe ; confirmer 0 echec avant G6.",
+    "note": "Ouvert par @developpeur a l'implementation O4 (2026-07-08, bascule MVP DEC-0110)."
+  },
+  {
+    "id": "R-O4-SEC-01",
+    "title": "RGPD des donnees de contact des annuaires (base legale / retention / minimisation)",
+    "description": "L'annuaire Contacts expose des donnees personnelles (nom, e-mail, telephone). La spec ecran (knowledge-centre-datadoc-wall.md, Questions ouvertes) laisse ouverte la base legale, la duree de retention et la minimisation des donnees de contact. Au MVP : exposition minimale + cloisonnement R-ACC-04 applique cote serveur (une entree hors perimetre n'existe pas dans la reponse) + entrees C3 non rendues hors ACL + textes libres neutralises/bornes. Mais la doctrine RGPD (base legale, retention) n'est pas encore tranchee.",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@security-architect",
+    "status": "open",
+    "mitigation": "Trancher base legale + duree de retention + minimisation des donnees de contact (@security-architect) ; @appsec-reviewer relit les gardes d'ecriture (P03/P07 Wall, P05/P07 annuaires), le cloisonnement et la neutralisation stockee sur la tranche O4.",
+    "note": "Souleve par @developpeur a l'implementation O4 (2026-07-08). Reprend une question ouverte de la spec ecran O4."
+  }
+]

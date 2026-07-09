@@ -42,6 +42,26 @@ export type SignOffResult =
   | { kind: 'conflict'; message: string } // 409 — version obsolète / motif manquant
   | { kind: 'error'; status?: number };
 
+/**
+ * US-055 — item de l'inbox « Mes approbations » (sign-off en attente de MA décision). Le serveur ne
+ * renvoie QUE ce que l'approbateur courant a le droit de décider (garde CanDecide, SEC-REQ-05) ; un
+ * non-approbateur reçoit une liste vide (jamais un refus révélateur). Aucun contenu documentaire : ces
+ * champs servent uniquement à router vers le SignOffPanel de la cible et à afficher « Étape k/n ».
+ */
+export interface PendingApproval {
+  signOffId: string;
+  targetId: string;
+  version: string;
+  missionId: string;
+  currentStep: number;
+  depth: number;
+  confidentialityCode: string;
+}
+
+export type PendingApprovalsResult =
+  | { kind: 'ok'; items: PendingApproval[] }
+  | { kind: 'error'; status?: number };
+
 export interface DecisionInput {
   signOffId: string;
   verdict: VerdictCode;
@@ -59,6 +79,27 @@ async function readResult(response: Response): Promise<SignOffResult> {
   if (!response.ok) return { kind: 'error', status: response.status };
   const signOff = (await response.json()) as SignOffView;
   return { kind: 'ok', signOff };
+}
+
+/**
+ * US-055 — liste les sign-offs en attente de la décision du profil courant (inbox « Mes approbations »).
+ * Le cloisonnement est CÔTÉ SERVEUR : un rôle non-approbateur reçoit `[]` (200), jamais un 403 révélateur.
+ * Aucune identité n'est envoyée par le client (résolue serveur depuis la session — AB-09).
+ */
+export async function listPendingApprovals(signal?: AbortSignal): Promise<PendingApprovalsResult> {
+  try {
+    const response = await fetch('/api/v1/signoffs/pending', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!response.ok) return { kind: 'error', status: response.status };
+    const items = (await response.json()) as PendingApproval[];
+    return { kind: 'ok', items };
+  } catch {
+    return { kind: 'error' };
+  }
 }
 
 /** Charge l'état du Sign-off d'une cible (FinalDoc/Package) versionnée. */

@@ -24,8 +24,11 @@ public sealed class HarnessFacts
     [Fact] public void Us032_SaveDraft() => RunScenarioGroup(Us032SaveDraftTests.Run);
     [Fact] public void Us033_NoInputs() => RunScenarioGroup(Us033NoInputsTests.Run);
     [Fact] public void Us034_Return() => RunScenarioGroup(Us034ReturnTests.Run);
+    [Fact] public void Us039_ReviewGate() => RunScenarioGroup(Us039ReviewGateTests.Run);
+    [Fact] public void Us094_Preview() => RunScenarioGroup(Us094PreviewTests.Run);
     [Fact] public void Us035_Cancel() => RunScenarioGroup(Us035CancelTests.Run);
     [Fact] public void Us036_Tracking() => RunScenarioGroup(Us036TrackingTests.Run);
     [Fact] public void Us037_DeadlineScan() => RunScenarioGroup(Us037DeadlineScanTests.Run);
     [Fact] public void Us002_Dashboard() => RunScenarioGroup(Us002DashboardTests.Run);
+    [Fact] public void Us046_SourceFileLink() => RunScenarioGroup(Us046SourceFileLinkTests.Run);
 }

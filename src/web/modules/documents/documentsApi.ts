@@ -44,6 +44,43 @@ export interface FinalDocumentVersionView {
    * dans la réponse de `submitForSignOff` ; sert à ouvrir l'écran SignOffPanel sur la cible exacte.
    */
   signOffId?: string;
+  /** US-046 (DEC-0109) : lien/chemin fichier de la version (stocké tel quel) ou absent. Rendu en lien ouvrable sûr. */
+  sourceFileLink?: string | null;
+}
+
+/**
+ * US-045 (ADR-030) — Section de l'aperçu structuré : contenu TEXTE d'une contribution retenue, dans l'ordre
+ * d'assemblage, avec son en-tête (Direction source + libellé). Le texte est INERTE ; il est échappé AU SINK
+ * au rendu (React échappe le contenu texte — ADR-013). Aucun HTML actif n'est reçu du serveur.
+ */
+export interface PreviewSectionView {
+  order: number;
+  departmentCode: string;
+  deliverableLabel?: string | null;
+  text: string;
+}
+
+/** US-045 — Source composant la version (identité + libellé). Aucun contenu. */
+export interface PreviewSourceView {
+  contributionId: string;
+  departmentCode: string;
+  deliverableLabel?: string | null;
+}
+
+/**
+ * US-045 (ADR-030) — Aperçu STRUCTURÉ d'une version consolidée : sections de contenu texte (ordre
+ * d'assemblage), liste des sources, marqueur « version faisant foi » (calcul serveur, R-FIN-01). Aucun rendu
+ * binaire (le seam M365 reste post-MVP) ; aucune donnée ne sort de la plateforme (résidence G0 q8).
+ */
+export interface StructuredPreviewView {
+  finalDocId: string;
+  versionId: string;
+  ordinal: number;
+  /** Vrai UNIQUEMENT sur la version faisant foi ET signée (R-FIN-01). Calculé serveur (SEC-REQ-22). */
+  isSourceOfTruth: boolean;
+  sections: PreviewSectionView[];
+  sources: PreviewSourceView[];
+  confidentialityCode: ConfidentialityCode;
 }
 
 /** Accusé de production (assemblage US-041 / upload US-042). */
@@ -56,6 +93,8 @@ export interface FinalDocumentReceiptView {
   origin: 'Assembled' | 'Uploaded';
   isCurrentSourceOfTruth: boolean;
   classification: ConfidentialityCode;
+  /** US-046 : lien/chemin fichier accepté (stocké tel quel) ou absent, pour affichage immédiat en lien ouvrable sûr. */
+  sourceFileLink?: string | null;
 }
 
 /**
@@ -94,6 +133,8 @@ export interface AssembleDocumentPayload {
   documentType: DocumentTypeCode;
   grouping: GroupingCode;
   contributionIds: string[];
+  /** US-046 (DEC-0109) : lien/chemin fichier optionnel de la version produite. Validé/refusé côté serveur. */
+  sourceFileLink?: string;
 }
 
 export interface UploadFinalDocumentPayload {
@@ -105,6 +146,8 @@ export interface UploadFinalDocumentPayload {
   // Le fichier est téléversé via multipart ; contrôle antimalware/conformité côté serveur AVANT stockage
   // (SEC-REQ-20, AB-07). Ici, seule la référence logique est passée.
   file: { filename: string; contentType: string; sizeBytes: number; contentRef: string };
+  /** US-046 (DEC-0109) : lien/chemin fichier optionnel de la version uploadée. Validé/refusé côté serveur. */
+  sourceFileLink?: string;
 }
 
 /** Contrat client BC-04. L'AppShell injecte une implémentation réelle (fetch). */
@@ -126,6 +169,13 @@ export interface DocumentsApi {
   ): Promise<ApiResult<FinalDocumentVersionView>>;
   openVersion(finalDocId: string, versionId: string, signal?: AbortSignal): Promise<ApiResult<FinalDocumentVersionView>>;
   listCurrentForMission(missionId: string, signal?: AbortSignal): Promise<ApiResult<FinalDocumentVersionView[]>>;
+  /** US-045 (ADR-030) — Aperçu structuré d'une version : sections texte + sources + marqueur (garde serveur). */
+  getStructuredPreview(
+    missionId: string,
+    finalDocId: string,
+    versionId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<StructuredPreviewView>>;
 }
 
 export function createHttpDocumentsApi(baseUrl = ''): DocumentsApi {
@@ -199,6 +249,11 @@ export function createHttpDocumentsApi(baseUrl = ''): DocumentsApi {
     listCurrentForMission: (missionId, signal) =>
       get<FinalDocumentVersionView[]>(
         `/api/v1/missions/${encodeURIComponent(missionId)}/final-documents/current-versions`,
+        signal,
+      ),
+    getStructuredPreview: (missionId, finalDocId, versionId, signal) =>
+      get<StructuredPreviewView>(
+        `/api/v1/missions/${encodeURIComponent(missionId)}/documents/${encodeURIComponent(finalDocId)}/versions/${encodeURIComponent(versionId)}/preview`,
         signal,
       ),
   };

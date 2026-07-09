@@ -11,7 +11,8 @@ public static class FinalDocumentViews
     public static FinalDocumentVersionView ToVersionView(FinalDocument document, DocumentVersion version) =>
         new(document.Id.Value, version.Id.Value, version.Ordinal, document.Mission.Value, document.Type,
             document.Grouping, version.Origin, version.Classification, version.IsCurrentSourceOfTruth,
-            version.IsFrozen, version.IsSigned, SourceOfTruthBadge.For(version), version.SourceContributions.Count);
+            version.IsFrozen, version.IsSigned, SourceOfTruthBadge.For(version), version.SourceContributions.Count,
+            version.SourceFileLink);
 }
 
 /// <summary>

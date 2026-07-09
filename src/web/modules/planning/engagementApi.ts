@@ -76,6 +76,12 @@ export interface EngagementDetail {
   confidentiality: ConfidentialityCode;
   decision: EngagementDecisionView;
   meetings: MeetingView[];
+  /**
+   * B.3 — MissionId canonique si une mission est DÉJÀ provisionnée pour cet engagement ET lisible par le
+   * profil (projection BC-02 cloisonnée, même source que le calendrier). Présent => l'écran propose
+   * « Ouvrir l'espace mission » au lieu de « Créer une mission » (empêche une 2e mission). Absent => création.
+   */
+  missionId?: string | null;
 }
 
 /**

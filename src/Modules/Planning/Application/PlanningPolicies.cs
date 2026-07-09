@@ -59,3 +59,20 @@ public static class EngagementCommandPolicy
     /// <summary>US-023 : l'orchestrateur (P03) et le Support (P05) gèrent les réunions d'une mission.</summary>
     public static bool CanManageMeetings(Role role) => Matrix.IsPermitted(role, AccessAction.ManageMeetings);
 }
+
+/// <summary>
+/// Politique d'autorisation de la surface ENTRANTE Request Calendar (US-095 / ADR-036), miroir de
+/// <see cref="EngagementCommandPolicy"/> : DÉLÈGUE la capacité role × action à la <see cref="AuthorizationMatrix"/>
+/// (point de vérité unique DEC-0072). Le cloisonnement Department (R-PRQ-04) est appliqué EN PLUS par
+/// <c>PermissionScope.Covers</c> côté service, jamais à la place et jamais depuis un paramètre client.
+/// </summary>
+public static class ParticipationRequestPolicy
+{
+    private static readonly AuthorizationMatrix Matrix = AuthorizationMatrix.Default();
+
+    /// <summary>US-095 : une Direction (P04/P06) SOUMET une demande de participation. SEC-REQ-05.</summary>
+    public static bool CanSubmit(Role role) => Matrix.IsPermitted(role, AccessAction.SubmitParticipationRequest);
+
+    /// <summary>US-095 : le Bureau du SG habilité (P02, ou P05 délégué) DÉCIDE (Approve/Decline). SEC-REQ-05.</summary>
+    public static bool CanDecide(Role role) => Matrix.IsPermitted(role, AccessAction.DecideParticipationRequest);
+}

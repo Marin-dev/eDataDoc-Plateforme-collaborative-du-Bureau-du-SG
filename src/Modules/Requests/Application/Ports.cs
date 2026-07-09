@@ -135,7 +135,11 @@ public sealed record NotificationTaskItem(
     Department? Department,
     ConfidentialityLevel Classification,
     DateTimeOffset? DueUtc,
-    string Kind);
+    string Kind,
+    // US-007 : identité de la mission portant l'objet cible (routage front vers le bon écran, ex.
+    // sign-off → /missions/{MissionId}/documents/{SourceId}/signoff). Null = portée non-mission
+    // (ex. invitation à décider, routée par SourceId seul). Additif — rétro-compatible.
+    string? MissionId = null);
 
 /// <summary>
 /// PORT de lecture des tâches issues des notifications plateforme (BC-09). US-002 est un point

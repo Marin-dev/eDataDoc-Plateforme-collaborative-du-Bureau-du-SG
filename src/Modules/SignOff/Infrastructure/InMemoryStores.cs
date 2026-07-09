@@ -43,6 +43,19 @@ public sealed class InMemorySignOffRepository : ISignOffRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    public Task<IReadOnlyList<SignOffProcess>> ListOpenAsync(CancellationToken cancellationToken = default)
+    {
+        // US-055 : Sign-off encore ouverts (Requested|InReview). Ordre déterministe et stable par SignOffId
+        // (l'aggregate ne porte pas d'horodatage de création au MVP in-memory ; l'adaptateur EF Core futur
+        // triera « plus anciens d'abord » sur une colonne temporelle indexée). Le filtrage « attend MA
+        // décision » est appliqué en aval (PendingApprovalsReader) — ici, aucune règle d'autorisation.
+        IReadOnlyList<SignOffProcess> result = _byId.Values
+            .Where(s => s.State is SignOffState.Requested or SignOffState.InReview)
+            .OrderBy(s => s.SignOffId, StringComparer.Ordinal)
+            .ToList();
+        return Task.FromResult(result);
+    }
 }
 
 /// <summary>Store de configuration de profondeur en mémoire (US-092). Adaptateur réel = EF Core.</summary>

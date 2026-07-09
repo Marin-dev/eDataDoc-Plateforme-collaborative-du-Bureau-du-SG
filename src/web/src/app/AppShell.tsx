@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { PERSONAS, canReadAuditTrail, isAdminRole, useProfile } from './ProfileContext';
+import { PERSONAS, useProfile } from './ProfileContext';
+import { isRouteAllowed } from './routeAccess';
 import { currentPath, navigate, useCurrentPath } from './router';
+import { setPendingSearchTerm } from './searchHandoff';
 import { ProfileSwitcher } from '../foundation';
 
 // AppShell — assemble la COUCHE PARTAGÉE (ui-kit.css) : topbar marque (bleu #0F4C81) + bannière
@@ -13,10 +15,6 @@ export interface NavItem {
   /** Terme canonique EN (bilingue) — porté en title/aria. */
   en: string;
   icon: ReactNode;
-  /** R-ACC-06 : item RÉSERVÉ P07 — NON rendu (pas seulement désactivé) pour les autres rôles. */
-  adminOnly?: boolean;
-  /** ADR-022 : item RÉSERVÉ au rôle habilité à lire le Journal d'audit (P07/audit au MVP) — NON rendu sinon. */
-  auditOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -43,6 +41,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/calendrier', label: 'Calendrier des missions', en: 'Missions calendar', icon: icon('M3 9h18M8 2v4M16 2v4M4 5h16v16H4z') },
       { path: '/invitations', label: 'Invitations & décisions', en: 'Invitations & decisions', icon: icon('M4 4h16v12H8l-4 4z') },
+      // US-095 — Request Calendar : rendue seulement pour les rôles ouverts (routeAccess : P02/P04/P05/P06),
+      // masquée sinon (R-ACC-06 / R5). La garde serveur reste l'autorité.
+      { path: '/request-calendar', label: 'Demandes de participation', en: 'Participation requests', icon: icon('M22 2L11 13M22 2l-7 20-4-9-9-4z') },
     ],
   },
   {
@@ -50,6 +51,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/request-centre', label: 'Request Centre', en: 'Request Centre', icon: icon('M4 4h16v12H8l-4 4z') },
       { path: '/suivi-demandes', label: 'Suivi des demandes', en: 'Requests tracking', icon: icon('M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z') },
+      // US-055 — inbox « Mes approbations » (P02). Rendue seulement si la route est ouverte au rôle
+      // (routeAccess : roles{P02}) — masquée, pas grisée, pour tout autre profil (R-ACC-06 / R5).
+      { path: '/mes-approbations', label: 'Mes approbations', en: 'My approvals', icon: icon('M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z') },
     ],
   },
   {
@@ -63,10 +67,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Gouvernance',
     items: [
-      // ADR-022 : réservé au rôle habilité (P07/audit au MVP) — non rendu sinon (cul-de-sac fermé, R5).
-      { path: '/audit', label: 'Journal d’audit', en: 'Audit trail', auditOnly: true, icon: icon('M4 6h16M4 12h16M4 18h10') },
-      // R-ACC-06 : réservé P07 (non rendu sinon).
-      { path: '/administration', label: 'Administration des accès', en: 'Access administration', adminOnly: true, icon: icon('M12 3l7 4v5c0 4-3 7-7 8-4-1-7-4-7-8V7z') },
+      // US-008 : la visibilité est portée par la table rôle → route (routeAccess), plus par des drapeaux
+      // ad hoc. /audit = roles{P07} (ADR-022) ; /administration = AdministerAccess (R-ACC-06) — non rendus sinon.
+      { path: '/audit', label: 'Journal d’audit', en: 'Audit trail', icon: icon('M4 6h16M4 12h16M4 18h10') },
+      { path: '/administration', label: 'Administration des accès', en: 'Access administration', icon: icon('M12 3l7 4v5c0 4-3 7-7 8-4-1-7-4-7-8V7z') },
     ],
   },
 ];
@@ -111,7 +115,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   function onSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // La TopBar alimente /recherche (BC-07). L'écran de recherche lit son propre terme.
+    // La TopBar alimente /recherche (BC-07). On transmet le terme saisi via le relais mémoire (le hash
+    // ne porte pas de query string) ; l'écran de recherche le consomme au montage et lance la recherche.
+    const q = new FormData(e.currentTarget).get('q');
+    setPendingSearchTerm(typeof q === 'string' ? q.trim() : '');
     navigate('/recherche');
   }
 
@@ -195,12 +202,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav id="app-nav" className={navOpen ? 'nav open' : 'nav'} aria-label="Navigation principale">
           {NAV_GROUPS.map((group) => {
-            // Moindre privilège UI : item réservé NON rendu (pas grisé) hors rôle habilité — le serveur
-            // reste l'autorité (R-ACC-06 pour /administration ; ADR-022 pour /audit).
-            const items = group.items.filter(
-              (it) =>
-                (!it.adminOnly || isAdminRole(persona.code)) && (!it.auditOnly || canReadAuditTrail(persona.code)),
-            );
+            // US-008 / ADR-031 — Moindre privilège UI généralisé : chaque item de nav est filtré par la
+            // table rôle → route (routeAccess). Un item non ouvert au rôle courant est NON rendu (pas grisé,
+            // pas cliquable-puis-refusé, R-ACC-06 / R5) — zéro cul-de-sac. Le serveur reste l'autorité.
+            const items = group.items.filter((it) => isRouteAllowed(persona.code, it.path));
             if (items.length === 0) return null;
             return (
               <div className="navgroup" key={group.label}>
@@ -211,11 +216,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             );
           })}
-          <div className="navgroup navfoot">
-            {NAV_FOOT.map((it) => (
-              <NavLink key={it.path} item={it} active={active === it.path} onNavigate={closeDrawer} />
-            ))}
-          </div>
+          {(() => {
+            // Même filtre pour les liens hors sections (vue mobile SG /m/missions — ReadDocument).
+            const footItems = NAV_FOOT.filter((it) => isRouteAllowed(persona.code, it.path));
+            if (footItems.length === 0) return null;
+            return (
+              <div className="navgroup navfoot">
+                {footItems.map((it) => (
+                  <NavLink key={it.path} item={it} active={active === it.path} onNavigate={closeDrawer} />
+                ))}
+              </div>
+            );
+          })()}
         </nav>
 
         <div className="main" id="main" tabIndex={-1}>

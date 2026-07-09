@@ -29,6 +29,36 @@ export const draftStatusLabels: Record<
   Overdue: { fr: 'En retard', en: 'Overdue', tone: 'danger' },
 };
 
+/** Verdict de la porte de révision #1 (US-039). Code EN canonique = valeur d'enum serveur. */
+export type ContributionReviewStatusCode = 'PendingReview' | 'Validated';
+
+/** ton = intent du StatusBadge (design-system) ; jamais la couleur SEULE (R3) : toujours doublé du libellé. */
+export const contributionReviewStatusLabels: Record<
+  ContributionReviewStatusCode,
+  BiLabel & { tone: 'info' | 'success' }
+> = {
+  PendingReview: { fr: 'En attente de révision', en: 'Pending review', tone: 'info' },
+  Validated: { fr: 'Validée', en: 'Validated', tone: 'success' },
+};
+
+export function contributionReviewStatusLabel(
+  code: string,
+): BiLabel & { tone: 'info' | 'success' } {
+  return contributionReviewStatusLabels[code as ContributionReviewStatusCode] ?? { fr: code, en: code, tone: 'info' };
+}
+
+/**
+ * US-039 — libellé RENFORCÉ « Validée (retenue pour l'assemblage) » utilisé dans le SUIVI et le Request
+ * Centre pour rendre VISIBLE l'acceptation d'une contribution (une contribution validée ne se lit plus
+ * seulement « Soumis »). Distinct du libellé neutre de la file de révision : ici on signale que la
+ * contribution est RETENUE pour l'assemblage du package. Ton `success`, doublé du libellé (jamais couleur seule, R3).
+ */
+export const contributionValidatedForAssemblyLabel: BiLabel & { tone: 'success' } = {
+  fr: 'Validée (retenue pour l’assemblage)',
+  en: 'Validated (kept for assembly)',
+  tone: 'success',
+};
+
 /** Niveau de confidentialité (VO partagé BC-08). Interne (C0/C1) sans marqueur ; C2 confidentiel ; C3 fortement. */
 export type ConfidentialityCode = 'PublicInternal' | 'Confidential' | 'HighlyConfidential';
 

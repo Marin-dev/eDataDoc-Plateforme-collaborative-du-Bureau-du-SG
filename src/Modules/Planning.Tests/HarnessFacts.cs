@@ -25,4 +25,6 @@ public sealed class HarnessFacts
     [Fact] public void US010_Calendar() => RunScenarioGroup(Us010CalendarTests.Run);
     [Fact] public void US013_Cloisonnement() => RunScenarioGroup(Us013CloisonnementTests.Run);
     [Fact] public void US023_Meetings() => RunScenarioGroup(Us023MeetingsTests.Run);
+    [Fact] public void TMTG01_MissionMeetings() => RunScenarioGroup(TMtg01MissionMeetingsTests.Run);
+    [Fact] public void US095_Participation() => RunScenarioGroup(Us095ParticipationTests.Run);
 }

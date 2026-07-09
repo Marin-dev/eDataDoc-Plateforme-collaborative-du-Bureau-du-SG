@@ -132,16 +132,13 @@ export function AdministrationWorkspace({ api, isAdmin, onExit, onOpenAudit }: A
   return (
     <section aria-labelledby="admin-title" lang="fr">
       <div className="crumb">
-        <a href="#/accueil">Gouvernance</a> › {adminEntityLabels.administration.fr}
+        <a href="#/">Gouvernance</a> › {adminEntityLabels.administration.fr}
       </div>
 
       <div className="pagehead-row">
         <div>
-          <h1 id="admin-title" className="m-0 text-[26px] font-semibold text-brand">
-            {adminEntityLabels.administration.fr}{' '}
-            <span className="text-[15px] font-normal text-ink-soft" title={adminEntityLabels.administration.en}>
-              · {adminEntityLabels.administration.en}
-            </span>
+          <h1 id="admin-title" className="m-0 text-[26px] font-semibold text-brand" title={adminEntityLabels.administration.en}>
+            {adminEntityLabels.administration.fr}
           </h1>
           <p className="sub mt-1 max-w-[68ch]">
             Poste d’administration <b>réservé à l’Administrateur eDataDoc (P07)</b> et <b>entièrement audité</b> —
@@ -761,7 +758,7 @@ export function SignOffDepthTab({ api, initialDepths }: { api: AdminApi; initial
     <section aria-labelledby="signoff-title">
       <div className="sectionhead">
         <h2 id="signoff-title" title={adminEntityLabels.signOff.en}>
-          Profondeur du workflow de sign-off <span className="font-normal text-ink-soft">· Sign-off depth</span>
+          Profondeur du workflow de sign-off
         </h2>
       </div>
       <p className="-mt-2 mb-3 text-[13px] text-ink-soft">
@@ -865,7 +862,7 @@ export function GuardrailTab({ api, initialStatus }: { api: AdminApi; initialSta
     <section aria-labelledby="guardrail-title">
       <div className="sectionhead">
         <h2 id="guardrail-title" title={adminEntityLabels.simulatedMode.en}>
-          Garde-fou du mode simulé <span className="font-normal text-ink-soft">· Simulated mode</span>
+          Garde-fou du mode simulé
         </h2>
       </div>
       <p className="-mt-2 mb-3 text-[13px] text-ink-soft">

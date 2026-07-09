@@ -116,11 +116,8 @@ export function AuditTrail({ query, onExit }: AuditTrailProps) {
       </div>
       <div className="pagehead-row">
         <div>
-          <h1 id="audit-title" className="m-0 text-[26px] font-semibold text-brand">
-            Journal d'audit{' '}
-            <span className="align-middle text-[15px] font-normal text-ink-soft" title="Audit Trail — BC-10">
-              · Audit Trail
-            </span>
+          <h1 id="audit-title" className="m-0 text-[26px] font-semibold text-brand" title="Audit Trail — BC-10">
+            Journal d'audit
           </h1>
           <p className="mt-1 max-w-[70ch] text-[13px] text-ink-soft">
             Registre <b>append-only</b>, immuable, en <b>lecture seule</b> des événements significatifs de

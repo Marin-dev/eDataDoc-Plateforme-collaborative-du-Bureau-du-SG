@@ -1,0 +1,37 @@
+[
+  {
+    "id": "R-G4RP-01",
+    "title": "Navigation expose des rubriques réservées (culs-de-sac, viole R5)",
+    "description": "AppShell.tsx (l.48-53) rend « Request Centre » et « Suivi des demandes » à tous les rôles ; un P01/P02/P06 qui clique atterrit sur un refus serveur. Viole R5 (masquer, pas afficher-puis-refuser) et fuit l'existence de rubriques réservées. Le serveur reste l'autorité (défense en profondeur) mais l'UX est dégradée.",
+    "severity": "medium",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@developpeur",
+    "status": "open",
+    "mitigation": "US-008 + ADR-031 (Proposed) : filtrage par rôle généralisé, masquage (pas grisé), audit zéro cul-de-sac ; tâches T-RP-ARCHI-05 / T-RP-DEV-03."
+  },
+  {
+    "id": "R-G4RP-02",
+    "title": "File « Mes tâches » toujours vide — fonctionnalités invisibles depuis l'accueil",
+    "description": "SeamNotificationTaskSource renvoie toujours vide : la file « Mes tâches » (US-002) est vide pour tous les rôles, et P02 ne peut atteindre un sign-off qu'en connaissant l'URL directe. Les parcours existants (demandes, sign-off, invitations) sont invisibles depuis l'accueil, minant l'adoption (K9).",
+    "severity": "medium",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "US-007 (source de tâches réelle multi-source) + US-055 (inbox sign-off P02) + US-006 (cockpit) ; tâches T-RP-ARCHI-01/02, T-RP-DEV-02/04.",
+    "note": "Résolu 2026-07-07 (@developpeur, US-007 T-RP-DEV-02) : SeamNotificationTaskSource remplacé par HostNotificationTaskSource (compose PendingApprovalsReader BC-05 + invitations BC-01) + garde DashboardReader.MyTasks relâchée. La file « Mes tâches » de l'accueil est désormais ALIMENTÉE ; P02 atteint un sign-off depuis l'accueil SANS URL directe. Preuve L3/UI e2e mes-taches-us007 : P02 file non vide (SignOffPending) → clic → SignOffPanel de la cible exacte ; P06 sans tâche → 200 [] + état vide guidant (plus de 403). US-055 déjà livrée (T-RP-DEV-04). Reste US-006 (cockpit, T-RP-DEV-01) = enrichissement d'accueil distinct, pas le défaut « file vide »."
+  },
+  {
+    "id": "R-G4RP-03",
+    "title": "Ajouts de périmètre (aperçu structuré ③, lien fichier ④) en attente d'arbitrage humain",
+    "description": "US-045 (aperçu structuré du contenu consolidé) et US-046 (champ lien/chemin fichier) sont des besoins NOUVEAUX/à formaliser, absents de l'intake. Sans arbitrage humain (ADR-030, DEC-0109), le périmètre MVP resterait ambigu ; les câbler avant décision serait une dérive de périmètre.",
+    "severity": "low",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@sponsor",
+    "status": "resolved",
+    "mitigation": "ADR-030 et DEC-0109 émis en Proposed ; US-045/046 restent propositions tant que non Accepted. Décision requise avant dev (T-RP-DEV-06/07 conditionnées).",
+    "note": "Résolu 2026-07-07 : arbitrage humain rendu — ADR-030, DEC-0109 et ADR-031 passés en Accepted par le porteur/Chef de projet. US-045/046 débloquées ; le périmètre MVP intègre l'aperçu structuré ③ et le champ lien fichier ④."
+  }
+]

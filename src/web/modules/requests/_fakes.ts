@@ -2,7 +2,9 @@
 // complet dont chaque méthode a un défaut inerte, surchargeable par test. Aucune I/O réelle.
 import type {
   ApiResult,
+  ContributionPreviewView,
   ContributionReceiptView,
+  ContributionReviewItemView,
   CreateInputRequestPayload,
   DashboardTaskView,
   RequestLineView,
@@ -30,6 +32,17 @@ export function makeRequestsApi(overrides: Partial<RequestsApi> = {}): RequestsA
     returnForRevision: () => ok<null>(null),
     cancelDraft: () => ok<null>(null),
     remind: () => ok<null>(null),
+    listContributionsToReview: () => ok<ContributionReviewItemView[]>([]),
+    validateContribution: () => ok<null>(null),
+    getContributionPreview: (_m: string, contributionId: string) =>
+      ok<ContributionPreviewView>({
+        contributionId,
+        departmentCode: 'DEPT-A',
+        classification: 'PublicInternal',
+        fullContent: '',
+        attachments: [],
+        sourceFileLink: null,
+      }),
     track: () => ok<RequestLineView[]>([]),
     myTasks: () => ok<DashboardTaskView[]>([]),
     ...overrides,

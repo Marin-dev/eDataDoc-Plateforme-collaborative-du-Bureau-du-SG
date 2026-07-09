@@ -25,12 +25,15 @@ public sealed record TrackingFilter
 public sealed class RequestTrackingReader
 {
     private readonly IInputRequestStore _store;
+    private readonly IContributionStore _contributions;
     private readonly IRequestsAuditSink _audit;
     private readonly IClock _clock;
 
-    public RequestTrackingReader(IInputRequestStore store, IRequestsAuditSink audit, IClock clock)
+    public RequestTrackingReader(
+        IInputRequestStore store, IContributionStore contributions, IRequestsAuditSink audit, IClock clock)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
+        _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
     }
@@ -43,8 +46,22 @@ public sealed class RequestTrackingReader
             return RequestResult<IReadOnlyList<TrackingItem>>.Forbidden();
 
         IReadOnlyList<InputRequest> all;
-        try { all = _store.All(); }
+        IReadOnlyList<Contribution> contributions;
+        try
+        {
+            all = _store.All();
+            // US-039 (R-COHSWEEP-01) : lu UNE fois puis indexé par Draft — le verdict de révision de la
+            // contribution active est projeté par ligne (jamais recalculé : Contribution.ReviewStatus).
+            contributions = _contributions.All();
+        }
         catch (RequestsStoreUnavailableException) { return RequestResult<IReadOnlyList<TrackingItem>>.Unavailable(); }
+
+        var latestReviewStatus = contributions
+            .GroupBy(c => c.DraftId.Value, StringComparer.Ordinal)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(c => c.SubmittedAtUtc).Last().ReviewStatus,
+                StringComparer.Ordinal);
 
         var now = _clock.UtcNow;
         var items = new List<TrackingItem>();
@@ -82,7 +99,9 @@ public sealed class RequestTrackingReader
                 items.Add(new TrackingItem(
                     request.Id.Value, draft.Id.Value, request.Title, draft.Department.Code,
                     status, request.SendBy.SendBy, request.Classification, request.Mission?.Value,
-                    Received: received, Target: target));
+                    Received: received, Target: target,
+                    // US-039 (R-COHSWEEP-01) : verdict de la contribution active (null si aucune) — jamais recalculé.
+                    ReviewStatus: latestReviewStatus.TryGetValue(draft.Id.Value, out var rs) ? rs : null));
             }
         }
 

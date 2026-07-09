@@ -74,11 +74,44 @@ public static class Us002DashboardTests
             t.Check("Projection indisponible → état Erreur", board.Failure == FailureKind.Unavailable);
         }
 
-        // Scenario: Permission refusée - rôle hors P03/P05.
+        // Scenario US-002 (correctif cohérence) : le CONTRIBUTEUR (P04) obtient bien sa Source 1 — SES demandes
+        // d'inputs À TRAITER (drafts Pending) de SA Direction. L'accueil P04 promet « Les demandes d'inputs
+        // adressées à votre Direction apparaissent ici » : la file n'est plus vide alors que le Request Centre
+        // liste des demandes réelles. La Source 1 reste CLOISONNÉE (une demande d'une autre Direction n'apparaît pas).
         {
             var ctx = new TestContext();
+            ctx.CreateRequest(TestContext.DataDoc(), "DEPT-A"); // demande adressée à la Direction DEPT-A
+            ctx.CreateRequest(TestContext.DataDoc(), "DEPT-B"); // demande adressée à une AUTRE Direction (hors périmètre P04-A)
             var board = ctx.Module.Dashboard.MyTasks(TestContext.Contributor("DEPT-A"));
-            t.Check("Rôle non habilité → refusé", board.Failure == FailureKind.Forbidden);
+            t.Check("Contributeur → succès (file d'accueil)", board.Success);
+            t.Check("Contributeur → SA demande d'inputs (Source 1) présente",
+                board.Value!.Any(i => i.Origin == "InputRequest" && i.DepartmentCode == "DEPT-A"
+                    && i.Status == DerivedDraftStatus.Pending));
+            t.Check("Contributeur → cloisonnement : aucune demande d'une autre Direction",
+                board.Value!.All(i => i.DepartmentCode != "DEPT-B"));
+        }
+
+        // Scenario US-007: un rôle non-suivi (P04) VOIT bien ses tâches de notification (Source 2) —
+        // c'est l'objet du correctif : la file « Mes tâches » n'est plus vide pour P02/P04/P06.
+        {
+            var ctx = new TestContext();
+            ctx.Notifications.Items.Add(new NotificationTaskItem(
+                "SGN-1", "Sign-off en attente", Department: null,
+                ConfidentialityLevel.PublicInternal, DueUtc: null, Kind: "SignOffPending", MissionId: "MIS-DEMO-01"));
+            var board = ctx.Module.Dashboard.MyTasks(TestContext.Contributor("DEPT-A"));
+            var task = board.Value!.SingleOrDefault(i => i.SourceId == "SGN-1");
+            t.Check("Rôle non-suivi → tâche notification agrégée (file alimentée)", task is not null);
+            t.Check("Tâche porte son Kind (routage front)", task?.Kind == "SignOffPending");
+            t.Check("Tâche porte sa MissionId (routage SignOffPanel)", task?.MissionId == "MIS-DEMO-01");
+        }
+
+        // Scenario US-007: la Source 1 (demandes) reste PORTEUSE de son Kind « InputRequest » (routage front).
+        {
+            var ctx = new TestContext();
+            ctx.CreateRequest(TestContext.DataDoc(), "DEPT-A");
+            var board = ctx.Module.Dashboard.MyTasks(TestContext.Coordinator());
+            t.Check("Tâche demande porte Kind=InputRequest",
+                board.Value!.Any(i => i.Origin == "InputRequest" && i.Kind == "InputRequest"));
         }
     }
 }

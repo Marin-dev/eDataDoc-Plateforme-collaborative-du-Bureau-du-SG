@@ -1,4 +1,5 @@
 using Edatadoc.Access.Application;
+using Edatadoc.Access.Domain;
 using EDataDoc.Api.Adapters;
 using EDataDoc.Modules.Knowledge;
 using EDataDoc.Modules.Knowledge.Application;
@@ -23,6 +24,17 @@ namespace EDataDoc.Api.Endpoints;
 
 /// <summary>Corps de la commande de réemploi (US-082). Miroir de <c>ReusePayload</c> (front). L'EntryId vient de la route.</summary>
 internal sealed record ReuseBody(string? TargetMissionId);
+
+/// <summary>Corps de la commande de publication d'une annonce du DataDoc Wall (O4). Miroir de <c>PublishWallPostPayload</c> (front).</summary>
+internal sealed record PublishWallBody(
+    string? Title, string? Body, WallPostCategory? Category, ConfidentialityLevel? Confidentiality,
+    string? DepartmentCode, string? RelatedMissionId);
+
+/// <summary>Corps de la commande de gestion d'une entrée d'annuaire (O4). Miroir de <c>UpsertDirectoryPayload</c> (front).</summary>
+internal sealed record UpsertDirectoryBody(
+    string? EntryId, DirectoryEntryKind Kind, string? Name, string? Role, string? Organization, string? Email,
+    string? Phone, string? City, string? ContactPhone, string? Notes, string? Country,
+    ConfidentialityLevel? Confidentiality, string? DepartmentCode, IReadOnlyList<string>? Tags);
 
 /// <summary>Une catégorie du Knowledge Centre et ses entrées habilitées (US-081). Category = valeur EN canonique.</summary>
 internal sealed record KnowledgeCentreCategoryDto(KnowledgeCategory Category, IReadOnlyList<KnowledgeCentreEntryView> Entries);
@@ -108,6 +120,72 @@ public static class KnowledgeCentreApiEndpoints
                 TargetMissionId = body.TargetMissionId ?? string.Empty,
             };
             return ToOk(mod.Reuse.Reuse(profile, command));
+        });
+
+        // ── O4 — DataDoc Wall : fil d'annonces cloisonné (lecture pour tous les habilités) + publication ───
+        //    Segments LITTÉRAUX ("wall", "directory") : le routage ASP.NET les privilégie sur "{entryId}".
+        //    Le cloisonnement (R-ACC-04) et les gardes d'écriture (P03/P07 Wall, P05/P07 annuaires) restent
+        //    CÔTÉ SERVICE — le host ne fait que résoudre le profil et déléguer (ADR-001).
+
+        // Fil du Wall : annonces habilitées, ordre anté-chronologique (état Vide → sortie côté UI).
+        v1.MapGet("/knowledge-centre/wall", (HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Wall.ListPosts(profile));
+        });
+
+        // Publier une annonce — garde SERVEUR P03/P07 (403 neutre + journalisé sinon).
+        v1.MapPost("/knowledge-centre/wall", (PublishWallBody body, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var command = new PublishWallPostCommand
+            {
+                Title = body.Title ?? string.Empty,
+                Body = body.Body ?? string.Empty,
+                Category = body.Category ?? WallPostCategory.Announcement,
+                Confidentiality = body.Confidentiality ?? ConfidentialityLevel.PublicInternal,
+                DepartmentCode = body.DepartmentCode,
+                RelatedMissionId = body.RelatedMissionId,
+            };
+            return ToOk(mod.Wall.Publish(profile, command));
+        });
+
+        // ── O4 — Annuaires : répertoire filtrable Contacts/Hôtels (lecture cloisonnée) + gestion ────────────
+
+        // Répertoire d'un type donné (kind=contact|hotel) + filtre léger optionnel (non-IA, côté données autorisées).
+        v1.MapGet("/knowledge-centre/directory", (
+            string? kind, string? filter, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            // kind parsé contre l'ensemble FERMÉ (défaut Contact si absent/inconnu — jamais une erreur qui fuiterait).
+            var entryKind = Enum.TryParse<DirectoryEntryKind>(kind, ignoreCase: true, out var parsed)
+                ? parsed : DirectoryEntryKind.Contact;
+            var query = new DirectoryQuery { Kind = entryKind, Filter = filter };
+            return ToOk(mod.Directory.ListDirectory(profile, query));
+        });
+
+        // Ajouter / mettre à jour une entrée d'annuaire — garde SERVEUR P05/P07 (403 neutre + journalisé sinon).
+        v1.MapPost("/knowledge-centre/directory", (UpsertDirectoryBody body, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var command = new UpsertDirectoryEntryCommand
+            {
+                EntryId = body.EntryId,
+                Kind = body.Kind,
+                Name = body.Name ?? string.Empty,
+                Role = body.Role,
+                Organization = body.Organization,
+                Email = body.Email,
+                Phone = body.Phone,
+                City = body.City,
+                ContactPhone = body.ContactPhone,
+                Notes = body.Notes,
+                Country = body.Country,
+                Confidentiality = body.Confidentiality ?? ConfidentialityLevel.PublicInternal,
+                DepartmentCode = body.DepartmentCode,
+                Tags = body.Tags,
+            };
+            return ToOk(mod.Directory.Upsert(profile, command));
         });
 
         return app;

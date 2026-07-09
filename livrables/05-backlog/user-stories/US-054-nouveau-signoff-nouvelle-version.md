@@ -10,6 +10,12 @@
 **Complexité estimée**: S
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #2)** : le modèle validé par l'humain
+> confirme cette US comme boucle de correction de la porte #2 : un **renvoi de P02** (requestChanges avec
+> commentaire, US-051) repart à **P03**, qui corrige et produit une **NOUVELLE version** ; celle-ci exige
+> un nouveau sign-off (invariant ci-dessous). L'aperçu structuré (US-045) sert la relecture de la
+> nouvelle version avant re-soumission (US-050).
+
 ## User Story
 En tant que P02/P03, je veux qu'après un ChangesRequested ou un Rejected une nouvelle version exige un NOUVEAU Sign-off, afin d'empêcher tout report d'une approbation sur une version différente.
 

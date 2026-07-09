@@ -172,6 +172,40 @@ public sealed class MissionWorkspaceService
         return MissionResult.Ok();
     }
 
+    /// <summary>
+    /// ADR-037 (R-MTG-03/04) — met à jour la référence d'une réunion sur l'espace mission pour garder le
+    /// <c>meetingCount</c> cohérent (union héritées + mission-only). Appelé par la prise BC-01 → BC-02 (host)
+    /// à la propagation au provisioning ET à la création/suppression d'une réunion mission-only. AUCUNE garde
+    /// de rôle : l'autorisation de créer/propager la réunion est vérifiée EN AMONT par BC-01 ; ceci est un effet
+    /// de projection interne (comme <see cref="LinkInputRequest"/>). No-op gracieux si la mission n'est pas
+    /// (encore) provisionnée. Store indisponible → <see cref="MissionResult.Unavailable"/>.
+    /// </summary>
+    public MissionResult SetMeetingRef(string? missionId, string? meetingId, bool present)
+    {
+        if (string.IsNullOrWhiteSpace(missionId) || string.IsNullOrWhiteSpace(meetingId))
+            return MissionResult.Ok();
+
+        MissionId id;
+        try { id = MissionId.Of(missionId); }
+        catch (MissionValidationException ex) { return MissionResult.Invalid(ex.Field, ex.Message); }
+
+        MissionWorkspace workspace;
+        try
+        {
+            if (!_store.TryGet(id, out workspace))
+                return MissionResult.Ok(); // mission non provisionnée → no-op gracieux.
+        }
+        catch (MissionStoreUnavailableException) { return MissionResult.Unavailable(); }
+
+        if (present) workspace.AddMeetingRef(meetingId);
+        else workspace.RemoveMeetingRef(meetingId);
+
+        try { _store.Save(workspace); }
+        catch (MissionStoreUnavailableException) { return MissionResult.Unavailable(); }
+
+        return MissionResult.Ok();
+    }
+
     /// <summary>Fait transiter la mission (US-021). Réservé P03 ; gardes R-MIS-02/03 ; journalisation SEC-REQ-15.</summary>
     public MissionResult<MissionLifecycleStatus> Transition(AccessProfile actor, string missionId, MissionLifecycleStatus target)
     {
@@ -227,6 +261,16 @@ public sealed class MissionWorkspaceService
         }
         catch (MissionValidationException ex)
         {
+            // R-MIS-06 (IM8/W3) : garde d'ARTEFACT non satisfaite (package assemblé / version soumise manquant)
+            // -> refus explicite Conflict (409), distinct d'une transition hors séquence (422). Journalisé.
+            if (ex.Field == "artifact")
+            {
+                _audit.Record(new MissionAuditEntry(
+                    _clock.UtcNow, actor.ProfileId, "MissionTransitionRejected", id.Value, "Denied",
+                    $"SecurityEvent:MissingArtifact;{from}->{target}"));
+                return MissionResult<MissionLifecycleStatus>.Conflict(ex.Message);
+            }
+
             // Abuse case : transition hors garde (ex. Delivered sans SignedOff) -> refus + journalisation.
             _audit.Record(new MissionAuditEntry(
                 _clock.UtcNow, actor.ProfileId, "MissionTransitionRejected", id.Value, "Denied",

@@ -25,11 +25,23 @@ public sealed class KnowledgeModule
     public IArchivedMissionStore ArchiveStore { get; }
     public IKnowledgeCentreCatalog Catalog { get; }
 
+    /// <summary>Catalogue des annonces du DataDoc Wall (O4).</summary>
+    public IDataDocWallStore WallStore { get; }
+
+    /// <summary>Catalogue des entrées d'annuaire — Contacts / Hôtels (O4).</summary>
+    public IDirectoryStore DirectoryStore { get; }
+
     public DecisionCaptureService Decisions { get; }
     public MissionReportService Reports { get; }
     public ArchiveService Archiving { get; }
     public KnowledgeCentreReader KnowledgeCentre { get; }
     public ContentReuseService Reuse { get; }
+
+    /// <summary>Service du DataDoc Wall — fil d'annonces + publication réservée P03/P07 (O4).</summary>
+    public DataDocWallService Wall { get; }
+
+    /// <summary>Service des Annuaires — répertoires Contacts / Hôtels + gestion réservée P05/P07 (O4).</summary>
+    public DirectoryService Directory { get; }
 
     public KnowledgeModule(
         IKnowledgeAuditSink audit,
@@ -43,7 +55,9 @@ public sealed class KnowledgeModule
         IMissionReportStore? reportStore = null,
         IArchivedMissionStore? archiveStore = null,
         IKnowledgeCentreCatalog? catalog = null,
-        IKnowledgeIdFactory? idFactory = null)
+        IKnowledgeIdFactory? idFactory = null,
+        IDataDocWallStore? wallStore = null,
+        IDirectoryStore? directoryStore = null)
     {
         ArgumentNullException.ThrowIfNull(audit);
         ArgumentNullException.ThrowIfNull(missionAccess);
@@ -57,6 +71,8 @@ public sealed class KnowledgeModule
         ReportStore = reportStore ?? new InMemoryMissionReportStore();
         ArchiveStore = archiveStore ?? new InMemoryArchivedMissionStore();
         Catalog = catalog ?? new InMemoryKnowledgeCentreCatalog();
+        WallStore = wallStore ?? new InMemoryDataDocWallStore();
+        DirectoryStore = directoryStore ?? new InMemoryDirectoryStore();
         var ids = idFactory ?? new SequentialKnowledgeIdFactory();
 
         Decisions = new DecisionCaptureService(DecisionStore, missionAccess, ids, audit, theClock);
@@ -64,5 +80,7 @@ public sealed class KnowledgeModule
         Archiving = new ArchiveService(ArchiveStore, ReportStore, archivalContext, calendar, missionAccess, ids, audit, theClock);
         KnowledgeCentre = new KnowledgeCentreReader(Catalog, ReportStore, knowledgeAccess, audit, theClock);
         Reuse = new ContentReuseService(Catalog, KnowledgeCentre, reuseGateway, audit, theClock);
+        Wall = new DataDocWallService(WallStore, knowledgeAccess, ids, audit, theClock);
+        Directory = new DirectoryService(DirectoryStore, knowledgeAccess, ids, audit, theClock);
     }
 }

@@ -7,6 +7,7 @@ import type {
   ReadResult,
   WriteResult,
 } from './engagementApi';
+import type { MissionMeetingView, MissionMeetingsApi } from './missionMeetingsApi';
 
 const okRead = <T>(value: T): Promise<ReadResult<T>> => Promise.resolve({ kind: 'ok', value });
 const okWrite = <T>(value: T): Promise<WriteResult<T>> => Promise.resolve({ kind: 'ok', value });
@@ -24,6 +25,30 @@ export function fakeEngagementDetail(overrides: Partial<EngagementDetail> = {}):
     confidentiality: 'PublicInternal',
     decision: { status: 'Pending', decidedByProfileId: null, decidedAtUtc: null, rationale: null },
     meetings: [],
+    ...overrides,
+  };
+}
+
+/** Réunion de mission de démonstration (mission-only par défaut) — surchargée au besoin par test. */
+export function fakeMissionMeeting(overrides: Partial<MissionMeetingView> = {}): MissionMeetingView {
+  return {
+    meetingId: 'MTG-1',
+    title: 'Réunion de cadrage',
+    start: '2026-09-01T09:00:00Z',
+    end: '2026-09-01T10:00:00Z',
+    engagementId: null,
+    isMissionOnly: true,
+    ...overrides,
+  };
+}
+
+/** Double du client de gestion des réunions de mission (ADR-037). Défauts inertes, surchargeables par test. */
+export function makeMissionMeetingsApi(overrides: Partial<MissionMeetingsApi> = {}): MissionMeetingsApi {
+  return {
+    list: () => okRead<MissionMeetingView[]>([]),
+    add: () => okWrite({ meetingId: 'MTG-NEW' }),
+    update: () => okWrite({ meetingId: 'MTG-1' }),
+    remove: () => okWrite({}),
     ...overrides,
   };
 }

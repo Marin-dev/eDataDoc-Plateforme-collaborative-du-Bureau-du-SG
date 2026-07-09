@@ -194,5 +194,5 @@ critique isolé par l'ACL (ADR-005) ; **Microsoft Graph sendMail** pour les noti
 ## Traçabilité
 
 - **Amont** : `bounded-contexts.md`, `context-map.md`, `domain-model.md`, `modules-fonctionnels.md`, `perimetre-mvp.md`, `handoff-dev.md`, DEC-0019.
-- **Latéral** : `design-decisions.md`, `schemas-integration.md`, `exigences-non-fonctionnelles.md` (ce dossier).
+- **Latéral** : `design-decisions.md`, `schemas-integration.md`, `exigences-non-fonctionnelles.md`, `contrats-techniques-partages-revue-parcours.md` (5 contrats partagés US-007/008/045/046/055 + ADR-032) (ce dossier).
 - **Aval** : @security-architect (threat model par frontière, G3), @po (contraintes techniques des US, G4), @developpeur (tranches verticales, G5), @devops (déploiement, G7), @architecture-reviewer.

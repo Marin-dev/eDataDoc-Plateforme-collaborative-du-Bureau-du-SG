@@ -15,14 +15,27 @@ namespace EDataDoc.Modules.Requests.Application;
 public sealed class RequestCentreReader
 {
     private readonly IInputRequestStore _store;
+    private readonly IContributionStore _contributions;
     private readonly IRequestsAuditSink _audit;
     private readonly IClock _clock;
 
-    public RequestCentreReader(IInputRequestStore store, IRequestsAuditSink audit, IClock clock)
+    public RequestCentreReader(
+        IInputRequestStore store, IContributionStore contributions, IRequestsAuditSink audit, IClock clock)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
+        _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
+
+    /// <summary>
+    /// Verdict de la porte de révision #1 (US-039) de la contribution ACTIVE d'un Draft, LU depuis
+    /// <see cref="Contribution.ReviewStatus"/> — jamais recalculé. Null si aucune contribution matérialisée.
+    /// </summary>
+    private ContributionReviewStatus? ReviewStatusOf(DraftId draftId)
+    {
+        var history = _contributions.ForDraft(draftId); // ordonné par SubmittedAtUtc croissant
+        return history.Count > 0 ? history[^1].ReviewStatus : null;
     }
 
     /// <summary>Liste « Mes demandes » de la Department du profil. État Vide = liste vide (indistinguable d'une absence réelle).</summary>
@@ -57,7 +70,7 @@ public sealed class RequestCentreReader
                 if (draft.Status == DraftStatus.CancelledByDataDoc)
                     continue;
 
-                items.Add(Project(request, draft, now));
+                items.Add(Project(request, draft, now, ReviewStatusOf(draft.Id)));
             }
         }
 
@@ -105,7 +118,8 @@ public sealed class RequestCentreReader
             _clock.UtcNow, profile.ProfileId, "InputRequestAccessed", located.Request.Id.Value,
             located.Draft.Id.Value, "Recorded", Detail: null));
 
-        return RequestResult<RequestCentreItem>.Ok(Project(located.Request, located.Draft, _clock.UtcNow));
+        return RequestResult<RequestCentreItem>.Ok(
+            Project(located.Request, located.Draft, _clock.UtcNow, ReviewStatusOf(located.Draft.Id)));
     }
 
     /// <summary>Journalise un refus de LECTURE (accès direct hors périmètre) — voie=Direct, verdict=Denied.</summary>
@@ -114,7 +128,8 @@ public sealed class RequestCentreReader
             _clock.UtcNow, profile.ProfileId, "InputRequestReadDenied", requestId, draftId,
             "Denied", "SecurityEvent:UnauthorizedDirectRead"));
 
-    private static RequestCentreItem Project(InputRequest request, DraftDocument draft, DateTimeOffset now) =>
+    private static RequestCentreItem Project(
+        InputRequest request, DraftDocument draft, DateTimeOffset now, ContributionReviewStatus? reviewStatus) =>
         new(
             request.Id.Value,
             draft.Id.Value,
@@ -131,5 +146,7 @@ public sealed class RequestCentreReader
             // US-032 (R-AUDIT-05) : brouillon serveur + sujets restitués à la réouverture (le contributeur
             // ne reperd pas sa saisie). Contenu déjà neutralisé au moment de la sauvegarde.
             draft.WorkingContent,
-            draft.ProposedTopics.Count > 0 ? draft.ProposedTopics.ToList() : null);
+            draft.ProposedTopics.Count > 0 ? draft.ProposedTopics.ToList() : null,
+            // US-039 (R-COHSWEEP-01) : verdict de la contribution active (null si aucune) — jamais recalculé.
+            reviewStatus);
 }

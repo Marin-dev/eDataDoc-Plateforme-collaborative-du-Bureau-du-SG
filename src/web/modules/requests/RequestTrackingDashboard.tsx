@@ -28,7 +28,7 @@ import {
 } from '../../src/foundation';
 import type { RequestLineView, RequestsApi } from './requestsApi';
 import type { DerivedDraftStatusCode } from './requestsLabels';
-import { confidentialityLabel, departmentLabel, draftStatusLabel } from './requestsLabels';
+import { confidentialityLabel, contributionValidatedForAssemblyLabel, departmentLabel, draftStatusLabel } from './requestsLabels';
 import {
   applyTracking,
   computeKpis,
@@ -174,7 +174,7 @@ export function RequestTrackingDashboard({ api, canManage, canCreate, onCreateRe
       <div className="pagehead pagehead-row">
         <div>
           <h1 id="tracking-title" title="Input request tracking">
-            Suivi des demandes <span className="v" style={{ fontSize: 14 }} aria-hidden="true">· Input request tracking</span>
+            Suivi des demandes
           </h1>
           <p className="sub">État en temps réel de chaque demande, par Direction. Remplace le suivi Excel.</p>
         </div>
@@ -228,9 +228,9 @@ export function RequestTrackingDashboard({ api, canManage, canCreate, onCreateRe
         <>
           {/* KPI strip — cliquable pour filtrer par statut (US-036). */}
           <div className="grid-kpi my-2" role="group" aria-label="Compteurs de suivi">
-            <KpiButton label="En attente · Pending" value={kpis.pending} active={filters.status === 'Pending'} onClick={() => setFilters((f) => ({ ...f, status: 'Pending' }))} />
-            <KpiButton label="Reçues · Submitted" value={kpis.submitted} active={filters.status === 'Submitted'} onClick={() => setFilters((f) => ({ ...f, status: 'Submitted' }))} />
-            <KpiButton label="En retard · Overdue" value={kpis.overdue} alert active={filters.status === 'Overdue'} onClick={() => setFilters((f) => ({ ...f, status: 'Overdue' }))} />
+            <KpiButton label="En attente" titleEn="Pending" value={kpis.pending} active={filters.status === 'Pending'} onClick={() => setFilters((f) => ({ ...f, status: 'Pending' }))} />
+            <KpiButton label="Reçues" titleEn="Submitted" value={kpis.submitted} active={filters.status === 'Submitted'} onClick={() => setFilters((f) => ({ ...f, status: 'Submitted' }))} />
+            <KpiButton label="En retard" titleEn="Overdue" value={kpis.overdue} alert active={filters.status === 'Overdue'} onClick={() => setFilters((f) => ({ ...f, status: 'Overdue' }))} />
             <KpiButton label="Sans input prévu" value={kpis.noInputs} active={filters.status === 'NoInputsIntended'} onClick={() => setFilters((f) => ({ ...f, status: 'NoInputsIntended' }))} />
           </div>
 
@@ -388,16 +388,18 @@ export function RequestTrackingDashboard({ api, canManage, canCreate, onCreateRe
   );
 }
 
-function KpiButton({ label, value, active, alert, onClick }: { label: string; value: number; active: boolean; alert?: boolean; onClick: () => void }) {
+function KpiButton({ label, titleEn, value, active, alert, onClick }: { label: string; titleEn?: string; value: number; active: boolean; alert?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      title={titleEn}
       className={alert ? 'kpi alert text-left' : 'kpi text-left'}
       style={{ cursor: 'pointer', outline: active ? '2px solid var(--brand)' : undefined, outlineOffset: 2 }}
     >
       <div className="num">{value}</div>
+      {/* R4 : libellé FR visible ; terme canonique EN en `title` (jamais accolé en clair). */}
       <div className="label">{label}</div>
     </button>
   );
@@ -438,7 +440,12 @@ export function TrackingTable({
           const status = draftStatusLabel(r.status);
           const conf = confidentialityLabel(r.classification);
           const overdue = r.status === 'Overdue';
-          const canReturn = canManage && r.status === 'Submitted';
+          // US-039 : une contribution soumise PUIS validée (retenue pour l'assemblage) est VISIBLEMENT
+          // acceptée (badge distinct). Le read model peut ne pas encore projeter `reviewStatus` (dépendance
+          // back) : tant qu'il est absent, on retombe sur l'affichage « Soumis » habituel.
+          const validated = r.status === 'Submitted' && r.reviewStatus === 'Validated';
+          // On ne propose plus « Renvoyer en révision » sur une contribution DÉJÀ validée/retenue (sans objet).
+          const canReturn = canManage && r.status === 'Submitted' && !validated;
           const canCancel = canManage && (r.status === 'Pending' || r.status === 'Submitted' || r.status === 'Overdue');
           // « Relancer » n'a de sens que sur un Draft encore en attente d'une contribution (Pending/Overdue).
           const canRemind = canManage && Boolean(onRemind) && (r.status === 'Pending' || r.status === 'Overdue');
@@ -473,10 +480,18 @@ export function TrackingTable({
               <td className={overdue ? 'v' : 'v'} style={overdue ? { color: 'var(--danger)' } : undefined}>
                 <time dateTime={r.sendBy}>{dateFmt.format(new Date(r.sendBy))}</time>
               </td>
-              <td>
-                <StatusBadge tone={status.tone as StatusTone} en={status.en}>
-                  {overdue ? <span aria-hidden="true">⚠ </span> : null}{status.fr}
-                </StatusBadge>
+              {/* W5 : la cellule Statut ne se comprime pas et son badge ne retourne pas à la ligne — plus
+                  de chevauchement possible avec les actions voisines (qui, elles, savent s'empiler). */}
+              <td className="whitespace-nowrap">
+                {validated ? (
+                  <StatusBadge tone="success" en={contributionValidatedForAssemblyLabel.en}>
+                    {contributionValidatedForAssemblyLabel.fr}
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge tone={status.tone as StatusTone} en={status.en}>
+                    {overdue ? <span aria-hidden="true">⚠ </span> : null}{status.fr}
+                  </StatusBadge>
+                )}
               </td>
               <td>
                 <div className="rowcta">

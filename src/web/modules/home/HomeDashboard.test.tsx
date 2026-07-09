@@ -6,8 +6,8 @@
 //  - la liste priorisée (état Succès) : « En retard » dérivé serveur + statut doublé d'un libellé (R3).
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { HomeDashboard, HomeTaskTable, OnboardCard } from './HomeDashboard';
-import { homeRoleContent } from './homeContent';
+import { HomeDashboard, HomeTaskTable, OnboardCard, RoleResponsibilitiesBlock } from './HomeDashboard';
+import { homeRoleContent, homeRoleContentForPersona } from './homeContent';
 import type { DashboardTaskView } from '../requests/requestsApi';
 import { makeRequestsApi } from '../requests/_fakes';
 
@@ -39,11 +39,84 @@ describe('#1 · Accueil role-aware — montage & état Chargement (SSR)', () => 
   });
 });
 
+describe('US-006 · Cockpit — bloc « Vous êtes [rôle] » + responsabilités (role-aware, SSR)', () => {
+  it('P03 (Advisor / DSG) : titre de rôle + responsabilités concrètes + canonique EN (R4)', () => {
+    const html = render(<RoleResponsibilitiesBlock roleLabel="Advisor / DSG" content={homeRoleContent('P03')} />);
+    expect(html).toContain('Vous êtes');
+    expect(html).toContain('Advisor / DSG');
+    expect(html).toContain('Vos responsabilités');
+    expect(html).toContain('Solliciter les inputs des Directions');
+    expect(html).toContain('Pousser la version finale au sign-off');
+    expect(html).toContain('Orchestrator (DataDoc pivot)'); // canonique EN en title/aria (bilingue R4)
+  });
+
+  it('P02 (Management SG) : responsabilités de décision/approbation, distinctes de P03', () => {
+    const html = render(<RoleResponsibilitiesBlock roleLabel="Management SG" content={homeRoleContent('P02')} />);
+    expect(html).toContain('Décider de l’engagement sur les invitations');
+    expect(html).toContain('Approuver (sign-off) la version finale');
+    expect(html).not.toContain('Solliciter les inputs des Directions'); // pas les responsabilités DataDoc
+  });
+
+  it('P04 (Contributeur Department) : responsabilités de contribution', () => {
+    const html = render(<RoleResponsibilitiesBlock roleLabel="Contributeur Department" content={homeRoleContent('P04')} />);
+    expect(html).toContain('Soumettre votre contribution ou déclarer');
+    expect(html).toContain('Department Contributor');
+  });
+
+  it('le bloc rôle est monté DÈS le chargement de la file (rendu synchrone, non bloqué par les tâches)', () => {
+    const html = render(
+      <HomeDashboard api={makeRequestsApi()} roleLabel="Advisor / DSG" content={homeRoleContentForPersona('P03')} onNavigate={() => {}} />,
+    );
+    // Bloc rôle présent EN MÊME TEMPS que le skeleton de la file (états indépendants — NFR US-006).
+    expect(html).toContain('Vos responsabilités');
+    expect(html).toContain('Chargement de vos tâches');
+  });
+});
+
+describe('US-006 · Cockpit — raccourcis filtrés par rôle (zéro cul-de-sac, R5)', () => {
+  it('P02 : aucun raccourci/CTA vers une route réservée (/request-centre, /suivi-demandes, /administration)', () => {
+    const content = homeRoleContentForPersona('P02');
+    const paths = [...content.shortcuts.map((s) => s.path), ...(content.primaryCta ? [content.primaryCta.path] : [])];
+    for (const forbidden of ['/request-centre', '/suivi-demandes', '/administration', '/audit']) {
+      expect(paths, `P02 ne doit pas proposer ${forbidden}`).not.toContain(forbidden);
+    }
+  });
+
+  it('P04 : les raccourcis pointent Request Centre, jamais Suivi des demandes ni Administration', () => {
+    const content = homeRoleContentForPersona('P04');
+    const paths = [...content.shortcuts.map((s) => s.path), ...(content.primaryCta ? [content.primaryCta.path] : [])];
+    expect(paths).toContain('/request-centre');
+    for (const forbidden of ['/suivi-demandes', '/administration', '/invitations']) {
+      expect(paths).not.toContain(forbidden);
+    }
+  });
+});
+
 describe('#1 · Accueil role-aware — état Vide / Onboarding (CTA varie par rôle)', () => {
   it('P03 : phrase de valeur + CTA « Créer une mission » (jamais un cul-de-sac)', () => {
     const html = render(<OnboardCard content={homeRoleContent('P03')} onNavigate={() => {}} />);
     expect(html).toContain('Préparez une mission complète sans quitter l’outil.');
     expect(html).toContain('Créer une mission');
+  });
+
+  // UR4/W1 — l'état Vide n'est plus une checklist générique à ronds creux : c'est un mini-guide CONCRET
+  // « comment ça marche », par persona (piloté par homeContent.ts). On prouve le contenu concret ET
+  // l'absence de l'ancien placeholder générique non actionnable.
+  it('P03 : mini-guide concret « comment ça marche » (par persona), plus de checklist générique', () => {
+    const html = render(<OnboardCard content={homeRoleContent('P03')} onNavigate={() => {}} />);
+    expect(html).toContain('Comment ça marche');
+    expect(html).toContain('Rattacher l’engagement approuvé'); // étape concrète du rôle DataDoc
+    expect(html).toContain('Consolider puis pousser au sign-off');
+    // L'ancien placeholder générique non actionnable a disparu.
+    expect(html).not.toContain('Choisir votre profil');
+    expect(html).not.toContain('Ouvrir votre point d’entrée');
+  });
+
+  it('P04 : mini-guide de contribution concret (Request Centre), distinct de P03', () => {
+    const html = render(<OnboardCard content={homeRoleContent('P04')} onNavigate={() => {}} />);
+    expect(html).toContain('Ouvrir le Request Centre');
+    expect(html).toContain('Compléter votre contribution');
+    expect(html).not.toContain('Rattacher l’engagement approuvé'); // pas les étapes DataDoc
   });
 
   it('P05 : CTA « Enregistrer une invitation » (différent de P03 — tranche D4)', () => {

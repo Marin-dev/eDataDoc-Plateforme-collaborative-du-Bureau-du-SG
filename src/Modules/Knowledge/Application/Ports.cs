@@ -41,13 +41,34 @@ public interface IKnowledgeCentreCatalog
     IReadOnlyList<KnowledgeCentreEntry> All();
 }
 
-/// <summary>Fournisseur d'identités déterministe (report, décision, archive, entrée) — évite Guid direct dans le domaine.</summary>
+/// <summary>Catalogue des annonces du DataDoc Wall (O4). Source NON filtrée ; le filtre d'accès est appliqué EN AMONT du client par le service.</summary>
+public interface IDataDocWallStore
+{
+    void Save(DataDocWallPost post);
+
+    /// <summary>Toutes les annonces (source NON filtrée). Le filtrage d'accès (R-ACC-04) est appliqué par le service.</summary>
+    IReadOnlyList<DataDocWallPost> All();
+}
+
+/// <summary>Catalogue des entrées d'annuaire (Contacts / Hôtels — O4). Source NON filtrée ; filtre d'accès appliqué par le service.</summary>
+public interface IDirectoryStore
+{
+    void Save(DirectoryEntry entry);
+    bool TryGet(DirectoryEntryId id, out DirectoryEntry entry);
+
+    /// <summary>Toutes les entrées (source NON filtrée). Le filtrage d'accès (R-ACC-04) est appliqué par le service.</summary>
+    IReadOnlyList<DirectoryEntry> All();
+}
+
+/// <summary>Fournisseur d'identités déterministe (report, décision, archive, entrée, annonce, annuaire) — évite Guid direct dans le domaine.</summary>
 public interface IKnowledgeIdFactory
 {
     string NewReportId();
     string NewDecisionId();
     string NewArchiveId();
     string NewEntryId();
+    string NewWallPostId();
+    string NewDirectoryEntryId();
 }
 
 // ============================================================================================

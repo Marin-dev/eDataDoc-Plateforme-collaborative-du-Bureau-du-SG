@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MissionsCalendar, CalendarList } from './MissionsCalendar';
 import type { CalendarApi, CalendarWindow, EngagementCalendarItem } from './calendarApi';
+import { makeEngagementApi } from './_fakes';
 
 function render(node: React.ReactNode): string {
   // React échappe l'apostrophe en &#x27; : on la re-décode pour asserter sur le texte lisible.
@@ -48,6 +49,31 @@ describe('US-010/013 · Calendrier des missions (SSR)', () => {
     expect(html).toContain('Tous les types');
     expect(html).toContain('Tous les niveaux');
     expect(html).toContain('Confidentiel (C2)');
+  });
+
+  it('rend la facette « Cycle de vie » (Invitation / Mission) — ADR-035, affinage front présentationnel', () => {
+    const html = render(<MissionsCalendar api={makeCalendarApi()} window={window} />);
+    // Nouvelle facette, orthogonale à « Type » (Nature). Libellés bilingues (planningLabels, R4).
+    expect(html).toContain("Filtrer par cycle de vie de l'engagement (Engagement lifecycle)");
+    expect(html).toContain('Tous les cycles');
+    expect(html).toContain('Invitation (à décider)');
+    expect(html).toContain('Mission (provisionnée)');
+  });
+
+  it('mission-chapeau : ligne mission avec réunions → bouton de dépliage (aria-expanded/aria-controls) ; sans mission → pas de dépliage (ADR-035, R3)', () => {
+    // engagementApi fourni → le drill-down est disponible. ENG-1 = mission (missionId) + meetingCount 2 → dépliable.
+    const html = render(<CalendarList items={items} onOpenRow={() => {}} engagementApi={makeEngagementApi()} />);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="meetings-ENG-1"');
+    expect(html).toContain('Afficher les 2 réunions : Sommet économique régional');
+    // ENG-2 n'a pas de mission provisionnée → aucun bouton de dépliage pour cette ligne.
+    expect(html).not.toContain('aria-controls="meetings-ENG-2"');
+    // Le drill-down effectif (chargement des réunions enfants au clic) est prouvé au runtime/e2e.
+  });
+
+  it('sans engagementApi : aucune ligne n’est dépliable (rétro-compatibilité)', () => {
+    const html = render(<CalendarList items={items} onOpenRow={() => {}} />);
+    expect(html).not.toContain('aria-controls="meetings-ENG-1"');
   });
 
   it('rend les engagements visibles : statut doublé d’un libellé + marqueur de confidentialité (US-013)', () => {

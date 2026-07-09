@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { AppShell, NAV_GROUPS, NAV_FOOT, activeNavPath } from './AppShell';
-import { ProfileProvider, canReadAuditTrail, isAdminRole } from './ProfileContext';
+import { ProfileProvider } from './ProfileContext';
+import type { PersonaCode } from './ProfileContext';
+import { isRouteAllowed } from './routeAccess';
 
-/** Item de nav visible pour un rôle donné (réplique la garde de moindre privilège de l'AppShell). */
-function visibleNavPaths(code: Parameters<typeof isAdminRole>[0]): string[] {
+/** Item de nav visible pour un rôle donné (réplique la garde de moindre privilège de l'AppShell — US-008). */
+function visibleNavPaths(code: PersonaCode): string[] {
   return NAV_GROUPS.flatMap((g) => g.items)
-    .filter((it) => (!it.adminOnly || isAdminRole(code)) && (!it.auditOnly || canReadAuditTrail(code)))
+    .filter((it) => isRouteAllowed(code, it.path))
     .map((i) => i.path);
 }
 
@@ -75,14 +77,28 @@ describe('AppShell — modèle de navigation (déterministe)', () => {
     ]);
   });
 
-  it('marque « Administration des accès » comme réservé P07 (adminOnly) et rien d’autre', () => {
-    const adminItems = NAV_GROUPS.flatMap((g) => g.items).filter((i) => i.adminOnly);
-    expect(adminItems.map((i) => i.path)).toEqual(['/administration']);
+  it('réserve « Administration des accès » à P07 via la table rôle → route (US-008)', () => {
+    for (const code of ['P01', 'P02', 'P03', 'P04', 'P05', 'P06'] as PersonaCode[]) {
+      expect(visibleNavPaths(code)).not.toContain('/administration');
+    }
+    expect(visibleNavPaths('P07')).toContain('/administration');
   });
 
-  it('marque « Journal d’audit » comme réservé au rôle habilité (auditOnly) et rien d’autre (ADR-022, T-013)', () => {
-    const auditItems = NAV_GROUPS.flatMap((g) => g.items).filter((i) => i.auditOnly);
-    expect(auditItems.map((i) => i.path)).toEqual(['/audit']);
+  it('réserve « Journal d’audit » au rôle habilité (P07 au MVP) via la table rôle → route (ADR-022)', () => {
+    for (const code of ['P01', 'P02', 'P03', 'P04', 'P05', 'P06'] as PersonaCode[]) {
+      expect(visibleNavPaths(code)).not.toContain('/audit');
+    }
+    expect(visibleNavPaths('P07')).toContain('/audit');
+  });
+
+  it('ne rend PLUS « Request Centre » / « Suivi des demandes » à tous les rôles (défaut US-008 corrigé)', () => {
+    // Constat corrigé : /request-centre réservé P04 ; /suivi-demandes réservé P03/P05.
+    for (const code of ['P01', 'P02', 'P06', 'P07'] as PersonaCode[]) {
+      expect(visibleNavPaths(code)).not.toContain('/request-centre');
+      expect(visibleNavPaths(code)).not.toContain('/suivi-demandes');
+    }
+    expect(visibleNavPaths('P04')).toContain('/request-centre');
+    expect(visibleNavPaths('P03')).toContain('/suivi-demandes');
   });
 
   it('rend /audit et /administration pour P07, et NI l’un NI l’autre pour un rôle non habilité (P04)', () => {

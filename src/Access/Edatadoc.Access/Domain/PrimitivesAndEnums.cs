@@ -77,6 +77,10 @@ public enum AccessAction
     DecideEngagement,     // US-012  -> P02
     ManageMeetings,       // US-023  -> P03, P05
 
+    // BC-01 Planning — surface ENTRANTE Request Calendar (US-095 / ADR-036)
+    SubmitParticipationRequest,  // US-095  -> P04, P06 (Direction soumet)
+    DecideParticipationRequest,  // US-095  -> P02, P05 (Bureau du SG décide)
+
     // BC-02 Mission (workspace / cycle de vie / logistique)
     ProvisionMission,     // US-020  -> P03, P05
     TransitionMission,    // US-021  -> P03
@@ -85,7 +89,7 @@ public enum AccessAction
     // BC-03 Requests (demandes DataDoc)
     CreateInputRequest,   // US-030  -> P03, P05
     CancelRequest,        // US-035  -> P03, P05
-    ReturnForRevision,    // US-034  -> P03, P05
+    ReturnForRevision,    // US-034 / US-039 (porte de révision #1) -> P03 seul (P05 en suivi/relance, ownership humain)
 
     // BC-04 Documents (assemblage du document final — piloté par le pivot DataDoc)
     ConsolidateContributions, // US-040 -> P03

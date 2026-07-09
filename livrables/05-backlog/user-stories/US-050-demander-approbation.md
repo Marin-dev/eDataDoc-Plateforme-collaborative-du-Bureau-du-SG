@@ -10,6 +10,12 @@
 **Complexité estimée**: M
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #2)** : le modèle validé par l'humain
+> précise l'amont de cette demande d'approbation : **P03 relit la version consolidée** (aperçu structuré,
+> US-045) **avant de la soumettre** au sign-off. La demande d'approbation matérialise cette soumission.
+> L'aval (P02 approuve ou renvoie avec commentaire) est porté par US-051 ; le renvoi produit une nouvelle
+> version (US-054).
+
 ## User Story
 En tant que P03 — DSG/Advisor, je veux demander l'approbation d'une version précise, afin de lancer le processus de Sign-off qui autorisera la transmission au SG.
 

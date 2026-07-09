@@ -89,9 +89,12 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
       alwaysOn: true
-      healthCheckPath: '/health/ready'
+      healthCheckPath: '/health' // le host n'expose QUE /health (Program.cs) ; /health/ready n'existe pas
       appSettings: [
-        // Le mode simulé est INTERDIT en production (SEC-REQ-02 / US-093). Barrière A-SIM.
+        // Le mode simulé est INTERDIT en production (SEC-REQ-02 / US-093). Barrière A-SIM. `EDATADOC_ENVIRONMENT`
+        // est la clé de confiance SERVEUR (prioritaire, HostSystemEnvironment) : Production ⇒ login simulé refusé
+        // (fail-closed). Explicite ici pour ne pas dépendre du seul `ASPNETCORE_ENVIRONMENT`.
+        { name: 'EDATADOC_ENVIRONMENT', value: 'Production' }
         { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }
         { name: 'Auth__Mode', value: 'EntraId' }
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
@@ -113,14 +116,39 @@ resource stagingSlot 'Microsoft.Web/sites/slots@2023-12-01' = {
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|8.0'
       minTlsVersion: '1.2'
-      healthCheckPath: '/health/ready'
+      healthCheckPath: '/health' // idem : /health uniquement (sinon l'auto-heal App Service sonderait un 404)
       appSettings: [
-        // Staging iso-prod : auth Entra également (jeu de données de test non réel, pas de C2/C3 réel).
+        // Préversion interne NON-PRODUCTION (DEC-0081) : posture MVP EXPLICITE. `EDATADOC_ENVIRONMENT`
+        // (clé de confiance serveur, prioritaire) = NonProduction ⇒ login simulé autorisé, données
+        // SYNTHÉTIQUES uniquement, aucune donnée réelle C2/C3. Entra ID = post-MVP (DEC-0077) : PAS de
+        // `Auth__Mode=EntraId` ici tant que l'auth réelle n'est pas livrée. Ces clés sont STICKY
+        // (slotConfigNames ci-dessous) : elles ne suivent jamais un swap vers le slot de production.
+        { name: 'EDATADOC_ENVIRONMENT', value: 'NonProduction' }
         { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
-        { name: 'Auth__Mode', value: 'EntraId' }
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
+        // NB : le câblage secrets/Key Vault du slot `staging` (KeyVault__Uri + rôle KV Secrets User pour
+        // l'identité DU SLOT) est posé par le runbook (étape B2). On ne le pré-câble PAS ici à moitié : sans
+        // rôle KV dédié au slot, une référence Key Vault ne résoudrait pas (le rôle l.~146 vise le slot prod).
       ]
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Réglages STICKY par slot (slotConfigNames) : ces clés restent ATTACHÉES au slot et ne suivent PAS un swap.
+// Verrou de défense en profondeur (au-dessus d'A-SIM) : la posture NonProduction / mode simulé du slot
+// `staging` ne peut jamais basculer dans le slot de PRODUCTION lors d'un blue-green swap, et la prod garde
+// sa posture Production/EntraId. Sans stickiness, `EDATADOC_ENVIRONMENT=NonProduction` migrerait en prod au swap.
+// ---------------------------------------------------------------------------
+resource slotStickyConfig 'Microsoft.Web/sites/config@2023-12-01' = {
+  parent: webApp
+  name: 'slotConfigNames'
+  properties: {
+    appSettingNames: [
+      'EDATADOC_ENVIRONMENT'
+      'ASPNETCORE_ENVIRONMENT'
+      'Auth__Mode'
+    ]
   }
 }
 

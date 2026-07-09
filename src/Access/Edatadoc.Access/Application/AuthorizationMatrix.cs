@@ -45,8 +45,8 @@ public sealed class AuthorizationMatrix
             [Role.P02_SGM] = Set(
                 AccessAction.ReadDocument, AccessAction.ReadInputRequest, AccessAction.ReadDraft,
                 AccessAction.ViewCalendarPublic, AccessAction.ViewCalendarConfidential, AccessAction.Search,
-                // écriture BC-01 : décision d'engagement (US-012)
-                AccessAction.DecideEngagement),
+                // écriture BC-01 : décision d'engagement (US-012) + décision de participation (US-095)
+                AccessAction.DecideEngagement, AccessAction.DecideParticipationRequest),
 
             [Role.P03_DSG] = Set(
                 AccessAction.ReadDocument, AccessAction.ReadInputRequest, AccessAction.ReadDraft,
@@ -61,23 +61,31 @@ public sealed class AuthorizationMatrix
             [Role.P04_DEPT] = Set(
                 AccessAction.ReadInputRequest, AccessAction.ReadDraft, AccessAction.ModifyDraft,
                 AccessAction.ChangeDraftStatus, AccessAction.SubmitContribution,
-                AccessAction.ViewCalendarPublic, AccessAction.Search),
+                AccessAction.ViewCalendarPublic, AccessAction.Search,
+                // US-095 : la Direction soumet une demande de participation du SG (Request Calendar)
+                AccessAction.SubmitParticipationRequest),
 
             [Role.P05_Support] = Set(
                 AccessAction.ReadInputRequest, AccessAction.ReadDraft, AccessAction.ReadDocument,
                 AccessAction.ViewCalendarPublic, AccessAction.Search,
                 // support opérationnel : saisie d'invitation, provisioning/logistique, gestion réunions,
                 // pilotage des demandes DataDoc — mais PAS l'assemblage du document final (DEC-0075)
+                // US-039 (porte de révision #1, ownership humain) : P05 ne DÉCIDE pas la révision
+                // (valider/renvoyer) — il est en suivi/relance seulement. ReturnForRevision n'est plus
+                // accordé à P05 ; il reste habilité au suivi via CreateInputRequest/CancelRequest.
                 AccessAction.RegisterInvitation, AccessAction.ManageMeetings, AccessAction.ProvisionMission,
                 AccessAction.AttachLogistics, AccessAction.CreateInputRequest, AccessAction.CancelRequest,
-                AccessAction.ReturnForRevision),
+                // US-095 : P05 (Support/Coordinator délégué) décide une demande de participation
+                AccessAction.DecideParticipationRequest),
 
             // P06 : habilitable au C3 via l'ACL (US-091). La capacité ReadDocument ne suffit pas pour C3.
             [Role.P06_MissionHRFinance] = Set(
                 AccessAction.ReadDocument, AccessAction.ReadInputRequest,
                 AccessAction.ViewCalendarPublic, AccessAction.Search,
                 // logistique de mission (US-022)
-                AccessAction.AttachLogistics),
+                AccessAction.AttachLogistics,
+                // US-095 : contributeur Direction habilité à soumettre une demande de participation
+                AccessAction.SubmitParticipationRequest),
 
             // P07 Admin : administre les accès ; N'a PAS de droit de lecture C3 par défaut (moindre privilège).
             [Role.P07_Admin] = Set(

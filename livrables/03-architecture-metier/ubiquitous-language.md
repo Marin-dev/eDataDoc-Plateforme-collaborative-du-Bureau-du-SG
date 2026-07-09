@@ -11,6 +11,10 @@
 items de convergence UX/Domaine résolus (voir section dédiée). Core/Supporting confirmés avec @sponsor.
 **Maj 2026-07-04 (ADR-023)** : libellé FR de `Department` figé « Direction » ; concept parent
 renommé « Pôle » (levée de collision) ; mapping FR↔EN dans `design-system.md`. Suivi R-G6R-07.
+**Maj 2026-07-08 (ADR-037)** : `Meeting` (Réunion) raffinée — deux liens **optionnels** (Engagement
+ET/OU Mission), invariant « au moins un » (R-MTG-01), propagation au provisioning (R-MTG-03), création
+mission-only (R-MTG-04). R-ENG-02 (« exactement un Engagement ») **superséded**. Gestion sur l'espace
+mission dès qu'elle existe.
 
 ## Portée et objet
 
@@ -45,7 +49,7 @@ FR↔EN des états est figé dans `livrables/02-ui/design-system.md`.
 |---|---|---|---|---|---|
 | **Engagement** (Mission / Event, vue planification) | BC-01 Planning & Calendar | Élément d'agenda du bureau du SG (visite, réunion, événement de haut niveau) portant dates, pays, lieu, confidentialité et meetings ; c'est la **vue calendaire** de la mission. | Aggregate Root | glossaire; 04 PM-01/02; 12 | Même mot source que « Mission Workspace » mais notion distincte : ici on **planifie et décide**, on ne produit pas. À confirmer @ux. |
 | **Engagement Decision** (Décision d'engagement) | BC-01 | Décision de **participer ou non** à un engagement (Approved / Declined / Pending) avec auteur, date et justification. | Value Object / Entity | 07 étape 1; 04 PM-01 | Au MVP : **enregistrer et tracer** la décision (pas d'arbitrage outillé complexe). |
-| **Meeting** (Réunion) | BC-01 | Point de réunion rattaché à un engagement ; une mission peut comporter plusieurs meetings. Ses métadonnées alimentent le rapport. | Entity | glossaire; 12; 04 PM-02 | Appartient à exactement un Engagement. |
+| **Meeting** (Réunion) | BC-01 / BC-02 | Point de réunion **relié à un Engagement ET/OU à une Mission** par deux liens **optionnels** (`EngagementId?`, `MissionId?`) avec l'invariant **« au moins un des deux »** (R-MTG-01, ADR-037). Trois cas : engagement-only (pré-mission), deux-liens (héritage du `MissionId` au provisioning), mission-only (créée sur la mission). Une mission peut comporter plusieurs réunions ; ses métadonnées alimentent le rapport. | Entity (à deux liens) | glossaire; 12; 04 PM-02; **ADR-037** | **Remplace** « appartient à exactement un Engagement » (R-ENG-02 superséded). Gérée **sur l'espace mission dès qu'elle existe**, sur l'engagement en phase pré-mission. Classification **héritée** de la mission/engagement, non stockée. |
 | **Calendar** (Calendrier public / interne-confidentiel) | BC-01 | Vue de planification. **Public des missions** (visible du staff) vs **interne du SG** (groupe restreint). | Value Object (visibilité) / Read model | 04 PM-01/PS-01; 07 | La visibilité est portée par BC-08 (Accès). |
 | **Participation Request** (Request Calendar) | BC-01 | Demande d'une Department pour la participation de P01 à un événement ; statuts Approved / Declined / Pending. | Aggregate Root (secondaire) | 07 Request Calendar | Modifiable tant que non Approved/Declined. Périmètre MVP à confirmer @po. |
 | **Mission Workspace** (Espace de travail de mission) | BC-02 Mission Orchestration | Espace central de la mission qui **orchestre** meetings, demandes, contributions, documents finaux, décisions ; porte l'**état d'avancement** de bout en bout. | Aggregate Root | glossaire; 12; 04 PM-02 | Cœur différenciant (Core). Provisioning rapide (< 30 s) attendu au MVP. |

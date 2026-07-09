@@ -48,6 +48,28 @@ public static class Us043SourceOfTruthTests
                 current.Value!.Badge == SourceOfTruthBadgeState.PendingApproval);
         }
 
+        // Scenario (correctif cohérence) : retour d'approbation BC-05 → BC-04. Une fois la version approuvée,
+        // RecordSignOffApproval marque la version signée → le badge bascule PendingApproval → SourceOfTruth. Sans
+        // ce chemin, une mission pouvait atteindre Executed alors que current-versions restait PendingApproval.
+        {
+            var ctx = new TestContext();
+            var v1 = ctx.Assemble();
+            var before = ctx.Module.Consultation.GetCurrentForKey(
+                TestContext.Advisor(), TestContext.Mission, DocumentType.BriefingNote, Grouping.ByType);
+            t.Check("Avant approbation → PendingApproval",
+                before.Value!.Badge == SourceOfTruthBadgeState.PendingApproval);
+
+            var recorded = ctx.Module.SourceOfTruth.RecordSignOffApproval(v1.Value!.FinalDocId, v1.Value!.VersionId);
+            t.Check("Enregistrement de l'approbation réussi", recorded.Success);
+
+            var after = ctx.Module.Consultation.GetCurrentForKey(
+                TestContext.Advisor(), TestContext.Mission, DocumentType.BriefingNote, Grouping.ByType);
+            t.Check("Après approbation → badge SourceOfTruth (signée)",
+                after.Value!.Badge == SourceOfTruthBadgeState.SourceOfTruth);
+            t.Check("Après approbation → IsSigned = true", after.Value!.IsSigned);
+            t.Check("Signature journalisée", ctx.Audit.Has("FinalDocumentVersionSigned", "Recorded"));
+        }
+
         // Scenario: Etat Vide - aucune version faisant foi.
         {
             var ctx = new TestContext();

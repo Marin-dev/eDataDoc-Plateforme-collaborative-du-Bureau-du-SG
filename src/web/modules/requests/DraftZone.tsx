@@ -19,6 +19,7 @@ import {
   Field,
   Input,
   PermissionDeniedState,
+  SafeLink,
   Skeleton,
   StatusBadge,
   Textarea,
@@ -65,6 +66,9 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<string | null>(null);
+  // US-046 : lien/chemin fichier saisi + lien renvoyé par l'accusé (affiché en lien ouvrable sûr).
+  const [sourceLink, setSourceLink] = useState('');
+  const [receiptLink, setReceiptLink] = useState<string | null>(null);
   const [confirmNoInputs, setConfirmNoInputs] = useState(false);
   // Pièces jointes (US-032, R-AUDIT-05) + brouillon serveur.
   const [attachments, setAttachments] = useState<PickedAttachment[]>([]);
@@ -169,8 +173,10 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
 
   const submit = async () => {
     setActionError(null);
-    if (content.trim().length === 0 && attachments.length === 0) {
-      setActionError('Saisissez le contenu de votre contribution ou joignez un fichier avant de soumettre.');
+    // IM5 : une contribution est recevable dès qu'elle porte AU MOINS UN input parmi
+    // { contenu, pièce(s) jointe(s), lien source }. Un lien source seul suffit (aligné sur la garde serveur).
+    if (content.trim().length === 0 && attachments.length === 0 && sourceLink.trim().length === 0) {
+      setActionError('Saisissez du contenu, joignez un fichier ou indiquez un lien source avant de soumettre.');
       return;
     }
     const payload: SubmitContributionPayload = {
@@ -178,6 +184,8 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
       inlineContent: content.trim() || undefined,
       proposedTopics: topics,
       attachmentRefs: attachments.length > 0 ? attachments : undefined,
+      // US-046 : lien/chemin fichier optionnel — validé/refusé côté serveur (liste blanche de schémas).
+      sourceFileLink: sourceLink.trim() || undefined,
     };
     setBusy(true);
     const result = await api.submitContribution(payload);
@@ -185,6 +193,7 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
     switch (result.kind) {
       case 'ok':
         setReceipt(result.value.contributionId);
+        setReceiptLink(result.value.sourceFileLink ?? null);
         setDraft((d) => (d ? { ...d, status: 'Submitted' } : d));
         setState('ready');
         break;
@@ -246,7 +255,7 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
       <div className="pagehead pagehead-row">
         <div>
           <h1 id="draftzone-title" title={requestsEntityLabels.draftZone.en}>
-            {requestsEntityLabels.draftZone.fr} <span className="v" style={{ fontSize: 14 }} aria-hidden="true">· Draft Zone</span>
+            {requestsEntityLabels.draftZone.fr}
           </h1>
           <p className="sub">Rédigez ou déposez votre contribution, puis soumettez-la. Vous recevrez un accusé immédiat.</p>
         </div>
@@ -292,6 +301,9 @@ export function DraftZone({ api, draftId, canContribute, onBack }: DraftZoneProp
           busy={busy}
           actionError={actionError}
           receipt={receipt}
+          sourceLink={sourceLink}
+          onSourceLink={setSourceLink}
+          receiptLink={receiptLink}
           confirmNoInputs={confirmNoInputs}
           onAskNoInputs={() => setConfirmNoInputs(true)}
           onCancelNoInputs={() => setConfirmNoInputs(false)}
@@ -326,6 +338,10 @@ interface DraftBodyProps {
   busy: boolean;
   actionError: string | null;
   receipt: string | null;
+  // US-046 : lien/chemin fichier saisi + lien confirmé par l'accusé (optionnels pour compat des tests SSR).
+  sourceLink?: string;
+  onSourceLink?: (v: string) => void;
+  receiptLink?: string | null;
   confirmNoInputs: boolean;
   onAskNoInputs: () => void;
   onCancelNoInputs: () => void;
@@ -382,6 +398,13 @@ export function DraftBody(props: DraftBodyProps) {
             <span className="ill" aria-hidden="true" style={{ borderColor: 'var(--success)', color: 'var(--success)' }}>✓</span>
             <h4>Contribution reçue</h4>
             <p>Merci, votre input a bien été reçu (réf. <b>{props.receipt}</b>). Vous serez informé lorsqu’il aura servi au document final.</p>
+            {/* US-046 : lien/chemin fichier renseigné → affiché comme lien OUVRABLE et SÛR (rel=noopener,
+                neutralisation au sink). Absent → rien (état Vide, pas d'erreur). */}
+            {props.receiptLink ? (
+              <p className="mt-1">
+                Fichier source : <SafeLink href={props.receiptLink} label="Ouvrir le fichier source" />
+              </p>
+            ) : null}
             {props.onBack ? (
               <button type="button" className="btn primary" onClick={props.onBack}>Retour à mes demandes</button>
             ) : null}
@@ -397,7 +420,7 @@ export function DraftBody(props: DraftBodyProps) {
         {/* Éditeur : seulement si en attente, contributeur habilité, et pas déjà soumis (R5). */}
         {props.canContribute && isPending && !props.receipt ? (
           <>
-            <Field label={<>Votre contribution <span className="v">· Contribution</span></>} hint="Saisie libre — le contenu est neutralisé côté serveur (SEC-REQ-19).">
+            <Field label={<span title="Contribution">Votre contribution</span>} hint="Saisie libre — le contenu est neutralisé côté serveur (SEC-REQ-19).">
               {({ controlId, describedBy }) => (
                 <Textarea
                   id={controlId}
@@ -453,7 +476,7 @@ export function DraftBody(props: DraftBodyProps) {
                 client type/taille (le serveur scanne le binaire avant stockage — SEC-REQ-20). */}
             <div className="mt-4">
               <Field
-                label={<>Pièces jointes <span className="v">· Attachments</span></>}
+                label={<span title="Attachments">Pièces jointes</span>}
                 hint={`Formats acceptés : ${CONTRIBUTION_ACCEPT_ATTRIBUTE}. Chaque fichier est contrôlé (antimalware) côté serveur avant stockage.`}
               >
                 {({ controlId, describedBy }) => (
@@ -509,6 +532,28 @@ export function DraftBody(props: DraftBodyProps) {
                   ))}
                 </ul>
               ) : null}
+            </div>
+
+            {/* US-046 (DEC-0109) : lien/chemin de fichier source OPTIONNEL. Chemin local en dev
+                (\\… ou file:///…), URL SharePoint en prod (https://…). Stocké tel quel côté serveur ;
+                schéma dangereux refusé serveur (message de champ). */}
+            <div className="mt-4">
+              <Field
+                label={<span title="File link">Lien / chemin du fichier</span>}
+                hint="Optionnel. URL SharePoint (https://…) en production, ou chemin local (\\serveur\… / file:///…) en développement. Le lien est conservé tel quel et affiché comme lien ouvrable."
+              >
+                {({ controlId, describedBy }) => (
+                  <Input
+                    id={controlId}
+                    value={props.sourceLink ?? ''}
+                    disabled={props.busy}
+                    onChange={(e) => props.onSourceLink?.(e.target.value)}
+                    aria-label="Lien ou chemin du fichier source (canonical: source file link)"
+                    aria-describedby={describedBy}
+                    placeholder="https://contoso.sharepoint.com/…/brief.docx"
+                  />
+                )}
+              </Field>
             </div>
 
             {props.saveNotice ? (
@@ -581,7 +626,7 @@ export function DraftBody(props: DraftBodyProps) {
             <dd className="m-0 text-ink">{draft.deliverable}</dd>
           </div>
           <div>
-            <dt className="hint" style={{ textTransform: 'uppercase', letterSpacing: '.04em', fontWeight: 600 }}>Échéance <span className="v">· Send by</span></dt>
+            <dt className="hint" style={{ textTransform: 'uppercase', letterSpacing: '.04em', fontWeight: 600 }} title="Send by">Échéance</dt>
             <dd className="m-0" style={draft.status === 'Overdue' ? { color: 'var(--danger)', fontWeight: 600 } : { color: 'var(--fg)' }}>
               <time dateTime={draft.sendBy}>{dateFmt.format(new Date(draft.sendBy))}</time>
               {draft.status === 'Overdue' ? ' · en retard' : null}
@@ -611,7 +656,10 @@ export function DraftBody(props: DraftBodyProps) {
 
 function TrackStep({ on, label, en }: { on: boolean; label: string; en: string }) {
   return (
-    <li className={on ? 'flex items-center gap-2.5 font-semibold text-ink' : 'flex items-center gap-2.5 text-ink-soft'}>
+    <li
+      className={on ? 'flex items-center gap-2.5 font-semibold text-ink' : 'flex items-center gap-2.5 text-ink-soft'}
+      title={en}
+    >
       <span
         className="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full border-2 text-[11px]"
         style={on ? { background: 'var(--success)', borderColor: 'var(--success)', color: '#fff' } : { borderColor: 'var(--stroke)' }}
@@ -619,7 +667,7 @@ function TrackStep({ on, label, en }: { on: boolean; label: string; en: string }
       >
         {on ? '✓' : ''}
       </span>
-      {label} <span className="v">· {en}</span>
+      {label}
     </li>
   );
 }

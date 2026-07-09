@@ -13,6 +13,7 @@ using EDataDoc.Modules.Knowledge;
 using EDataDoc.Modules.Knowledge.Application;
 using EDataDoc.Modules.Knowledge.Infrastructure;
 using KnowledgeCategory = EDataDoc.Modules.Knowledge.Domain.KnowledgeCategory;
+using KnowledgeWallCategory = EDataDoc.Modules.Knowledge.Domain.WallPostCategory;
 using EDataDoc.Modules.Mission;
 using EDataDoc.Modules.Mission.Domain;
 using EDataDoc.Modules.Mission.Infrastructure;
@@ -56,6 +57,14 @@ var resolvedEnvironment = HostSystemEnvironment.Resolve(environmentValue, builde
 // (défense en profondeur AU-DESSUS de SimulatedModeGuard). NonProduction seulement.
 var registerSimulatedLogin = resolvedEnvironment == EnvironmentKind.NonProduction;
 
+// ---- US-046 / DEC-0109 : politique de sûreté des liens/chemins fichier -------------------------
+// Décision PRISE PAR LE COMPOSITION ROOT (jamais par le domaine) : `file:`/UNC (chemins locaux de dev)
+// ne sont autorisés qu'en NonProduction ; en Production/Unknown, https uniquement (fail-safe SEC-REQ-02).
+// Consommée par BC-03 (Contribution) et BC-04 (DocumentVersion) via le validateur partagé.
+builder.Services.AddSingleton<Edatadoc.Access.Domain.ILinkSchemePolicy>(
+    new Edatadoc.Access.Domain.FixedLinkSchemePolicy(
+        allowLocalFileScheme: resolvedEnvironment == EnvironmentKind.NonProduction));
+
 // ---- Persistance du sink d'audit BC-10 (provider sélectionnable par config) --------------------
 var needsSchemaCreation = builder.Services.AddAuditPersistence(persistence);
 
@@ -84,16 +93,35 @@ builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IDomainConfid
 // alimenter la catégorie « Mission Report » du Knowledge Centre (US-081) — l'enrichissement exige que le
 // profil soit autorisé sur la mission (BC-08).
 var authorizedMissions = registerSimulatedLogin ? new[] { "MIS-DEMO-01", "MIS-KC-DEMO" } : Array.Empty<string>();
-builder.Services.AddSingleton(new HostMissionAccessPolicy(authorizedMissions));
+// DÉVERROUILLAGE DES MISSIONS CRÉÉES PAR L'APP (NonProduction) : en plus de l'allow-list de démo, on habilite
+// toute mission RÉELLEMENT PROVISIONNÉE dans le référentiel BC-02 (sonde ci-dessous). Ainsi une mission créée
+// via l'UI (POST /api/v1/missions) devient pilotable de bout en bout (assemblage/sign-off, clôture) sans figer
+// la démo sur MIS-DEMO-01. Refus par défaut PRÉSERVÉ : une mission INEXISTANTE/étrangère reste refusée (403
+// neutre — cloisonnement prouvé). Hors NonProduction, sonde = null ⇒ fail-closed strict (prod bloquée DEC-0077).
+Func<string, bool>? provisionedMissionProbe(IServiceProvider sp) => registerSimulatedLogin
+    ? missionId =>
+        {
+            try
+            {
+                var mission = sp.GetRequiredService<EDataDoc.Modules.Mission.MissionModule>();
+                return mission.Workspaces.TryGet(EDataDoc.Modules.Mission.Domain.MissionId.Of(missionId), out _);
+            }
+            catch
+            {
+                return false; // id invalide / référentiel indisponible ⇒ refus (fail-safe).
+            }
+        }
+    : null;
+builder.Services.AddSingleton(sp => new HostMissionAccessPolicy(authorizedMissions, provisionedMissionProbe(sp)));
 builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IMissionAccessPolicy>(sp => sp.GetRequiredService<HostMissionAccessPolicy>());
 builder.Services.AddSingleton<EDataDoc.Modules.Knowledge.Application.IMissionAccessPolicy>(sp => sp.GetRequiredService<HostMissionAccessPolicy>());
-// BC-04 : habilitation « sur la mission » — allow-list explicite fail-closed (R-G5-06 / DEC-0079). En
-// NonProduction, la mission de démonstration MIS-DEMO-01 est habilitée pour que les écrans BC-04 (assemblage/
-// upload/source de vérité) affichent un contenu RÉEL ; toute autre mission reste refusée (403/404 neutre —
-// preuve du cloisonnement, US-042 « permission refusée »). En Production, allow-list VIDE (prod bloquée, DEC-0077).
+// BC-04 : habilitation « sur la mission » — allow-list explicite fail-closed (R-G5-06 / DEC-0079) UNION la sonde
+// « mission provisionnée » (NonProduction, cf. ci-dessus) : les écrans BC-04 (assemblage/upload/source de vérité)
+// fonctionnent sur MIS-DEMO-01 ET sur toute mission créée par l'app ; toute mission inexistante reste refusée
+// (403/404 neutre — cloisonnement, US-042). En Production, allow-list VIDE + sonde null (prod bloquée, DEC-0077).
 var authorizedDocumentMissions = registerSimulatedLogin ? new[] { "MIS-DEMO-01" } : Array.Empty<string>();
 builder.Services.AddSingleton<EDataDoc.Modules.Documents.Application.IMissionAuthorization>(
-    new HostDocumentsMissionAuthorization(authorizedDocumentMissions));
+    sp => new HostDocumentsMissionAuthorization(authorizedDocumentMissions, provisionedMissionProbe(sp)));
 
 // ---- Prises inter-BC en SEAM (projection propriétaire réelle = incrément documenté, fail-closed) --
 // BC-01 -> BC-02 : provisioning de mission (US-020). Correctif d'alignement T-006 : en NonProduction on
@@ -104,10 +132,29 @@ if (registerSimulatedLogin)
     builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IEngagementStateProvider, HostEngagementStateProvider>();
 else
     builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IEngagementStateProvider, SeamEngagementStateProvider>();
-builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IFinalDocumentPreviewProvider, SeamFinalDocumentPreviewProvider>();
-builder.Services.AddSingleton<INotificationTaskSource, SeamNotificationTaskSource>();
+// BC-04 → BC-02 : aperçu in-app d'un Final Document (consultation SG US-060). En NonProduction on branche la
+// projection RÉELLE (HostFinalDocumentPreviewProvider) qui expose la version faisant foi SIGNÉE du référentiel
+// BC-04 — sans elle, la consultation SG détaillée (/sg/missions/{id}/documents/{docId}) répondait 404 alors
+// que la carte annonçait le document. Hors NonProduction, seam null (prod bloquée DEC-0077, aucune fuite).
+if (registerSimulatedLogin)
+    builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IFinalDocumentPreviewProvider>(
+        sp => new HostFinalDocumentPreviewProvider(sp));
+else
+    builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IFinalDocumentPreviewProvider, SeamFinalDocumentPreviewProvider>();
+// BC-09 → BC-03 : source de tâches RÉELLE (US-007, contrat 2) — remplace le seam vide qui laissait la file
+// « Mes tâches » de l'accueil vide pour tous les profils. En NonProduction, HostNotificationTaskSource compose
+// les services testés (PendingApprovalsReader BC-05 + projection d'invitations BC-01) et projette les tâches
+// réelles du profil ; DashboardReader applique ensuite le cloisonnement Department serveur. Résolution paresseuse
+// du module cible (aucun cycle DI). Hors NonProduction, on garde le seam vide fail-closed (prod bloquée DEC-0077).
+if (registerSimulatedLogin)
+    builder.Services.AddSingleton<INotificationTaskSource>(sp => new HostNotificationTaskSource(sp));
+else
+    builder.Services.AddSingleton<INotificationTaskSource, SeamNotificationTaskSource>();
 // BC-03 → BC-04 : projection RÉELLE des Contributions retenables (Front F2, ADR-016) — remplace le seam vide.
 builder.Services.AddSingleton<IContributionCatalog, HostContributionCatalog>();
+// BC-03 → BC-04 (US-045 / ADR-030) : lecture RÉELLE du TEXTE inline des Contributions pour l'aperçu structuré.
+// Lit par identité (robuste à la sélectabilité — une version figée reste lisible). Aucun contenu binaire.
+builder.Services.AddSingleton<IContributionTextProvider, HostContributionTextProvider>();
 // BC-04 → BC-05 : prises RÉELLES de flux de données (T-006-F1). La soumission d'une version figée (US-044)
 // crée un Sign-off réel dans BC-05 (US-050) ; le vérificateur de version figée lit le référentiel BC-04 testé.
 // Résolution paresseuse du module cible dans l'adaptateur (rupture du cycle DI BC-04 ↔ BC-05) — R-T006-SIGNOFF-DATA levé.
@@ -127,6 +174,14 @@ builder.Services.AddSingleton<IMissionRequestLinkPort>(sp => new HostMissionRequ
 // INCONDITIONNELLEMENT (contrôle de sécurité Must) ; résolution paresseuse des modules (aucun cycle DI).
 builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IMissionTransmissionGuard>(
     sp => new HostMissionTransmissionGuard(sp));
+// ADR-037 (T-MTG-01) — Réunion à deux liens (Engagement ↔ Mission). Prises inter-BC symétriques, résolution
+// paresseuse (aucun cycle DI) : BC-02 → BC-01 propage les réunions de l'engagement à la mission au provisioning
+// (R-MTG-03) ; BC-01 → BC-02 tient le meetingCount de l'espace mission cohérent (union héritées + mission-only,
+// R-MTG-03/04). Enregistrées inconditionnellement (correction de modèle) ; délèguent à des services testés.
+builder.Services.AddSingleton<EDataDoc.Modules.Mission.Application.IMissionMeetingPropagation>(
+    sp => new HostMissionMeetingPropagation(sp));
+builder.Services.AddSingleton<EDataDoc.Modules.Planning.Application.IMissionMeetingRefSink>(
+    sp => new HostMissionMeetingRefSink(sp));
 // BC-08 → BC-06 : cloisonnement du Knowledge Centre (US-081/082, R-SRC-02). En NonProduction, le host branche
 // le cloisonnement RÉEL fondé sur les primitives BC-08 amorcées (portée + ACL C3 SEC-REQ-32) pour que le
 // parcours affiche du contenu habilité et prouve le cloisonnement de bout en bout ; hors NonProduction on
@@ -154,6 +209,21 @@ else
 // bout en bout ; toute autre cible reste refusée (403 neutre). Hors NonProduction, seam fail-closed strict.
 var editableReuseMissions = registerSimulatedLogin ? new[] { "MIS-DEMO-01" } : Array.Empty<string>();
 builder.Services.AddSingleton<IReuseTargetGateway>(new HostReuseTargetGateway(editableReuseMissions));
+
+// ---- ADR-038 (POC) : passerelle de fichiers SharePoint (capacité dédiée, infrastructure d'I/O) --------
+// Bascule par CONFIG (feature flag), pas par environnement : si M365GraphOptions est complètement renseigné
+// (tenant/app/secret/site de TEST) → adaptateur Graph app-only RÉEL (HttpClient, aucun package) ; sinon →
+// passerelle SIMULÉE en mémoire (le POC tourne AVANT que le tenant ne soit câblé). Données FICTIVES (DEC-0081).
+var graphOptions = builder.Configuration.GetSection(M365GraphOptions.SectionName).Get<M365GraphOptions>()
+    ?? new M365GraphOptions();
+if (graphOptions.IsGraphConfigured)
+{
+    builder.Services.AddHttpClient<ISharePointDocumentGateway, GraphSharePointDocumentGateway>();
+}
+else
+{
+    builder.Services.AddSingleton<ISharePointDocumentGateway, SimulatedSharePointDocumentGateway>();
+}
 
 // ============================================================================================
 //  ENREGISTREMENT DES MODULES — BC-08 Access D'ABORD (contrat transverse), puis chaque BC.
@@ -218,10 +288,12 @@ if (registerSimulatedLogin)
 {
     app.MapRequestsApi();
     app.MapEngagementApi();   // Surface HTTP BC-01 (Invitation & Réunions — F3 ; patron ADR-015 étendu par DEC-0099).
+    app.MapParticipationRequestApi(); // Surface HTTP BC-01 (Request Calendar entrant — US-095 / ADR-036).
     app.MapDocumentsApi();    // Surface HTTP BC-04 (Assemblage & Version finale — F2, ADR-016).
     app.MapKnowledgeApi();    // Surface HTTP BC-06 (Clôture & Archivage — F4, ADR-015).
     app.MapKnowledgeCentreApi(); // Surface HTTP BC-06 (Knowledge Centre : parcours US-081 / réemploi US-082 — F5, ADR-015).
     app.MapAdministrationApi();  // Surface HTTP Administration des accès (profils/rôles US-090, cloisonnement US-091, profondeur Sign-off US-092, garde-fou mode simulé US-093 — F6, ADR-015).
+    app.MapAccessRoutesApi();    // Surface HTTP table d'accès rôle → route (projection faisant autorité — US-008, ADR-032).
 
     // Correctif d'alignement T-006 : surfaces HTTP restantes dont le front appelait des routes absentes
     // (R-G5-07). Chaque MapXxxApi EXPOSE des services DÉJÀ TESTÉS (aucune logique métier — ADR-001).
@@ -230,6 +302,7 @@ if (registerSimulatedLogin)
     app.MapNotificationsApi();  // BC-09 (centre de notifications US-005/037, accusé de lecture).
     app.MapSearchApi();         // BC-07 (recherche légère cloisonnée US-080).
     app.MapSignOffApi();        // BC-05 (Sign-off US-051 : lecture d'état + décision ; création via BC-04->BC-05 suivie à part).
+    app.MapSharePointApi();     // ADR-038 (POC) : capacité fichiers SharePoint (lister/téléverser/télécharger — démo collaboration).
 
     // Amorce BC-06 (Clôture & Archivage — F4) : le Mission Report de la mission de démo est auto-créé
     // (R-REP-01) via le service testé, pour que l'écran de clôture affiche un report RÉEL (état Vide ->
@@ -301,6 +374,66 @@ if (registerSimulatedLogin)
             ConfidentialityLevel.PublicInternal, sourceReport: unpubReportId, sourceMission: "MIS-KC-UNPUB");
     }
 
+    // ── O4 — Amorce NonProduction du DataDoc Wall + Annuaires (Contacts / Hôtels) ──────────────────────
+    // Rend les sous-onglets « Wall » et « Annuaires » du Knowledge Centre RÉELS contre le back. Les read
+    // models de démonstration sont écrits dans les catalogues (référentiel NonProduction, comme la curation
+    // KCE) : le cloisonnement (R-ACC-04) et les gardes d'écriture (P03/P07 Wall, P05/P07 annuaires) restent
+    // appliqués CÔTÉ SERVICE aux appels du front. Une annonce/entrée cloisonnée (HR C2, Finance C3) PROUVE le
+    // cloisonnement depuis l'UI (non rendue hors périmètre). Idempotent (catalogues vides au démarrage).
+    if (knowledge.WallStore.All().Count == 0)
+    {
+        var now = DateTimeOffset.UtcNow;
+        void SeedPost(string id, string title, string body, KnowledgeWallCategory cat, ConfidentialityLevel level,
+            int daysAgo, string author = "P07", string? dept = null) =>
+            knowledge.WallStore.Save(EDataDoc.Modules.Knowledge.Domain.DataDocWallPost.Publish(
+                EDataDoc.Modules.Knowledge.Domain.WallPostId.Of(id), title, body, cat, author,
+                now.AddDays(-daysAgo), level, dept is null ? null : Department.Of(dept)));
+
+        SeedPost("WPO-DEMO-01", "Nouvelle procédure de briefing",
+            "Le Bureau du SG met à jour le modèle de note de briefing. Merci d'utiliser la version 2 dès à présent.",
+            KnowledgeWallCategory.Announcement, ConfidentialityLevel.PublicInternal, daysAgo: 1);
+        SeedPost("WPO-DEMO-02", "Rappel — échéances de contribution",
+            "Les contributions aux missions du trimestre sont attendues avant vendredi. Pensez à soumettre à temps.",
+            KnowledgeWallCategory.Reminder, ConfidentialityLevel.PublicInternal, daysAgo: 3);
+        SeedPost("WPO-DEMO-03", "Information — fermeture exceptionnelle",
+            "Les bureaux seront fermés lundi prochain. Les demandes urgentes seront traitées à distance.",
+            KnowledgeWallCategory.Information, ConfidentialityLevel.PublicInternal, daysAgo: 5);
+        // Annonce cloisonnée HR (C2) : rendue seulement pour un profil dont la portée couvre HR — preuve R-ACC-04.
+        SeedPost("WPO-DEMO-HR", "Note RH confidentielle",
+            "Ajustement de la grille des fonctions ; diffusion restreinte au périmètre RH.",
+            KnowledgeWallCategory.Information, ConfidentialityLevel.Confidential, daysAgo: 2, dept: "HR");
+    }
+
+    if (knowledge.DirectoryStore.All().Count == 0)
+    {
+        void SeedContact(string id, string name, string role, string org, string? email, string? phone,
+            string? country, ConfidentialityLevel level, string? dept = null, params string[] tags) =>
+            knowledge.DirectoryStore.Save(EDataDoc.Modules.Knowledge.Domain.DirectoryEntry.CreateContact(
+                EDataDoc.Modules.Knowledge.Domain.DirectoryEntryId.Of(id), name, role, org, email, phone, country,
+                level, dept is null ? null : Department.Of(dept), tags));
+
+        void SeedHotel(string id, string name, string city, string country, string? phone, string? notes,
+            ConfidentialityLevel level, string? dept = null, params string[] tags) =>
+            knowledge.DirectoryStore.Save(EDataDoc.Modules.Knowledge.Domain.DirectoryEntry.CreateHotel(
+                EDataDoc.Modules.Knowledge.Domain.DirectoryEntryId.Of(id), name, city, country, phone, notes,
+                level, dept is null ? null : Department.Of(dept), tags));
+
+        // Contacts (données personnelles — exposition minimale ; entrée Finance C3 cloisonnée).
+        SeedContact("DIR-C-01", "Marie Laurent", "Cheffe de protocole", "Bureau du SG",
+            "m.laurent@example.org", "+33 1 23 45 67 01", "France", ConfidentialityLevel.PublicInternal, tags: "protocole");
+        SeedContact("DIR-C-02", "Jonas Weber", "Attaché de coopération", "Délégation régionale",
+            "j.weber@example.org", "+32 2 555 01 02", "Belgique", ConfidentialityLevel.PublicInternal, tags: "coopération");
+        // Contact Finance C3 : visible seulement pour un rôle habilité par l'ACL C3 (preuve R-ACC-04 depuis l'UI).
+        SeedContact("DIR-C-FIN", "Sophie Ndiaye", "Référente budgétaire", "Direction Finance",
+            "s.ndiaye@example.org", "+33 1 23 45 67 99", "France", ConfidentialityLevel.HighlyConfidential, dept: "Finance", tags: "budget");
+
+        // Hôtels (notes = tarif négocié / référence — inertes).
+        SeedHotel("DIR-H-01", "Hôtel Concorde", "Paris", "France", "+33 1 40 00 00 00",
+            "Tarif négocié 180€/nuit — référence AMN-2026.", ConfidentialityLevel.PublicInternal, tags: "central");
+        SeedHotel("DIR-H-02", "Grand Hôtel Léopold", "Bruxelles", "Belgique", "+32 2 500 00 00",
+            "Proche des institutions ; petit-déjeuner inclus.", ConfidentialityLevel.PublicInternal, tags: "institutions");
+    }
+
     // Amorce de démonstration NonProduction : quelques demandes d'inputs pour que les écrans BC-03
     // affichent un contenu RÉEL. Passe par le service testé (CreateInputRequestService) — jamais une
     // écriture directe dans le store. Résoudre AccessModule amorce d'abord les profils P01..P07.
@@ -369,8 +502,25 @@ if (registerSimulatedLogin)
             requestsModule.Contribution.Submit(financeContributor, new SubmitContributionCommand
             {
                 DraftId = financeDraft.Id.Value,
-                InlineContent = "Contribution Finance de démonstration : éléments budgétaires pour la note de briefing.",
+                // US-045 (ADR-030) : contenu texte de démonstration LISIBLE à l'aperçu structuré (W6 : plus
+                // un payload nu et laid — une phrase de briefing crédible). Une charge d'injection reste
+                // ENCADRÉE, en fin de contenu, à titre de contrôle de sécurité : stockée telle quelle (BC-03
+                // neutralise seulement les caractères de contrôle, pas le balisage — l'échappement est au
+                // SINK) pour PROUVER, contre le vrai back, que l'aperçu la rend INERTE (aucune exécution —
+                // ADR-013). Le libellé « éléments budgétaires » et la charge « alert('xss-preview') »
+                // restent présents : les preuves L3/e2e de neutralisation continuent de passer.
+                InlineContent =
+                    "Contribution Finance de démonstration : éléments budgétaires clés pour la note de "
+                    + "briefing du Secrétaire Général (cadrage des enveloppes et points d'attention). "
+                    + "Contrôle de sécurité (démo) — la charge d'injection "
+                    + "<script>alert('xss-preview')</script> ci-incluse doit rester inerte à l'affichage.",
             });
+
+            // US-039 (porte de révision #1) : depuis US-039, une contribution soumise N'EST PAS sélectionnable
+            // à l'assemblage tant que le DataDoc (P03) ne l'a pas VALIDÉE (R-CON-03). On valide donc l'amorce
+            // Finance via le service testé, sinon l'assemblage de démonstration US-055 ci-dessous n'aurait
+            // aucune contribution retenable (chaîne « Mes approbations » vide). Passe par la garde P03 réelle.
+            requestsModule.Review.ValidateContribution(dataDoc, financeDraft.Id.Value);
         }
     }
 
@@ -443,6 +593,37 @@ if (registerSimulatedLogin)
         }
     }
 
+    // ── US-095 / ADR-036 — Amorce NonProduction de la Request Calendar (surface entrante) ─────────────
+    // Pour que l'écran Department-facing rende un contenu RÉEL contre le back : une demande de la Direction
+    // Finance (P04-FIN) EN ATTENTE (file « à décider » du Bureau du SG, Face B) + une demande APPROUVÉE avec
+    // commentaire (transparence O1, visible dans « Mes demandes », Face A). Passe UNIQUEMENT par les services
+    // BC-01 testés (garde P04/P06 à la soumission, P02/P05 à la décision) — jamais d'écriture directe.
+    // Idempotent (ne réamorce pas si des demandes existent déjà).
+    if (planning.ParticipationRequests.All().Count == 0
+        && access.Profiles.TryGet("P04-FIN", out var deptFocal)
+        && access.Profiles.TryGet("P02", out var sgmDecider))
+    {
+        planning.ParticipationSubmission.Submit(deptFocal, new SubmitParticipationRequestCommand
+        {
+            Subject = "Participation du SG — Forum économique Finance",
+            Justification = "La Direction Finance sollicite la participation du Secrétaire Général à la séance plénière d'ouverture.",
+            TargetReference = "Forum économique régional — séance plénière",
+        });
+        var decidedRequest = planning.ParticipationSubmission.Submit(deptFocal, new SubmitParticipationRequestCommand
+        {
+            Subject = "Participation du SG — Table ronde budgétaire",
+            Justification = "Table ronde sur le cadrage budgétaire annuel ; présence du SG souhaitée en ouverture.",
+            TargetReference = "Table ronde budgétaire annuelle",
+        });
+        if (decidedRequest.Success)
+            planning.ParticipationDecisions.Decide(sgmDecider, new RecordParticipationDecisionCommand
+            {
+                ParticipationRequestId = decidedRequest.Value!.Id.Value,
+                Action = DecisionAction.Approve,
+                Comment = "Participation confirmée ; le Bureau du SG revient vers vous pour caler le créneau.",
+            });
+    }
+
     // ── R-G6-RUNBOOK-04 / T-046 — Amorce BC-02 de la mission de démonstration MIS-DEMO-01 ─────────────
     // (Déplacée APRÈS l'amorce BC-01 pour être rattachée à un engagement RÉEL du calendrier — voir
     // demoMissionEngagementId ci-dessus.) Provisionne le workspace BC-02 de MIS-DEMO-01 et le pilote jusqu'à
@@ -456,36 +637,34 @@ if (registerSimulatedLogin)
     // (hot-reload : engagements déjà présents) — la mission reste provisionnée, sans lien calendrier.
     var missionAccess = app.Services.GetRequiredService<AccessModule>();
     var missionModule = app.Services.GetRequiredService<MissionModule>();
-    if (missionAccess.Profiles.TryGet("P03", out _)
-        && !missionModule.Workspaces.TryGet(MissionId.Of("MIS-DEMO-01"), out _))
-    {
-        // Classification PublicInternal (alignée sur le Mission Report BC-06 auto-créé plus bas), donc lisible
-        // par le pilote P03 (R-ACC-02) ET identique à la confidentialité de l'engagement (héritage) : un profil
-        // qui voit l'engagement au calendrier peut lire la mission (pas de dead-end sur ce parcours de démo).
-        //
-        // US-052 (garde de transmission) : la transition SignedOff → Delivered est désormais gardée sur le CHEMIN
-        // VIF (une version faisant foi doit porter un Sign-off approuvé). La mission de DÉMO n'a pas de package
-        // signé ; on la RÉHYDRATE directement à l'état Executed (fixture, PAS une action utilisateur) au lieu de la
-        // piloter par le service gardé — sinon la garde bloquerait légitimement Delivered et la clôture (BC-06)
-        // resterait inatteignable. Le chemin utilisateur réel de transmission reste, lui, entièrement gardé
-        // (couvert par le test d'intégration Us052 du chemin réel).
-        missionModule.Workspaces.Save(MissionWorkspace.Rehydrate(
-            MissionId.Of("MIS-DEMO-01"),
-            EngagementRef.Of(demoMissionEngagementId ?? "ENG-DEMO-01"),
-            ConfidentialityLevel.PublicInternal,
-            MissionLifecycleStatus.Executed,
-            "REP-DEMO-01",
-            MissionReportState.Created,
-            package: null,
-            logistics: Array.Empty<LogisticsItem>(),
-            meetingRefs: Array.Empty<string>(),
-            inputRequestRefs: Array.Empty<string>()));
-    }
+    var docsForDemo = app.Services.GetRequiredService<EDataDoc.Modules.Documents.DocumentsModule>();
+    var signOffForDemo = app.Services.GetRequiredService<EDataDoc.Modules.SignOff.SignOffModule>();
 
-    // T-050 : amorce des demandes d'inputs MAINTENANT que le workspace BC-02 de MIS-DEMO-01 existe — les
-    // demandes ciblant MIS-DEMO-01 sont ainsi rattachées à son workspace (compteur « Demandes d'inputs »,
-    // US-021) dès le seed, via la prise réelle BC-03 → BC-02 (HostMissionRequestLinkPort).
+    // T-050 : amorce des demandes d'inputs AVANT le pilotage du workspace, pour que la contribution Finance
+    // soit soumise & VALIDÉE (P03) et donc RETENABLE à l'assemblage du seeder ci-dessous. Le rattachement
+    // demande → workspace (compteur « Demandes ») est idempotent : ré-appelé après provisioning si besoin.
     SeedInputRequests();
+
+    // ── COHÉRENCE MIS-DEMO-01 (décision humaine) — pilotage de bout en bout par le VRAI PIPELINE ─────────
+    // Remplace l'ancienne réhydratation-fixture directe à `Executed` (état faux, sans artefacts). Le seeder
+    // provisionne le workspace avec les RÉUNIONS RÉELLES de l'engagement (synchro BC-01 → BC-02), assemble un
+    // document depuis la contribution validée (BC-04), le SOUMET au sign-off (BC-05), le fait APPROUVER par P02,
+    // attache le package faisant foi, puis pilote SignedOff → Delivered (garde de transmission RÉELLE franchie
+    // sur une version approuvée) → Executed. Résultat : l'état « Executed » est VRAI, un document approuvé est
+    // livré, la page SG (/m/missions) le voit. Idempotent (no-op si le workspace existe déjà). Borné NonProduction.
+    if (missionAccess.Profiles.TryGet("P03", out _))
+    {
+        DemoMissionSeeder.Seed(
+            missionAccess, planning, missionModule, requestsModule, docsForDemo, signOffForDemo,
+            demoMissionEngagementId);
+
+        // Rattrapage idempotent du compteur « Demandes » : si les demandes ont été créées AVANT le provisioning
+        // du workspace (ordre de seed), la prise BC-03 → BC-02 n'a rien rattaché (mission non provisionnée à ce
+        // moment). On rejoue le rattachement des demandes ciblant la mission, désormais provisionnée.
+        foreach (var req in requestsModule.Requests.All())
+            if (string.Equals(req.Mission?.Value, "MIS-DEMO-01", StringComparison.Ordinal))
+                missionModule.Workspace.LinkInputRequest("MIS-DEMO-01", req.Id.Value);
+    }
 
     // Amorce de démonstration NonProduction BC-07 (Recherche légère — US-080) : quelques entrées d'index
     // read-model pour que l'écran de recherche affiche des résultats RÉELS contre le back. Le read model
@@ -512,6 +691,65 @@ if (registerSimulatedLogin)
         SeedSearch("SIX-FIN-01", EDataDoc.Modules.Search.Domain.SearchKind.Document,
             "Dossier Finance — annexe sensible (Sommet)", new[] { "finance", "annexe", "sommet" },
             ConfidentialityLevel.HighlyConfidential, dept: "Finance", missionRef: "MIS-DEMO-01");
+
+        // ── PROJECTION du contenu RÉELLEMENT amorcé dans l'index (correctif cohérence recherche) ──────────────
+        // À terme, l'index BC-07 est alimenté par les événements des BC producteurs (post-MVP). Au MVP, la
+        // recherche n'était amorcée qu'avec ~3 entrées curées : les termes évidents (« Weber », « hôtel »,
+        // « protocole ») ne renvoyaient rien alors que le Knowledge Centre et les Annuaires étaient peuplés. On
+        // PROJETTE donc ici le contenu déjà seedé (KC catalogue, contacts/hôtels, wall) dans l'index. Le
+        // cloisonnement voyage AVEC l'entrée (Department + Confidentiality) → le filtre serveur R-SRC-02 reste
+        // appliqué à la lecture (une entrée HR/Finance reste invisible hors périmètre). Aucune donnée de contenu
+        // n'est indexée : seulement des métadonnées (titres, mots-clés d'identité).
+        var kcForSearch = app.Services.GetRequiredService<KnowledgeModule>();
+
+        // 1) Entrées curées du Knowledge Centre (références / modèles / guidelines / mission reports).
+        foreach (var entry in kcForSearch.Catalog.All())
+        {
+            var dept = entry.Department?.Code;
+            SeedSearch(
+                $"SIX-KCE-{entry.Id.Value}", EDataDoc.Modules.Search.Domain.SearchKind.KnowledgeItem,
+                entry.Title,
+                new[] { entry.Category.ToString().ToLowerInvariant(), entry.Id.Value }
+                    .Concat(entry.Title.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToArray(),
+                entry.Confidentiality, dept: dept);
+        }
+
+        // 2) Annuaires (Contacts / Hôtels) — Person pour les contacts, KnowledgeItem pour les hôtels.
+        foreach (var dirEntry in kcForSearch.DirectoryStore.All())
+        {
+            var dept = dirEntry.Department?.Code;
+            var kind = dirEntry.Kind == EDataDoc.Modules.Knowledge.Domain.DirectoryEntryKind.Contact
+                ? EDataDoc.Modules.Search.Domain.SearchKind.Person
+                : EDataDoc.Modules.Search.Domain.SearchKind.KnowledgeItem;
+            // Mots-clés d'IDENTITÉ (métadonnées) : nom, rôle/organisation ou ville/pays, tags. Jamais e-mail/tél
+            // (données personnelles) ni notes (tarifs) — l'index ne sert qu'à retrouver l'entrée, pas à l'exposer.
+            var keywords = new List<string>();
+            keywords.AddRange(dirEntry.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            if (dirEntry.Role is { } r) keywords.AddRange(r.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            if (dirEntry.Organization is { } o) keywords.AddRange(o.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            if (dirEntry.City is { } c) keywords.Add(c);
+            if (dirEntry.Country is { } co) keywords.Add(co);
+            keywords.AddRange(dirEntry.Tags);
+            if (kind == EDataDoc.Modules.Search.Domain.SearchKind.Person)
+                keywords.Add("contact");
+            else
+                // Formes accentuée ET ASCII : « hôtel » (libellé) et « hotel »/« hotels » (saisie clavier courante),
+                // pour que la recherche « hotel » (sans accent) retrouve bien un hôtel de l'annuaire.
+                keywords.AddRange(new[] { "hôtel", "hotel", "hotels", "hébergement" });
+            SeedSearch($"SIX-DIR-{dirEntry.Id.Value}", kind, dirEntry.Name, keywords.ToArray(),
+                dirEntry.Confidentiality, dept: dept);
+        }
+
+        // 3) DataDoc Wall (annonces / rappels / informations) — indexées comme éléments du Knowledge Centre.
+        foreach (var post in kcForSearch.WallStore.All())
+        {
+            var dept = post.Department?.Code;
+            SeedSearch($"SIX-WPO-{post.Id.Value}", EDataDoc.Modules.Search.Domain.SearchKind.KnowledgeItem,
+                post.Title,
+                new[] { post.Category.ToString().ToLowerInvariant() }
+                    .Concat(post.Title.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToArray(),
+                post.Confidentiality, dept: dept);
+        }
     }
 }
 

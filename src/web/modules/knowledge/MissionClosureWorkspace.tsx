@@ -149,8 +149,7 @@ export function MissionClosureWorkspace({ api, missionId, capabilities, onBack }
           {knowledgeEntityLabels.closure.fr}
         </h1>
         <div className="sub">
-          Capturer les décisions, publier le rapport de mission, archiver l’espace. Mission {missionId}.{' '}
-          <span className="v">· {knowledgeEntityLabels.closure.en}</span>
+          Capturer les décisions, publier le rapport de mission, archiver l’espace. Mission {missionId}.
         </div>
       </div>
 
@@ -305,7 +304,7 @@ function DecisionsBlock({ api, missionId, capabilities, decisions, onDecisionCap
     <section className="card" aria-labelledby="decisions-title">
       <div className="sectionhead">
         <h2 id="decisions-title" title={knowledgeEntityLabels.decisions.en}>
-          {knowledgeEntityLabels.decisions.fr} <span className="font-normal text-ink-soft">· {knowledgeEntityLabels.decisions.en}</span>
+          {knowledgeEntityLabels.decisions.fr}
         </h2>
       </div>
 
@@ -338,15 +337,15 @@ function DecisionsBlock({ api, missionId, capabilities, decisions, onDecisionCap
                   {decisionTypeOptions.map((code) => {
                     const l = decisionTypeLabel(code);
                     return (
-                      <option key={code} value={code}>
-                        {l.fr} · {l.en}
+                      <option key={code} value={code} title={l.en}>
+                        {l.fr}
                       </option>
                     );
                   })}
                 </select>
               )}
             </Field>
-            <Field label={`${knowledgeEntityLabels.owner.fr} (optionnel · ${knowledgeEntityLabels.owner.en})`}>
+            <Field label={<span title={knowledgeEntityLabels.owner.en}>{knowledgeEntityLabels.owner.fr} (optionnel)</span>}>
               {({ controlId }) => (
                 <Input id={controlId} value={owner} disabled={busy} onChange={(e) => setOwner(e.target.value)} placeholder="Nom / rôle" />
               )}
@@ -365,7 +364,7 @@ function DecisionsBlock({ api, missionId, capabilities, decisions, onDecisionCap
               />
             )}
           </Field>
-          <Field label={`${knowledgeEntityLabels.dueDate.fr} (optionnel · ${knowledgeEntityLabels.dueDate.en})`}>
+          <Field label={<span title={knowledgeEntityLabels.dueDate.en}>{knowledgeEntityLabels.dueDate.fr} (optionnel)</span>}>
             {({ controlId }) => (
               <Input id={controlId} type="date" value={dueDate} disabled={busy} onChange={(e) => setDueDate(e.target.value)} className="max-w-[220px]" />
             )}
@@ -451,8 +450,8 @@ function ReportBlock({ api, missionId, capabilities, report, onReportChanged }: 
     return (
       <section className="card" aria-labelledby="report-title">
         <div className="sectionhead">
-          <h2 id="report-title" className="!text-base">
-            {knowledgeEntityLabels.missionReport.fr} <span className="font-normal text-ink-soft">· {knowledgeEntityLabels.missionReport.en}</span>
+          <h2 id="report-title" className="!text-base" title={knowledgeEntityLabels.missionReport.en}>
+            {knowledgeEntityLabels.missionReport.fr}
           </h2>
         </div>
         <div className="rounded-m border border-info bg-info-bg p-3 text-[13px] text-info" role="note">
@@ -519,7 +518,7 @@ function ReportBlock({ api, missionId, capabilities, report, onReportChanged }: 
     <section className="card" aria-labelledby="report-title">
       <div className="sectionhead">
         <h2 id="report-title" className="!text-base" title={knowledgeEntityLabels.missionReport.en}>
-          {knowledgeEntityLabels.missionReport.fr} <span className="font-normal text-ink-soft">· {knowledgeEntityLabels.missionReport.en}</span>
+          {knowledgeEntityLabels.missionReport.fr}
         </h2>
       </div>
 
@@ -801,7 +800,7 @@ function ArchiveBlock({ api, missionId, capabilities, report, archived, archive,
     <section className="card border-l-4 border-l-danger" aria-labelledby="archive-title">
       <div className="sectionhead">
         <h2 id="archive-title" className="!text-base" title={knowledgeEntityLabels.archivedMission.en}>
-          Archivage <span className="font-normal text-ink-soft">· {knowledgeEntityLabels.archivedMission.en}</span>
+          Archivage
         </h2>
       </div>
 

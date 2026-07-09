@@ -1,0 +1,21 @@
+[
+  {
+    "id": "T-US094-PO-PRIORISER",
+    "title": "Prioriser US-094 (aperçu in-app des contributions au contrôle) : MVP ou post-MVP ?",
+    "description": "Arbitrage humain requis. La porte de révision #1 (US-039) est câblée mais l'aperçu au moment du contrôle est PAUVRE : le réviseur P03 valide sur un extrait de texte tronqué à 280 caractères (ContributionReviewService.cs, champ ContentPreview) + un lien externe (US-046) ; les pièces jointes (US-032, Attachments) ne sont ni listées ni rendues in-app dans le panneau de révision. US-094 (Proposed) formalise l'aperçu in-app complet (texte intégral + pièces jointes) au grain de la contribution individuelle, en réutilisant le read model d'US-045. Décider : périmètre MVP (câblage immédiat) ou post-MVP (backlog priorisé). Statut de l'US reste Proposed tant que l'arbitrage n'est pas rendu. Voir livrables/05-backlog/user-stories/US-094-apercu-contribution-avant-validation.md.",
+    "targetProfile": "po",
+    "priority": "high",
+    "phaseId": "G4",
+    "status": "done",
+    "note": "2026-07-07 — Arbitrage humain rendu : US-094 INTEGREE AU MVP (Priorite Must). 1re tranche front livree : composant SourceFileLink (local => Ouvrir le fichier ; SharePoint => Visualiser le document) cable dans ContributionReviewPanel (US-039), surete via SafeLink/US-046 ; tests verts (SourceFileLink.test.tsx, 311/311 web). Reste PJ in-app sous reserve T-US094-ARCHI-FAISABILITE-PJ. Readiness G4 encore a valider par @spec-reviewer."
+  },
+  {
+    "id": "T-US094-ARCHI-FAISABILITE-PJ",
+    "title": "Confirmer la faisabilité du rendu in-app des pièces jointes + réutilisation du read model US-045 (US-094)",
+    "description": "US-094 suppose (H1) un rendu in-app sûr des pièces jointes (US-032 Attachments) au grain de la contribution — dépend du MODÈLE DE STOCKAGE des attachments et de la disponibilité d'un flux passif sûr côté serveur (aucun binaire non contrôlé, aucun appel externe, ADR-013/ADR-030, résidence G0 q8). Et (H2) la réutilisation du read model StructuredPreview / IContributionTextProvider (US-045, Contrat 5) au grain de la CONTRIBUTION INDIVIDUELLE (et pas seulement de la version consolidée) : endpoint dédié (p. ex. GET /api/v1/missions/{m}/contributions/{c}/preview) vs paramétrage de l'existant. Livrer : verdict de faisabilité + contrat d'endpoint + périmètre réel des PJ au MVP (rendu passif de types sûrs vs métadonnées + SafeLink US-046 seulement). Si le rendu in-app des PJ n'est pas faisable au MVP, proposer un ADR/DEC pour le renvoyer post-MVP. Réf: 04-architecture-technique/contrats-techniques-partages-revue-parcours.md (Contrat 5).",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "todo"
+  }
+]

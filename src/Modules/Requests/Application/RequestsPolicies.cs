@@ -33,8 +33,26 @@ public static class RequestsCommandPolicy
     /// <summary>US-035 : seul un rôle DataDoc annule une demande / un Draft.</summary>
     public static bool CanCancelRequest(Role role) => Matrix.IsPermitted(role, AccessAction.CancelRequest);
 
-    /// <summary>US-034 : seul un rôle DataDoc renvoie une contribution pour révision.</summary>
+    /// <summary>
+    /// US-034 / US-039 : seul le DataDoc décideur (P03) renvoie une contribution pour révision. La PORTE DE
+    /// RÉVISION #1 (US-039) est réservée à P03 : P05 (Support/Coordinator) est en SUIVI/RELANCE seulement et
+    /// ne décide pas (ownership validé par l'humain — abuse case US-039). Aligné sur la matrice BC-08, qui
+    /// n'accorde plus <see cref="AccessAction.ReturnForRevision"/> qu'à P03.
+    /// </summary>
     public static bool CanReturnForRevision(Role role) => Matrix.IsPermitted(role, AccessAction.ReturnForRevision);
+
+    /// <summary>
+    /// US-039 (porte de révision #1) : seul le DataDoc décideur (P03) VALIDE une contribution reçue. Prédicat
+    /// LOCAL (pas d'action dédiée dans le catalogue fermé BC-08 — le promouvoir relève de @architecte-technique,
+    /// ADR-033). P04 (contributeur) et P05 (support) NE peuvent PAS valider (refus serveur + journalisation).
+    /// </summary>
+    public static bool CanValidateContribution(Role role) => role == Role.P03_DSG;
+
+    /// <summary>
+    /// US-039 : seul le DataDoc décideur (P03) consulte la file des contributions EN ATTENTE DE RÉVISION d'une
+    /// mission (aperçu + lien + décision). P05 relit l'état via le suivi (US-036) mais ne décide pas.
+    /// </summary>
+    public static bool CanReviewContributions(Role role) => role == Role.P03_DSG;
 
     /// <summary>US-036 / US-002 : le suivi et le tableau de bord DataDoc sont réservés aux rôles DataDoc.</summary>
     public static bool CanTrackRequests(Role role) => IsDataDoc(role);

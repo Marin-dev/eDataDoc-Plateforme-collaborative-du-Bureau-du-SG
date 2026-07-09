@@ -22,7 +22,10 @@ describe('US-021 · Suivi des demandes dans l’Aperçu (SSR)', () => {
     expect(html).toContain('Reçues');
     expect(html).toContain('En attente');
     expect(html).toContain('En retard');
-    expect(html).toContain('Progression des demandes de la mission');
+    // Désambiguïsation BC-02/BC-03 : le bandeau décompte les CONTRIBUTIONS attendues par Direction.
+    expect(html).toContain('Contributions attendues par Direction pour la mission');
+    expect(html).toContain('contributions attendues par Direction');
+    expect(html).toContain("Une demande d'inputs peut viser plusieurs Directions");
     // Prochaines échéances triées (croissant) : l'échéance en retard (01/07) précède la suivante (20/07).
     const idxLate = html.indexOf('Synthèse Finance');
     const idxSoon = html.indexOf('Synthèse RH');

@@ -19,6 +19,32 @@
   038, 044, 052, 053) justifient leur Front `N/A` par renvoi à l'écran consommateur. **PASS maintenu** ;
   addendum dans le rapport de revue, gate `G4-story-ready.md` re-validée.
 
+- **G4 revue des parcours (2026-07-07)** : revue de readiness des 7 US issues de la revue des
+  parcours utilisateurs (US-006/007/008/039/045/055/046), après levée des blocages de périmètre.
+  - Preuves : les 7 US, décisions `ADR-030`/`ADR-031`/`DEC-0109` vérifiées **Accepted (2026-07-07)**,
+    7 écrans 02-ui référencés tous présents, registres `risks/tasks-po-revue-parcours.json`.
+  - **Verdict : PASS — 7/7 READY**, moyenne ≈ 4,9/5, aucun critère < 3. Aucun blocage.
+  - 3 US (008/045/046) qualifient encore leur décision d'arbitrage de « Proposed » dans le corps
+    alors qu'elle est Accepted → correction éditoriale **non bloquante** routée @po (T-SR-G4RP-PO-01).
+  - Recommandation non bloquante : @architecte-technique confirme la couture endpoint US-055
+    (ADR-015) et la projection de tâches US-007 (DEC-0054) — déjà tâchées T-RP-ARCHI-01/02.
+  - Rapport : `livrables/_governance/gates/G4-story-ready-revue-parcours.md`.
+
+- **G4 readiness US-094 & US-095 (2026-07-08)** : revue de la Definition of Ready de deux US
+  désormais **implémentées/testées** encore `Proposed`, pour figer leur statut.
+  - Preuves : les 2 US, ADR-034 (**Accepted**) + threat-model US-094 (**Accepted**, R-US094-02 accepté),
+    ADR-036 (**Proposed**) + écran `request-calendar-department.md` (produit), impl notes, code réel
+    vérifié (US-094 : `GetContributionPreview` / read model `ContributionPreview` sans `ContentRef` /
+    endpoint preview ; US-095 : `ParticipationRequest.cs` + 5 endpoints), écrans liés US-094 existants.
+  - **US-094 : PASS** (4,8/5) — DoR complète, cohérence US↔ADR↔écran↔code, preuve L3/UI exécutée.
+    Recommandé `@po` : `Proposed → Prête` après nettoyage éditorial non bloquant (note « ne PAS marquer
+    Prête » + hypothèses H1/H2/H3 désormais levées ; tâche `T-US094-ARCHI-FAISABILITE-PJ` à passer done).
+  - **US-095 : PASS_WITH_RISK** (4,67/5) — fond DoR complet et implémentation cohérente, mais deux
+    formalités de gouvernance ouvertes (ADR-036 encore `Proposed` ; inclusion MVP non formalisée par le
+    sponsor) = **R-SR-US095-01** (low, owner `@po`). Recommandé `Proposed → Prête` une fois ces traces posées.
+  - Rapports : `livrables/11-evaluations/US-094-spec-review.md`, `.../US-095-spec-review.md`.
+  - Taches routées : `tasks-spec-reviewer-g4-us094-us095.json` (@po + @architecte-technique).
+
 ## Décisions
 
 - **Verdict : PASS** — moyenne 4,5/5 (rubrique Spec Judge), aucun critère < 3.

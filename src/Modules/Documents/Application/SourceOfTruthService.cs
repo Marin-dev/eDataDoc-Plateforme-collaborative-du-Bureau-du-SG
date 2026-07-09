@@ -82,6 +82,45 @@ public sealed class SourceOfTruthService
                 document.Grouping, version.Origin, version.IsCurrentSourceOfTruth, version.Classification));
     }
 
+    /// <summary>
+    /// Enregistre l'APPROBATION d'un Sign-off sur une version EXACTE (retour BC-05 → BC-04, R-SGN-02 / US-051).
+    /// C'est la contrepartie documentaire de la décision d'approbation prise dans BC-05 : une fois la version
+    /// approuvée, BC-04 marque cette version « signée » (<see cref="FinalDocument.MarkVersionSigned"/>), ce qui
+    /// active le badge « Version faisant foi » (Source of Truth) au lieu de « en attente d'approbation ». Le
+    /// badge reste CALCULÉ CÔTÉ SERVEUR (SEC-REQ-22) : marquer signé n'est possible que par ce chemin, jamais
+    /// par le client. Idempotent (re-marquer une version déjà signée est un no-op). L'autorité du verdict
+    /// d'approbation reste BC-05 ; ce service ne fait que refléter l'issue sur le référentiel documentaire.
+    /// </summary>
+    public DocumentResult<FinalDocumentReceipt> RecordSignOffApproval(string finalDocId, string versionId)
+    {
+        FinalDocId docId; DocumentVersionId verId;
+        try { docId = FinalDocId.Of(finalDocId); verId = DocumentVersionId.Of(versionId); }
+        catch (DocumentsValidationException ex) { return DocumentResult<FinalDocumentReceipt>.Invalid(ex.Field, ex.Message); }
+
+        FinalDocument document;
+        try { if (!_store.TryGet(docId, out document)) return DocumentResult<FinalDocumentReceipt>.NotFound(); }
+        catch (DocumentsStoreUnavailableException) { return DocumentResult<FinalDocumentReceipt>.Unavailable(); }
+
+        DocumentVersion version;
+        try
+        {
+            document.MarkVersionSigned(verId);
+            version = document.Versions.Single(v => v.Id == verId);
+        }
+        catch (DocumentsValidationException ex) { return DocumentResult<FinalDocumentReceipt>.Invalid(ex.Field, ex.Message); }
+
+        try { _store.Save(document); }
+        catch (DocumentsStoreUnavailableException) { return DocumentResult<FinalDocumentReceipt>.Unavailable(); }
+
+        _audit.Record(new DocumentsAuditEntry(
+            _clock.UtcNow, "system:signoff", "FinalDocumentVersionSigned", document.Mission.Value,
+            document.Id.Value, version.Id.Value, "Recorded", $"v{version.Ordinal};ApprovedSignOff"));
+
+        return DocumentResult<FinalDocumentReceipt>.Ok(
+            new FinalDocumentReceipt(document.Id.Value, version.Id.Value, version.Ordinal, document.Type,
+                document.Grouping, version.Origin, version.IsCurrentSourceOfTruth, version.Classification));
+    }
+
     private void AuditDenied(AccessProfile actor, string? missionId, string action) =>
         _audit.Record(new DocumentsAuditEntry(
             _clock.UtcNow, actor.ProfileId, action, missionId, null, null, "Denied", "SecurityEvent:Unauthorized"));

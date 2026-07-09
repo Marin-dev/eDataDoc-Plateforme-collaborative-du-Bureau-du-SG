@@ -1,0 +1,13 @@
+[
+  {
+    "id": "R-G6RP-01",
+    "title": "Threat model formel des fondations lien fichier / apercu structure differe (mitigations codees suffisantes non-prod)",
+    "description": "Les fondations a enjeu de la revue des parcours (Contrat 4 lien fichier US-046, Contrat 5 apercu structure US-045) ont ete livrees avec des mitigations CODEES et TESTEES (liste blanche de schema + fail-safe Production + neutralisation au sink + noopener + cloisonnement + garde de lecture serveur C2/C3 + non-fuite 404 + journalisation), confirmees PASS par @appsec-reviewer a G6. Mais le THREAT MODEL FORMEL de ces fondations (T-RP-SEC-01) n'a pas encore ete produit par @security-architect. Ecart de gouvernance (documentation de menace) et non faille active : les abuse cases sont couverts et verts.",
+    "severity": "low",
+    "phaseId": "G6",
+    "gate": "G6",
+    "owner": "@security-architect",
+    "status": "open",
+    "mitigation": "Produire le threat model formel (STRIDE leger) des Contrats 4/5 et la confirmation formelle de defense en profondeur nav (Contrat 1, T-RP-SEC-02) AVANT G7 production. Non bloquant pour la posture non-production (DEC-0081) : les mitigations codees couvrent AB-08 (injection) et AB-01/02 (fuite C2/C3) avec preuves executees (xUnit + vitest + e2e). Reference : reviews US-046/US-045/US-008-appsec-review.md, gate G6-appsec-revue-parcours.md."
+  }
+]

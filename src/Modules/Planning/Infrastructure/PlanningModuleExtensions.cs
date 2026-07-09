@@ -19,7 +19,10 @@ public static class PlanningModuleExtensions
         services.TryAddSingleton<IClock, SystemClock>();
         services.TryAddSingleton(sp => new PlanningModule(
             audit: sp.GetRequiredService<IPlanningAuditSink>(),
-            clock: sp.GetRequiredService<IClock>()));
+            clock: sp.GetRequiredService<IClock>(),
+            // ADR-037 : prise BC-01 → BC-02 pour la cohérence meetingCount (union). Optionnelle : sans adaptateur
+            // réel (tests isolés), un no-op est utilisé — la gestion des réunions reste fonctionnelle côté BC-01.
+            missionMeetingRefSink: sp.GetService<IMissionMeetingRefSink>()));
         return services;
     }
 }

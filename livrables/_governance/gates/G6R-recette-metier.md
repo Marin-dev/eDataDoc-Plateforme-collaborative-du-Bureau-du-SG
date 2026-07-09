@@ -111,3 +111,43 @@ check_sortie:
     - livrables/CHANGELOG-actions-agents.md
     - livrables/_governance/traceability-matrix.md
 ```
+
+---
+
+## Addendum — Re-recette end-user du front (2026-07-08)
+
+**Status (addendum)**: PASS_WITH_RISK
+**Owner**: @end-user
+**Date**: 2026-07-08
+
+Revue complète du front demandée par l'humain (reviewer end-user nommé) : 3 passes statiques + walkthrough
+live 7 profils, correction de l'ensemble des irritants à solution claire, inclusion de capacités décidées
+MVP, arbitrage des oublis d'intake.
+
+### Évidence
+- Rapport consolidé `livrables/09-feedback/feedback-front-revue-complete-2026-07-08.md` (1 bloquant vérifié,
+  9 importants, ~13 mineurs, irritants humains UR1..UR5, walkthrough W1..W8 — tous vérifiés dans le code).
+- Couverture intake `couverture-intake-vs-mvp-2026-07-08.md` + arbitrage `arbitrage-oublis-intake-2026-07-08.md`.
+- Correctifs (notes sous `06-dev/vertical-slices/`) : quick wins + A–H ; IM5/IM8(R-MIS-06)/IM9/UR1/UR3/O5 ;
+  refonte accueils + modernisation (UR4/UR5) ; filtres calendrier + mission-chapeau (UR2, ADR-035) ;
+  **US-095** (Request Calendar, ADR-036) et **O4** (DataDoc Wall + annuaires) livrés ; durcissement audit C3.
+- **Tests groupés VERTS** : front `tsc` 0 + `vitest` 335/335 ; back `build` 0/0 + `dotnet test` 0 échec (11 projets, 122 facts).
+- Sécurité : threat model US-094 (`10-security/threat-model-us094-apercu-contribution.md`) → R-US094-02 **accepté**.
+- Readiness (spec-reviewer) : US-094 PASS (recommandée Prête) ; US-095 PASS_WITH_RISK (Prête sous conditions).
+
+### Risques acceptés / résiduels (nommés, attribués)
+- R-US094-02 (accepted, @security-architect/@po) ; R-SR-US095-01 (low, @po) ; R-O4-SEC-01 (RGPD annuaires, @appsec) ;
+  reports DEC-0110 (O2, O6) ; O3 = audit + versioning au MVP.
+
+### Actions requises
+1. @sponsor : confirmer l'inclusion MVP d'US-094/US-095 ; valider DEC-0110.
+2. @architecte-technique : ADR-036 `Proposed → Accepted`.
+3. @po : flip `Proposed → Prête` US-094 (PASS) puis US-095 (après 1+2) ; nettoyages éditoriaux.
+4. @appsec-reviewer : revue AppSec US-095 + O4 (RGPD) avant production.
+5. @qa : compléter preuves L3/UI SSR des nouveaux panneaux + non-régression accusé de création (IM2).
+
+### Décision (addendum)
+**PASS_WITH_RISK.** Le produit répond au besoin de bout en bout ; irritants corrigés et vérifiés, capacités MVP
+livrées et testées. Les résiduels sont de gouvernance/process et un risque explicitement accepté — aucun défaut
+produit non traité. Cohérent avec la préversion non-production (DEC-0081).
+

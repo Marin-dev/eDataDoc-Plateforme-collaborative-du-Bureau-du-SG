@@ -42,11 +42,12 @@ public sealed class StubContributionCatalog : IContributionCatalog
         string missionId, string contributionId, string department,
         bool submitted = true, bool selectable = true,
         ConfidentialityLevel classification = ConfidentialityLevel.Confidential,
-        DocumentType? deliverableType = DocumentType.BriefingNote, string? deliverableLabel = "Note de synthèse")
+        DocumentType? deliverableType = DocumentType.BriefingNote, string? deliverableLabel = "Note de synthèse",
+        string? contentRef = null)
     {
         var descriptor = new ContributionDescriptor(
             ContributionRef.Of(contributionId), department, classification, submitted, selectable,
-            deliverableType, deliverableLabel, $"content://{contributionId}");
+            deliverableType, deliverableLabel, contentRef ?? $"content://{contributionId}");
         if (!_byMission.TryGetValue(missionId, out var list))
             _byMission[missionId] = list = new List<ContributionDescriptor>();
         list.Add(descriptor);
@@ -127,7 +128,7 @@ public sealed class TestContext
     public AuthorizationMatrix Matrix { get; } = AuthorizationMatrix.Default();
     public DocumentsModule Module { get; }
 
-    public TestContext(IFinalDocumentScanner? scanner = null)
+    public TestContext(IFinalDocumentScanner? scanner = null, ILinkSchemePolicy? linkPolicy = null)
     {
         Module = new DocumentsModule(
             contributionCatalog: Catalog,
@@ -139,7 +140,9 @@ public sealed class TestContext
             clock: Clock,
             documentStore: Store,
             scanner: scanner ?? new ConformanceFinalDocumentScanner(),
-            idFactory: new SequentialDocumentIdFactory());
+            idFactory: new SequentialDocumentIdFactory(),
+            // US-046 : par défaut posture Production (https only) ; les tests NonProduction passent une politique relâchée.
+            linkPolicy: linkPolicy);
     }
 
     // --- Profils simulés (rôle + portée BC-08). ---

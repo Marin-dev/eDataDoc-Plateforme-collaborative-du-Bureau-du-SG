@@ -26,4 +26,6 @@ public sealed class HarnessFacts
     [Fact] public void Us073_Archive() => RunScenarioGroup(Us073ArchiveTests.Run);
     [Fact] public void Us081_KnowledgeCentre() => RunScenarioGroup(Us081KnowledgeCentreTests.Run);
     [Fact] public void Us082_Reuse() => RunScenarioGroup(Us082ReuseTests.Run);
+    [Fact] public void O4_DataDocWall() => RunScenarioGroup(O4DataDocWallTests.Run);
+    [Fact] public void O4_Directory() => RunScenarioGroup(O4DirectoryTests.Run);
 }

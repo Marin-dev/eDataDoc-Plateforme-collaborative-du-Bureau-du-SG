@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-G7-IAC-01",
+    "title": "Slot staging Bicep en Auth Entra/Staging au lieu de NonProduction simulé (préversion MVP)",
+    "description": "infrastructure/main.bicep configure le slot staging avec ASPNETCORE_ENVIRONMENT=Staging et Auth__Mode=EntraId (l. 118-123), alors que la préversion MVP (DEC-0081) exige EDATADOC_ENVIRONMENT=NonProduction + auth simulée (Entra ID est post-MVP). Sans le step 2 du runbook, le slot démarrerait en mode Entra indisponible au MVP. Non bloquant car les app settings sont réécrits au step 2 du runbook (EDATADOC_ENVIRONMENT=NonProduction prime), mais l'IaC et la posture divergent.",
+    "severity": "low",
+    "phaseId": "G7",
+    "gate": "G7",
+    "owner": "@devops",
+    "status": "open",
+    "mitigation": "Obligatoire : step 2 du runbook pose EDATADOC_ENVIRONMENT=NonProduction en app settings du slot staging. Durcissement : aligner le Bicep du slot staging sur NonProduction (auth simulée) pour la préversion, ou paramétrer par slot.",
+    "note": "2026-07-08 : trouvé lors de la vérification de préparation de la préversion non-prod (@devops). Non-gating (G7 déjà PASS_WITH_RISK non-prod)."
+  },
+  {
+    "id": "R-G7-IAC-02",
+    "title": "healthCheckPath Bicep pointe /health/ready inexistant sur le host",
+    "description": "infrastructure/main.bicep pose healthCheckPath='/health/ready' (l. 92 webApp, l. 116 slot) alors que src/Host/EDataDoc.Api/Program.cs:239 n'expose que /health (pas de /health/ready ni /health/live). La sonde de santé App Service (auto-heal) sonderait un chemin 404. Le smoke du deploy.yml sonde bien /health (correct), donc le hard-gate de déploiement n'est pas affecté ; seul l'auto-heal App Service l'est.",
+    "severity": "low",
+    "phaseId": "G7",
+    "gate": "G7",
+    "owner": "@devops",
+    "status": "open",
+    "mitigation": "Aligner healthCheckPath du Bicep sur /health, OU ajouter app.MapHealthChecks(\"/health/ready\") au host (@developpeur). Corriger avant l'utilisation de l'auto-heal App Service.",
+    "note": "2026-07-08 : trouvé lors de la vérification de préparation de la préversion non-prod (@devops). Non-gating."
+  }
+]

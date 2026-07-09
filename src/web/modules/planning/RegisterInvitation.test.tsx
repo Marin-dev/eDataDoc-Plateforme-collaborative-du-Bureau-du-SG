@@ -29,6 +29,10 @@ describe('US-011 · RegisterInvitation (SSR, refonte Tailwind/fondation)', () =>
     expect(html).toContain('postérieure ou égale');
     // Bandeau d'audit (BC-10) visible.
     expect(html).toContain('journal d’audit');
+    // #13b — le niveau par défaut est le plus restrictif (HighlyConfidential) : l'avertissement de
+    // confidentialité est rendu (garde-fou d'information ; ne modifie NI le cloisonnement NI les droits).
+    expect(html).toContain('Engagement confidentiel');
+    expect(html).toContain('n’apparaîtra pas dans votre liste');
     // Zéro @fluentui : le rendu ne référence aucune classe fui* générée par Griffel.
     expect(html).not.toMatch(/\bfui-/);
   });

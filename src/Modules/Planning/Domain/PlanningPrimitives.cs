@@ -35,7 +35,7 @@ public sealed record EngagementId
     public override string ToString() => Value;
 }
 
-/// <summary>Identité d'un <see cref="Meeting"/> (R-ENG-02 : un Meeting appartient à un seul Engagement).</summary>
+/// <summary>Identité d'un <see cref="Meeting"/> (ADR-037 : deux liens optionnels, invariant R-MTG-01).</summary>
 public sealed record MeetingId
 {
     public string Value { get; }
@@ -47,6 +47,27 @@ public sealed record MeetingId
         if (string.IsNullOrWhiteSpace(value))
             throw new PlanningValidationException("MeetingId", "MeetingId requis.");
         return new MeetingId(value.Trim());
+    }
+
+    public override string ToString() => Value;
+}
+
+/// <summary>
+/// Référence (par identité) vers une Mission (BC-02) portée par une <see cref="Meeting"/> (R-MTG-03/04).
+/// BC-01 ne connaît la Mission QUE par son identité (frontière de BC : jamais de FK inter-module dure).
+/// Type distinct de <c>Mission.Domain.MissionId</c> ; la valeur est la même chaîne canonique.
+/// </summary>
+public sealed record MeetingMissionId
+{
+    public string Value { get; }
+
+    private MeetingMissionId(string value) => Value = value;
+
+    public static MeetingMissionId Of(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new PlanningValidationException("MissionId", "MissionId requis.");
+        return new MeetingMissionId(value.Trim());
     }
 
     public override string ToString() => Value;

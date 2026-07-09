@@ -13,4 +13,6 @@ export { Field, Input, Textarea, Select, Switch, Chips, Dropzone, type FieldProp
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
 export { Dialog, type DialogProps } from './Dialog';
 export { Stepper, type Step, type StepState, type StepperProps } from './Stepper';
+export { SafeLink, safeExternalHref, type SafeLinkProps } from './SafeLink';
+export { SourceFileLink, classifySourceFile, type SourceFileKind, type SourceFileLinkProps } from './SourceFileLink';
 export { ProfileSwitcher, type ProfileOption, type ProfileSwitcherProps } from './ProfileSwitcher';

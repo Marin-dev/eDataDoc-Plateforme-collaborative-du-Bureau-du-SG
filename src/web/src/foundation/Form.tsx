@@ -1,5 +1,6 @@
 import {
   useId,
+  useState,
   type ChangeEvent,
   type InputHTMLAttributes,
   type ReactNode,
@@ -113,27 +114,70 @@ export function Chips({ items, onRemove, label = 'Sélection' }: ChipsProps) {
 }
 
 // ---- Dropzone (upload) ------------------------------------------------------
+// O5 (P04/P05) : GLISSER-DÉPOSER natif + repli CLIC conservé. La zone gère elle-même l'état de survol
+// (`.dropzone.drag`) et est opérable au CLAVIER (Enter/Espace ouvre le sélecteur de fichiers). A11y (R3) :
+// `role="button"` + `tabIndex=0` + `aria-label`, focus visible hérité de `.dropzone`. `prefers-reduced-motion`
+// est honoré par la CSS de la couche partagée. Aucune décision d'accès/validation ici (le back scanne).
 export interface DropzoneProps {
   onFiles: (files: FileList) => void;
   label: ReactNode;
   accept?: string;
   multiple?: boolean;
+  /** Surcharge EXTERNE de l'état de survol (optionnelle) ; sinon l'état est géré en interne. */
   dragging?: boolean;
+  disabled?: boolean;
+  /** Libellé accessible de la zone (défaut : « Zone de dépôt de fichiers »). */
+  ariaLabel?: string;
+  /** Id de description à câbler (aria-describedby) — hint/erreur du Field parent. */
+  describedBy?: string;
 }
 
-export function Dropzone({ onFiles, label, accept, multiple, dragging }: DropzoneProps) {
+export function Dropzone({ onFiles, label, accept, multiple, dragging, disabled, ariaLabel, describedBy }: DropzoneProps) {
   const inputId = useId();
+  const [internalDrag, setInternalDrag] = useState(false);
+  // L'état de survol effectif : surcharge externe si fournie, sinon état interne (glisser natif).
+  const isDragging = dragging ?? internalDrag;
+
+  const openPicker = () => {
+    if (disabled) return;
+    document.getElementById(inputId)?.click();
+  };
+
   return (
-    <div className={dragging ? 'dropzone drag' : 'dropzone'}>
+    <div
+      className={isDragging ? 'dropzone drag' : 'dropzone'}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={ariaLabel ?? 'Zone de dépôt de fichiers — déposez des fichiers ou activez pour parcourir'}
+      aria-describedby={describedBy}
+      aria-disabled={disabled || undefined}
+      onDragOver={(e) => { if (disabled) return; e.preventDefault(); setInternalDrag(true); }}
+      onDragLeave={() => setInternalDrag(false)}
+      onDrop={(e) => {
+        if (disabled) return;
+        e.preventDefault();
+        setInternalDrag(false);
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) onFiles(e.dataTransfer.files);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPicker();
+        }
+      }}
+    >
       <label htmlFor={inputId}>{label}</label>
       <input
         id={inputId}
         type="file"
         accept={accept}
         multiple={multiple}
+        disabled={disabled}
         style={{ display: 'block', margin: '10px auto 0' }}
         onChange={(e) => {
           if (e.target.files && e.target.files.length > 0) onFiles(e.target.files);
+          // Réinitialise pour permettre de re-sélectionner le même fichier (repli clic conservé).
+          e.target.value = '';
         }}
       />
     </div>

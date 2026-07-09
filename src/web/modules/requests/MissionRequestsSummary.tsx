@@ -77,7 +77,7 @@ export function MissionRequestsSummary({ api, missionId, maxDeadlines = 5 }: Mis
   if (state === 'loading') {
     return (
       <div className="card" aria-busy="true" aria-label="Chargement du suivi des demandes">
-        <h3>Suivi des demandes <span className="font-normal text-ink-soft">· Requests</span></h3>
+        <h3 title="Requests">Suivi des demandes</h3>
         <Skeleton lines={3} variant="row" label="Chargement du suivi des demandes" />
       </div>
     );
@@ -86,7 +86,7 @@ export function MissionRequestsSummary({ api, missionId, maxDeadlines = 5 }: Mis
   if (state === 'error') {
     return (
       <div className="card">
-        <h3>Suivi des demandes <span className="font-normal text-ink-soft">· Requests</span></h3>
+        <h3 title="Requests">Suivi des demandes</h3>
         <p className="text-[13px] text-ink-soft" role="status">
           Le suivi des demandes est momentanément indisponible.{' '}
           <button type="button" className="btn ghost" onClick={() => void load()}>Réessayer</button>
@@ -123,12 +123,23 @@ export function MissionRequestsBreakdown({
     .sort((a, b) => new Date(a.sendBy).getTime() - new Date(b.sendBy).getTime())
     .slice(0, maxDeadlines);
 
+  const total = received + pending + overdue;
+
   return (
     <div className="card">
-      <h3>Suivi des demandes <span className="font-normal text-ink-soft">· Requests</span></h3>
+      <h3 title="Requests">Suivi des demandes</h3>
+
+      {/* Désambiguïsation (BC-02 vs BC-03) : ce bloc décompte les CONTRIBUTIONS attendues PAR DIRECTION
+          (une ligne = une Direction sollicitée), tandis que le compteur « Demandes d'inputs » de l'Aperçu
+          décompte les DEMANDES émises. Une même demande pouvant viser plusieurs Directions, les deux totaux
+          diffèrent sans se contredire. Mention explicite ci-dessous (R4/R5, jamais de recalcul de statut). */}
+      <p className="mb-3 text-[12px] text-ink-soft" title="Contributions expected per Department (one line per Department)">
+        {total} contribution{total > 1 ? 's' : ''} attendue{total > 1 ? 's' : ''} par Direction.{' '}
+        Une demande d'inputs peut viser plusieurs Directions.
+      </p>
 
       {/* Bandeau breakdown : jamais couleur seule — chaque compteur porte un libellé (R3). */}
-      <div className="mb-4 flex flex-wrap gap-2.5" role="group" aria-label="Progression des demandes de la mission">
+      <div className="mb-4 flex flex-wrap gap-2.5" role="group" aria-label="Contributions attendues par Direction pour la mission">
         <Stat n={received} label="Reçues" tone="success" />
         <Stat n={pending} label="En attente" tone="info" />
         <Stat n={overdue} label="En retard" tone={overdue > 0 ? 'danger' : 'muted'} />

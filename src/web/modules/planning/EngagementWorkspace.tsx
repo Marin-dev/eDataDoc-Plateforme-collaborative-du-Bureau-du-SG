@@ -50,6 +50,12 @@ export interface EngagementWorkspaceProps {
   canManageMeetings: boolean;
   /** Enchaînement post-approbation (garde R-ENG-04) — création de la mission. */
   onCreateMission?: (engagementId: string) => void;
+  /**
+   * B.3 — ouvrir l'espace de la mission DÉJÀ provisionnée pour cet engagement. Quand le détail porte un
+   * `missionId` (mission existante lisible), l'écran propose CECI au lieu de « Créer une mission » : plus
+   * de création d'une 2e mission.
+   */
+  onOpenMission?: (missionId: string) => void;
   onExit?: () => void;
 }
 
@@ -86,11 +92,6 @@ function toLocalInput(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** Marque décorative EN (canonique) à la suite d'un titre — jamais la seule source d'info (R3/R4). */
-function EnHint({ en }: { en: string }) {
-  return <span className="font-normal text-ink-soft"> · {en}</span>;
-}
-
 const IconCheck = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
 );
@@ -110,6 +111,7 @@ export function EngagementWorkspace({
   canDecide,
   canManageMeetings,
   onCreateMission,
+  onOpenMission,
   onExit,
 }: EngagementWorkspaceProps) {
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -201,6 +203,7 @@ export function EngagementWorkspace({
       canDecide={canDecide}
       canManageMeetings={canManageMeetings}
       onCreateMission={onCreateMission}
+      onOpenMission={onOpenMission}
       onExit={onExit}
       reload={load}
     />
@@ -216,7 +219,7 @@ interface ReadyProps extends Omit<EngagementWorkspaceProps, 'engagementId'> {
   reload: (signal?: AbortSignal) => Promise<void>;
 }
 
-export function EngagementReady({ api, detail, canDecide, canManageMeetings, onCreateMission, onExit, reload }: ReadyProps) {
+export function EngagementReady({ api, detail, canDecide, canManageMeetings, onCreateMission, onOpenMission, onExit, reload }: ReadyProps) {
   const status = decisionStatusLabel(detail.decision.status);
   const conf = confidentialityLabel(detail.confidentiality);
   const typ = engagementTypeLabel(detail.type);
@@ -251,12 +254,11 @@ export function EngagementReady({ api, detail, canDecide, canManageMeetings, onC
           <StatusBadge
             tone={STATUS_TONE[status.tone] ?? 'neutral'}
             en={status.en}
-            showEn
           >
             <span aria-label={`État de la décision : ${status.fr} (${status.en})`}>{status.fr}</span>
           </StatusBadge>
           {conf.tone !== 'none' ? (
-            <StatusBadge tone={conf.tone === 'highly' ? 'danger' : 'conf'} en={conf.en} showEn>
+            <StatusBadge tone={conf.tone === 'highly' ? 'danger' : 'conf'} en={conf.en}>
               {conf.fr}
             </StatusBadge>
           ) : null}
@@ -267,7 +269,7 @@ export function EngagementReady({ api, detail, canDecide, canManageMeetings, onC
         {/* Colonne principale : détail + décision */}
         <div className="flex flex-col gap-5">
           <div className="card">
-            <h3>Détail de l'invitation<EnHint en="Invitation detail" /></h3>
+            <h3 title="Invitation detail">Détail de l'invitation</h3>
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-[11px] font-semibold text-ink-soft">Type</dt>
@@ -291,6 +293,7 @@ export function EngagementReady({ api, detail, canDecide, canManageMeetings, onC
             isPending={isPending}
             isApproved={isApproved}
             onCreateMission={onCreateMission}
+            onOpenMission={onOpenMission}
             reload={reload}
           />
         </div>
@@ -319,10 +322,11 @@ interface DecisionBlockProps {
   isPending: boolean;
   isApproved: boolean;
   onCreateMission?: (engagementId: string) => void;
+  onOpenMission?: (missionId: string) => void;
   reload: (signal?: AbortSignal) => Promise<void>;
 }
 
-function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreateMission, reload }: DecisionBlockProps) {
+function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreateMission, onOpenMission, reload }: DecisionBlockProps) {
   const [rationale, setRationale] = useState('');
   const [busy, setBusy] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -361,7 +365,7 @@ function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreate
   if (!isPending) {
     return (
       <div className="card">
-        <h3>Décision d'engagement<EnHint en="Engagement decision" /></h3>
+        <h3 title="Engagement decision">Décision d'engagement</h3>
         <div role="status" aria-live="polite">
           <div className={isApproved ? 'errorstate !border-0 !py-0 !text-left !text-inherit' : '!text-left'}>
             <StatusBadge tone={isApproved ? 'success' : 'neutral'} en={isApproved ? 'Approved' : 'Declined'}>
@@ -379,8 +383,22 @@ function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreate
         {/* US-012 (R-AUDIT-09) : timeline de traçabilité de la décision AU POINT DE DÉCISION (qui/quand/motif). */}
         <DecisionTrail detail={detail} />
 
-        {/* CTA « Créer la mission » : rendu UNIQUEMENT si Approved (garde R-ENG-04). */}
-        {isApproved && onCreateMission ? (
+        {/* CTA post-approbation (garde R-ENG-04) — rendu UNIQUEMENT si Approved. B.3 : si une mission existe
+            DÉJÀ pour cet engagement (missionId lisible), on OUVRE l'espace mission existant (aucune 2e
+            mission possible) ; sinon on propose la création. Priorité à l'ouverture (source de vérité unique). */}
+        {isApproved && detail.missionId && onOpenMission ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-stroke pt-4">
+            <span className="mr-auto text-[13px] text-ink-soft">Une mission est déjà rattachée à cet engagement.</span>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => onOpenMission(detail.missionId!)}
+              aria-label={`Ouvrir l'espace de la mission ${detail.missionId}`}
+            >
+              {IconMission}Ouvrir l'espace mission
+            </button>
+          </div>
+        ) : isApproved && !detail.missionId && onCreateMission ? (
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-stroke pt-4">
             <span className="mr-auto text-[13px] text-ink-soft">Engagement approuvé. Vous pouvez créer la mission officielle.</span>
             <button type="button" className="btn primary" onClick={() => onCreateMission(detail.engagementId)}>
@@ -396,7 +414,7 @@ function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreate
   if (!canDecide) {
     return (
       <div className="card">
-        <h3>Décision d'engagement<EnHint en="Engagement decision" /></h3>
+        <h3 title="Engagement decision">Décision d'engagement</h3>
         <div className="denied" role="status">
           <span className="ill" aria-hidden="true">⦸</span>
           <h4>Décision réservée au décideur habilité</h4>
@@ -409,7 +427,7 @@ function DecisionBlock({ api, detail, canDecide, isPending, isApproved, onCreate
   // --- Décision en attente + décideur habilité (P02) : formulaire de décision ---
   return (
     <div className="card">
-      <h3>Décision d'engagement<EnHint en="Engagement decision" /></h3>
+      <h3 title="Engagement decision">Décision d'engagement</h3>
 
       {/* US-012 (R-AUDIT-09) : trace au point de décision — l'invitation est enregistrée, en attente. */}
       <DecisionTrail detail={detail} />
@@ -493,8 +511,8 @@ function DecisionTrail({ detail }: { detail: EngagementDetail }) {
 
   return (
     <div className="mt-4 border-t border-stroke pt-4">
-      <h4 className="mb-2 mt-0 text-[13px] font-semibold text-ink">
-        Historique de la décision<EnHint en="Decision trail (read-only)" />
+      <h4 className="mb-2 mt-0 text-[13px] font-semibold text-ink" title="Decision trail (read-only)">
+        Historique de la décision
       </h4>
       <ol className="dl" aria-label="Historique de la décision (lecture seule)">
         {/* Étape 1 — enregistrement de l'invitation (l'engagement existe = il a été enregistré). */}
@@ -558,7 +576,7 @@ function MeetingsSection({ api, detail, canManage, reload }: MeetingsSectionProp
     <div className="card">
       <div className="sectionhead">
         <h2 title={planningEntityLabels.meeting.en}>
-          Réunions<EnHint en="Meetings" />
+          Réunions
         </h2>
         {canManage && !showAdd ? (
           <button type="button" className="btn ghost" onClick={() => setShowAdd(true)}>{IconPlus}Ajouter</button>

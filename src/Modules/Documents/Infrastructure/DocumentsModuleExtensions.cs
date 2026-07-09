@@ -37,7 +37,13 @@ public static class DocumentsModuleExtensions
             missionAuthorization: sp.GetRequiredService<IMissionAuthorization>(),
             authorizationMatrix: sp.GetRequiredService<AuthorizationMatrix>(),
             confidentiality: sp.GetRequiredService<IConfidentialityPolicyStore>(),
-            clock: sp.GetRequiredService<IClock>()));
+            clock: sp.GetRequiredService<IClock>(),
+            // US-046 : politique de sûreté des liens fichier (NonProduction relâche file:/UNC). Fournie par
+            // le composition root host ; sinon défaut fail-safe https only.
+            linkPolicy: sp.GetService<ILinkSchemePolicy>(),
+            // US-045 : fournisseur du texte inline des Contributions pour l'aperçu structuré (ADR-030). Fourni
+            // par le host (lecture BC-03 par identité) ; sinon le module se rabat sur le catalogue des retenables.
+            contributionText: sp.GetService<IContributionTextProvider>()));
         return services;
     }
 }

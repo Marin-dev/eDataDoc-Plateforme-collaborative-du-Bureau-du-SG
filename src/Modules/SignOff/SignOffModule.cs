@@ -31,6 +31,9 @@ public sealed class SignOffModule
     public SignOffTransmissionGuard TransmissionGuard { get; }
     public ConfigureSignOffDepthService Configuration { get; }
 
+    /// <summary>US-055 — lecture « sign-offs en attente de MA décision » (inbox « Mes approbations »).</summary>
+    public PendingApprovalsReader PendingApprovals { get; }
+
     public SignOffModule(
         ISignOffAuditSink audit,
         ISignOffNotificationPort notifications,
@@ -53,5 +56,6 @@ public sealed class SignOffModule
         RecordDecision = new RecordApprovalDecisionService(Repository, auth, audit, notifications, theClock);
         TransmissionGuard = new SignOffTransmissionGuard(Repository, auth, audit, theClock);
         Configuration = new ConfigureSignOffDepthService(ConfigurationStore, auth, audit, theClock);
+        PendingApprovals = new PendingApprovalsReader(Repository, auth);
     }
 }

@@ -60,6 +60,29 @@ public interface IContributionCatalog
 }
 
 /// <summary>
+/// Contenu texte inline d'une Contribution retenue, tel qu'exposé à l'aperçu structuré (US-045 / ADR-030) :
+/// le texte NEUTRALISÉ déjà stocké côté BC-03 (aucun contenu binaire, aucun appel externe — G0 q8 / R-SRC-01)
+/// + l'en-tête de section (Direction source, libellé du deliverable). Le texte est transporté INERTE ; la
+/// neutralisation anti-injection est appliquée AU SINK (rendu front — ADR-013).
+/// </summary>
+public sealed record ContributionContent(string Text, string DepartmentCode, string? DeliverableLabel);
+
+/// <summary>
+/// PORT de lecture du TEXTE inline d'une Contribution (BC-03) pour l'aperçu structuré d'une version
+/// consolidée (US-045 / ADR-030 §Contrat 5.2). BC-04 DÉPEND de ce port mais NE réécrit PAS BC-03. À la
+/// différence de <see cref="IContributionCatalog"/> (qui n'expose que les Contributions retenables R-CON-03),
+/// ce port lit le texte d'une Contribution DÉJÀ référencée comme source d'une version figée — même si elle a
+/// été rendue non sélectionnable depuis (la version reste immuable). L'adaptateur réel projette le texte inline
+/// déjà stocké et neutralisé côté BC-03 ; aucun contenu binaire n'est récupéré (le seam binaire M365 reste
+/// post-MVP). En test, un double le fournit ; à défaut, le module se rabat sur le catalogue.
+/// </summary>
+public interface IContributionTextProvider
+{
+    /// <summary>Récupère le contenu texte inline d'une Contribution par identité. Faux = source introuvable.</summary>
+    bool TryGet(ContributionRef id, out ContributionContent content);
+}
+
+/// <summary>
 /// Entrée du journal d'audit BC-04 (US-040..044, US-061). Contenu minimal (R-NOT-01 par analogie) :
 /// identités de ressource et fait journalisé, jamais le contenu du document.
 /// </summary>

@@ -41,7 +41,9 @@ internal sealed record AttachmentBody(string Filename, string ContentType, long 
 internal sealed record SubmitBody(
     string? InlineContent,
     IReadOnlyList<string>? ProposedTopics,
-    IReadOnlyList<AttachmentBody>? AttachmentRefs);
+    IReadOnlyList<AttachmentBody>? AttachmentRefs,
+    // US-046 (DEC-0109) : lien/chemin fichier optionnel. Miroir de SubmitContributionPayload.sourceFileLink.
+    string? SourceFileLink);
 
 /// <summary>Corps de sauvegarde de brouillon (US-032, R-AUDIT-05). Miroir de <c>SaveDraftPayload</c> (front).</summary>
 internal sealed record SaveDraftBody(string? Content, IReadOnlyList<string>? ProposedTopics);
@@ -137,6 +139,7 @@ public static class RequestsApiEndpoints
                 Attachments = (body.AttachmentRefs ?? Array.Empty<AttachmentBody>())
                     .Select(a => new IncomingAttachment(a.Filename, a.ContentType, a.SizeBytes, a.ContentRef))
                     .ToList(),
+                SourceFileLink = body.SourceFileLink,
             };
             return ToOk(mod.Contribution.Submit(profile, command));
         });
@@ -169,6 +172,36 @@ public static class RequestsApiEndpoints
         {
             var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
             return ToOk(mod.Lifecycle.CancelDraft(profile, draftId, body?.Reason));
+        });
+
+        // --- US-039 : PORTE DE RÉVISION #1 — file des contributions reçues à réviser d'une mission (DataDoc P03).
+        //     Lecture cloisonnée serveur : 403 neutre hors P03 (P04/P05), liste vide si rien à réviser. Aucune
+        //     logique métier ici (ADR-001) : délégation au service testé ContributionReviewService.ListForReview.
+        v1.MapGet("/missions/{missionId}/contributions/review", (string missionId, HttpContext ctx, RequestsModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Review.ListForReview(profile, missionId));
+        });
+
+        // --- US-094 (ADR-034) : APERÇU d'une contribution individuelle au contrôle (DataDoc P03). Grain contribution :
+        //     texte INTÉGRAL neutralisé + métadonnées de pièces jointes (nom/type/taille, jamais ContentRef) + lien
+        //     source US-046. Mêmes gardes que la file de révision : 403 neutre hors P03 ; 404 NEUTRE si introuvable
+        //     OU hors périmètre OU autre mission (indistinct — non-divulgation). AUCUNE logique métier ici (ADR-001) :
+        //     délégation au service testé ContributionReviewService.GetContributionPreview. Aucun flux binaire.
+        v1.MapGet("/missions/{missionId}/contributions/{contributionId}/preview",
+            (string missionId, string contributionId, HttpContext ctx, RequestsModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Review.GetContributionPreview(profile, missionId, contributionId));
+        });
+
+        // --- US-039 : VALIDER une contribution reçue (DataDoc P03) → elle devient sélectionnable à l'assemblage.
+        //     403 neutre hors P03 ; 404 neutre hors périmètre ; 409 si le Draft n'est plus Submitted / déjà validée.
+        //     Aucune logique métier ici (ADR-001) : délégation au service testé ContributionReviewService.
+        v1.MapPost("/drafts/{draftId}/validate", (string draftId, HttpContext ctx, RequestsModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Review.ValidateContribution(profile, draftId));
         });
 
         // --- US-036 : suivi des demandes (DataDoc/Coordinator, statuts dérivés, tri overdue-first). ---

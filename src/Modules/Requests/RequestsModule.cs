@@ -28,6 +28,8 @@ public sealed class RequestsModule
     public RequestCentreReader RequestCentre { get; }
     public SubmitContributionService Contribution { get; }
     public DraftLifecycleService Lifecycle { get; }
+    /// <summary>Porte de révision #1 (US-039) : lister les contributions à réviser + VALIDER (P03).</summary>
+    public ContributionReviewService Review { get; }
     public RequestTrackingReader Tracking { get; }
     public DashboardReader Dashboard { get; }
     /// <summary>Détection des échéances approchantes + émission RequestDeadlineApproaching (US-037, R-AUDIT-09).</summary>
@@ -43,7 +45,8 @@ public sealed class RequestsModule
         IRequestIdFactory? idFactory = null,
         IRequestsNotificationPort? notificationEmitter = null,
         IMissionRequestLinkPort? missionLink = null,
-        IInputRequestDraftStore? requestDraftStore = null)
+        IInputRequestDraftStore? requestDraftStore = null,
+        Edatadoc.Access.Domain.ILinkSchemePolicy? linkPolicy = null)
     {
         ArgumentNullException.ThrowIfNull(audit);
         ArgumentNullException.ThrowIfNull(notifications);
@@ -58,10 +61,15 @@ public sealed class RequestsModule
         var missionLinkPort = missionLink ?? NoOpMissionRequestLinkPort.Instance;
 
         Creation = new CreateInputRequestService(Requests, ids, audit, theClock, emitter, missionLinkPort, RequestDrafts);
-        RequestCentre = new RequestCentreReader(Requests, audit, theClock);
-        Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter);
+        RequestCentre = new RequestCentreReader(Requests, Contributions, audit, theClock);
+        // US-046 : politique de schéma de lien fournie par le host (NonProduction relâche file:/UNC),
+        // sinon défaut fail-safe (https only). Passée au service de soumission de contribution.
+        var theLinkPolicy = linkPolicy ?? Edatadoc.Access.Domain.FixedLinkSchemePolicy.ProductionDefault;
+        Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter, theLinkPolicy);
         Lifecycle = new DraftLifecycleService(Requests, Contributions, audit, theClock, emitter);
-        Tracking = new RequestTrackingReader(Requests, audit, theClock);
+        // US-039 : porte de révision #1 (lecture file à réviser + validation), réutilise les mêmes stores testés.
+        Review = new ContributionReviewService(Requests, Contributions, audit, theClock);
+        Tracking = new RequestTrackingReader(Requests, Contributions, audit, theClock);
         Dashboard = new DashboardReader(Requests, notifications, theClock);
         // US-037 : déclencheur d'échéance approchante (émet vers le MÊME port BC-09 que « demande reçue »).
         Deadlines = new DeadlineScanService(Requests, emitter, audit, theClock);

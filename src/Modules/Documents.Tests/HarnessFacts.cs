@@ -26,4 +26,6 @@ public sealed class HarnessFacts
     [Fact] public void US043_SourceOfTruth() => RunScenarioGroup(Us043SourceOfTruthTests.Run);
     [Fact] public void US044_Freeze() => RunScenarioGroup(Us044FreezeTests.Run);
     [Fact] public void US061_VersionAuthority() => RunScenarioGroup(Us061VersionAuthorityTests.Run);
+    [Fact] public void US046_SourceFileLink() => RunScenarioGroup(Us046SourceFileLinkTests.Run);
+    [Fact] public void US045_StructuredPreview() => RunScenarioGroup(Us045StructuredPreviewTests.Run);
 }

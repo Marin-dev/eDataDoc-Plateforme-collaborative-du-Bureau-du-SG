@@ -215,6 +215,21 @@
   .dl .who .t { font-weight: 600; }
   .dl .who .s { font-size: 12px; color: var(--fg2); }
 
+  /* ---- Mini-guide « comment ça marche » (état Vide / onboarding, numéroté) ---
+     Remplace l'ancienne checklist à ronds creux (UR4/W1). Étapes CONCRÈTES numérotées :
+     pastille brand-subtle (jamais un cercle vide « wireframe ») — piloté par tokens. */
+  .howto { list-style: none; margin: 0; padding: 0; }
+  .howto li { display: flex; align-items: flex-start; gap: var(--sp-m); padding: 12px 0; border-bottom: 1px solid var(--stroke-soft); }
+  .howto li:first-child { padding-top: 0; }
+  .howto li:last-child { padding-bottom: 0; border-bottom: none; }
+  .howto .n {
+    flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--subtle);
+    color: var(--brand); font-weight: 700; font-size: 13px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .howto .t { font-weight: 600; font-size: var(--fs-200); color: var(--fg); }
+  .howto .s { font-size: var(--fs-100); color: var(--fg2); margin-top: 3px; line-height: 1.45; }
+
   /* ---- Stepper / cycle de vie ------------------------------------------- */
   .tl { display: flex; align-items: center; margin-top: 6px; overflow-x: auto; padding-bottom: 4px; }
   .tl .step { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px; position: relative; }
@@ -250,7 +265,9 @@
   tbody tr:hover { background: var(--canvas); }
   .doc { display: flex; align-items: center; gap: 10px; }
   .v { font-variant-numeric: tabular-nums; color: var(--fg2); }
-  .rowcta { display: flex; justify-content: flex-end; gap: 8px; }
+  /* W5 : les actions de ligne PEUVENT s'empiler (flex-wrap) — sur une ligne « Soumis » à 3 actions
+     (Ouvrir / Renvoyer / Annuler), elles ne débordent plus sur la colonne Statut voisine. */
+  .rowcta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
   /* ---- Pagination ------------------------------------------------------- */
   .pager { display: flex; align-items: center; gap: 6px; justify-content: flex-end; padding: 12px 4px; font-size: 13px; }

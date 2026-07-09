@@ -12,6 +12,9 @@ public sealed record AssembleDocumentCommand
     public required DocumentType DocumentType { get; init; }
     public Grouping Grouping { get; init; } = Grouping.ByType;
     public IReadOnlyList<string> ContributionIds { get; init; } = Array.Empty<string>();
+
+    /// <summary>US-046 (DEC-0109) : lien/chemin fichier optionnel de la version produite. Validé puis stocké tel quel.</summary>
+    public string? SourceFileLink { get; init; }
 }
 
 /// <summary>
@@ -30,10 +33,12 @@ public sealed class DocumentAssemblyService
     private readonly IDocumentIdFactory _ids;
     private readonly IDocumentsAuditSink _audit;
     private readonly IClock _clock;
+    private readonly ILinkSchemePolicy _linkPolicy;
 
     public DocumentAssemblyService(
         IFinalDocumentStore store, IContributionCatalog catalog, IMissionAuthorization missionAuth,
-        ISignOffGateway signOff, IDocumentIdFactory ids, IDocumentsAuditSink audit, IClock clock)
+        ISignOffGateway signOff, IDocumentIdFactory ids, IDocumentsAuditSink audit, IClock clock,
+        ILinkSchemePolicy? linkPolicy = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
@@ -42,6 +47,8 @@ public sealed class DocumentAssemblyService
         _ids = ids ?? throw new ArgumentNullException(nameof(ids));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        // US-046 : défaut fail-safe (https only) si le host ne fournit pas de politique (posture Production).
+        _linkPolicy = linkPolicy ?? FixedLinkSchemePolicy.ProductionDefault;
     }
 
     public DocumentResult<FinalDocumentReceipt> Assemble(AccessProfile actor, AssembleDocumentCommand command)
@@ -85,6 +92,13 @@ public sealed class DocumentAssemblyService
                 "Assemblage refusé : une contribution n'est pas soumise/sélectionnable (R-FIN-02 / R-CON-03).");
         }
 
+        // US-046 (DEC-0109) : valider le lien/chemin fichier OPTIONNEL AVANT toute mutation (liste blanche
+        // de schémas ; javascript:/data:/… rejeté 422). Jamais réécrit ; jamais le contenu récupéré.
+        var linkCheck = SourceFileLinkValidator.Validate(command.SourceFileLink, _linkPolicy);
+        if (!linkCheck.Accepted)
+            return DocumentResult<FinalDocumentReceipt>.Invalid("sourceFileLink", linkCheck.RejectionReason!);
+        var sourceFileLink = linkCheck.Value;
+
         var classification = AssemblySupport.HighestClassification(check.Descriptors);
         var ownerDept = AssemblySupport.OwnerDepartmentForC3(check.Descriptors);
         var key = new SourceOfTruthKey(mission, command.DocumentType, command.Grouping);
@@ -103,7 +117,8 @@ public sealed class DocumentAssemblyService
         try
         {
             version = document.AddAssembledVersion(
-                DocumentVersionId.Of(_ids.NewVersionId()), refs, contentRef, classification, ownerDept, _clock.UtcNow);
+                DocumentVersionId.Of(_ids.NewVersionId()), refs, contentRef, classification, ownerDept, _clock.UtcNow,
+                sourceFileLink);
         }
         catch (DocumentsValidationException ex)
         {
@@ -120,6 +135,12 @@ public sealed class DocumentAssemblyService
         _audit.Record(new DocumentsAuditEntry(
             _clock.UtcNow, actor.ProfileId, "DocumentAssembled", mission.Value, document.Id.Value, version.Id.Value,
             "Recorded", $"Type={command.DocumentType};Grouping={command.Grouping};Sources={refs.Count};v{version.Ordinal}"));
+
+        // US-046 : journaliser la SAISIE du lien de version (qui/quand/quelle entité) — jamais le contenu pointé.
+        if (sourceFileLink is not null)
+            _audit.Record(new DocumentsAuditEntry(
+                _clock.UtcNow, actor.ProfileId, "VersionLinkSet", mission.Value, document.Id.Value, version.Id.Value,
+                "Recorded", $"v{version.Ordinal}"));
 
         return DocumentResult<FinalDocumentReceipt>.Ok(ToReceipt(document, version));
     }
@@ -187,7 +208,7 @@ public sealed class DocumentAssemblyService
 
     private static FinalDocumentReceipt ToReceipt(FinalDocument document, DocumentVersion version) =>
         new(document.Id.Value, version.Id.Value, version.Ordinal, document.Type, document.Grouping,
-            version.Origin, version.IsCurrentSourceOfTruth, version.Classification);
+            version.Origin, version.IsCurrentSourceOfTruth, version.Classification, version.SourceFileLink);
 
     private void AuditDenied(AccessProfile actor, string? missionId, string action) =>
         _audit.Record(new DocumentsAuditEntry(

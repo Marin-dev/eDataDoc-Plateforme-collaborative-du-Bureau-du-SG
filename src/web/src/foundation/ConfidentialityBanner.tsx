@@ -7,7 +7,10 @@ export interface ConfidentialityBannerProps {
   level: ConfidentialityLevel;
   /** Libellé FR affiché (par défaut selon le niveau). */
   label?: string;
-  /** Terme canonique EN (domaine) — affiché en `.en`. */
+  /**
+   * Terme canonique EN (domaine). Convention R4 : le libellé FR reste le texte VISIBLE, l'EN est porté
+   * par `title` — jamais accolé en clair au libellé.
+   */
   en?: string;
 }
 
@@ -25,10 +28,10 @@ export function ConfidentialityBanner({ level, label, en }: ConfidentialityBanne
       className={isHigh ? 'confbar high' : 'confbar'}
       role="status"
       aria-label={`Niveau de confidentialité : ${label ?? preset.label}`}
+      title={en ?? preset.en}
     >
       <span className="dot" aria-hidden="true" />
       {label ?? preset.label}
-      <span className="en">· {en ?? preset.en}</span>
     </div>
   );
 }

@@ -10,6 +10,12 @@
 **Complexité estimée**: M
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #1)** : la sélectabilité pour la
+> consolidation (R-CON-03) est désormais **conditionnée à la validation** de la contribution par le
+> DataDoc (porte de révision #1, **US-039**). Une contribution `Submitted` **non encore validée** n'est
+> pas retenable pour l'assemblage ; seules les contributions **validées** le sont. US-039 complète et
+> renforce l'invariant R-CON-03 exprimé ci-dessous.
+
 ## User Story
 En tant que P03 — DSG/Advisor, je veux revoir et retenir les contributions reçues pour un document, afin de préparer une consolidation fiable malgré le volume élevé (~200 documents par événement).
 

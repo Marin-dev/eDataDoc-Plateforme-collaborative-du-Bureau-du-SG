@@ -65,6 +65,90 @@ export interface EditableMissionView {
   label?: string | null;
 }
 
+// ── O4 — DataDoc Wall + Annuaires (Contacts / Hôtels) ─────────────────────────────────────────────
+// Read models complémentaires du Knowledge Centre (BC-06). Le cloisonnement (R-ACC-04) et les gardes
+// d'écriture (P03/P07 Wall, P05/P07 annuaires) sont appliqués CÔTÉ SERVEUR ; le front ne matérialise QUE
+// des éléments habilités (une annonce/entrée hors périmètre n'existe pas dans la réponse) et masque les CTA
+// d'écriture hors rôle sans jamais être la garde.
+
+/** Catégorie d'une annonce du DataDoc Wall (O4) — valeur EN canonique = enum serveur. */
+export type WallPostCategoryCode = 'Announcement' | 'Reminder' | 'Information';
+
+/** Type d'une entrée d'annuaire (O4) — valeur EN canonique = enum serveur. */
+export type DirectoryEntryKindCode = 'Contact' | 'Hotel';
+
+/** Vue d'une annonce du DataDoc Wall (O4). Corps INERTE (échappé au rendu) ; horodatage serveur. */
+export interface WallPostView {
+  postId: string;
+  title: string;
+  body: string;
+  category: WallPostCategoryCode;
+  publishedBy: string;
+  publishedAt: string;
+  confidentiality: ConfidentialityCode;
+  department?: string | null;
+  relatedMissionId?: string | null;
+}
+
+/** Fil du DataDoc Wall (O4) : annonces habilitées (ordre anté-chronologique) + drapeau Vide. */
+export interface WallView {
+  posts: WallPostView[];
+  isEmpty: boolean;
+}
+
+/** Vue d'une entrée d'annuaire (O4) : champs communs + spécifiques par type (Contact / Hôtel). */
+export interface DirectoryEntryView {
+  entryId: string;
+  kind: DirectoryEntryKindCode;
+  name: string;
+  role?: string | null;
+  organization?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  contactPhone?: string | null;
+  notes?: string | null;
+  country?: string | null;
+  confidentiality: ConfidentialityCode;
+  department?: string | null;
+  tags: string[];
+}
+
+/** Répertoire (O4) : entrées habilitées d'un type donné + drapeau Vide (déclenche la sortie côté UI). */
+export interface DirectoryView {
+  kind: DirectoryEntryKindCode;
+  entries: DirectoryEntryView[];
+  isEmpty: boolean;
+}
+
+/** Corps de la commande de publication d'une annonce (O4). Garde SERVEUR P03/P07. */
+export interface PublishWallPostPayload {
+  title: string;
+  body: string;
+  category?: WallPostCategoryCode;
+  confidentiality?: ConfidentialityCode;
+  departmentCode?: string | null;
+  relatedMissionId?: string | null;
+}
+
+/** Corps de la commande de gestion d'une entrée d'annuaire (O4). Garde SERVEUR P05/P07. */
+export interface UpsertDirectoryPayload {
+  entryId?: string | null;
+  kind: DirectoryEntryKindCode;
+  name: string;
+  role?: string | null;
+  organization?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  contactPhone?: string | null;
+  notes?: string | null;
+  country?: string | null;
+  confidentiality?: ConfidentialityCode;
+  departmentCode?: string | null;
+  tags?: string[];
+}
+
 async function readResult<T>(response: Response): Promise<ApiResult<T>> {
   if (response.status === 403) return { kind: 'forbidden' };
   if (response.status === 404) return { kind: 'notfound' };
@@ -89,6 +173,14 @@ export interface KnowledgeCentreApi {
   reuse(entryId: string, payload: ReusePayload): Promise<ApiResult<ReuseConfirmationView>>;
   /** F5 / US-082 : missions éditables par l'utilisateur courant (alimente le sélecteur de mission cible). */
   listEditableMissions(signal?: AbortSignal): Promise<ApiResult<EditableMissionView[]>>;
+  /** O4 : fil du DataDoc Wall (annonces habilitées, cloisonnées serveur). */
+  listWallPosts(signal?: AbortSignal): Promise<ApiResult<WallView>>;
+  /** O4 : publier une annonce (garde SERVEUR P03/P07 ; 403 neutre sinon). */
+  publishWallPost(payload: PublishWallPostPayload): Promise<ApiResult<WallPostView>>;
+  /** O4 : répertoire d'un type (Contacts / Hôtels) + filtre léger optionnel (côté données autorisées). */
+  listDirectory(kind: DirectoryEntryKindCode, filter?: string, signal?: AbortSignal): Promise<ApiResult<DirectoryView>>;
+  /** O4 : ajouter / mettre à jour une entrée d'annuaire (garde SERVEUR P05/P07 ; 403 neutre sinon). */
+  upsertDirectoryEntry(payload: UpsertDirectoryPayload): Promise<ApiResult<DirectoryEntryView>>;
 }
 
 export function createHttpKnowledgeCentreApi(baseUrl = ''): KnowledgeCentreApi {
@@ -123,11 +215,21 @@ export function createHttpKnowledgeCentreApi(baseUrl = ''): KnowledgeCentreApi {
     }
   };
 
+  const directoryPath = (kind: DirectoryEntryKindCode, filter?: string) => {
+    const params = new URLSearchParams({ kind: kind.toLowerCase() });
+    if (filter && filter.trim().length > 0) params.set('filter', filter.trim());
+    return `/api/v1/knowledge-centre/directory?${params.toString()}`;
+  };
+
   return {
     browse: (signal) => get<KnowledgeCentreView>('/api/v1/knowledge-centre', signal),
     consult: (entryId, signal) => get<KnowledgeCentreEntryView>(entry(entryId), signal),
     reuse: (entryId, payload) => post<ReuseConfirmationView>(`${entry(entryId)}/reuse`, payload),
     listEditableMissions: (signal) =>
       get<EditableMissionView[]>('/api/v1/knowledge-centre/editable-missions', signal),
+    listWallPosts: (signal) => get<WallView>('/api/v1/knowledge-centre/wall', signal),
+    publishWallPost: (payload) => post<WallPostView>('/api/v1/knowledge-centre/wall', payload),
+    listDirectory: (kind, filter, signal) => get<DirectoryView>(directoryPath(kind, filter), signal),
+    upsertDirectoryEntry: (payload) => post<DirectoryEntryView>('/api/v1/knowledge-centre/directory', payload),
   };
 }

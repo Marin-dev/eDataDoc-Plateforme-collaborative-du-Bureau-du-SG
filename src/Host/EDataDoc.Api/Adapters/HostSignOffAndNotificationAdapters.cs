@@ -2,6 +2,7 @@ using Edatadoc.Access.Domain;
 using EDataDoc.Modules.Documents;
 using EDataDoc.Modules.Documents.Application;
 using EDataDoc.Modules.Documents.Domain;
+using EDataDoc.Modules.Documents.Infrastructure;
 using EDataDoc.Modules.Mission;
 using EDataDoc.Modules.Mission.Application;
 using EDataDoc.Modules.Mission.Domain;
@@ -147,7 +148,9 @@ public sealed class HostSignOffNotificationPort : ISignOffNotificationPort
             IdempotencyKey: notification.IdempotencyKey,
             TypeCode: notification.TypeCode,
             MissionId: notification.Target.MissionId,
-            MissionLabel: null,
+            // Libellé de mission COHÉRENT (correctif cohérence) : sans lui, le groupe MIS-DEMO-01 du centre de
+            // notifications affichait missionLabel="" (l'ID brut). On résout un libellé lisible non sensible.
+            MissionLabel: HostMissionLabels.LabelFor(notification.Target.MissionId),
             BoundedContext: "BC-05",
             OwnerDepartment: null,
             Confidentiality: MapConfidentiality(notification.Confidentiality),
@@ -184,7 +187,10 @@ public sealed class HostRequestsNotificationPort : IRequestsNotificationPort
             IdempotencyKey: notification.IdempotencyKey,
             TypeCode: notification.TypeCode,
             MissionId: notification.MissionId,
-            MissionLabel: notification.MissionLabel,
+            // Libellé de MISSION cohérent (correctif cohérence) : BC-03 transmettait le TITRE de la demande dans
+            // le champ missionLabel (métadonnée de groupe). Quand un MissionId est présent, on lui substitue un
+            // libellé de mission lisible ; à défaut (demande sans mission) on retombe sur le libellé d'origine.
+            MissionLabel: HostMissionLabels.LabelFor(notification.MissionId) ?? notification.MissionLabel,
             BoundedContext: "BC-03",
             OwnerDepartment: notification.OwnerDepartment,
             Confidentiality: notification.Confidentiality,
@@ -274,6 +280,90 @@ public sealed class HostMissionTransmissionGuard : IMissionTransmissionGuard
         }
 
         return MissionTransmissionVerdict.Allow();
+    }
+}
+
+/// <summary>
+/// Libellés de MISSION lisibles et NON sensibles pour l'affichage (centre de notifications RUX6, groupes de
+/// mission). Le MVP ne persiste pas de titre de mission côté BC-02 (le workspace ne porte qu'un identifiant) ;
+/// le host fournit ici un libellé de démonstration pour la mission amorcée, et retombe sur l'identité pour toute
+/// autre mission. Renvoie <c>null</c> si aucun MissionId (pas de groupe mission). À terme, ce libellé viendra
+/// d'une projection BC-02 réelle (titre de mission), sans changer les appelants.
+/// </summary>
+internal static class HostMissionLabels
+{
+    public static string? LabelFor(string? missionId)
+    {
+        if (string.IsNullOrWhiteSpace(missionId))
+            return null;
+        return missionId switch
+        {
+            "MIS-DEMO-01" => "Sommet économique régional",
+            "MIS-DEMO-02" => "Visite officielle bilatérale",
+            "MIS-DEMO-03" => "Conférence ministérielle",
+            "MIS-KC-DEMO" => "Sommet économique régional (édition précédente)",
+            // Repli lisible : l'identité de la mission (jamais un libellé vide qui afficherait l'ID brut sans contexte).
+            _ => missionId,
+        };
+    }
+}
+
+/// <summary>
+/// BC-04 → BC-02 : fourniture RÉELLE de l'aperçu in-app d'un Final Document faisant foi (US-060), remplace le
+/// <c>SeamFinalDocumentPreviewProvider</c> (qui renvoyait TOUJOURS null → la consultation SG détaillée
+/// répondait 404 alors que la carte annonçait le document). Projette la version FAISANT FOI courante du
+/// référentiel BC-04 par IDENTITÉ seule (aucune donnée binaire ne sort — SEC-REQ-13 / G0 q8) :
+/// <list type="bullet">
+///   <item>le document doit appartenir à la mission demandée (cohérence de route, non-divulgation) ;</item>
+///   <item>seule une version faisant foi ET SIGNÉE (badge Source of Truth, R-FIN-01) est exposée : une version
+///     en attente d'approbation renvoie <c>null</c> (le SG ne consulte que du signé livré).</item>
+/// </list>
+/// L'autorisation « sur la mission » et la garde de livraison (package livré) sont déjà appliquées EN AMONT par
+/// <c>MissionConsultationService</c> ; ce provider ne fait qu'une projection documentaire. Résolution PARESSEUSE
+/// de <see cref="DocumentsModule"/> (rupture d'un éventuel cycle DI). Fail-closed : document/version absents → null.
+/// </summary>
+public sealed class HostFinalDocumentPreviewProvider : IFinalDocumentPreviewProvider
+{
+    private readonly IServiceProvider _services;
+
+    public HostFinalDocumentPreviewProvider(IServiceProvider services) =>
+        _services = services ?? throw new ArgumentNullException(nameof(services));
+
+    public FinalDocumentPreview? GetPreview(MissionId missionId, string finalDocId)
+    {
+        ArgumentNullException.ThrowIfNull(missionId);
+        if (string.IsNullOrWhiteSpace(finalDocId))
+            return null;
+
+        var store = _services.GetRequiredService<DocumentsModule>().Documents;
+
+        FinalDocId docId;
+        try { docId = FinalDocId.Of(finalDocId); }
+        catch (DocumentsValidationException) { return null; }
+
+        FinalDocument document;
+        try { if (!store.TryGet(docId, out document)) return null; }
+        catch (DocumentsStoreUnavailableException) { return null; }
+
+        // Cohérence de route : le document doit appartenir à la mission demandée (aucun oracle d'existence).
+        if (!string.Equals(document.Mission.Value, missionId.Value, StringComparison.Ordinal))
+            return null;
+
+        var current = document.CurrentSourceOfTruth;
+        // Marqueur « faisant foi » = version courante ET signée (calcul serveur, SEC-REQ-22). Une version en
+        // attente d'approbation n'est pas consultable par le SG (cohérent avec la garde de transmission R-SGN-01).
+        var isSourceOfTruth = current is not null
+            && SourceOfTruthBadge.For(current) == SourceOfTruthBadgeState.SourceOfTruth;
+        if (!isSourceOfTruth)
+            return null;
+
+        // Aperçu in-app : URI logique de rendu embarqué (aucun contenu ni service externe — G0 q8). Le titre
+        // reste une métadonnée non sensible (identité du document + mission).
+        return new FinalDocumentPreview(
+            document.Id.Value,
+            $"{document.Type} — {document.Mission.Value}",
+            $"inapp://missions/{document.Mission.Value}/final-documents/{document.Id.Value}/v{current!.Ordinal}",
+            IsCurrentSourceOfTruth: true);
     }
 }
 

@@ -55,6 +55,8 @@ function fakeApi(overrides: Partial<DocumentsApi> = {}): DocumentsApi {
     getCurrent: async () => ok(version),
     openVersion: async () => ok(version),
     listCurrentForMission: async () => ok([version]),
+    getStructuredPreview: async () =>
+      ok({ finalDocId: version.finalDocId, versionId: version.versionId, ordinal: version.ordinal, isSourceOfTruth: false, sections: [], sources: [], confidentialityCode: 'Confidential' }),
     ...overrides,
   };
 }

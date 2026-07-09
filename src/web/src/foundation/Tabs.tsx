@@ -5,7 +5,10 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 export interface TabItem {
   id: string;
   label: ReactNode;
-  /** Terme canonique EN (bilingue) — rendu en `.en`. */
+  /**
+   * Terme canonique EN (bilingue). Convention R4 : le libellé FR reste le texte VISIBLE (et le nom
+   * accessible), l'EN est porté par `title` de l'onglet — jamais accolé en clair au libellé.
+   */
   en?: string;
   panel: ReactNode;
 }
@@ -61,13 +64,13 @@ export function Tabs({ tabs, defaultTabId, value, onChange, label }: TabsProps) 
               aria-controls={`panel-${t.id}`}
               aria-selected={active}
               tabIndex={active ? 0 : -1}
+              title={t.en}
               ref={(el) => {
                 refs.current[t.id] = el;
               }}
               onClick={() => select(t.id)}
             >
               {t.label}
-              {t.en ? <span className="en"> {t.en}</span> : null}
             </button>
           );
         })}

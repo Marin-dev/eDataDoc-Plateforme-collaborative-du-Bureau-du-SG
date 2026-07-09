@@ -1,0 +1,22 @@
+[
+  {
+    "id": "T-BATCH2-QA-REPLAY",
+    "title": "Rejouer les suites de tests apres le batch 2 de correctifs front",
+    "description": "Executer dotnet test EDataDoc.sln (xUnit) et vitest run (SSR/UI) apres les correctifs IM5/IM8/UR1/UR3/IM9/O5. Confirmer 0 echec, en particulier : Us046SourceFileLinkTests (lien source seul recevable + rien -> refuse), Us021LifecycleTests (R-MIS-06 : PackageAssembled/AwaitingSignOff sans artefact -> Conflict 409), TestHarness modifie (auto-package). Couvre R-BATCH2-01.",
+    "owner": "@qa",
+    "status": "open",
+    "phaseId": "G6",
+    "source": "@developpeur",
+    "note": "Suites non lancees par @developpeur (consigne : regroupement orchestrateur)."
+  },
+  {
+    "id": "T-BATCH2-QA-SSR-COVER",
+    "title": "Ajouter la couverture SSR des nouveaux composants MissionRequestsPanel / MissionMeetingsPanel",
+    "description": "Ecrire un test SSR (renderToStaticMarkup) par composant : etats Chargement/Vide/Erreur/Permission + rendu de la liste contre un double du contrat (requestsApi.track filtre mission ; engagementApi.get -> meetings). Couvre R-BATCH2-02.",
+    "owner": "@qa",
+    "status": "open",
+    "phaseId": "G6",
+    "source": "@developpeur",
+    "note": "UR1/UR3 livres et cables au back reel ; couverture L3 dediee a completer."
+  }
+]

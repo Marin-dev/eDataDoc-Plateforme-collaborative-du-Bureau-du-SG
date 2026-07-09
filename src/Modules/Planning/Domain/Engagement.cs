@@ -4,7 +4,8 @@ namespace EDataDoc.Modules.Planning.Domain;
 
 /// <summary>
 /// Aggregate Root <c>Engagement</c> (Mission/Event, vue planification — domain-model.md §BC-01).
-/// Protège ses invariants : R-ENG-01 (DateRange), R-ENG-02 (Meeting ⊂ 1 Engagement),
+/// Protège ses invariants : R-ENG-01 (DateRange), R-MTG-01/02 (Meeting à deux liens optionnels — les
+/// réunions PORTÉES par l'engagement portent son EngagementId, ADR-037 ; remplace R-ENG-02),
 /// R-ENG-03 (interne/confidentiel = groupe restreint, appliqué à la lecture par la couche application),
 /// R-ENG-04 (provisioning workspace ssi Approved). Les autres BC ne le référencent que par
 /// <see cref="Id"/> (jamais par ses entités internes).
@@ -121,13 +122,19 @@ public sealed class Engagement
     /// <summary>R-ENG-04 : le provisioning d'un Mission Workspace (BC-02) n'est autorisé que si Approved.</summary>
     public bool IsWorkspaceProvisioningAllowed => Decision.IsApproved;
 
-    // --- Meetings (US-023) : entités internes, gérées seulement via l'agrégat (R-ENG-02). ---
+    // --- Meetings (US-023 / ADR-037) : réunions PORTÉES par l'engagement, gérées via l'agrégat. ---
+    // La réunion porte l'EngagementId (R-MTG-02) ; au provisioning elle hérite AUSSI du MissionId (R-MTG-03).
 
-    public Meeting AddMeeting(Meeting meeting)
+    /// <summary>
+    /// Crée une réunion RATTACHÉE À CET ENGAGEMENT (R-MTG-02). L'<see cref="EngagementId"/> de la réunion est
+    /// renseigné automatiquement — l'invariant R-MTG-01 est donc toujours satisfait. Créneau/intitulé validés.
+    /// </summary>
+    public Meeting AddMeeting(MeetingId meetingId, string? title, MeetingSlot slot)
     {
-        ArgumentNullException.ThrowIfNull(meeting);
-        if (_meetings.Any(m => m.Id == meeting.Id))
+        ArgumentNullException.ThrowIfNull(meetingId);
+        if (_meetings.Any(m => m.Id == meetingId))
             throw new PlanningValidationException("meetingId", "Une réunion avec cet identifiant existe déjà.");
+        var meeting = Meeting.Create(meetingId, Id, missionId: null, title, slot);
         _meetings.Add(meeting);
         return meeting;
     }
@@ -147,5 +154,20 @@ public sealed class Engagement
         if (meeting is null) return false;
         _meetings.Remove(meeting);
         return true;
+    }
+
+    /// <summary>
+    /// R-MTG-03 (propagation au provisioning) : rattache TOUTES les réunions de l'engagement à la mission
+    /// <paramref name="missionId"/> (ajout de lien, pas de déplacement ni duplication). Idempotent. Renvoie
+    /// les identités des réunions EFFECTIVEMENT nouvellement liées (pour la journalisation MeetingLinkedToMission).
+    /// </summary>
+    public IReadOnlyList<MeetingId> LinkMeetingsToMission(MeetingMissionId missionId)
+    {
+        ArgumentNullException.ThrowIfNull(missionId);
+        var linked = new List<MeetingId>();
+        foreach (var meeting in _meetings)
+            if (meeting.LinkToMission(missionId))
+                linked.Add(meeting.Id);
+        return linked;
     }
 }

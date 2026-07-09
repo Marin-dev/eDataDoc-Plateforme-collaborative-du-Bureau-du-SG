@@ -63,11 +63,17 @@ internal sealed record EngagementDecisionView(string Status, string? DecidedByPr
 /// <summary>Vue d'une réunion (US-023).</summary>
 internal sealed record MeetingView(string MeetingId, string Title, DateTimeOffset Start, DateTimeOffset End);
 
-/// <summary>Vue détaillée d'un engagement (détail + décision + réunions) pour l'écran de décision.</summary>
+/// <summary>
+/// Vue détaillée d'un engagement (détail + décision + réunions) pour l'écran de décision.
+/// <c>MissionId</c> (nullable) = MissionId canonique quand une mission est DÉJÀ provisionnée pour cet
+/// engagement ET lisible par le profil (projection BC-02 cloisonnée — même source que le calendrier). Le
+/// front l'utilise (B.3) pour proposer « Ouvrir l'espace mission » AU LIEU de « Créer une mission »
+/// (empêche la création d'une 2e mission). Null = aucune mission (ou non lisible) : le CTA de création reste.
+/// </summary>
 internal sealed record EngagementDetailView(
     string EngagementId, string Title, string Type, string Country, string Location,
     DateTimeOffset Start, DateTimeOffset End, string Confidentiality,
-    EngagementDecisionView Decision, IReadOnlyList<MeetingView> Meetings);
+    EngagementDecisionView Decision, IReadOnlyList<MeetingView> Meetings, string? MissionId);
 
 /// <summary>Mappe les routes HTTP BC-01 consommées par le front sur les services applicatifs testés.</summary>
 public static class EngagementApiEndpoints
@@ -101,7 +107,7 @@ public static class EngagementApiEndpoints
         });
 
         // --- Détail d'un engagement (détail + décision + réunions). Projection, visibilité appliquée. ---
-        v1.MapGet("/engagements/{id}", (string id, HttpContext ctx, PlanningModule mod, IAccessProfileStore profiles) =>
+        v1.MapGet("/engagements/{id}", (string id, HttpContext ctx, PlanningModule mod, EDataDoc.Modules.Mission.MissionModule missions, IAccessProfileStore profiles) =>
         {
             var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
 
@@ -118,7 +124,11 @@ public static class EngagementApiEndpoints
             if (engagement is null || !mod.Visibility.CanSee(profile.Role, engagement.Confidentiality))
                 return Results.StatusCode(StatusCodes.Status404NotFound);
 
-            return Results.Ok(ToDetail(engagement));
+            // B.3 : MissionId canonique si une mission est DÉJÀ provisionnée pour cet engagement ET lisible
+            // (projection BC-02 cloisonnée, même source que le calendrier). Permet au front de proposer
+            // « Ouvrir l'espace mission » au lieu de recréer une mission. Null sinon (le CTA de création reste).
+            var missionId = missions.Workspace.ResolveReadableMissionId(profile, engagement.Id.Value);
+            return Results.Ok(ToDetail(engagement, missionId));
         });
 
         // --- US-010 : calendrier des missions (fenêtre from/to). Client: calendarApi.ts:61 (/calendar). ---
@@ -245,7 +255,7 @@ public static class EngagementApiEndpoints
         i.EngagementId, i.Title, i.Type.ToString(), i.Start, i.End,
         i.DecisionStatus.ToString(), i.Confidentiality.ToString(), i.MeetingCount, missionId);
 
-    private static EngagementDetailView ToDetail(Engagement e)
+    private static EngagementDetailView ToDetail(Engagement e, string? missionId)
     {
         var d = e.Decision;
         var decision = d.IsPending
@@ -258,7 +268,7 @@ public static class EngagementApiEndpoints
 
         return new EngagementDetailView(
             e.Id.Value, e.Title, e.Type.ToString(), e.Country, e.Location,
-            e.Dates.Start, e.Dates.End, e.Confidentiality.ToString(), decision, meetings);
+            e.Dates.Start, e.Dates.End, e.Confidentiality.ToString(), decision, meetings, missionId);
     }
 
     /// <summary>

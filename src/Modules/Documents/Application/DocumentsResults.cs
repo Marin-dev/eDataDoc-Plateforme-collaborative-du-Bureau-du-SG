@@ -108,7 +108,11 @@ public sealed record FinalDocumentVersionView(
     bool IsFrozen,
     bool IsSigned,
     SourceOfTruthBadgeState Badge,
-    int SourceContributionCount);
+    int SourceContributionCount,
+    // US-046 (DEC-0109) : lien/chemin fichier de la version (stocké tel quel) ou null. Rendu en lien
+    // ouvrable sûr par le front (neutralisation au sink, rel="noopener noreferrer"). Renvoyé UNIQUEMENT
+    // dans le périmètre autorisé (cette vue n'est produite qu'après la garde de lecture serveur, US-003).
+    string? SourceFileLink = null);
 
 /// <summary>Accusé de production d'un Final Document (assemblage US-041 / upload US-042).</summary>
 public sealed record FinalDocumentReceipt(
@@ -119,7 +123,9 @@ public sealed record FinalDocumentReceipt(
     Grouping Grouping,
     DocumentOrigin Origin,
     bool IsCurrentSourceOfTruth,
-    ConfidentialityLevel Classification);
+    ConfidentialityLevel Classification,
+    // US-046 : lien/chemin fichier accepté (stocké tel quel) ou null, pour affichage immédiat en lien ouvrable sûr.
+    string? SourceFileLink = null);
 
 /// <summary>Projection de la version faisant foi d'un Final Document au niveau badge (US-043 workspace, US-061 mobile).</summary>
 public static class SourceOfTruthBadge

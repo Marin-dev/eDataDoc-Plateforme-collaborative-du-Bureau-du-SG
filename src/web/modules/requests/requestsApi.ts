@@ -38,9 +38,68 @@ export interface RequestLineView {
   received?: number;
   /** US-036 (R-AUDIT-09) : progression de la demande — nombre de Departments ciblées (dans le périmètre). */
   target?: number;
+  /**
+   * US-039 (R-AUDIT-04) — verdict de la porte de révision #1 projeté DANS le suivi : `Validated` = la
+   * contribution soumise a été RETENUE pour l'assemblage. OPTIONNEL : le back peut ne pas (encore) le
+   * projeter dans ce read model — tant qu'il est absent, l'état d'acceptation n'est pas distinguable de
+   * « Soumis » (DÉPENDANCE BACK, cf. note d'impl). Présent = le front rend le badge « Validée (retenue
+   * pour l'assemblage) » et n'offre plus « Renvoyer en révision » (le renvoi d'une contribution déjà
+   * retenue n'a pas de sens). Le serveur reste seul juge de la transition.
+   */
+  reviewStatus?: ContributionReviewStatusCode | null;
 }
 
-/** Tâche du tableau de bord d'accueil (US-002) : agrège BC-03 (demandes) et BC-09 (notifications). */
+/** Verdict de la porte de révision #1 (US-039). Code EN canonique = valeur d'enum serveur. */
+export type ContributionReviewStatusCode = 'PendingReview' | 'Validated';
+
+/**
+ * Élément de la FILE DE RÉVISION #1 côté DataDoc (US-039) : une contribution reçue à réviser (ou déjà
+ * validée). Ne porte QUE ce que le DataDoc habilité peut voir (cloisonnement serveur). Le `contentPreview`
+ * est un texte INERTE (échappé au sink d'affichage — ADR-013) ; jamais de HTML actif.
+ */
+export interface ContributionReviewItemView {
+  requestId: string;
+  draftId: string;
+  contributionId: string;
+  departmentCode: string;
+  deliverable: string;
+  title: string;
+  classification: ConfidentialityCode;
+  submittedAtUtc: string; // ISO 8601, horodatage serveur
+  reviewStatus: ContributionReviewStatusCode;
+  contentPreview: string;
+  /** US-046 : lien/chemin fichier source (stocké tel quel) ou absent. Rendu en lien ouvrable sûr par le front. */
+  sourceFileLink?: string | null;
+  missionId?: string;
+}
+
+/**
+ * Métadonnées d'une pièce jointe projetées dans l'APERÇU de contrôle (US-094 / ADR-034). NE PORTE QUE le nom,
+ * le type MIME et la taille : la référence de stockage interne (`contentRef`) n'est JAMAIS transportée par le
+ * serveur (ADR-034 §Contrainte de sécurité). Aucun rendu binaire in-app (Niveau 2, post-MVP).
+ */
+export interface PreviewAttachmentView {
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+/**
+ * Aperçu d'une contribution INDIVIDUELLE au moment du contrôle (US-094 / ADR-034, grain contribution). Calculé
+ * SERVEUR derrière les mêmes gardes que la file de révision (P03 habilité + cloisonnement). `fullContent` est le
+ * texte INTÉGRAL déjà neutralisé serveur, transporté INERTE et échappé AU SINK par React (ADR-013) — jamais de
+ * HTML actif. `sourceFileLink` est le SEUL lien affichable (US-046) ; `contentRef` n'existe pas dans ce contrat.
+ */
+export interface ContributionPreviewView {
+  contributionId: string;
+  departmentCode: string;
+  classification: ConfidentialityCode;
+  fullContent: string;
+  attachments: PreviewAttachmentView[];
+  sourceFileLink?: string | null;
+}
+
+/** Tâche du tableau de bord d'accueil (US-002/US-007) : agrège BC-03 (demandes), BC-05 (sign-offs) et BC-01 (invitations). */
 export interface DashboardTaskView {
   sourceId: string;
   title: string;
@@ -50,6 +109,14 @@ export interface DashboardTaskView {
   dueUtc?: string; // ISO 8601
   overdue: boolean;
   classification: ConfidentialityCode;
+  /**
+   * US-007 — nature fine de la tâche, calculée SERVEUR. Pilote le routage front vers l'écran exact
+   * (jamais un cul-de-sac, US-008) : "InputRequest" → suivi/request-centre, "SignOffPending" → SignOffPanel,
+   * "EngagementDecision" → décision d'invitation. Absent = repli sur `origin`.
+   */
+  kind?: 'InputRequest' | 'SignOffPending' | 'EngagementDecision' | string;
+  /** US-007 — mission portant l'objet cible (routage sign-off `/missions/{missionId}/documents/{sourceId}/signoff`). */
+  missionId?: string;
 }
 
 /** Accusé de réception d'une soumission (US-032). */
@@ -59,6 +126,8 @@ export interface ContributionReceiptView {
   requestId: string;
   submittedAtUtc: string;
   overdue: boolean;
+  // US-046 : lien/chemin fichier accepté (stocké tel quel) ou absent. Rendu en lien ouvrable sûr par le front.
+  sourceFileLink?: string | null;
 }
 
 /**
@@ -118,6 +187,10 @@ export interface SubmitContributionPayload {
   // Les pièces jointes sont téléversées via multipart ; contrôle antimalware/conformité côté serveur
   // AVANT stockage (SEC-REQ-20). Ici, seule la référence logique est passée.
   attachmentRefs?: { filename: string; contentType: string; sizeBytes: number; contentRef: string }[];
+  // US-046 (DEC-0109) : lien/chemin de fichier source optionnel (chemin local en dev, URL SharePoint en
+  // prod). Validé côté serveur (liste blanche de schémas) puis stocké tel quel. Le serveur ignore/refuse
+  // tout schéma dangereux — aucune décision de sécurité côté client.
+  sourceFileLink?: string;
 }
 
 /** Charge utile de sauvegarde de brouillon (US-032, R-AUDIT-05). Aucune soumission : le Draft reste Pending. */
@@ -139,6 +212,23 @@ export interface RequestsApi {
   saveDraft(payload: SaveDraftPayload): Promise<ApiResult<null>>;
   declareNoInputs(draftId: string, reason?: string): Promise<ApiResult<null>>;
   returnForRevision(draftId: string, feedback: string): Promise<ApiResult<null>>;
+  /**
+   * US-039 (porte de révision #1) : file des contributions reçues à réviser d'une mission (DataDoc P03).
+   * Refusée (403 neutre) hors P03 ; liste vide si rien à réviser. Le serveur reste l'autorité.
+   */
+  listContributionsToReview(missionId: string, signal?: AbortSignal): Promise<ApiResult<ContributionReviewItemView[]>>;
+  /** US-039 : VALIDER une contribution reçue (DataDoc P03) → elle devient sélectionnable à l'assemblage. */
+  validateContribution(draftId: string): Promise<ApiResult<null>>;
+  /**
+   * US-094 (ADR-034) : APERÇU d'une contribution individuelle au contrôle (DataDoc P03) — texte intégral
+   * neutralisé + métadonnées des pièces jointes + lien source US-046. Mêmes gardes serveur que la file de
+   * révision : 403 neutre hors P03 ; 404 neutre si introuvable / hors périmètre / autre mission (aucun oracle).
+   */
+  getContributionPreview(
+    missionId: string,
+    contributionId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ContributionPreviewView>>;
   cancelDraft(draftId: string, reason?: string): Promise<ApiResult<null>>;
   /** US-036 « Relancer » : émet une relance plateforme (échéance approchante) au contributeur du Draft. */
   remind(draftId: string): Promise<ApiResult<null>>;
@@ -203,6 +293,18 @@ export function createHttpRequestsApi(baseUrl = ''): RequestsApi {
       post<null>(`/api/v1/drafts/${encodeURIComponent(draftId)}/no-inputs`, { reason }),
     returnForRevision: (draftId, feedback) =>
       post<null>(`/api/v1/drafts/${encodeURIComponent(draftId)}/return`, { feedback }),
+    listContributionsToReview: (missionId, signal) =>
+      get<ContributionReviewItemView[]>(
+        `/api/v1/missions/${encodeURIComponent(missionId)}/contributions/review`,
+        signal,
+      ),
+    validateContribution: (draftId) =>
+      post<null>(`/api/v1/drafts/${encodeURIComponent(draftId)}/validate`, {}),
+    getContributionPreview: (missionId, contributionId, signal) =>
+      get<ContributionPreviewView>(
+        `/api/v1/missions/${encodeURIComponent(missionId)}/contributions/${encodeURIComponent(contributionId)}/preview`,
+        signal,
+      ),
     cancelDraft: (draftId, reason) =>
       post<null>(`/api/v1/drafts/${encodeURIComponent(draftId)}/cancel`, { reason }),
     remind: (draftId) => post<null>(`/api/v1/drafts/${encodeURIComponent(draftId)}/remind`, {}),

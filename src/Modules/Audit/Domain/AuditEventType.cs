@@ -52,12 +52,19 @@ public sealed record AuditEventType
     /// <summary>Demande d'approbation soumise au sign-off — BC-04/BC-06, US-044.</summary>
     public static readonly AuditEventType ApprovalRequested = new("ApprovalRequested");
 
+    /// <summary>Demande de participation soumise (Request Calendar entrant) — BC-01, US-095 / ADR-036.</summary>
+    public static readonly AuditEventType ParticipationRequestSubmitted = new("ParticipationRequestSubmitted");
+
+    /// <summary>Décision de participation enregistrée (Approve/Decline du SG) — BC-01, US-095 / ADR-036.</summary>
+    public static readonly AuditEventType ParticipationDecisionRecorded = new("ParticipationDecisionRecorded");
+
     private static readonly IReadOnlyDictionary<string, AuditEventType> Known =
         new[]
         {
             MissionStatusChanged, ApprovalGranted, ChangesRequested, ApprovalRejected,
             MissionReportPublished, MissionReportUnpublished, RetentionPurgeExecuted,
             EngagementDecisionRecorded, MeetingAdded, ApprovalRequested,
+            ParticipationRequestSubmitted, ParticipationDecisionRecorded,
         }.ToDictionary(t => t.Code, StringComparer.Ordinal);
 
     /// <summary>

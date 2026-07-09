@@ -18,6 +18,9 @@ public sealed record UploadFinalDocumentCommand
 
     /// <summary>Department propriétaire (si contenu C3 rattaché à HR/Finance/protocole) — habilitation SEC-REQ-07.</summary>
     public string? OwnerDepartmentCode { get; init; }
+
+    /// <summary>US-046 (DEC-0109) : lien/chemin fichier optionnel de la version uploadée. Validé puis stocké tel quel.</summary>
+    public string? SourceFileLink { get; init; }
 }
 
 /// <summary>
@@ -35,10 +38,12 @@ public sealed class UploadFinalDocumentService
     private readonly IDocumentIdFactory _ids;
     private readonly IDocumentsAuditSink _audit;
     private readonly IClock _clock;
+    private readonly ILinkSchemePolicy _linkPolicy;
 
     public UploadFinalDocumentService(
         IFinalDocumentStore store, IFinalDocumentScanner scanner, IMissionAuthorization missionAuth,
-        ISignOffGateway signOff, IDocumentIdFactory ids, IDocumentsAuditSink audit, IClock clock)
+        ISignOffGateway signOff, IDocumentIdFactory ids, IDocumentsAuditSink audit, IClock clock,
+        ILinkSchemePolicy? linkPolicy = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
@@ -47,6 +52,8 @@ public sealed class UploadFinalDocumentService
         _ids = ids ?? throw new ArgumentNullException(nameof(ids));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        // US-046 : défaut fail-safe (https only) si le host ne fournit pas de politique (posture Production).
+        _linkPolicy = linkPolicy ?? FixedLinkSchemePolicy.ProductionDefault;
     }
 
     public DocumentResult<FinalDocumentReceipt> Upload(AccessProfile actor, UploadFinalDocumentCommand command)
@@ -86,6 +93,13 @@ public sealed class UploadFinalDocumentService
                 "file", "Fichier refusé : format non autorisé, taille dépassée ou fichier non conforme.");
         }
 
+        // US-046 (DEC-0109) : valider le lien/chemin fichier OPTIONNEL (liste blanche ; javascript:/data:/…
+        // rejeté 422). Jamais réécrit ; le MVP ne récupère pas le contenu pointé.
+        var linkCheck = SourceFileLinkValidator.Validate(command.SourceFileLink, _linkPolicy);
+        if (!linkCheck.Accepted)
+            return DocumentResult<FinalDocumentReceipt>.Invalid("sourceFileLink", linkCheck.RejectionReason!);
+        var sourceFileLink = linkCheck.Value;
+
         var key = new SourceOfTruthKey(mission, command.DocumentType, command.Grouping);
         var ownerDept = command.Classification == ConfidentialityLevel.HighlyConfidential
                         && !string.IsNullOrWhiteSpace(command.OwnerDepartmentCode)
@@ -104,7 +118,7 @@ public sealed class UploadFinalDocumentService
         {
             version = document.AddUploadedVersion(
                 DocumentVersionId.Of(_ids.NewVersionId()), command.File.ContentRef, command.Classification,
-                ownerDept, _clock.UtcNow);
+                ownerDept, _clock.UtcNow, sourceFileLink);
         }
         catch (DocumentsValidationException ex)
         {
@@ -120,9 +134,16 @@ public sealed class UploadFinalDocumentService
             _clock.UtcNow, actor.ProfileId, "FinalDocumentUploaded", mission.Value, document.Id.Value, version.Id.Value,
             "Recorded", $"Type={command.DocumentType};File={command.File.Filename};v{version.Ordinal}"));
 
+        // US-046 : journaliser la SAISIE du lien de version (qui/quand/quelle entité) — jamais le contenu pointé.
+        if (sourceFileLink is not null)
+            _audit.Record(new DocumentsAuditEntry(
+                _clock.UtcNow, actor.ProfileId, "VersionLinkSet", mission.Value, document.Id.Value, version.Id.Value,
+                "Recorded", $"v{version.Ordinal}"));
+
         return DocumentResult<FinalDocumentReceipt>.Ok(
             new FinalDocumentReceipt(document.Id.Value, version.Id.Value, version.Ordinal, document.Type,
-                document.Grouping, version.Origin, version.IsCurrentSourceOfTruth, version.Classification));
+                document.Grouping, version.Origin, version.IsCurrentSourceOfTruth, version.Classification,
+                version.SourceFileLink));
     }
 
     private FinalDocument ResolveOrCreate(SourceOfTruthKey key)

@@ -27,7 +27,7 @@ import {
 } from '../../src/foundation';
 import { type RequestLineView, type RequestsApi } from './requestsApi';
 import type { DerivedDraftStatusCode } from './requestsLabels';
-import { confidentialityLabel, departmentLabel, draftStatusLabel, requestsEntityLabels } from './requestsLabels';
+import { confidentialityLabel, contributionValidatedForAssemblyLabel, departmentLabel, draftStatusLabel, requestsEntityLabels } from './requestsLabels';
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'forbidden' | 'error';
 
@@ -116,7 +116,7 @@ export function RequestCentre({ api, onOpenDraft, onExit }: RequestCentreProps) 
       <div className="pagehead pagehead-row">
         <div>
           <h1 id="rc-title" title={requestsEntityLabels.requestCentre.en}>
-            {requestsEntityLabels.requestCentre.fr} <span className="v" style={{ fontSize: 14 }} aria-hidden="true">· My requests</span>
+            {requestsEntityLabels.requestCentre.fr}
           </h1>
           <p className="sub">Les demandes d’inputs adressées à votre Direction. Ouvrez-en une pour contribuer.</p>
         </div>
@@ -220,6 +220,10 @@ export function RequestList({
               const status = draftStatusLabel(r.status);
               const conf = confidentialityLabel(r.classification);
               const overdue = r.status === 'Overdue';
+              // US-039 : contribution soumise PUIS validée (retenue pour l'assemblage) → badge d'acceptation
+              // distinct côté contributeur (plus « seulement Soumis »). `reviewStatus` optionnel : tant que
+              // le read model ne le projette pas (dépendance back), on retombe sur « Soumis ».
+              const validated = r.status === 'Submitted' && r.reviewStatus === 'Validated';
               return (
                 <article
                   key={r.draftId}
@@ -238,9 +242,15 @@ export function RequestList({
                       </h3>
                       <div className="text-xs text-ink-soft">{departmentLabel(r.departmentCode)} · {r.deliverable}</div>
                     </div>
-                    <StatusBadge tone={status.tone as StatusTone} en={status.en}>
-                      {overdue ? <span aria-hidden="true">⚠ </span> : null}{status.fr}
-                    </StatusBadge>
+                    {validated ? (
+                      <StatusBadge tone="success" en={contributionValidatedForAssemblyLabel.en}>
+                        {contributionValidatedForAssemblyLabel.fr}
+                      </StatusBadge>
+                    ) : (
+                      <StatusBadge tone={status.tone as StatusTone} en={status.en}>
+                        {overdue ? <span aria-hidden="true">⚠ </span> : null}{status.fr}
+                      </StatusBadge>
+                    )}
                   </div>
 
                   <div className="mt-0.5 flex items-center justify-between border-t pt-3" style={{ borderColor: 'var(--stroke-soft)' }}>

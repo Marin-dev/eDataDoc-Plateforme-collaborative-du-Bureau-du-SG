@@ -98,11 +98,33 @@ export interface MissionWorkspaceProps {
   onOpenClosure?: () => void;
   onExit?: () => void;
   /**
+   * UR1/W4 — Ouvrir le SUIVI DES DEMANDES depuis la mission (onglet Demandes). Câblé vers /suivi-demandes.
+   * Sans lui, l'onglet Demandes n'offrait qu'un compteur mort (rupture de contexte).
+   */
+  onOpenRequests?: () => void;
+  /**
+   * ADR-037 — lien de CONSULTATION vers l'invitation liée (lecture), conservé comme repère ; la GESTION
+   * des réunions se fait désormais DANS l'onglet Réunions (renderMeetingsPanel), plus par renvoi.
+   */
+  onOpenEngagement?: (engagementId: string) => void;
+  /**
    * US-021 (R-AUDIT-09) — widget de suivi des demandes rendu dans l'onglet Aperçu (bandeau Reçues/En
    * attente/En retard + prochaines échéances triées). Fourni par le wrapper d'écran (module Requests,
    * read model existant) pour garder BC-02 découplé de BC-03. Optionnel : absent → Aperçu inchangé.
    */
   requestsSummary?: ReactNode;
+  /**
+   * UR1/W4 — LISTE PILOTABLE des demandes de la mission (Ouvrir/Relancer/Renvoyer/Annuler in situ), embarquée
+   * dans l'onglet Demandes. Fournie par le wrapper d'écran (module Requests, read model borné à la mission)
+   * pour garder BC-02 découplé de BC-03. Absent → repli sur le résumé/compteur.
+   */
+  requestsPanel?: ReactNode;
+  /**
+   * ADR-037 (T-MTG-01) — SURFACE DE GESTION des réunions de la mission (lister + ajouter/éditer/supprimer),
+   * embarquée dans l'onglet Réunions. Render-prop paramétrée par le `missionId` pour rester découplé de BC-01.
+   * Absent → repli sur le compteur/état vide existant.
+   */
+  renderMeetingsPanel?: (missionId: string) => ReactNode;
 }
 
 const IconPlus = (
@@ -130,11 +152,23 @@ export function MissionWorkspaceScreen({
   onOpenAssembly,
   onOpenClosure,
   onExit,
+  onOpenRequests,
+  onOpenEngagement,
   requestsSummary,
+  requestsPanel,
+  renderMeetingsPanel,
 }: MissionWorkspaceProps) {
   const [state, setState] = useState<ViewState>('loading');
   const [view, setView] = useState<MissionWorkspaceView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // IM8/W3 — préconditions d'ARTEFACT du cycle de vie, dérivées des documents réels de la mission (BC-04) :
+  // `hasAssembled` (un document assemblé existe) conditionne « Marquer le package assemblé » ; `hasSubmitted`
+  // (une version figée/soumise existe) conditionne « Lancer le sign-off ». Le serveur reste l'autorité
+  // (garde R-MIS-06, 409) ; ici on MASQUE le bouton (R5) tant que l'artefact n'est pas présent.
+  const [artifacts, setArtifacts] = useState<{ hasAssembled: boolean; hasSubmitted: boolean }>({
+    hasAssembled: false,
+    hasSubmitted: false,
+  });
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -147,10 +181,23 @@ export function MissionWorkspaceScreen({
     if (controller.signal.aborted) return;
 
     switch (result.kind) {
-      case 'ok':
+      case 'ok': {
         setView(result.value);
         setState(result.value.isEmpty ? 'empty' : 'ready');
+        // IM8/W3 : lit les documents courants pour dériver les préconditions d'artefact du stepper. Lecture
+        // best-effort (une indisponibilité ne casse pas l'espace mission ; les boutons restent alors masqués).
+        const docs = await documentsApi.listCurrentForMission(missionId, controller.signal);
+        if (controller.signal.aborted) return;
+        if (docs.kind === 'ok') {
+          setArtifacts({
+            hasAssembled: docs.value.some((d) => d.origin === 'Assembled'),
+            hasSubmitted: docs.value.some((d) => d.isFrozen),
+          });
+        } else {
+          setArtifacts({ hasAssembled: false, hasSubmitted: false });
+        }
         break;
+      }
       case 'notfound':
       case 'forbidden':
         setState('notfound'); // neutre : pas de fuite d'existence (R5)
@@ -161,7 +208,7 @@ export function MissionWorkspaceScreen({
       default:
         setState('error');
     }
-  }, [api, missionId]);
+  }, [api, documentsApi, missionId]);
 
   useEffect(() => {
     void load();
@@ -177,6 +224,10 @@ export function MissionWorkspaceScreen({
         break;
       case 'invalid':
         setNotice(result.message); // garde non satisfaite expliquée (R-MIS-02/03)
+        break;
+      case 'conflict':
+        // IM8/W3 : garde d'artefact serveur (R-MIS-06, 409) — package assemblé / version soumise manquant.
+        setNotice(result.message);
         break;
       case 'forbidden':
         setNotice("Vous n'êtes pas habilité à faire évoluer cette mission.");
@@ -232,6 +283,18 @@ export function MissionWorkspaceScreen({
   const status = missionStatusLabel(v.status);
   const conf = confidentialityLabel(v.confidentiality);
   const step = nextStep[v.status];
+  // IM8/W3 — la transition guidée est-elle BLOQUÉE par une précondition d'artefact non remplie ? Seules deux
+  // transitions sont gardées (marquer le package assemblé / lancer le sign-off). Bouton MASQUÉ (R5) + explication.
+  const stepArtifactOk =
+    step?.target === 'PackageAssembled' ? artifacts.hasAssembled
+      : step?.target === 'AwaitingSignOff' ? artifacts.hasSubmitted
+        : true;
+  const stepBlockReason =
+    step?.target === 'PackageAssembled'
+      ? "Assemblez d'abord un document (onglet Documents) pour pouvoir marquer le package assemblé."
+      : step?.target === 'AwaitingSignOff'
+        ? "Soumettez d'abord une version au sign-off (onglet Documents) avant de lancer le sign-off."
+        : null;
   // R-G6-RUNBOOK-01 — le point d'entrée de clôture n'apparaît qu'aux états post-exécution ET si un
   // pilote (P03/P05) est aux commandes ; sinon MASQUÉ (R5, pas grisé). Le serveur reste l'autorité.
   const canOpenClosure = typeof onOpenClosure === 'function' && CLOSURE_STATES.includes(v.status);
@@ -255,8 +318,15 @@ export function MissionWorkspaceScreen({
           <div className="card">
             <h3>Avancement de la mission</h3>
             <div className="mb-4 flex gap-2.5">
-              <Stat n={v.meetingCount} label="Réunions · Meetings" />
-              <Stat n={v.inputRequestCount} label="Demandes · Requests" />
+              <Stat n={v.meetingCount} label="Réunions" titleEn="Meetings" />
+              {/* Désambiguïsation (BC-02 vs BC-03) : ce compteur = nombre de DEMANDES d'inputs émises,
+                  distinct du bloc « Suivi des demandes » ci-dessous qui compte les CONTRIBUTIONS attendues
+                  par Direction (une demande peut viser plusieurs Directions → totaux différents, non contradictoires). */}
+              <Stat
+                n={v.inputRequestCount}
+                label="Demandes d'inputs"
+                titleEn="Input requests (a request may target several Departments)"
+              />
               <Stat text={v.hasPackage ? 'Oui' : 'Non'} label="Package assemblé" tone={v.hasPackage ? 'success' : 'muted'} />
             </div>
             <div className="h-2 overflow-hidden rounded-md bg-[color:var(--track-bg)]" role="img" aria-label={`Progression du cycle de vie : ${progressPct}%`}>
@@ -266,7 +336,7 @@ export function MissionWorkspaceScreen({
               Étape {Math.max(currentIndex + 1, 1)} sur {LIFECYCLE.length} — {status.fr}
             </p>
 
-            <h3 className="mt-6">Cycle de vie <span className="font-normal text-ink-soft">· Lifecycle</span></h3>
+            <h3 className="mt-6" title="Lifecycle">Cycle de vie</h3>
             <Stepper label="Cycle de vie de la mission" steps={lifecycleSteps} />
           </div>
 
@@ -309,19 +379,31 @@ export function MissionWorkspaceScreen({
       id: 'reunions',
       label: 'Réunions',
       en: 'Meetings',
-      panel: (
+      // ADR-037 (T-MTG-01) : l'onglet est la SURFACE DE GESTION des réunions de la mission (lister + ajouter/
+      // éditer/supprimer in situ). Le renvoi « Gérer les réunions sur l'invitation liée » est RETIRÉ. Absent
+      // (render-prop non fournie) → repli sur le compteur/état vide, avec lien de CONSULTATION vers l'invitation.
+      panel: renderMeetingsPanel ? (
+        renderMeetingsPanel(v.missionId)
+      ) : (
         <div className="card">
-          <h3>Réunions rattachées <span className="font-normal text-ink-soft">· Meetings</span></h3>
+          <div className="sectionhead">
+            <h3 title="Meetings">Réunions de la mission</h3>
+          </div>
           {v.meetingCount > 0 ? (
             <p className="text-ink-soft">
               {v.meetingCount} réunion{v.meetingCount > 1 ? 's' : ''} rattachée{v.meetingCount > 1 ? 's' : ''} à cette mission.
             </p>
           ) : (
-            <EmptyInline
-              title="Aucune réunion rattachée"
-              description="Les réunions sont gérées depuis l'invitation liée à la mission."
-            />
+            <EmptyInline title="Aucune réunion" description="Aucune réunion n'est encore rattachée à cette mission." />
           )}
+          {/* Lien de CONSULTATION (lecture) de l'invitation liée — plus la surface de gestion (ADR-037). */}
+          {onOpenEngagement && v.engagementId ? (
+            <div className="mt-2">
+              <button type="button" className="btn" onClick={() => onOpenEngagement(v.engagementId)} title="View the linked invitation">
+                Consulter l'invitation liée
+              </button>
+            </div>
+          ) : null}
         </div>
       ),
     },
@@ -333,11 +415,23 @@ export function MissionWorkspaceScreen({
         <div className="card">
           <div className="sectionhead">
             <h2>Demandes d'inputs</h2>
-            {canPilot && onCreateRequest ? (
-              <button type="button" className="btn primary" onClick={onCreateRequest}>{IconPlus}Créer une demande</button>
-            ) : null}
+            <div className="actions">
+              {canPilot && onCreateRequest ? (
+                <button type="button" className="btn primary" onClick={onCreateRequest}>{IconPlus}Créer une demande</button>
+              ) : null}
+              {/* UR1/W4 : chemin d'action DEPUIS la mission vers le suivi complet (conservé comme sortie). */}
+              {onOpenRequests ? (
+                <button type="button" className="btn" onClick={onOpenRequests}>Ouvrir le suivi des demandes</button>
+              ) : null}
+            </div>
           </div>
-          {v.inputRequestCount > 0 ? (
+          {/* UR1/W4 : on EMBARQUE la LISTE PILOTABLE des demandes de la mission (Ouvrir/Relancer/Renvoyer/
+              Annuler in situ), plus de renvoi obligatoire vers l'écran global. Repli : résumé, puis compteur. */}
+          {requestsPanel ? (
+            <div className="mt-2">{requestsPanel}</div>
+          ) : requestsSummary ? (
+            <div className="mt-2">{requestsSummary}</div>
+          ) : v.inputRequestCount > 0 ? (
             <p className="text-ink-soft">
               {v.inputRequestCount} demande{v.inputRequestCount > 1 ? 's' : ''} d'inputs sur cette mission.
               Le détail et le pilotage se font depuis le <em>Suivi des demandes</em>.
@@ -378,9 +472,12 @@ export function MissionWorkspaceScreen({
       en: 'Decisions',
       panel: (
         <div className="card">
+          {/* IM7 : onglet ACTIONNABLE (plus un placeholder mort). Les décisions/outcomes se capturent à la
+              clôture ; on guide vers l'espace de clôture (zéro cul-de-sac) plutôt que d'afficher un vide. */}
           <EmptyInline
-            title="Aucune décision capturée"
-            description="Les décisions et outcomes se capturent à la clôture de la mission."
+            title="Décisions & outcomes"
+            description="Les décisions et outcomes de la mission se capturent et se consultent à la clôture. Ouvrez l'espace de clôture pour les voir ou les capturer."
+            action={typeof onOpenClosure === 'function' ? { label: 'Voir / capturer les décisions', onClick: onOpenClosure } : undefined}
           />
         </div>
       ),
@@ -417,7 +514,9 @@ export function MissionWorkspaceScreen({
             {onCreateRequest ? (
               <button type="button" className="btn" onClick={onCreateRequest}>{IconPlus}Créer une demande</button>
             ) : null}
-            {step ? (
+            {/* IM8/W3 : la transition guidée n'est proposée que si sa précondition d'artefact est remplie
+                (R5 : masqué, pas grisé). Sinon, une explication remplace le bouton (voir le note ci-dessous). */}
+            {step && stepArtifactOk ? (
               <button type="button" className="btn primary" onClick={() => void transition(step.target)}>{IconCheck}{step.label}</button>
             ) : null}
             {canOpenClosure ? (
@@ -435,18 +534,29 @@ export function MissionWorkspaceScreen({
         </div>
       ) : null}
 
+      {/* IM8/W3 : quand la transition guidée est masquée faute d'artefact, on EXPLIQUE l'étape manquante
+          (jamais un bouton grisé silencieux, jamais un cul-de-sac). Rendu au pilote uniquement. */}
+      {canPilot && step && !stepArtifactOk && stepBlockReason ? (
+        <div role="note" className="mt-3">
+          <div className="rounded-m border border-stroke bg-surface-alt px-4 py-3 text-[13px] text-ink-soft">
+            <b className="text-ink">Étape suivante : {step.label}.</b> {stepBlockReason}
+          </div>
+        </div>
+      ) : null}
+
       <Tabs label="Sections de la mission" tabs={tabs} defaultTabId="apercu" />
     </section>
   );
 }
 
 /** Petite carte-statistique (patron maquette « .stat »), rendue en utilitaires Tailwind. */
-function Stat({ n, text, label, tone = 'brand' }: { n?: number; text?: string; label: string; tone?: 'brand' | 'success' | 'muted' }) {
+function Stat({ n, text, label, titleEn, tone = 'brand' }: { n?: number; text?: string; label: string; titleEn?: string; tone?: 'brand' | 'success' | 'muted' }) {
   const color = tone === 'success' ? 'text-success' : tone === 'muted' ? 'text-ink-soft' : 'text-ink';
   return (
     <div className="flex-1 rounded-m border border-stroke px-3.5 py-3">
       <div className={`text-2xl font-semibold leading-none ${color}`}>{text ?? n}</div>
-      <div className="mt-1 text-xs text-ink-soft">{label}</div>
+      {/* R4 : libellé FR visible ; terme canonique EN porté en `title` (jamais accolé en clair). */}
+      <div className="mt-1 text-xs text-ink-soft" title={titleEn}>{label}</div>
     </div>
   );
 }
@@ -515,7 +625,7 @@ function DocumentsPanel({
   return (
     <div>
       <div className="sectionhead">
-        <h2>Documents finaux <span className="font-normal text-ink-soft">· Final documents</span></h2>
+        <h2 title="Final documents">Documents finaux</h2>
         {assembleBtn}
       </div>
 

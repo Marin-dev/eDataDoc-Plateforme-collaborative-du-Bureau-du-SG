@@ -75,16 +75,36 @@ test.describe('Lane V6 · Gouvernance & transverses — L3/UI contre le back loc
     await expect(page.getByRole('link', { name: /Journal d’audit|Journal d'audit/ })).toBeVisible();
   });
 
-  test('#18 · Journal d’audit (P03 non habilité) : 403 neutre + item de nav NON rendu (ADR-022, R5)', async ({ page }) => {
-    await useProfile(page, 'P03'); // non habilité
-    const apiCall = waitForApi(page, 'GET', '/api/v1/audit');
+  test('#18 · Journal d’audit (P03 non habilité) : accès direct REDIRIGÉ vers un écran sûr (US-008 / ADR-031, R5) — zéro cul-de-sac, aucune fuite', async ({ page }) => {
+    await useProfile(page, 'P03'); // non habilité (audit réservé P07)
+    // COMPORTEMENT US-008 (garde de route, défense en profondeur cliente) : un accès DIRECT (URL forcée)
+    // à /audit ne montre PAS le mur serveur — la garde redirige vers l'accueil AVANT tout appel API
+    // (aucune porte qui claque). L'ancien test attendait un GET /api/v1/audit = 403 déclenché par l'UI ;
+    // cet appel n'est plus émis, à raison. L'autorité serveur (403) est vérifiée hors UI ci-dessous.
     await page.goto('/#/audit');
-    const res = await apiCall;
-    expect(res.status(), 'P03 non habilité : 403 neutre').toBe(403);
-    // État « Permission refusée » neutre (aucune fuite d'existence d'entrées) — pas un cadre blanc.
-    await expect(page.locator('#main')).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/); // redirection sûre vers l'accueil
+    await expect(page.getByRole('heading', { name: /Bonjour — Advisor \/ DSG/ })).toBeVisible();
+    // Aucune fuite : l'écran « Journal d’audit » (titre + contenu) n'est PAS rendu.
+    await expect(page.getByRole('heading', { name: /Journal d’audit|Journal d'audit/ })).toHaveCount(0);
     // Moindre privilège UI : l'item de nav « Journal d’audit » n'est PAS rendu pour P03.
     await expect(page.getByRole('link', { name: /Journal d’audit|Journal d'audit/ })).toHaveCount(0);
+    await expect(page.locator('#main')).toBeVisible(); // jamais un cadre blanc / cul-de-sac
+  });
+
+  test('#18 · Défense en profondeur : GET /api/v1/audit appelé DIRECTEMENT (hors UI) reste 403 NEUTRE pour P03 (autorité serveur, ADR-022)', async ({ page }) => {
+    await useProfile(page, 'P03');
+    await page.goto('/#/'); // écran sûr ; le cookie x-sim-profile=P03 est posé sur le contexte
+    // La garde cliente masque la porte, MAIS le serveur reste l'autorité. Un appel direct à l'API
+    // (contournant l'UI) DOIT toujours être refusé — la sécurité ne régresse pas (SEC-REQ-15, US-004).
+    const probe = await page.evaluate(async () => {
+      const res = await fetch('/api/v1/audit', { credentials: 'include' });
+      return { status: res.status, body: (await res.text()).trim() };
+    });
+    expect(probe.status, 'P03 non habilité : le serveur refuse (403)').toBe(403);
+    // Refus NEUTRE : le corps est un ProblemDetails « Forbidden » standard (RFC 9110), il ne divulgue
+    // AUCUN champ d'entrée d'audit (eventTypeCode / targetId) — ni existence ni contenu du journal (US-004).
+    expect(probe.body, 'le 403 ne divulgue aucune entrée d’audit (eventTypeCode)').not.toContain('eventTypeCode');
+    expect(probe.body, 'le 403 ne divulgue aucune cible d’audit (targetId)').not.toContain('targetId');
   });
 
   test('#19 · Administration (P07) rend + GET /api/v1/access/profiles ; item de nav réservé P07', async ({ page }) => {

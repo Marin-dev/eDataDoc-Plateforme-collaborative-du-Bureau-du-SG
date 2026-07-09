@@ -25,18 +25,16 @@ public sealed record UpdateMeetingCommand
 }
 
 /// <summary>
-/// Service applicatif US-023 : ajouter / modifier / supprimer les réunions d'une mission [int. BC-02].
+/// Service applicatif US-023 : ajouter / modifier / supprimer les réunions PRÉ-MISSION d'un engagement.
 ///
-/// Chaque <see cref="Meeting"/> appartient à exactement un <see cref="Engagement"/> (R-ENG-02) et hérite
-/// de sa classification. Autorisation SERVEUR (P03/P05) ; toute tentative non autorisée (ex. P06) est
-/// refusée et journalisée. Intitulé neutralisé (anti-XSS), créneau validé. La suppression d'une réunion
-/// n'affecte pas les autres.
+/// Chaque <see cref="Meeting"/> créée ici porte l'<see cref="Engagement"/> (R-MTG-02) et hérite de sa
+/// classification (R-MTG-05, non stockée). Autorisation SERVEUR (P03/P05) ; toute tentative non autorisée
+/// (ex. P06) est refusée et journalisée. Intitulé neutralisé (anti-XSS), créneau validé. La suppression
+/// d'une réunion n'affecte pas les autres.
 ///
-/// NOTE d'intégration (BC-02) : les réunions sont gérées « depuis l'espace de mission » (BC-02), mais
-/// l'entité Meeting appartient à l'agrégat Engagement (BC-01, domain-model.md). Cette lane NE modifie
-/// AUCUN code BC-02 ; le workspace BC-02 LIT les réunions de l'engagement associé. La notion de
-/// « mission qu'ils pilotent » (assignation d'un pilote) relève de BC-02 (provisioning, US-020, hors de
-/// cette lane) : au MVP l'autorisation est portée par le rôle. Point signalé pour le gate intégration.
+/// ADR-037 : une fois la mission provisionnée, la gestion des réunions se fait DEPUIS L'ESPACE MISSION
+/// (voir <see cref="MissionMeetingService"/>). Ce service reste la surface de la phase pré-mission
+/// (engagement non encore provisionné).
 /// </summary>
 public sealed class MeetingService
 {
@@ -68,8 +66,7 @@ public sealed class MeetingService
         try
         {
             var slot = MeetingSlot.Create(command.Start, command.End);
-            meeting = Meeting.Create(MeetingId.Of(_meetingIds.NewId()), command.Title, slot);
-            engagement.AddMeeting(meeting);
+            meeting = engagement.AddMeeting(MeetingId.Of(_meetingIds.NewId()), command.Title, slot);
         }
         catch (PlanningValidationException ex)
         {

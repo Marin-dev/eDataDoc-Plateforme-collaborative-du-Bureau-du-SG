@@ -14,9 +14,12 @@ import {
   EngagementWorkspaceScreen,
   InvitationsListScreen,
   KnowledgeCentreScreen,
+  MesApprobationsScreen,
   MissionScreen,
+  SubmissionDetailScreen,
   NotificationsScreen,
   RegisterInvitationScreen,
+  RequestCalendarScreen,
   RequestCentreScreen,
   RequestTrackingScreen,
   SearchScreen,
@@ -37,6 +40,9 @@ export const routes: RouteDef[] = [
   { pattern: '/', title: 'Accueil', render: () => <HomeScreen /> },
   { pattern: '/calendrier', title: 'Calendrier des missions', render: () => <CalendarScreen /> },
   { pattern: '/invitations', title: 'Invitations & décisions', render: () => <InvitationsListScreen /> },
+  // US-095 — Request Calendar (canal d'entrée Department). Une seule route ; l'écran gère ses vues internes
+  // (liste / formulaire / détail) et ses deux faces (demandeur P04/P06, décideur P02/P05) selon le rôle.
+  { pattern: '/request-calendar', title: 'Request Calendar', render: () => <RequestCalendarScreen /> },
   {
     // NB : « nouvelle » AVANT « :id » — l'ordre décide (premier match). US-011.
     pattern: '/invitations/nouvelle',
@@ -63,6 +69,13 @@ export const routes: RouteDef[] = [
     render: ({ id }) => <CreateInputRequestScreen missionId={id} />,
   },
   {
+    // « nouvelle » AVANT « :draftId » (même règle d'ordre) — détail d'une soumission ouvert depuis l'onglet
+    // Demandes de l'espace mission. 4 segments : aucune collision avec '/missions/:id/documents/...'.
+    pattern: '/missions/:id/demandes/:draftId',
+    title: 'Détail de la soumission',
+    render: ({ id, draftId }) => <SubmissionDetailScreen id={id} draftId={draftId} />,
+  },
+  {
     pattern: '/demandes/nouvelle',
     title: 'Créer une demande d’inputs',
     render: () => <CreateInputRequestScreen />,
@@ -85,6 +98,8 @@ export const routes: RouteDef[] = [
     render: ({ id }) => <DraftZoneScreen draftId={id} />,
   },
   { pattern: '/suivi-demandes', title: 'Suivi des demandes', render: () => <RequestTrackingScreen /> },
+  // US-055 — inbox « Mes approbations » (P02). Point d'entrée vers les sign-offs en attente de décision.
+  { pattern: '/mes-approbations', title: 'Mes approbations', render: () => <MesApprobationsScreen /> },
   { pattern: '/m/missions', title: 'Consultation SG (mobile)', render: () => <SgMobileScreen /> },
   // Séparation nette (handoff-dev §C) : /recherche = BC-07 (résultats), distinct de /knowledge-centre = BC-06.
   { pattern: '/recherche', title: 'Recherche', render: () => <SearchScreen /> },

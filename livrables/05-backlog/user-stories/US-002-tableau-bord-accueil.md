@@ -10,6 +10,14 @@
 **Complexité estimée**: M
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07)** : la revue a identifié deux manques que cette US ne
+> couvrait pas seule. Ils sont désormais portés par des US **nouvelles** qui la **complètent** :
+> **US-006** (accueil-cockpit rôle-aware : bloc « qui vous êtes / vos responsabilités » + raccourcis
+> vers uniquement les rubriques accessibles) et **US-007** (alimenter réellement la file « Mes tâches »
+> — le seam `SeamNotificationTaskSource` renvoie aujourd'hui toujours vide). L'écran de référence de
+> l'accueil-cockpit est `02-ui/ecrans/accueil-role.md` (le lien historique vers
+> `suivi-demandes-tableau-bord.md` reste valable pour la vue de suivi dédiée).
+
 ## User Story
 En tant que P05 (Support/Coordinator) ou P03 (DSG/Advisor), je veux un ecran d'accueil = tableau de bord "Mes taches / demandes", afin de voir immediatement apres connexion ce que je dois traiter, ce qui est en attente et ce qui est en retard, filtre par mes droits.
 
@@ -90,6 +98,7 @@ And aucune information ne revele son existence
 - Vision: livrables/01-vision/perimetre-mvp.md
 - Journey: livrables/02-ux/user-journeys.md
 - Wireframe: livrables/02-ux/wireframes.md
-- UI: livrables/02-ui/ecrans/suivi-demandes-tableau-bord.md
+- UI: livrables/02-ui/ecrans/accueil-role.md (accueil-cockpit) ; livrables/02-ui/ecrans/suivi-demandes-tableau-bord.md (vue de suivi)
+- US liées: US-006 (cockpit rôle-aware — complète), US-007 (alimentation de la file — complète)
 - Architecture: livrables/03-architecture-metier/domain-model.md (BC-03 / BC-09) ; livrables/04-architecture-technique/exigences-non-fonctionnelles.md
 - Security: livrables/10-security/security-requirements.md (filtrage par droits R-ACC-03/06 ; garde serveur SEC-REQ-05 ; cloisonnement SEC-REQ-06)

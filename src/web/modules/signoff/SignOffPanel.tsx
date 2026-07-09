@@ -39,8 +39,16 @@ import {
   submitDecision,
 } from './signoffApi';
 import { stateLabel, stepIndicator, verdictLabel, type Tone } from './signoffLabels';
+import type { DocumentsApi } from '../documents/documentsApi';
+import { StructuredContentPreview } from '../documents/StructuredContentPreview';
 
 type ViewState = 'loading' | 'ready' | 'error' | 'forbidden';
+
+/** IM3 — Phrase de conséquence par verdict irréversible, affichée à l'étape de confirmation. */
+const CONSEQUENCE: Partial<Record<VerdictCode, string>> = {
+  Approve: 'Approuver rend cette version faisant foi et clôt le sign-off — action non réversible.',
+  Reject: 'Rejeter clôt le sign-off sur un refus — action non réversible.',
+};
 
 /** Ton design-system Sign-off → ton du StatusBadge fondation (jamais couleur seule). */
 const TONE: Record<Tone, StatusTone> = {
@@ -54,9 +62,15 @@ const TONE: Record<Tone, StatusTone> = {
 export interface SignOffPanelProps {
   signOffId: string;
   onExit?: () => void;
+  /**
+   * US-045 (ADR-030) — Client BC-04 pour l'aperçu STRUCTURÉ de la version figée. Fourni, P02 RELIT le contenu
+   * consolidé (sections texte + sources + marqueur) AVANT de décider (spec sign-off-approbation §Aperçu). La
+   * garde de lecture reste serveur ; si absent, le panneau reste fonctionnel sans la zone d'aperçu.
+   */
+  documentsApi?: DocumentsApi;
 }
 
-export function SignOffPanel({ signOffId, onExit }: SignOffPanelProps) {
+export function SignOffPanel({ signOffId, onExit, documentsApi }: SignOffPanelProps) {
   const [state, setState] = useState<ViewState>('loading');
   const [signOff, setSignOff] = useState<SignOffView | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -82,7 +96,7 @@ export function SignOffPanel({ signOffId, onExit }: SignOffPanelProps) {
       <div className="pagehead-row">
         <div>
           <h1 className="m-0 text-[26px] font-semibold text-brand" title="Sign-off">Sign-off (approbation)</h1>
-          <p className="mt-1 text-ink-soft">Approbation d'une version figée · Approval of a frozen version</p>
+          <p className="mt-1 text-ink-soft" title="Approval of a frozen version">Approbation d'une version figée</p>
         </div>
         {signOff && (
           <div className="actions">
@@ -90,6 +104,21 @@ export function SignOffPanel({ signOffId, onExit }: SignOffPanelProps) {
           </div>
         )}
       </div>
+
+      {/* US-045 (ADR-030) — Aperçu STRUCTURÉ de la version figée (colonne Aperçu de la spec). P02 relit le
+          contenu consolidé (sections texte + sources + marqueur « version faisant foi ») AVANT de décider.
+          Rendu contre le vrai back ; garde de lecture serveur ; neutralisation au sink (ADR-013). */}
+      {signOff && documentsApi && (
+        <div className="mt-4">
+          <StructuredContentPreview
+            api={documentsApi}
+            missionId={signOff.missionId}
+            finalDocId={signOff.targetId}
+            versionId={signOff.version}
+            onExit={onExit}
+          />
+        </div>
+      )}
 
       {/* Région live : annonce les changements d'état aux lecteurs d'écran (R3). */}
       <div role="status" aria-live="polite" className="mt-3">
@@ -162,12 +191,30 @@ export function ReadyState({
   onDecided: (s: SignOffView) => void;
   onReload: () => void;
 }) {
+  // IM3 — Accusé « Décision enregistrée » (verdict + version). Porté ICI (et non dans DecisionBlock, qui
+  // est démonté dès que la décision fait basculer canDecideCurrentStep) pour rester VISIBLE après coup.
+  const [ack, setAck] = useState<{ verdict: VerdictCode; version: string } | null>(null);
   return (
     <div>
       <VersionMeta signOff={signOff} />
+      {ack ? (
+        <div className="card mt-3" role="status" aria-live="polite">
+          <p className="m-0 font-semibold text-ink"><span aria-hidden="true">✓ </span>Décision enregistrée</p>
+          <p className="m-0 mt-1 text-ink-soft">
+            {verdictLabel(ack.verdict).fr} — version {ack.version}. Cette décision est définitive et tracée dans l&apos;historique.
+          </p>
+        </div>
+      ) : null}
       {/* R5 : bloc Décision rendu UNIQUEMENT pour l'approbateur habilité de l'étape courante. */}
       {signOff.canDecideCurrentStep ? (
-        <DecisionBlock signOff={signOff} onDecided={onDecided} onReload={onReload} />
+        <DecisionBlock
+          signOff={signOff}
+          onDecided={(s, verdict) => {
+            setAck({ verdict, version: signOff.version });
+            onDecided(s);
+          }}
+          onReload={onReload}
+        />
       ) : (
         <FollowUpState signOff={signOff} onNewSignOff={onDecided} />
       )}
@@ -178,7 +225,7 @@ export function ReadyState({
 function VersionMeta({ signOff }: { signOff: SignOffView }) {
   return (
     <div className="card">
-      <p className="m-0 font-semibold text-ink">Version figée / Frozen version — {signOff.version}</p>
+      <p className="m-0 font-semibold text-ink" title="Frozen version">Version figée — {signOff.version}</p>
       <p className="m-0 mt-1 text-ink-soft">
         {signOff.targetKind} {signOff.targetId} — mission {signOff.missionId}
       </p>
@@ -288,7 +335,7 @@ function DecisionBlock({
   onReload,
 }: {
   signOff: SignOffView;
-  onDecided: (s: SignOffView) => void;
+  onDecided: (s: SignOffView, verdict: VerdictCode) => void;
   onReload: () => void;
 }) {
   const [comment, setComment] = useState('');
@@ -299,6 +346,9 @@ function DecisionBlock({
   // Dernier verdict effectivement tenté : sert au bouton « Réessayer » pour resoumettre CE verdict
   // (jamais un fallback silencieux vers 'Approve', qui changerait la décision de l'approbateur).
   const [lastAttempt, setLastAttempt] = useState<VerdictCode | null>(null);
+  // IM3 — Étape de CONFIRMATION pour les verdicts irréversibles (Approuver / Rejeter). Tant qu'un verdict
+  // est en attente de confirmation, l'exécution N'A PAS lieu (patron inline Confirmer/Annuler de DraftZone).
+  const [confirming, setConfirming] = useState<VerdictCode | null>(null);
 
   const decide = useCallback(
     async (verdict: VerdictCode) => {
@@ -314,6 +364,9 @@ function DecisionBlock({
         return;
       }
 
+      // Décision confirmée : on referme l'étape de confirmation avant d'émettre.
+      setConfirming(null);
+
       const input: DecisionInput = {
         signOffId: signOff.signOffId,
         verdict,
@@ -327,7 +380,7 @@ function DecisionBlock({
 
       switch (result.kind) {
         case 'ok':
-          onDecided(result.signOff);
+          onDecided(result.signOff, verdict);
           break;
         case 'conflict':
           // Version obsolète / motif manquant : message dédié, aucune décision partielle (atomicité).
@@ -361,11 +414,49 @@ function DecisionBlock({
         )}
       </Field>
 
-      <div className="flex flex-wrap gap-2">
-        <DecisionButton verdict="Approve" primary pending={pending} onClick={decide} />
-        <DecisionButton verdict="RequestChanges" pending={pending} onClick={decide} />
-        <DecisionButton verdict="Reject" pending={pending} onClick={decide} />
-      </div>
+      {/* IM3 — Conséquence explicite : Approuver/Rejeter clôturent le sign-off et sont définitifs. */}
+      <p className="m-0 text-[13px] text-ink-soft" role="note">
+        <span aria-hidden="true">⚠ </span>
+        Approuver rend cette version faisant foi et clôt le sign-off ; rejeter le clôt sur un refus. Ces
+        deux décisions sont <b>définitives et non réversibles</b>. « Demander des changements » renvoie la
+        version pour correction.
+      </p>
+
+      {confirming ? (
+        // IM3 — Étape de confirmation inline (patron DraftZone) pour Approuver / Rejeter.
+        <div
+          role="group"
+          aria-label="Confirmer la décision"
+          className="errorstate !text-left"
+          style={{ padding: '12px 16px', border: '1px solid var(--stroke)', borderRadius: 'var(--radius-m)' }}
+        >
+          <p className="m-0 font-semibold text-ink">{CONSEQUENCE[confirming]}</p>
+          <p className="m-0 mt-1 text-ink-soft">
+            Confirmer « {verdictLabel(confirming).fr} » sur la version {signOff.version} ? Cette action ne peut pas être annulée.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={confirming === 'Reject' ? 'btn danger' : 'btn primary'}
+              disabled={pending !== null}
+              onClick={() => void decide(confirming)}
+            >
+              {pending !== null ? 'Envoi…' : `Confirmer — ${verdictLabel(confirming).fr}`}
+            </button>
+            <button type="button" className="btn ghost" disabled={pending !== null} onClick={() => setConfirming(null)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {/* Approuver / Rejeter passent par la confirmation (setConfirming) ; « Demander des
+              changements » garde son flux direct (il porte déjà un motif — IM3). */}
+          <DecisionButton verdict="Approve" primary pending={pending} onClick={(v) => setConfirming(v)} />
+          <DecisionButton verdict="RequestChanges" pending={pending} onClick={decide} />
+          <DecisionButton verdict="Reject" pending={pending} onClick={(v) => setConfirming(v)} />
+        </div>
+      )}
 
       {conflict && (
         <div role="alert" className="errorstate !py-4 !text-left" style={{ padding: '12px 16px' }}>
@@ -431,11 +522,11 @@ function DecisionHistory({ decisions }: { decisions: ApprovalDecisionView[] }) {
   return (
     <section aria-labelledby="signoff-history-title" className="mt-6">
       <div className="card">
-        <h2 id="signoff-history-title" className="m-0 text-[15px] font-semibold text-ink">
-          Historique des décisions <span className="font-normal text-ink-soft">· Approval audit trail (append-only)</span>
+        <h2 id="signoff-history-title" className="m-0 text-[15px] font-semibold text-ink" title="Approval audit trail (append-only)">
+          Historique des décisions
         </h2>
         {decisions.length === 0 ? (
-          <p className="mt-2 text-ink-soft" role="status">Aucune décision enregistrée / No decision yet</p>
+          <p className="mt-2 text-ink-soft" role="status" title="No decision yet">Aucune décision enregistrée</p>
         ) : (
           <ul className="dl mt-2" aria-label="Décisions d'approbation (lecture seule, append-only)">
             {decisions.map((d, i) => {

@@ -199,6 +199,10 @@ export function RegisterInvitation({ api, canRegister, onRegistered, onExit }: R
   }
 
   const submitting = state === 'submitting';
+  // #13b — garde-fou d'information (aucun impact sur le cloisonnement ni les droits) : un engagement classé
+  // Confidentiel ou Fortement confidentiel disparaîtra de la liste de l'auteur après enregistrement (seuls les
+  // profils habilités le verront). On avertit l'utilisateur AVANT qu'il ne s'étonne de sa disparition.
+  const confidentialWarning = confidentiality === 'Confidential' || confidentiality === 'HighlyConfidential';
   const err = (f: string) => (fieldError?.field === f ? fieldError.message : undefined);
   const dateErr = err('DateRange') ?? (end && end < start ? 'La fin doit être postérieure ou égale au début.' : undefined);
 
@@ -382,6 +386,37 @@ export function RegisterInvitation({ api, canRegister, onRegistered, onExit }: R
               </Select>
             )}
           </Field>
+
+          {/* #13b — Avertissement de confidentialité (garde-fou d'information UNIQUEMENT ; ne modifie NI le
+              cloisonnement NI les droits — la décision d'accès reste serveur). Tonalité warning, tokens partagés.
+              role="status" + aria-live pour l'annonce dynamique quand l'utilisateur bascule le niveau (R3). Doublé
+              par une icône + un libellé (jamais couleur seule). */}
+          {confidentialWarning ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-start gap-3 rounded-[var(--radius-m)] p-3 text-[13px] leading-normal text-[color:var(--warning)]"
+              style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning)' }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="mt-px flex-none"
+                aria-hidden="true"
+              >
+                <path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" />
+              </svg>
+              <span>
+                <strong className="font-semibold">Engagement confidentiel :</strong> une fois enregistré, cet
+                engagement <strong className="font-semibold">n’apparaîtra pas dans votre liste</strong> — seuls les
+                profils habilités le verront (cloisonnement institutionnel).
+              </span>
+            </div>
+          ) : null}
 
           {/* Bandeau info audit (BC-10) — tonalité info, tokens partagés (aucun hex en dur). */}
           <div

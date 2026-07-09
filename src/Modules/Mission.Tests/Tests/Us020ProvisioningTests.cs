@@ -28,6 +28,9 @@ public static class Us020ProvisioningTests
             t.Check("Réunions rattachées (référencées)", w.MeetingRefs.Count == 2);
             t.Check("Report en état Created/Unpublished", w.ReportState == MissionReportState.Created);
             t.Check("Provisioning journalisé (R-MIS-05)", ctx.Audit.Has("MissionWorkspaceProvisioned", "Recorded"));
+            // ADR-037 (R-MTG-03) : la propagation des réunions engagement → mission est DÉCLENCHÉE au provisioning.
+            t.Check("Propagation des réunions déclenchée (R-MTG-03)", ctx.MeetingPropagation.Propagated("ENG-0001"));
+            t.Check("Propagation vers la mission créée", ctx.MeetingPropagation.Calls.Any(c => c.MissionId == result.Value!.MissionId));
         }
 
         // Scenario: Abuse - création sans engagement Approved (R-ENG-04).

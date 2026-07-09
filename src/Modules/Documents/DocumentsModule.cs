@@ -30,6 +30,9 @@ public sealed class DocumentsModule
     public SignOffSubmissionService SignOff { get; }
     public FinalDocumentConsultationReader Consultation { get; }
 
+    /// <summary>US-045 (ADR-030) : aperçu structuré d'une version consolidée (contenu texte + sources + marqueur).</summary>
+    public StructuredPreviewReader Preview { get; }
+
     public DocumentsModule(
         IContributionCatalog contributionCatalog,
         IDocumentsAuditSink audit,
@@ -40,7 +43,9 @@ public sealed class DocumentsModule
         IClock? clock = null,
         IFinalDocumentStore? documentStore = null,
         IFinalDocumentScanner? scanner = null,
-        IDocumentIdFactory? idFactory = null)
+        IDocumentIdFactory? idFactory = null,
+        ILinkSchemePolicy? linkPolicy = null,
+        IContributionTextProvider? contributionText = null)
     {
         ArgumentNullException.ThrowIfNull(contributionCatalog);
         ArgumentNullException.ThrowIfNull(audit);
@@ -54,12 +59,19 @@ public sealed class DocumentsModule
         var ids = idFactory ?? new SequentialDocumentIdFactory();
         var theScanner = scanner ?? new ConformanceFinalDocumentScanner();
         var readPolicy = new DocumentReadPolicy(authorizationMatrix, confidentiality);
+        // US-046 : politique de schéma de lien fournie par le host (NonProduction relâche file:/UNC),
+        // sinon défaut fail-safe (https only). Passée aux services produisant une version (assemblage / upload).
+        var theLinkPolicy = linkPolicy ?? FixedLinkSchemePolicy.ProductionDefault;
+        // US-045 : fournisseur du texte inline des Contributions pour l'aperçu structuré. Le host branche un
+        // adaptateur robuste (lecture par identité) ; à défaut on lit via le catalogue des retenables.
+        var theText = contributionText ?? new CatalogContributionTextProvider(contributionCatalog);
 
         Consolidation = new ConsolidationReader(contributionCatalog, missionAuthorization, audit, theClock);
-        Assembly = new DocumentAssemblyService(Documents, contributionCatalog, missionAuthorization, signOff, ids, audit, theClock);
-        Upload = new UploadFinalDocumentService(Documents, theScanner, missionAuthorization, signOff, ids, audit, theClock);
+        Assembly = new DocumentAssemblyService(Documents, contributionCatalog, missionAuthorization, signOff, ids, audit, theClock, theLinkPolicy);
+        Upload = new UploadFinalDocumentService(Documents, theScanner, missionAuthorization, signOff, ids, audit, theClock, theLinkPolicy);
         SourceOfTruth = new SourceOfTruthService(Documents, missionAuthorization, signOff, audit, theClock);
         SignOff = new SignOffSubmissionService(Documents, missionAuthorization, signOff, audit, theClock);
         Consultation = new FinalDocumentConsultationReader(Documents, readPolicy, missionAuthorization, audit, theClock);
+        Preview = new StructuredPreviewReader(Documents, readPolicy, missionAuthorization, theText, audit, theClock);
     }
 }

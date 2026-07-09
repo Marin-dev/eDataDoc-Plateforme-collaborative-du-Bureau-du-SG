@@ -24,9 +24,12 @@ import {
   EmptyState,
   ErrorState,
   PermissionDeniedState,
+  ProfileSwitcher,
   Skeleton,
   StatusBadge,
 } from '../../src/foundation';
+import { PERSONAS, useProfile } from '../../src/app/ProfileContext';
+import { navigate } from '../../src/app/router';
 import type { FinalDocumentPreview, MissionApi, ReadyMissionView } from './missionApi';
 import { missionStatusLabel } from './missionLabels';
 // US-043 (R-AUDIT-07) : badge STATE-AWARE unique. Le serveur ne renvoie au SG que des packages LIVRÉS
@@ -65,22 +68,36 @@ function MobileColumn({ children }: { children: ReactNode }) {
 
 /** Barre supérieure mobile (topbar réduite, sans recherche globale ni centre de notifications — RUX6). */
 function MobileTopBar() {
+  // Connexion SIMULÉE (US-093) : le sélecteur de profil doit rester atteignable DEPUIS cette vue plein
+  // écran (rendue hors AppShell, App.tsx). Sans lui, le SG (P01) — que l'accueil redirige ici (US-002) —
+  // n'aurait AUCUN moyen de changer de profil : cul-de-sac. On réutilise le ProfileSwitcher partagé
+  // (même autorité serveur ; le sélecteur reste une commodité d'UI).
+  const { persona, setPersona } = useProfile();
   return (
     <header className="sticky top-0 z-30 flex h-[52px] items-center gap-2.5 bg-brand px-4 text-white">
-      <span className="text-[15px] font-bold">
-        <span className="text-accent">e</span>DataDoc
-      </span>
-      <span className="ml-0.5 text-sm font-semibold">Mes missions</span>
-      <span className="flex-1" />
+      {/* IM4 : la marque est CLIQUABLE (retour accueil) — comme sur le shell desktop. Le SG (P01) est
+          ré-aiguillé par l'accueil vers /m/missions ; les autres profils atteignent leur atterrissage. */}
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15"
-        aria-label="Profil actif : Secrétaire général — consultation seule"
+        onClick={() => navigate('/')}
+        aria-label="eDataDoc — revenir à l'accueil"
+        className="flex min-h-[44px] items-center text-[15px] font-bold text-white"
       >
-        <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-content">
-          SG
-        </span>
+        <span className="text-accent">e</span>DataDoc
       </button>
+      <span className="ml-0.5 text-sm font-semibold">Mes missions</span>
+      <span className="flex-1" />
+      <ProfileSwitcher
+        options={PERSONAS.map((p) => ({ code: p.code, label: p.label, role: p.role, short: p.short }))}
+        currentCode={persona.code}
+        onSelect={(code) => {
+          setPersona(code as typeof persona.code);
+          // Cette vue plein écran est rendue PAR CHEMIN (/m/…), pas par rôle : sans redirection, un profil
+          // desktop (P02..P07) resterait coincé sur l'écran mobile SG. On repasse par l'accueil, qui
+          // ré-aiguille chaque persona vers son atterrissage (P01 -> /m/missions ; les autres -> shell/home).
+          navigate('/');
+        }}
+      />
     </header>
   );
 }
@@ -94,9 +111,8 @@ function OfflineBanner({ since }: { since?: string | null }) {
       aria-live="polite"
     >
       {IconOffline}
-      <div>
+      <div title="Offline, cached content">
         Hors ligne — vous consultez le dernier contenu chargé{since ? ` (${since})` : ''}.
-        <span className="ml-1 font-normal opacity-80">· Offline, cached content</span>
       </div>
     </div>
   );
@@ -229,10 +245,10 @@ export function SgMobileConsultation({ api }: SgMobileConsultationProps) {
         )}
 
         {listState === 'empty' && (
-          <div className="px-4 pt-2">
+          <div className="px-4 pt-2" title="No package ready for your upcoming missions.">
             <EmptyState
               title="Aucun package prêt"
-              description="Les documents apparaîtront ici dès qu'ils seront approuvés pour vos prochaines missions. · No package ready for your upcoming missions."
+              description="Les documents apparaîtront ici dès qu'ils seront approuvés pour vos prochaines missions."
               glyph="☷"
               action={{ label: 'Actualiser', onClick: () => void loadList() }}
             />
@@ -240,22 +256,22 @@ export function SgMobileConsultation({ api }: SgMobileConsultationProps) {
         )}
 
         {listState === 'error' && (
-          <div className="px-4 pt-2">
+          <div className="px-4 pt-2" title="A server error occurred. Retry.">
             <ErrorState
               title="Impossible de charger vos missions"
-              description="Une erreur serveur est survenue. · A server error occurred."
-              action={{ label: 'Réessayer · Retry', onClick: () => void loadList() }}
+              description="Une erreur serveur est survenue."
+              action={{ label: 'Réessayer', onClick: () => void loadList() }}
             />
           </div>
         )}
 
         {listState === 'offline' && missions.length === 0 && (
-          <div className="px-4 pt-2">
+          <div className="px-4 pt-2" title="Retry">
             <ErrorState
               title="Hors ligne"
               description="Connexion instable — aucun contenu en cache pour vos prochaines missions."
               glyph="⚡"
-              action={{ label: 'Réessayer · Retry', onClick: () => void loadList() }}
+              action={{ label: 'Réessayer', onClick: () => void loadList() }}
             />
           </div>
         )}
@@ -280,8 +296,10 @@ function MissionCard({ mission, onOpen }: { mission: ReadyMissionView; onOpen: (
         <span className="text-brand" aria-hidden="true">{IconChevron}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {/* R-MIS-02 : le serveur ne renvoie que des packages livrés (Delivered). Jamais couleur seule (R3). */}
-        <StatusBadge tone="success" en="Delivered">Livrée au SG</StatusBadge>
+        {/* Badge DÉRIVÉ du statut réel renvoyé par l'API (mission.status), via le mapping du design-system
+            (missionLabels) — plus de libellé statique « Livrée au SG » supposant un unique état côté serveur.
+            Jamais couleur seule (R3) : libellé FR + terme EN en title. */}
+        <StatusBadge tone={status.tone} en={status.en}>{status.fr}</StatusBadge>
         {/* R-FIN-01 : une seule version fait foi ; marqueur single-source-of-truth (jamais brouillon). */}
         <SourceOfTruthBadge state="SourceOfTruth" />
       </div>

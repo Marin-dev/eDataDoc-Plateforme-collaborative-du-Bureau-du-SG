@@ -110,6 +110,20 @@ public sealed class MissionWorkspace
             throw new MissionValidationException(
                 "transition", $"Transition non permise de {Status} vers {target} (hors machine à états).");
 
+        // R-MIS-06 (IM8/W3) : verrouillage des transitions aux ARTEFACTS réels — défense en profondeur contre
+        // un cycle de vie « qui avance sans livrable ». Le champ "artifact" est mappé en Conflict (409) par le
+        // service (distinct d'une transition hors séquence). Le seul artefact que l'agrégat possède est le
+        // Mission Package (référence des Final Documents assemblés/uploadés, BC-04) : sa présence matérialise
+        // « un document assemblé » (marquer le package assemblé) ET « une version prête à faire signer » (lancer
+        // le sign-off). Sans package, ces deux transitions sont refusées.
+        if (target == MissionLifecycleStatus.PackageAssembled && Package is null)
+            throw new MissionValidationException(
+                "artifact", "Impossible de marquer le package assemblé : aucun document assemblé (R-MIS-06).");
+
+        if (target == MissionLifecycleStatus.AwaitingSignOff && Package is null)
+            throw new MissionValidationException(
+                "artifact", "Impossible de lancer le sign-off : aucune version soumise (R-MIS-06).");
+
         // R-MIS-02 : Delivered n'est atteignable qu'après SignedOff. Garanti par la séquence (SignedOff -> Delivered),
         // mais on l'exprime explicitement pour la robustesse et la lisibilité de l'invariant critique d'audit.
         if (target == MissionLifecycleStatus.Delivered && Status != MissionLifecycleStatus.SignedOff)
@@ -150,6 +164,22 @@ public sealed class MissionWorkspace
 
     /// <summary>Marque le Mission Report renseigné (intégration BC-06, condition d'archivage R-MIS-03).</summary>
     public void MarkReportPopulated() => ReportState = MissionReportState.Populated;
+
+    /// <summary>
+    /// ADR-037 (R-MTG-03/04) : enregistre (idempotent) la référence d'une réunion liée à la mission — union
+    /// des réunions héritées de l'engagement au provisioning + réunions mission-only. Garde <c>MeetingRefs.Count</c>
+    /// (projeté en <c>meetingCount</c>) cohérent avec l'onglet Réunions (ADR-035). L'entité Meeting est possédée
+    /// par BC-01 (référence par identité) : le workspace n'en stocke QUE l'identité.
+    /// </summary>
+    public void AddMeetingRef(string meetingId)
+    {
+        if (!string.IsNullOrWhiteSpace(meetingId) && !_meetingRefs.Contains(meetingId.Trim()))
+            _meetingRefs.Add(meetingId.Trim());
+    }
+
+    /// <summary>ADR-037 : retire la référence d'une réunion (suppression d'une réunion mission-only) — cohérence meetingCount.</summary>
+    public bool RemoveMeetingRef(string meetingId)
+        => !string.IsNullOrWhiteSpace(meetingId) && _meetingRefs.Remove(meetingId.Trim());
 
     /// <summary>Rattache une référence de demande d'inputs (intégration BC-03). Sert l'état « Vide » de US-021.</summary>
     public void AddInputRequestRef(string requestId)

@@ -10,6 +10,14 @@
 **Complexité estimée**: M
 **Portée technique**: Full-stack
 
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #2 « Révision de la version consolidée »)** :
+> le modèle validé par l'humain confirme cette US comme porte #2 : P03 relit la version consolidée puis
+> la **soumet** (US-050) ; **P02 approuve (sign-off) OU RENVOIE avec un commentaire** — la branche
+> `requestChanges` doit désormais **porter un commentaire** (renvoi explicite au producteur) ; un renvoi
+> repart à P03 qui corrige et produit une **NOUVELLE version** (US-054), laquelle exige un nouveau
+> sign-off. Le point d'entrée de P02 vers cette décision est comblé par la nouvelle **US-055** (inbox
+> « Mes approbations »).
+
 ## User Story
 En tant que P02 — SGM, je veux approuver, demander des changements ou rejeter une version, afin d'exercer ma décision d'approbation et faire avancer (ou stopper) le Sign-off.
 

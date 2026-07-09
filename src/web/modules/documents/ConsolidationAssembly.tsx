@@ -19,10 +19,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ErrorState,
   Field,
+  Input,
   PermissionDeniedState,
+  SafeLink,
   Select,
   Skeleton,
   StatusBadge,
+  Stepper,
+  type Step,
 } from '../../src/foundation';
 import type {
   ContributionOptionView,
@@ -39,8 +43,11 @@ import {
   type GroupingCode,
 } from './documentsLabels';
 import { SourceOfTruthBadge } from './SourceOfTruthBadge';
+import { StructuredContentPreview } from './StructuredContentPreview';
 import { UploadFinalDocument } from './UploadFinalDocument';
 import { moveItem, toggleSelection } from './assemblyOrder';
+import { ContributionReviewPanel } from '../requests/ContributionReviewPanel';
+import type { RequestsApi } from '../requests/requestsApi';
 
 type ListState = 'loading' | 'ready' | 'empty' | 'error' | 'forbidden';
 type GenState = 'idle' | 'generating' | 'done' | 'error';
@@ -55,13 +62,19 @@ const IconSubmit = (
 export interface ConsolidationAssemblyProps {
   api: DocumentsApi;
   missionId: string;
+  /**
+   * US-039 (porte de révision #1) : client BC-03 injecté → le panneau de révision (valider / renvoyer) est
+   * rendu au-dessus de la liste retenable. Le DataDoc (P03) valide une contribution AVANT qu'elle ne devienne
+   * sélectionnable pour l'assemblage. Optionnel (rétro-compat des écrans qui ne câblent pas encore BC-03).
+   */
+  requestsApi?: RequestsApi;
   /** Sortie vers le suivi des demandes (écran 11) quand aucun input n'est reçu — pas de cul-de-sac. */
   onGoToRequests?: () => void;
   /** Après soumission au sign-off : navigation vers l'écran d'approbation (US-050/051/052, écran 13). */
   onSubmittedForSignOff?: (finalDocId: string) => void;
 }
 
-export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmittedForSignOff }: ConsolidationAssemblyProps) {
+export function ConsolidationAssembly({ api, missionId, requestsApi, onGoToRequests, onSubmittedForSignOff }: ConsolidationAssemblyProps) {
   const [listState, setListState] = useState<ListState>('loading');
   const [contributions, setContributions] = useState<ContributionOptionView[]>([]);
   // US-041 — Sélection ORDONNÉE : l'ordre des identifiants EST l'ordre des sections du document final.
@@ -71,6 +84,8 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
   const [grouping, setGrouping] = useState<GroupingCode>('ByType');
   const [genState, setGenState] = useState<GenState>('idle');
   const [receipt, setReceipt] = useState<FinalDocumentReceiptView | null>(null);
+  // US-046 : lien/chemin fichier optionnel de la version assemblée.
+  const [sourceLink, setSourceLink] = useState('');
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -123,6 +138,8 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
       documentType,
       grouping,
       contributionIds: selectedIds,
+      // US-046 : lien/chemin fichier optionnel — validé/refusé côté serveur (liste blanche de schémas).
+      sourceFileLink: sourceLink.trim() || undefined,
     });
     switch (result.kind) {
       case 'ok':
@@ -153,22 +170,56 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
     [],
   );
 
+  // IM9 — Progressive disclosure : 4 étapes matérialisées (Stepper fondation) pour réduire la charge cognitive
+  // du pivot. L'étape courante est DÉRIVÉE de l'état (revue → sélection/ordre → assemblage → soumission) : aucune
+  // fonctionnalité ni état perdu, seulement une progression lisible. Réviser(0) → Sélectionner & ordonner(1) →
+  // Assembler(2) → Soumettre(3).
+  const stepIndex =
+    genState === 'done' ? 3
+      : genState === 'generating' || orderedSelection.length > 0 ? 2
+        : listState === 'ready' ? 1
+          : 0;
+  const consolidationSteps: Step[] = ['Réviser', 'Sélectionner & ordonner', 'Assembler', 'Soumettre'].map((label, i) => ({
+    label,
+    state: i < stepIndex ? 'done' : i === stepIndex ? 'current' : 'todo',
+  }));
+
   return (
     <section aria-labelledby="assembly-title" lang="fr">
       <div className="crumb"><a href={`#/missions/${encodeURIComponent(missionId)}`}>Espace mission</a> › Consolidation</div>
       <div className="pagehead">
-        <h1 id="assembly-title">Consolidation &amp; assemblage du document final</h1>
+        <h1 id="assembly-title" title="Consolidate & assemble the final document">Consolidation &amp; assemblage du document final</h1>
         <p className="sub">
           Sélectionnez les inputs reçus, assemblez le document final puis soumettez-le au sign-off.
-          <span className="ml-1 text-ink-soft">· Consolidate &amp; assemble the final document</span>
         </p>
       </div>
 
+      {/* IM9 — Progression matérialisée (Stepper fondation) : Réviser → Sélectionner & ordonner → Assembler →
+          Soumettre. Réduit la charge cognitive de l'écran pivot sans masquer d'action (progressive disclosure). */}
+      <div className="card mb-4">
+        <Stepper label="Étapes de consolidation et d'assemblage" steps={consolidationSteps} />
+      </div>
+
+      {/* US-039 — Porte de révision #1 : le DataDoc valide/renvoie chaque contribution reçue AVANT l'assemblage.
+          Une contribution non validée n'apparaît pas dans la liste retenable ci-dessous. Après une décision, la
+          liste retenable est rechargée (onDecision → load). Masqué pour un profil non décideur (R5, garde serveur). */}
+      {requestsApi && (
+        <section aria-labelledby="step-review-title">
+          <h2 id="step-review-title" className="mb-2 mt-0 text-[13px] font-semibold uppercase tracking-wide text-ink-soft">
+            Étape 1 — Réviser les contributions reçues
+          </h2>
+          <ContributionReviewPanel api={requestsApi} missionId={missionId} onDecision={() => void load()} />
+        </section>
+      )}
+
+      <h2 className="mb-2 mt-5 text-[13px] font-semibold uppercase tracking-wide text-ink-soft">
+        Étape 2 — Sélectionner &amp; ordonner les inputs
+      </h2>
       {/* Sélecteurs Type de document + Regroupement (VO DocumentType / Grouping). Changer le regroupement
           produit un document final distinct (clé Source of Truth : Mission, DocumentType, Grouping). */}
       <div className="flex flex-wrap gap-4">
         <div className="min-w-[240px]">
-          <Field label="Type de document / Document Type">
+          <Field label={<span title="Document Type">Type de document</span>}>
             {({ controlId }) => (
               <Select
                 id={controlId}
@@ -184,7 +235,7 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
           </Field>
         </div>
         <div className="min-w-[240px]">
-          <Field label="Regroupement / Grouping">
+          <Field label={<span title="Grouping">Regroupement</span>}>
             {({ controlId }) => (
               <Select
                 id={controlId}
@@ -209,8 +260,8 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
         {listState === 'ready' && (
           <div className="card">
             <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-3 text-[15px] font-semibold text-ink">
-                Inputs reçus <span className="font-normal text-ink-soft">· Received inputs</span>
+              <legend className="mb-3 text-[15px] font-semibold text-ink" title="Received inputs">
+                Inputs reçus
               </legend>
               <ul className="m-0 list-none p-0">
                 {contributions.map((c) => {
@@ -253,7 +304,7 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
         {listState === 'empty' && (
           <div className="card">
             <div className="py-4 text-center text-ink-soft" role="status">
-              <h4 className="m-0 mb-1.5 text-[15px] text-ink">Aucun input reçu pour l'instant <span className="font-normal text-ink-soft">· No inputs received yet</span></h4>
+              <h4 className="m-0 mb-1.5 text-[15px] text-ink" title="No inputs received yet">Aucun input reçu pour l'instant</h4>
               <p className="m-0 mb-4">Les contributions apparaîtront ici dès leur soumission par les Directions.</p>
               {onGoToRequests && (
                 <button type="button" className="btn primary" onClick={onGoToRequests}>Voir le suivi des demandes</button>
@@ -274,16 +325,40 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
           <PermissionDeniedState
             title="Accès non autorisé"
             description="Cette mission n'est pas accessible avec votre profil. Le serveur reste l'autorité."
-            action={{ label: 'Retour à l’espace mission', onClick: () => onGoToRequests?.() }}
+            action={{ label: 'Retour au suivi des demandes', onClick: () => onGoToRequests?.() }}
           />
         )}
       </div>
 
-      {/* Barre d'actions basse : assemblage puis (après génération) soumission au sign-off. */}
+      {/* Étape 3 (Assembler) → Étape 4 (Soumettre) : barre d'actions basse — assemblage puis, après génération,
+          soumission au sign-off. Progressive disclosure : la soumission n'apparaît qu'une fois le document généré. */}
       {listState === 'ready' && (
         <div className="mt-4">
-          <button type="button" className="btn primary" disabled={!canGenerate} onClick={() => void generate()}>
-            {IconAssemble}Assembler / Generate Document
+          <h2 className="mb-2 mt-3 text-[13px] font-semibold uppercase tracking-wide text-ink-soft">
+            {genState === 'done' ? 'Étape 4 — Soumettre au sign-off' : 'Étape 3 — Assembler le document'}
+          </h2>
+          {/* US-046 (DEC-0109) : lien/chemin fichier optionnel de la version assemblée. Stocké tel quel ;
+              schéma dangereux refusé côté serveur. */}
+          <div className="mb-3 max-w-[520px]">
+            <Field
+              label={<span title="File link">Lien / chemin du fichier</span>}
+              hint="Optionnel. URL SharePoint (https://…) en production, ou chemin local (\\serveur\… / file:///…) en développement."
+            >
+              {({ controlId, describedBy }) => (
+                <Input
+                  id={controlId}
+                  aria-describedby={describedBy}
+                  value={sourceLink}
+                  onChange={(e) => setSourceLink(e.target.value)}
+                  aria-label="Lien ou chemin du fichier source (canonical: source file link)"
+                  placeholder="https://contoso.sharepoint.com/…/brief.docx"
+                />
+              )}
+            </Field>
+          </div>
+
+          <button type="button" className="btn primary" title="Generate Document" disabled={!canGenerate} onClick={() => void generate()}>
+            {IconAssemble}Assembler
           </button>
 
           {genState === 'generating' && (
@@ -308,9 +383,28 @@ export function ConsolidationAssembly({ api, missionId, onGoToRequests, onSubmit
                 state={receipt.isCurrentSourceOfTruth ? 'PendingApproval' : 'Superseded'}
                 ordinal={receipt.ordinal}
               />
+              {/* US-046 : lien fichier de la version → lien OUVRABLE et SÛR (rel=noopener, neutralisation au sink). */}
+              {receipt.sourceFileLink ? (
+                <p className="mt-2 text-[13px]">
+                  Fichier source : <SafeLink href={receipt.sourceFileLink} label="Ouvrir le fichier source" />
+                </p>
+              ) : null}
+
+              {/* US-045 (ADR-030) — Aperçu STRUCTURÉ du contenu consolidé : P03 RELIT le contenu texte (sections,
+                  sources, marqueur) contre le vrai back AVANT de soumettre au sign-off. Neutralisation au sink. */}
+              <div className="mt-4">
+                <StructuredContentPreview
+                  api={api}
+                  missionId={missionId}
+                  finalDocId={receipt.finalDocId}
+                  versionId={receipt.versionId}
+                  onExit={onGoToRequests}
+                />
+              </div>
+
               <div className="mt-3">
-                <button type="button" className="btn primary" onClick={() => void submitForSignOff()}>
-                  {IconSubmit}Soumettre au sign-off / Submit for sign-off
+                <button type="button" className="btn primary" title="Submit for sign-off" onClick={() => void submitForSignOff()}>
+                  {IconSubmit}Soumettre au sign-off
                 </button>
               </div>
             </div>
@@ -355,8 +449,8 @@ export interface SectionOrderProps {
 export function SectionOrder({ items, onMove }: SectionOrderProps) {
   return (
     <section className="card" aria-labelledby="section-order-title">
-      <h2 id="section-order-title" className="m-0 mb-1 text-[15px] font-semibold text-ink">
-        Ordre des sections <span className="font-normal text-ink-soft">· Section order</span>
+      <h2 id="section-order-title" className="m-0 mb-1 text-[15px] font-semibold text-ink" title="Section order">
+        Ordre des sections
       </h2>
       <p className="m-0 mb-3 text-xs text-ink-soft">
         Ajustez l’ordre des sections du document final. L’ordre ci-dessous est celui de l’assemblage.
@@ -419,8 +513,8 @@ export interface AssemblyPreviewProps {
 export function AssemblyPreview({ items, documentType, grouping }: AssemblyPreviewProps) {
   return (
     <section className="card" aria-labelledby="assembly-preview-title" aria-live="polite">
-      <h2 id="assembly-preview-title" className="m-0 mb-1 text-[15px] font-semibold text-ink">
-        Aperçu <span className="font-normal text-ink-soft">· Preview</span>
+      <h2 id="assembly-preview-title" className="m-0 mb-1 text-[15px] font-semibold text-ink" title="Preview">
+        Aperçu
       </h2>
       <p className="m-0 mb-3 text-xs text-ink-soft">
         {documentTypeLabel(documentType).fr} · {groupingLabel(grouping).fr} — {items.length} section

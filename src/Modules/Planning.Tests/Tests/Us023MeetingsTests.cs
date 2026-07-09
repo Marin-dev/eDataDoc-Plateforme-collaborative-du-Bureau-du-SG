@@ -29,7 +29,9 @@ public static class Us023MeetingsTests
 
             t.Check("Réunion ajoutée", result.Success);
             ctx.Store.TryGet(eng.Id, out var persisted);
-            t.Check("Réunion rattachée à l'engagement (R-ENG-02)", persisted.Meetings.Count == 1);
+            t.Check("Réunion rattachée à l'engagement (R-MTG-02)", persisted.Meetings.Count == 1);
+            t.Check("Réunion porte l'EngagementId, pas encore de MissionId (R-MTG-02)",
+                persisted.Meetings[0].EngagementId == eng.Id && persisted.Meetings[0].MissionId is null);
             t.Check("Ajout journalisé (qui, quand, quelle mission)", ctx.Audit.Has("MeetingAdded", "Recorded"));
 
             // Apparaît dans le calendrier selon sa classification (compteur de réunions).

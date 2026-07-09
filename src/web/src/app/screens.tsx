@@ -1,21 +1,29 @@
 import { useEffect, useState } from 'react';
-import { adminApi, calendarApi, documentsApi, engagementApi, knowledgeApi, knowledgeCentreApi, missionApi, requestsApi } from './apis';
+import { adminApi, calendarApi, documentsApi, engagementApi, knowledgeApi, knowledgeCentreApi, missionApi, missionMeetingsApi, participationApi, requestsApi } from './apis';
 import { navigate } from './router';
+import { takePendingSearchTerm } from './searchHandoff';
 import { isAdminRole, isContributorRole, isDataDocRole, isDeciderRole, isSupportRole, useProfile } from './ProfileContext';
+import { isRouteAllowed } from './routeAccess';
+import { taskRoute } from '../../modules/home/taskRoute';
 import type { CalendarWindow } from '../../modules/planning/calendarApi';
 import { MissionsCalendar } from '../../modules/planning/MissionsCalendar';
 import { RegisterInvitation } from '../../modules/planning/RegisterInvitation';
 import { EngagementWorkspace } from '../../modules/planning/EngagementWorkspace';
+import { RequestCalendarDepartment } from '../../modules/planning/RequestCalendarDepartment';
 import { InvitationsList } from '../../modules/planning/InvitationsList';
 import { CreateMissionWorkspace } from '../../modules/mission/CreateMissionWorkspace';
 import { MissionWorkspaceScreen } from '../../modules/mission/MissionWorkspace';
 import { MissionRequestsSummary } from '../../modules/requests/MissionRequestsSummary';
+import { MissionRequestsPanel } from '../../modules/requests/MissionRequestsPanel';
+import { SubmissionDetail } from '../../modules/requests/SubmissionDetail';
+import { MissionMeetingsPanel } from '../../modules/planning/MissionMeetingsPanel';
 import { SgMobileConsultation } from '../../modules/mission/SgMobileConsultation';
 import { ConsolidationAssembly } from '../../modules/documents/ConsolidationAssembly';
 import { SignOffPanel } from '../../modules/signoff/SignOffPanel';
+import { MesApprobations } from '../../modules/signoff/MesApprobations';
 import { RequestCentre } from '../../modules/requests/RequestCentre';
 import { HomeDashboard } from '../../modules/home/HomeDashboard';
-import { homeRoleContent } from '../../modules/home/homeContent';
+import { homeRoleContentForPersona } from '../../modules/home/homeContent';
 import { CreateInputRequest } from '../../modules/requests/CreateInputRequest';
 import { DraftZone } from '../../modules/requests/DraftZone';
 import { RequestTrackingDashboard } from '../../modules/requests/RequestTrackingDashboard';
@@ -43,6 +51,9 @@ export function CalendarScreen() {
   return (
     <MissionsCalendar
       api={calendarApi}
+      // Drill-down « mission-chapeau » (ADR-035) : au dépliage d'une ligne mission, charge ses réunions
+      // enfants via le détail engagement EXISTANT (visibilité déjà appliquée serveur, 404 neutre hors périmètre).
+      engagementApi={engagementApi}
       window={defaultWindow(offset)}
       onChangePeriod={() => setOffset((o) => o + 3)}
       onCreateMission={() => navigate('/missions/nouvelle')}
@@ -72,6 +83,16 @@ export function InvitationsListScreen() {
   );
 }
 
+// US-095 / ADR-036 — Request Calendar (surface entrante Department-facing). Deux faces selon le rôle
+// (résolu serveur) : P04/P06 soumettent (Face A) ; P02/P05 décident (Face B). Les props ne font que RENDRE ;
+// la garde serveur (matrice BC-08 + cloisonnement Direction R-PRQ-04) reste l'autorité.
+export function RequestCalendarScreen() {
+  const { persona } = useProfile();
+  const canSubmit = persona.code === 'P04' || persona.code === 'P06';
+  const canDecide = persona.code === 'P02' || persona.code === 'P05';
+  return <RequestCalendarDepartment api={participationApi} canSubmit={canSubmit} canDecide={canDecide} />;
+}
+
 // US-011 — Enregistrer une invitation. Rôle Support/Coordinator (P05) requis (R5, garde serveur en plus).
 export function RegisterInvitationScreen() {
   const { persona } = useProfile();
@@ -97,6 +118,9 @@ export function EngagementWorkspaceScreen({ id }: { id: string }) {
       canManageMeetings={isDataDocRole(persona.code)}
       // Transmet l'engagementId approuvé au récap de création (DEC-0102) — auparavant non transmis.
       onCreateMission={(engagementId) => navigate(`/missions/nouvelle/${encodeURIComponent(engagementId)}`)}
+      // B.3 — si une mission existe déjà pour cet engagement, l'écran propose « Ouvrir l'espace mission »
+      // (vers la mission existante) au lieu de « Créer une mission » : plus de 2e mission possible.
+      onOpenMission={(missionId) => navigate(`/missions/${encodeURIComponent(missionId)}`)}
       onExit={() => navigate('/invitations')}
     />
   );
@@ -119,6 +143,10 @@ export function CreateMissionScreen({ engagementId }: { engagementId?: string })
 
 export function MissionScreen({ id }: { id: string }) {
   const { persona } = useProfile();
+  // B.2 — le suivi COMPLET (/suivi-demandes) n'est ouvrable QUE par les profils qui y ont accès (P03/P05).
+  // Sans ce gating, un profil sans accès (P01/P02/P06) cliquant « Ouvrir le suivi » était silencieusement
+  // renvoyé à l'accueil (App.tsx rebondit sur une route non autorisée). On MASQUE le CTA (R5) hors accès.
+  const canOpenFullTracking = isRouteAllowed(persona.code, '/suivi-demandes');
   return (
     <MissionWorkspaceScreen
       api={missionApi}
@@ -132,9 +160,57 @@ export function MissionScreen({ id }: { id: string }) {
       // par MissionWorkspace qu'aux états Executed/OutcomesCaptured et pour un pilote (P03/P05).
       onOpenClosure={() => navigate(`/missions/${encodeURIComponent(id)}/cloture`)}
       onExit={() => navigate('/calendrier')}
+      // UR1/W4 : chemin d'action depuis l'onglet Demandes vers le suivi complet (conservé comme sortie).
+      // B.2 : rendu SEULEMENT si la route est atteignable pour ce profil (sinon plus de rebond accueil).
+      onOpenRequests={canOpenFullTracking ? () => navigate('/suivi-demandes') : undefined}
+      // ADR-037 : lien de CONSULTATION de l'invitation liée (lecture) ; la GESTION des réunions est dans l'onglet.
+      onOpenEngagement={(engagementId) => navigate(`/invitations/${encodeURIComponent(engagementId)}`)}
       // US-021 (R-AUDIT-09) : widget de suivi des demandes dans l'Aperçu (read model BC-03 filtré par
       // mission). Découple BC-02 de BC-03 : le wrapper d'écran compose le widget du module Requests.
       requestsSummary={<MissionRequestsSummary api={requestsApi} missionId={id} />}
+      // UR1/W4 : LISTE PILOTABLE des demandes de la mission (Ouvrir/Relancer/Renvoyer/Annuler in situ) —
+      // embarquée dans l'onglet Demandes. Le serveur borne au périmètre autorisé + à la mission.
+      requestsPanel={
+        <MissionRequestsPanel
+          api={requestsApi}
+          missionId={id}
+          canManage={isDataDocRole(persona.code)}
+          // « Ouvrir » → DÉTAIL de la soumission DANS le contexte mission (route profonde autorisée aux
+          // pilotes). Corrige le rebond accueil : l'ancienne cible `/request-centre/:id` (Draft Zone P04)
+          // renvoyait le DataDoc à l'accueil via la garde de route. Zéro cul-de-sac, serveur = autorité.
+          onOpen={(row) => navigate(`/missions/${encodeURIComponent(id)}/demandes/${encodeURIComponent(row.draftId)}`)}
+          // B.2 : « Ouvrir le suivi complet » masqué (R5) pour un profil sans accès à /suivi-demandes
+          // (évite le rebond accueil silencieux). La liste in-situ reste, elle, toujours disponible.
+          onOpenFullTracking={canOpenFullTracking ? () => navigate('/suivi-demandes') : undefined}
+        />
+      }
+      // ADR-037 (T-MTG-01) : SURFACE DE GESTION des réunions de la mission (lister + ajouter/éditer/supprimer),
+      // câblée au vrai back (mission-meetings). Écriture réservée DataDoc (P03/P05) ; le serveur revalide.
+      renderMeetingsPanel={(missionId) => (
+        <MissionMeetingsPanel
+          api={missionMeetingsApi}
+          missionId={missionId}
+          canManage={isDataDocRole(persona.code)}
+        />
+      )}
+    />
+  );
+}
+
+// BC-03 — DÉTAIL d'une soumission (demande d'inputs) dans le contexte mission (onglet Demandes → « Ouvrir »).
+// Route profonde `/missions/:id/demandes/:draftId` : non déclarée dans routeAccess → autorisée côté UI aux
+// profils pilotes (la garde serveur des API sous-jacentes reste l'autorité). L'aperçu détaillé + le lien
+// fichier (US-046) ne sont lus que pour le profil de révision (P03) ; l'en-tête reste visible pour P05.
+export function SubmissionDetailScreen({ id, draftId }: { id: string; draftId: string }) {
+  const { persona } = useProfile();
+  return (
+    <SubmissionDetail
+      api={requestsApi}
+      missionId={id}
+      draftId={draftId}
+      // La file de révision (aperçu + lien fichier) est servie au décideur DataDoc P03 (403 neutre sinon).
+      canReadContribution={persona.code === 'P03'}
+      onBack={() => navigate(`/missions/${encodeURIComponent(id)}`)}
     />
   );
 }
@@ -144,6 +220,7 @@ export function AssembleScreen({ id }: { id: string }) {
     <ConsolidationAssembly
       api={documentsApi}
       missionId={id}
+      requestsApi={requestsApi}
       onGoToRequests={() => navigate('/suivi-demandes')}
       onSubmittedForSignOff={(finalDocId) =>
         navigate(`/missions/${encodeURIComponent(id)}/documents/${encodeURIComponent(finalDocId)}/signoff`)
@@ -153,7 +230,32 @@ export function AssembleScreen({ id }: { id: string }) {
 }
 
 export function SignOffScreen({ id, docId }: { id: string; docId: string }) {
-  return <SignOffPanel signOffId={docId} onExit={() => navigate(`/missions/${encodeURIComponent(id)}`)} />;
+  // US-045 (ADR-030) : documentsApi injecté → le panneau rend l'aperçu STRUCTURÉ de la version figée (P02
+  // relit le contenu consolidé avant de décider). La garde de lecture reste serveur (BC-04).
+  return (
+    <SignOffPanel
+      signOffId={docId}
+      documentsApi={documentsApi}
+      onExit={() => navigate(`/missions/${encodeURIComponent(id)}`)}
+    />
+  );
+}
+
+// US-055 — Inbox « Mes approbations » (P02). Chaque item route vers le SignOffPanel de la cible par son
+// signOffId (le paramètre `:docId` de la route sign-off EST le signOffId — cf. SignOffScreen). L'entrée de
+// nav n'est de toute façon rendue que pour l'approbateur (routeAccess) ; le serveur reste l'autorité (la
+// liste est calculée serveur, et la décision est revalidée à l'ouverture du panneau). Zéro cul-de-sac.
+export function MesApprobationsScreen() {
+  return (
+    <MesApprobations
+      onOpen={(item) =>
+        navigate(
+          `/missions/${encodeURIComponent(item.missionId)}/documents/${encodeURIComponent(item.signOffId)}/signoff`,
+        )
+      }
+      onExit={() => navigate('/')}
+    />
+  );
 }
 
 export function SgMobileScreen() {
@@ -183,9 +285,9 @@ export function HomeScreen() {
     <HomeDashboard
       api={requestsApi}
       roleLabel={persona.label}
-      content={homeRoleContent(persona.code)}
+      content={homeRoleContentForPersona(persona.code)}
       onNavigate={(path) => navigate(path)}
-      onOpenTask={(task) => navigate(task.origin === 'Notification' ? '/notifications' : '/suivi-demandes')}
+      onOpenTask={(task) => navigate(taskRoute(task, persona.code))}
     />
   );
 }
@@ -265,8 +367,16 @@ export function ClosureScreen({ id }: { id: string }) {
 export function SearchScreen() {
   // Ouverture in-app d'un résultat (jamais de sortie de données) : on route vers la mission liée
   // — soit le résultat EST une mission (entryId), soit il référence une mission (missionRef).
+  // IM1 : consomme UNE fois le terme saisi dans la TopBar (relais mémoire) pour pré-lancer la recherche.
+  const { persona } = useProfile();
+  const [initialTerm] = useState(() => takePendingSearchTerm());
+  // IM6 : les affordances « Knowledge Centre » ne sont proposées qu'aux rôles qui y ont accès (miroir de
+  // l'autorité serveur — routeAccess). Évite le rebond silencieux vers une route interdite (redirigée).
+  const canBrowseKnowledgeCentre = isRouteAllowed(persona.code, '/knowledge-centre');
   return (
     <SearchKnowledgeCentre
+      initialTerm={initialTerm}
+      canBrowseKnowledgeCentre={canBrowseKnowledgeCentre}
       onExit={() => navigate('/')}
       onOpenResult={(r) => {
         const missionId = r.kind === 'Mission' ? r.entryId : r.missionRef;
@@ -277,14 +387,19 @@ export function SearchScreen() {
   );
 }
 
-// US-081 (parcours) + US-082 (réutilisation) — Knowledge Centre (BC-06). La réutilisation est réservée P03
-// (R5) ; le serveur reste l'autorité. Le parcours est ouvert à tous, filtré par droits CÔTÉ SERVEUR (R-SRC-02).
+// US-081 (parcours) + US-082 (réutilisation) + O4 (DataDoc Wall + Annuaires) — Knowledge Centre (BC-06).
+// Sous-onglets : Parcourir · DataDoc Wall · Annuaires (sobriété R6, pas de nouvelle nav). Droits d'écriture
+// dérivés du rôle (R5) ; le serveur reste l'autorité : réutilisation P03, publication d'annonce P03/P07,
+// gestion des annuaires P05/P07. Lecture filtrée par droits CÔTÉ SERVEUR (R-ACC-04 / R-SRC-02).
 export function KnowledgeCentreScreen() {
   const { persona } = useProfile();
+  const code = persona.code;
   return (
     <KnowledgeCentreBrowser
       api={knowledgeCentreApi}
-      canReuse={persona.code === 'P03'}
+      canReuse={code === 'P03'}
+      canPublishWall={code === 'P03' || code === 'P07'}
+      canManageDirectory={code === 'P05' || code === 'P07'}
       onExitToSearch={() => navigate('/recherche')}
       onOpenMission={(missionId) => navigate(`/missions/${encodeURIComponent(missionId)}`)}
     />

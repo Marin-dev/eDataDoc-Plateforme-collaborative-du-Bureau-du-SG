@@ -16,6 +16,13 @@ export const auditEventLabels: Record<string, AuditLabel> = {
   MissionReportPublished: { fr: 'Rapport de mission publié', en: 'Mission report published' },
   MissionReportUnpublished: { fr: 'Rapport de mission dépublié', en: 'Mission report unpublished' },
   RetentionPurgeExecuted: { fr: 'Purge de rétention exécutée', en: 'Retention purge executed' },
+  // Complétion vs le catalogue fermé serveur (AuditEventType.cs, DEC-0073/DEC-0082) : ces 5 types étaient
+  // produits par les modules mais non mappés côté front, retombant sur le code EN brut. Bilingue R4 (FR affiché).
+  EngagementDecisionRecorded: { fr: "Décision d'engagement enregistrée", en: 'Engagement decision recorded' },
+  MeetingAdded: { fr: 'Réunion ajoutée', en: 'Meeting added' },
+  ApprovalRequested: { fr: "Demande d'approbation soumise", en: 'Approval requested' },
+  ParticipationRequestSubmitted: { fr: 'Demande de participation soumise', en: 'Participation request submitted' },
+  ParticipationDecisionRecorded: { fr: 'Décision de participation enregistrée', en: 'Participation decision recorded' },
 };
 
 export function labelFor(eventTypeCode: string): AuditLabel {
@@ -42,6 +49,12 @@ const auditEventStatuses: Record<string, AuditStatus> = {
   MissionReportPublished: { fr: 'Publié', en: 'Published', tone: 'success' },
   MissionReportUnpublished: { fr: 'Dépublié', en: 'Unpublished', tone: 'neutral' },
   RetentionPurgeExecuted: { fr: 'Purge exécutée', en: 'Purge executed', tone: 'neutral' },
+  // Tons des 5 types complétés (cf. auditEventLabels) — jamais couleur seule (R3), toujours doublés du libellé.
+  EngagementDecisionRecorded: { fr: 'Enregistré', en: 'Recorded', tone: 'info' },
+  MeetingAdded: { fr: 'Ajouté', en: 'Added', tone: 'info' },
+  ApprovalRequested: { fr: 'Soumis', en: 'Submitted', tone: 'info' },
+  ParticipationRequestSubmitted: { fr: 'Soumis', en: 'Submitted', tone: 'info' },
+  ParticipationDecisionRecorded: { fr: 'Enregistré', en: 'Recorded', tone: 'info' },
 };
 
 export function statusFor(eventTypeCode: string): AuditStatus {

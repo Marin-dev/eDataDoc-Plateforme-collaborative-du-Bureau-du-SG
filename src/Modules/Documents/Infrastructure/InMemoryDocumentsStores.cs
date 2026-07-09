@@ -81,7 +81,9 @@ public sealed class InMemoryFinalDocumentStore : IFinalDocumentStore
             source.Versions.Select(v => DocumentVersion.Rehydrate(
                 v.Id, v.Ordinal, v.Origin, v.SourceContributions, v.ContentRef, v.Classification, v.CreatedAtUtc,
                 v.IsCurrentSourceOfTruth, v.IsFrozen, v.SubmittedForSignOff, v.IsSigned, v.SignOffInvalidated,
-                v.FrozenAtUtc)));
+                v.FrozenAtUtc,
+                // US-046 : préserver le lien/chemin fichier de la version à travers la copie (copy-on-read).
+                v.SourceFileLink)));
 }
 
 /// <summary>Fournisseur d'identités déterministe (préfixe + compteur) — reproductible pour les tests.</summary>

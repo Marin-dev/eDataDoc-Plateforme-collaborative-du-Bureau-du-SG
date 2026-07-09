@@ -33,7 +33,10 @@ public static class MissionModuleExtensions
             clock: sp.GetRequiredService<IClock>(),
             // Garde de transmission US-052 : adaptateur host réel s'il est enregistré, sinon défaut FAIL-CLOSED
             // (jamais permissif faute de câblage). Résolution optionnelle → pas de dépendance dure BC-02→BC-04/05.
-            transmissionGuard: sp.GetService<IMissionTransmissionGuard>()));
+            transmissionGuard: sp.GetService<IMissionTransmissionGuard>(),
+            // ADR-037 (R-MTG-03) : propagation des réunions de l'engagement à la mission au provisioning.
+            // Optionnelle → pas de dépendance dure BC-02 → BC-01 ; sans adaptateur host réel, no-op.
+            meetingPropagation: sp.GetService<IMissionMeetingPropagation>()));
         return services;
     }
 }

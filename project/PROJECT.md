@@ -3,8 +3,8 @@
 **Projet actif**: eDataDoc — Plateforme collaborative du Bureau du SG
 **Slug**: edatadoc
 **Profil**: `project/edatadoc/`
-**Gate courant**: G4 — Story Ready (PASS) -> pret pour G5 (Developpement @developpeur)
-**Date de mise a jour**: 2026-07-02
+**Gate courant**: G7 — Release Decision = **PASS_WITH_RISK — preversion interne NON-PRODUCTION AUTORISEE (DEC-0081 + Q-0083)** ; **production FAIL/bloquee (DEC-0077, Entra ID post-MVP)**. Le dernier input mandataire de la decision non-production a ete fourni par l'humain (**Q-0083** : environnement Azure de test non-prod pret, identite de deploiement creee, secrets disponibles). Prerequis reunis : R-G5-01 (ADR-013) **LEVE**, R-G5-06 (DEC-0079) **LEVE**, host deployable `src/Host/EDataDoc.Api` **monte** (build 0/0, 82/82 tests re-verifies, demarre sur 5099 `/health`) ; CI/IaC Bicep/A-SIM pretes ; DEC-0081 (@sponsor) accepte le risque non-prod (donnees synthetiques, perimetre complet 46 US, audience interne bornee) ; DEC-0082/ADR-014 tranche le catalogue d'audit (promotion 21 codes @developpeur/@qa). Re-score release-judge **4,2/5**. **Exécution du deploiement** (provisioning runbook + `deploy.yml target=staging` + smoke `/health`) = action operationnelle @devops **non-gating**, puis consigner l'URL reelle dans `infrastructure-locale.md`. Aucun blocage humain restant (`pending-input.json` items vides). Production reste bloquee jusqu'a Entra ID + provisioning complet + G7 re-passe PASS (DEC-0077).
+**Date de mise a jour**: 2026-07-03
 **Bootstrapper**: @project-bootstrapper
 
 ## Resume une ligne

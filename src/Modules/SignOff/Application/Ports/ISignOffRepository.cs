@@ -20,6 +20,15 @@ public interface ISignOffRepository
     /// (US-054) : on recherche un <c>Approved</c> sur la **version exacte**.
     /// </summary>
     Task<IReadOnlyList<SignOffProcess>> FindByTargetAsync(SignOffTargetKind kind, string targetId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// US-055 : Sign-off encore OUVERTS (<c>Requested</c> | <c>InReview</c>), les plus anciens d'abord.
+    /// NON filtré par acteur — le filtrage « attend MA décision » est appliqué en aval par le service
+    /// applicatif (<see cref="PendingApprovalsReader"/>, garde d'autorisation SEC-REQ-05 / R-SGN-04). Sert
+    /// de source unique aux inbox « Mes approbations » (US-055) et à la file de tâches (Contrat 2 / US-007).
+    /// L'adaptateur EF Core futur ajoutera un index sur <c>State</c>.
+    /// </summary>
+    Task<IReadOnlyList<SignOffProcess>> ListOpenAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>

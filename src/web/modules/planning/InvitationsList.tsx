@@ -63,12 +63,6 @@ function fmtDay(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('fr-FR', { dateStyle: 'medium' });
 }
 
-/** Initiales de l'émetteur pour la pastille « source » (décoratif — aria-hidden). */
-function initials(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
-  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
-}
-
 const IconPlus = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );
@@ -137,17 +131,13 @@ export function InvitationsList({ api, canRegister, onOpen, onRegister }: Invita
   const header = (
     <>
       <div className="crumb">
-        <a href="#/accueil">Accueil</a> › Invitations &amp; décisions
+        <a href="#/">Accueil</a> › Invitations &amp; décisions
       </div>
       <div className="pagehead pagehead-row">
         <div>
           <h1 className="m-0 text-[26px] font-semibold text-brand">Invitations &amp; décisions</h1>
-          <p className="mt-1 text-ink-soft">
-            Centraliser les invitations reçues et suivre leur décision d'engagement{' '}
-            <span lang="en" title={planningEntityLabels.engagement.en} className="text-ink-soft">
-              (Engagement Decision)
-            </span>
-            .
+          <p className="mt-1 text-ink-soft" title={planningEntityLabels.engagement.en}>
+            Centraliser les invitations reçues et suivre leur décision d'engagement.
           </p>
         </div>
         {/* CTA « Enregistrer une invitation » : RENDU seulement pour P05 (masqué, pas grisé — R5) */}
@@ -171,7 +161,7 @@ export function InvitationsList({ api, canRegister, onOpen, onRegister }: Invita
             // Sortie neutre (jamais un cul-de-sac). Pas de prop de navigation dédiée sur ce composant :
             // on retourne à l'accueil par la route hash (cohérent avec le fil d'Ariane de l'en-tête).
             onClick: () => {
-              window.location.hash = '#/accueil';
+              window.location.hash = '#/';
             },
           }}
         />
@@ -274,10 +264,12 @@ export function InvitationsList({ api, canRegister, onOpen, onRegister }: Invita
                   Invitations et leur statut de décision d'engagement
                 </caption>
                 <thead>
+                  {/* Colonne « Émetteur » RETIRÉE : elle rendait en réalité le TYPE d'engagement, déjà
+                      affiché sous l'objet de l'invitation (redondance trompeuse). Le type reste visible
+                      sous le titre ; aucune donnée d'émetteur réelle n'est exposée par le read model. */}
                   <tr>
                     <th scope="col">Objet de l'invitation</th>
                     <th scope="col">Période</th>
-                    <th scope="col">Émetteur</th>
                     <th scope="col" className="num">Réunions</th>
                     <th scope="col">Statut d'engagement</th>
                     <th scope="col"><span className="visually-hidden">Ouvrir</span></th>
@@ -311,17 +303,6 @@ export function InvitationsList({ api, canRegister, onOpen, onRegister }: Invita
                         </td>
                         <td className="v">
                           {fmtDay(e.start)} → {fmtDay(e.end)}
-                        </td>
-                        <td>
-                          <span className="flex items-center gap-2">
-                            <span
-                              className="flex h-[26px] w-[26px] items-center justify-center rounded-s bg-brand-subtle text-[11px] font-bold text-brand"
-                              aria-hidden="true"
-                            >
-                              {initials(typ.fr)}
-                            </span>
-                            {typ.fr}
-                          </span>
                         </td>
                         <td className="num v">{e.meetingCount}</td>
                         <td>

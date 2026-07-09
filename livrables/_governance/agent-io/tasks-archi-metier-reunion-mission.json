@@ -1,0 +1,32 @@
+[
+  {
+    "id": "T-MTG-01",
+    "title": "Implémenter Réunion ↔ Engagement/Mission (deux liens optionnels + propagation + gestion sur l'espace mission)",
+    "description": "Corriger le modèle de la Réunion selon ADR-037 (livrables/_governance/decisions/ADR-037-reunion-lien-engagement-et-mission.md) et le domain-model mis à jour (BC-01 §Meeting, BC-02 §MissionWorkspace). Modèle actuel INCORRECT : Meeting est une entité interne exclusive de l'agrégat Engagement (R-ENG-02), et la Mission ne fait que LIRE meetingRefs (projeté en meetingCount) ; l'UI renvoie vers 'Gérer les réunions sur l'invitation liée' (libellé B5, à retirer). CONTRAT : (1) DOMAINE — la Réunion porte deux liens OPTIONNELS EngagementId? et MissionId? avec l'invariant R-MTG-01 « au moins un des deux présent » (rejet si les deux absents). Trois cas légitimes : engagement-only (R-MTG-02, pré-mission), deux-liens (R-MTG-03), mission-only (R-MTG-04). R-ENG-02 (« exactement un Engagement ») est REMPLACÉ par R-MTG-01 — ré-aligner les tests Us023MeetingsTests. (2) PROPAGATION au provisioning (US-020, R-MTG-03) — à la création de la Mission, TOUTES les réunions de l'engagement source reçoivent EN PLUS le MissionId (ajout de lien, PAS de déplacement ni duplication), dans la MÊME opération atomique que le provisioning (aucun orphelin). Émettre MeetingLinkedToMission (audit BC-10 qui/quand/mission + cohérence meetingCount). (3) CRÉATION MISSION-ONLY (R-MTG-04) — permettre de créer/éditer/lister/supprimer des réunions DIRECTEMENT sur la Mission après provisioning, pas forcément liées à un engagement ; le service de gestion BC-01 accepte SOIT un EngagementId (pré-mission) SOIT un MissionId (post-provisioning). (4) SURFACE DE GESTION — l'onglet « Réunions » de espace-mission-workspace.md passe de lecture seule à GESTION dès que la mission existe (MeetingRefs BC-02 devient une liste gérable = union réunions héritées + mission-only) ; RETIRER le renvoi UI « Gérer les réunions sur l'invitation liée » ; conserver la gestion sur invitation-decision-engagement.md UNIQUEMENT pour la phase pré-mission (engagement non provisionné). (5) READ MODEL / meetingCount — le meetingCount du calendrier (ADR-035, vue mission-chapeau) doit rester cohérent (compte l'ensemble des réunions liées à la mission : héritées + mission-only) ; le drill-down mission-chapeau liste cette union. (6) CLOISONNEMENT / SÉCURITÉ (R-MTG-05) — la réunion HÉRITE de la visibilité (classification + cloisonnement) de sa mission ET/OU engagement ; ne PAS stocker la classification sur la réunion (patron actuel Meeting.cs conservé) ; refus hors périmètre NEUTRE 404 (patron GET /engagements/{id}) ; autorisation serveur P03/P05 inchangée ; intitulé neutralisé/borné + créneau cohérent (R-MTG-06). ADDITIF autant que possible ; le SEUL point non-additif assumé = R-ENG-02 superséded. Coordonner avec @architecte-technique pour le mapping technique (agrégat Meeting propre vs entité partagée) et le contrat HTTP côté mission, en préservant les frontières de BC (référence par identité, jamais de FK inter-module dure). MVP = R-MTG-01..06 + propagation + mission-only + gestion sur mission + retrait du renvoi. POST-MVP (ne PAS implémenter) : rattachement manuel a posteriori d'un engagement à une réunion mission-only ; promotion des réunions en entrées de calendrier de premier niveau (déjà différé ADR-035) ; participants/invitations calendrier + synchro Outlook/M365.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "gate": "G5",
+    "status": "done",
+    "note": "Implémenté 2026-07-08 (@developpeur). Meeting à deux liens optionnels + R-MTG-01 ; propagation au provisioning (R-MTG-03) ; création/gestion mission-only (R-MTG-04) via MissionMeetingService (BC-01) ; endpoints /api/v1/missions/{id}/meetings ; onglet Réunions = surface de gestion (renvoi retiré) ; meetingCount = union (RefSink) ; DemoMissionSeeder cohérent (héritage + mission-only). Us023 ré-aligné R-MTG-02. Gates : dotnet build 0/0, tsc 0 ; Planning 7/7, Mission 5/5, front 46/46. Note : livrables/06-dev/vertical-slices/T-MTG-01-reunion-mission-impl.md.",
+    "acceptance": [
+      "R-MTG-01 : une réunion sans aucun lien est refusée (test L1/L2) ; engagement-only, mission-only et deux-liens sont tous des états valides.",
+      "R-MTG-03 : au provisioning d'une mission (US-020), les réunions de l'engagement source portent ensuite les DEUX liens ; opération atomique (aucun orphelin en cas d'échec) ; MeetingLinkedToMission journalisé.",
+      "R-MTG-04 : une réunion créée directement sur la mission (mission-only) est listée et gérable depuis l'espace mission.",
+      "Onglet « Réunions » de l'espace mission gérable (ajouter/éditer/lister/supprimer) ; libellé de renvoi « Gérer les réunions sur l'invitation liée » retiré.",
+      "meetingCount + drill-down mission-chapeau (ADR-035) cohérents avec l'union (héritées + mission-only).",
+      "R-MTG-05 : réunion hors périmètre → 404 neutre ; classification héritée non stockée sur la réunion ; autorisation serveur P03/P05 ; abuse case rôle non habilité refusé et journalisé.",
+      "Tests Us023MeetingsTests ré-alignés sur R-MTG-01/02 (R-ENG-02 superséded)."
+    ],
+    "refs": [
+      "livrables/_governance/decisions/ADR-037-reunion-lien-engagement-et-mission.md",
+      "livrables/03-architecture-metier/domain-model.md",
+      "livrables/03-architecture-metier/ubiquitous-language.md",
+      "livrables/05-backlog/user-stories/US-023-gerer-reunions.md",
+      "livrables/05-backlog/user-stories/US-020-creer-mission-workspace-30s.md",
+      "livrables/02-ui/ecrans/espace-mission-workspace.md",
+      "livrables/02-ui/ecrans/invitation-decision-engagement.md",
+      "livrables/_governance/decisions/ADR-035-taxonomie-calendrier-et-vue-mission-chapeau.md"
+    ]
+  }
+]

@@ -98,6 +98,57 @@ public static class Us021LifecycleTests
             t.Check("Statut inchangé (reste PackageAssembled)", w.Status == MissionLifecycleStatus.PackageAssembled);
         }
 
+        // ── R-MIS-06 (IM8/W3) : verrouillage des transitions aux ARTEFACTS ──────────────────────────────────
+        // Le cycle de vie ne doit plus « avancer sans livrable » : marquer le package assemblé exige un document
+        // assemblé, et lancer le sign-off exige une version soumise (matérialisés par le Mission Package).
+
+        // Scenario: InPreparation → PackageAssembled SANS package assemblé → refus explicite (Conflict 409).
+        {
+            var ctx = new TestContext();
+            var p03 = TestContext.Profile(Role.P03_DSG);
+            // InPreparation < PackageAssembled : SeedWorkspace n'auto-provisionne PAS de package ici.
+            ctx.SeedWorkspace("MIS-A1", "ENG-A1", ConfidentialityLevel.PublicInternal, MissionLifecycleStatus.InPreparation);
+
+            var result = ctx.Module.Workspace.Transition(p03, "MIS-A1", MissionLifecycleStatus.PackageAssembled);
+
+            t.Check("Marquer le package assemblé sans document → Conflict (R-MIS-06)", result.Failure == FailureKind.Conflict);
+            t.Check("Artefact manquant journalisé", ctx.Audit.HasSecurityEvent("MissingArtifact"));
+            ctx.Store.TryGet(MissionId.Of("MIS-A1"), out var w1);
+            t.Check("Statut inchangé (reste InPreparation)", w1.Status == MissionLifecycleStatus.InPreparation);
+        }
+
+        // Scenario: InPreparation → PackageAssembled AVEC package assemblé → accepté.
+        {
+            var ctx = new TestContext();
+            var p03 = TestContext.Profile(Role.P03_DSG);
+            ctx.SeedWorkspace("MIS-A2", "ENG-A2", ConfidentialityLevel.PublicInternal, MissionLifecycleStatus.InPreparation,
+                withPackage: true, finalDocs: new[] { "FD-A2" });
+
+            var result = ctx.Module.Workspace.Transition(p03, "MIS-A2", MissionLifecycleStatus.PackageAssembled);
+
+            t.Check("Package présent → transition acceptée (R-MIS-06 satisfait)",
+                result.Success && result.Value == MissionLifecycleStatus.PackageAssembled);
+        }
+
+        // Scenario: PackageAssembled → AwaitingSignOff SANS package (état incohérent réhydraté) → Conflict.
+        {
+            var ctx = new TestContext();
+            var p03 = TestContext.Profile(Role.P03_DSG);
+            // Réhydratation directe à PackageAssembled AVEC package null (contourne la traversée légale) :
+            // vérifie la défense en profondeur du lancement de sign-off sans version soumise.
+            ctx.Store.Save(MissionWorkspace.Rehydrate(
+                MissionId.Of("MIS-A3"), EngagementRef.Of("ENG-A3"), ConfidentialityLevel.PublicInternal,
+                MissionLifecycleStatus.PackageAssembled, "REP-A3", MissionReportState.Created,
+                package: null, logistics: Array.Empty<LogisticsItem>(),
+                meetingRefs: Array.Empty<string>(), inputRequestRefs: Array.Empty<string>()));
+
+            var result = ctx.Module.Workspace.Transition(p03, "MIS-A3", MissionLifecycleStatus.AwaitingSignOff);
+
+            t.Check("Lancer le sign-off sans version soumise → Conflict (R-MIS-06)", result.Failure == FailureKind.Conflict);
+            ctx.Store.TryGet(MissionId.Of("MIS-A3"), out var w3);
+            t.Check("Statut inchangé (reste PackageAssembled)", w3.Status == MissionLifecycleStatus.PackageAssembled);
+        }
+
         // Scenario: Abuse - Archived sans Report renseigné (R-MIS-03).
         {
             var ctx = new TestContext();

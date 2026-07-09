@@ -106,5 +106,33 @@ un **404 neutre** que l'écran **gère** — la barrière de non-fuite est prouv
 # depuis src/web/  (source de vérité : 00-contexte/infrastructure-locale.md)
 npm install                 # inclut @playwright/test
 npm run test:e2e:install    # télécharge Chromium (une fois)
-npm run test:e2e            # démarre host :5000 + Vite :5173, exécute les 4 smokes
+npm run test:e2e            # démarre host :5000 + Vite :5173, exécute TOUTE la suite e2e
 ```
+
+## 8. Addendum (2026-07-07, @qa) — suite e2e élargie + alignement #18 sur le RouteGuard US-008
+
+Depuis le socle de 4 smokes ci-dessus, la suite e2e navigateur a **grandi** (US-006/007/008/045/046/055,
+lanes collaboration/gouvernance/production/mobile) : **`npm run test:e2e` couvre désormais 41 tests**.
+
+**Correctif de test T-QA-E2E-GOUV18-P03-AUDIT** — `src/web/e2e/gouvernance-bc08-09-10.e2e.ts` #18 (P03 vs
+`/audit`). L'ancien test attendait un `GET /api/v1/audit = 403` **déclenché par l'UI**. Or la livraison
+**US-008 / ADR-031** a introduit un **RouteGuard** (`src/web/src/App.tsx`) qui **redirige** un profil non
+autorisé (P03 n'a pas accès à `/audit`, réservé P07) vers l'accueil **AVANT tout appel API** — l'appel
+n'est donc plus émis (à raison, R5 « aucun point d'entrée ne mène à un mur »). Le `waitForResponse`
+tombait en timeout : **c'était le test qui devait rattraper le comportement voulu, pas le code.**
+
+Scénario #18-P03 **re-découpé en 2 tests honnêtes** (niveau de test le plus fidèle) :
+
+| # | Niveau | Ce qui est asservi | Assertion | Verdict |
+|---|---|---|---|---|
+| #18-P03-UI | L3/UI | Accès direct `/audit` par P03 | **Redirection sûre** vers l'accueil (`URL #/`, heading « Bonjour — Advisor / DSG ») ; écran audit **non rendu** ; item de nav audit **non rendu** ; `#main` visible (zéro cul-de-sac, aucune fuite d'existence) | **PASS** |
+| #18-P03-API | L2/API (défense en profondeur) | `GET /api/v1/audit` appelé **directement, hors UI** (`page.evaluate` + `fetch`, cookie `x-sim-profile=P03`) | **403 neutre** — `ProblemDetails` « Forbidden » standard, **aucune fuite** `eventTypeCode`/`targetId` (contenu ni existence du journal, US-004) | **PASS** |
+
+Le test #18-P07 (habilité) reste inchangé : `GET /api/v1/audit = 200`. **L'autorité serveur (403 API pour
+P03) n'a pas régressé** — elle est désormais vérifiée là où elle est réelle (appel direct), et non plus via
+un appel UI qui n'existe plus.
+
+**Exécution complète (2026-07-07)** : `npm run test:e2e` → **41 / 41 verte** (≈ 1.4 min, 1 worker, 0 retry),
+host .NET réel `:5000` (NonProduction) + Vite frais `:5173` (`reuseExistingServer:false` pour le front).
+**Aucune régression** des e2e des US livrées (US-006/007/008/045/046/055 toutes vertes). Serveurs pilotés
+par Playwright, **ports 5000/5173 libérés** en fin de run (0 orphelin). Aucun code applicatif modifié.
