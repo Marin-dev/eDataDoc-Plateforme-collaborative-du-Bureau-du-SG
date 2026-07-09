@@ -193,19 +193,49 @@ public sealed class HostKnowledgeAccessPolicy : IKnowledgeAccessPolicy
 }
 
 /// <summary>
-/// Adaptateur NonProduction du port BC-02 <see cref="IReuseTargetGateway"/> (réemploi de contenu, US-082).
-/// La projection réelle de l'éditabilité d'une <c>MissionWorkspace</c> (BC-02) n'étant pas intégrée, le host
-/// autorise le rattachement pour une allow-list EXPLICITE de missions cibles de démonstration (traitées comme
-/// éditables). Toute mission hors allow-list retourne <c>false</c> (fail-closed, refus par défaut — posture
-/// identique à <see cref="SeamReuseTargetGateway"/>). Allow-list vide ⇒ strictement équivalent au seam
-/// (utilisé hors NonProduction, prod bloquée DEC-0077). Le rôle (P03) est vérifié EN AMONT par le service.
+/// Adaptateur RÉEL du port BC-02 <see cref="IReuseTargetGateway"/> (réemploi de contenu, US-082 — point 2 du
+/// feedback utilisateur, ADR-040). Remplace l'ancien SEAM qui ne faisait que vérifier une allow-list sans RIEN
+/// insérer. Désormais la réutilisation INSÈRE réellement le contenu réutilisé dans la mission cible ET persiste
+/// la provenance :
+/// <list type="bullet">
+///   <item><b>Éditabilité de la cible (fail-closed)</b> : le rattachement n'est autorisé que pour une mission de
+///     l'allow-list explicite éditable (même source que <see cref="IsEditableTarget"/> et le sélecteur F5) —
+///     hors allow-list ⇒ refus, aucune insertion. Allow-list vide ⇒ strictement équivalent au seam (prod
+///     bloquée DEC-0077). Le rôle (P03) et la visibilité/cloisonnement de la SOURCE sont vérifiés EN AMONT par
+///     <see cref="ContentReuseService"/>.</item>
+///   <item><b>Insertion RÉELLE</b> : sur <see cref="AttachReusedContent"/>, la métadonnée de l'entrée source
+///     (titre, classification héritée, cloisonnement Department) est résolue depuis le catalogue Knowledge (BC-06,
+///     lecture non filtrée — le filtrage d'accès a déjà eu lieu côté service), puis un <see cref="ReusedContentLink"/>
+///     est PERSISTÉ dans le <see cref="ReusedContentStore"/>. Ce lien est projeté par <see cref="HostContributionCatalog"/>
+///     comme CANDIDAT d'assemblage sélectionnable de la mission cible (BC-04, US-041) : le contenu réutilisé
+///     APPARAÎT donc réellement en aval.</item>
+///   <item><b>Provenance</b> : le lien conserve l'identité de l'entrée source (reusedFrom) — traçabilité BC-02 ← BC-06.</item>
+///   <item><b>Atomicité du compteur K8</b> : ce port persiste le lien AVANT tout incrément ; le compteur K8 n'est
+///     incrémenté par <see cref="ContentReuseService"/> que si ce rattachement a abouti (retour <c>true</c>).
+///     Toute indisponibilité (source introuvable, écriture impossible) ⇒ <c>false</c> ⇒ aucune réutilisation partielle.</item>
+/// </list>
+/// Résolution PARESSEUSE du catalogue Knowledge via <see cref="IServiceProvider"/> (le port BC-06 est injecté DANS
+/// le KnowledgeModule ⇒ rupture d'un cycle DI éventuel, patron déjà employé pour les autres prises inter-BC).
 /// </summary>
 public sealed class HostReuseTargetGateway : IReuseTargetGateway
 {
     private readonly HashSet<string> _editableMissions;
+    private readonly ReusedContentStore _store;
+    private readonly Func<EDataDoc.Modules.Knowledge.Application.IKnowledgeCentreCatalog?> _catalog;
+    private readonly Func<DateTimeOffset> _clock;
 
-    public HostReuseTargetGateway(IEnumerable<string>? editableMissions = null) =>
+    /// <summary>Constructeur d'intégration : cible éditable + store réel + résolution paresseuse du catalogue BC-06 et de l'horloge.</summary>
+    public HostReuseTargetGateway(
+        IEnumerable<string>? editableMissions,
+        ReusedContentStore store,
+        Func<EDataDoc.Modules.Knowledge.Application.IKnowledgeCentreCatalog?> catalogResolver,
+        Func<DateTimeOffset>? clock = null)
+    {
         _editableMissions = new HashSet<string>(editableMissions ?? Array.Empty<string>(), StringComparer.Ordinal);
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _catalog = catalogResolver ?? throw new ArgumentNullException(nameof(catalogResolver));
+        _clock = clock ?? (() => DateTimeOffset.UtcNow);
+    }
 
     public bool IsEditableTarget(AccessProfile profile, KnowledgeMissionRef targetMission)
     {
@@ -226,13 +256,35 @@ public sealed class HostReuseTargetGateway : IReuseTargetGateway
             .ToList();
     }
 
-    // Rattachement d'origine (traçabilité) : aboutit pour une cible éditable de démo. En l'absence de la
-    // projection BC-02 réelle, aucun effet embarqué au-delà du signalement (le compteur K8 est porté par BC-06).
+    // Rattachement RÉEL + provenance : insère le contenu réutilisé dans la mission cible sous forme d'un lien
+    // persisté, projeté ensuite comme candidat d'assemblage (US-041). Aboutit UNIQUEMENT pour une cible éditable
+    // ET si l'entrée source est résolvable (métadonnée à projeter). Retour false ⇒ le service NE compte PAS (K8).
     public bool AttachReusedContent(KnowledgeMissionRef targetMission, EDataDoc.Modules.Knowledge.Domain.EntryId source)
     {
         ArgumentNullException.ThrowIfNull(targetMission);
         ArgumentNullException.ThrowIfNull(source);
-        return _editableMissions.Contains(targetMission.Value);
+
+        if (!_editableMissions.Contains(targetMission.Value))
+            return false;
+
+        // Résolution de la métadonnée de l'entrée source pour matérialiser le candidat inséré (titre, niveau,
+        // cloisonnement). Le catalogue n'est pas filtré ici : la VISIBILITÉ de la source a déjà été vérifiée par
+        // ContentReuseService (garde 2). Source introuvable / catalogue indisponible ⇒ échec (aucune insertion).
+        var catalog = _catalog();
+        if (catalog is null || !catalog.TryGet(source, out var entry) || entry is null)
+            return false;
+
+        var link = new ReusedContentLink(
+            TargetMissionId: targetMission.Value,
+            SourceEntryId: source.Value,
+            Title: entry.Title,
+            Classification: entry.Confidentiality,
+            DepartmentCode: entry.Department?.Code,
+            ContentRef: $"reused://{targetMission.Value}/{source.Value}#reusedFrom={source.Value}",
+            ReusedAtUtc: _clock());
+
+        _store.Save(link);
+        return true;
     }
 }
 

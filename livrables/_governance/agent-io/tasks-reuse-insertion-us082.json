@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T-REUSE-FRONT-ASSEMBLAGE",
+    "title": "Cabler le front : afficher/selectionner le contenu reutilise dans l'ecran d'assemblage de la mission cible (R-G5-REUSE-FRONT)",
+    "description": "Le back rend desormais le contenu reutilise (US-082) comme candidat d'assemblage selectionnable de la mission cible (ADR-030 ; GET .../contributions/selectable renvoie les refs reused:<missionId>:<entryId> avec label + provenance). Cabler le front : (1) dans l'ecran d'assemblage (US-041, ConsolidationAssembly.tsx), afficher les candidats reutilises aux cotes des Contributions, distinguer visuellement leur provenance (issu du Knowledge Centre) ; (2) les rendre selectionnables pour la generation d'un Final Document ; (3) gerer les etats Chargement/Vide/Erreur ; (4) preuve L3/UI (SSR + e2e navigateur) contre le vrai back montrant qu'un contenu reutilise apparait et est assemblable. Base : src/web/modules/documents/*, src/Host/EDataDoc.Api/Endpoints/DocumentsApiEndpoints.cs, ADR-030, 06-dev/vertical-slices/US-082-reuse-insertion-impl.md. Leve R-G5-REUSE-FRONT.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "todo"
+  },
+  {
+    "id": "T-REUSE-APPSEC-INSERTION",
+    "title": "Revue AppSec de l'insertion de contenu reutilise (ADR-030) : cloisonnement source, provenance, fail-closed",
+    "description": "Reviser la surface d'insertion du contenu reutilise (US-082, ADR-030) : confirmer que (1) un contenu source NON visible pour l'Access Profile n'est jamais insere (cloisonnement R-SRC-02 garanti en amont par ContentReuseService, teste par le negatif C3 Finance hors portee) ; (2) la classification/cloisonnement de l'entree source sont herites par le candidat projete (garde de niveau a l'assemblage) ; (3) la provenance persistee ne fuite aucun contenu sensible superflu ; (4) hors NonProduction, l'allow-list editable vide interdit toute insertion (fail-closed, prod bloquee DEC-0077). Base : ReusedContentStore.cs, CrossContextAdapters.cs (HostReuseTargetGateway), HostContributionCatalog.cs, Us082ReuseInsertionWiringTests.cs. Deposer sous 10-security/reviews/.",
+    "targetProfile": "securite",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "todo"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-G5-REUSE-PERSIST",
+    "title": "Persistance in-memory des contenus reutilises (ReusedContentStore) — non durable, adaptateur EF Core a livrer",
+    "description": "Le correctif feedback #2 (ADR-030) rend la reutilisation Knowledge (US-082) reellement effective : le contenu reutilise est insere comme candidat d'assemblage selectionnable de la mission cible (BC-04) et la provenance (reusedFrom, BC-02 <- BC-06) est persistee. La persistance est un ReusedContentStore in-memory singleton (MVP NonProduction), coherent avec les autres stores MVP : les liens reutilises sont perdus au redemarrage du host. L'adaptateur EF Core (table mission_reused_content) reste un increment @devops documente. Aucune couche produit absente cote back (insertion + provenance + candidat + assemblage E2E prouves) ; residu de durabilite/infra.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@architecte-technique",
+    "status": "open",
+    "mitigation": "Livrer l'adaptateur EF Core (schema documents/knowledge, table de liaison mission_reused_content) remplacant ReusedContentStore in-memory, sans toucher aux domaines (ports inchanges). Migration + tests de persistance au provisioning.",
+    "note": "2026-07-09 : cree par @developpeur au correctif d'insertion de la reutilisation (ADR-030)."
+  },
+  {
+    "id": "R-G5-REUSE-FRONT",
+    "title": "Front de reutilisation (modale E5 + rendu du candidat reutilise dans l'assemblage) non livre",
+    "description": "Le correctif ADR-030 est Back-only : le contenu reutilise devient un candidat d'assemblage selectionnable cote back (contrat IContributionCatalog etendu, prouve par 5 tests de cablage host). Le cablage front reste a faire : (1) la modale E5 declenche deja POST reuse (US-082 front P3) mais l'ecran d'assemblage (US-041) doit AFFICHER le candidat reutilise comme source selectionnable, distinguer sa provenance, et gerer les etats Chargement/Vide/Erreur. Sans ce cablage, l'utilisateur ne VOIT pas encore le contenu reutilise dans l'ecran d'assemblage.",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@developpeur",
+    "status": "open",
+    "mitigation": "Tranche front dediee : afficher les candidats reutilises (label + provenance) dans l'ecran d'assemblage de la mission cible, les rendre selectionnables pour la generation de document, gerer les 5 etats. Preuve L3/UI contre le vrai back.",
+    "note": "2026-07-09 : cree par @developpeur ; portion back livree et prouvee, portion front a cabler (voir T-REUSE-FRONT-ASSEMBLAGE)."
+  }
+]

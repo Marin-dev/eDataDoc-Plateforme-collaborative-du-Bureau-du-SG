@@ -23,6 +23,19 @@
 
 ## Suivi du travail
 
+- **2026-07-09 — Feedback #2 : la reutilisation Knowledge (US-082) INSERE reellement le contenu (ADR-040).**
+  Back-only + contrat d'integration inter-BC (BC-06 -> BC-02/BC-04). Avant : `HostReuseTargetGateway.AttachReusedContent`
+  etait un seam (allow-list + bool, AUCUNE insertion, aucune provenance). Livre : **`ReusedContentStore`** (nouveau,
+  liens de contenu reutilise + provenance `reusedFrom`) ; **`HostReuseTargetGateway` REEL** (resout la metadonnee de
+  l'entree source via le catalogue BC-06 en resolution paresseuse, PERSISTE le lien, fail-closed si cible non editable
+  ou source introuvable) ; **`HostContributionCatalog` etendu** (projette + resout les contenus reutilises comme
+  **candidats d'assemblage selectionnables** de la mission cible, ref `reused:<missionId>:<entryId>`) => le contenu
+  reutilise APPARAIT reellement en aval (ecran d'assemblage US-041, BC-04) et est assemblable. Gardes existantes de
+  `ContentReuseService` (role P03, visibilite/cloisonnement source, cible editable) INCHANGEES ; compteur K8 atomique
+  preserve (insertion avant compteur). Point d'insertion tranche par **ADR-040** (renumerote depuis ADR-030). **Preuves** :
+  `dotnet build EDataDoc.sln` **0/0** ; `dotnet test EDataDoc.sln` **11 assemblies 0 echec** (Api.Tests **45/45** dont
+  **5 nouveaux** `Us082ReuseInsertionWiringTests`). Front (modale E5 + rendu du candidat reutilise) NON livre (Back-only).
+
 - **2026-07-08 — coherence-sweep-final : 3 câblages (T-COHSWEEP-BACK-01 + #13a + #13b).**
   **#1 T-COHSWEEP-BACK-01 (Back-only)** — ferme l'anti-pattern « front câblé, back muet » du sweep-front (point 7).
   `TrackingItem` (US-036) et `RequestCentreItem` (US-031) portent un champ OPTIONNEL `ReviewStatus`

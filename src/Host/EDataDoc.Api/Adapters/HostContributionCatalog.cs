@@ -21,12 +21,24 @@ namespace EDataDoc.Api.Adapters;
 /// </summary>
 public sealed class HostContributionCatalog : IContributionCatalog
 {
+    // Préfixe des candidats d'assemblage issus d'un contenu RÉUTILISÉ (US-082). Le ContributionRef encode la
+    // mission cible ET l'entrée source (provenance) pour permettre la revalidation par identité à l'assemblage
+    // (TryGet ne reçoit qu'un ref, pas la mission). Forme : "reused:<missionId>:<entryId>".
+    private const string ReusedRefPrefix = "reused:";
+
     private readonly RequestsModule _requests;
+    private readonly ReusedContentStore _reused;
 
-    public HostContributionCatalog(RequestsModule requests) =>
+    public HostContributionCatalog(RequestsModule requests, ReusedContentStore reused)
+    {
         _requests = requests ?? throw new ArgumentNullException(nameof(requests));
+        _reused = reused ?? throw new ArgumentNullException(nameof(reused));
+    }
 
-    /// <summary>Contributions retenables pour une mission (R-CON-03), projetées depuis le référentiel BC-03 testé.</summary>
+    /// <summary>
+    /// Candidats d'assemblage retenables pour une mission (R-CON-03) : les Contributions BC-03 soumises et
+    /// sélectionnables, ET les contenus RÉUTILISÉS depuis le Knowledge Centre insérés dans cette mission (US-082).
+    /// </summary>
     public IReadOnlyList<ContributionDescriptor> ForMission(DocumentsMissionRef mission)
     {
         ArgumentNullException.ThrowIfNull(mission);
@@ -43,6 +55,11 @@ public sealed class HostContributionCatalog : IContributionCatalog
 
             result.Add(ToDescriptor(contribution, deliverableLabel));
         }
+
+        // Contenus réutilisés (US-082) insérés dans cette mission → candidats d'assemblage sélectionnables.
+        foreach (var link in _reused.ForMission(mission.Value))
+            result.Add(ToReusedDescriptor(link));
+
         return result;
     }
 
@@ -50,6 +67,19 @@ public sealed class HostContributionCatalog : IContributionCatalog
     public bool TryGet(ContributionRef id, out ContributionDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(id);
+
+        // Candidat issu d'un contenu réutilisé (US-082) : résolu depuis le référentiel des liens réutilisés.
+        if (id.Value.StartsWith(ReusedRefPrefix, StringComparison.Ordinal))
+        {
+            if (TryDecodeReusedRef(id.Value, out var missionId, out var entryId)
+                && _reused.TryGet(missionId, entryId, out var link))
+            {
+                descriptor = ToReusedDescriptor(link);
+                return true;
+            }
+            descriptor = null!;
+            return false;
+        }
 
         foreach (var contribution in _requests.Contributions.All())
         {
@@ -65,6 +95,37 @@ public sealed class HostContributionCatalog : IContributionCatalog
 
         descriptor = null!;
         return false;
+    }
+
+    /// <summary>
+    /// Projette un contenu réutilisé (US-082) en candidat d'assemblage sélectionnable (langage publié BC-04).
+    /// Le contenu réutilisé est traité comme <c>Submitted</c> et <c>SelectableForAssembly</c> (déjà curé et
+    /// autorisé par la garde de réemploi). Sa classification héritée et son cloisonnement Department sont
+    /// conservés (garde de niveau à l'assemblage). Le <c>ContentRef</c> porte la provenance (reusedFrom).
+    /// </summary>
+    private static ContributionDescriptor ToReusedDescriptor(ReusedContentLink link) =>
+        new(
+            ContributionRef.Of($"{ReusedRefPrefix}{link.TargetMissionId}:{link.SourceEntryId}"),
+            link.DepartmentCode ?? string.Empty,
+            link.Classification,
+            Submitted: true,
+            SelectableForAssembly: true,
+            DeliverableType: null,                                         // pas de type imposé (contenu curé libre)
+            DeliverableLabel: link.Title,
+            link.ContentRef);
+
+    /// <summary>Décode un ContributionRef réutilisé "reused:&lt;missionId&gt;:&lt;entryId&gt;" en ses deux identités.</summary>
+    private static bool TryDecodeReusedRef(string value, out string missionId, out string entryId)
+    {
+        missionId = string.Empty;
+        entryId = string.Empty;
+        var body = value[ReusedRefPrefix.Length..];
+        var sep = body.IndexOf(':');
+        if (sep <= 0 || sep >= body.Length - 1)
+            return false;
+        missionId = body[..sep];
+        entryId = body[(sep + 1)..];
+        return true;
     }
 
     private bool TryResolveMission(RequestId requestId, out string? missionId, out string? deliverableLabel)

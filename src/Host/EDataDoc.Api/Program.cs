@@ -150,8 +150,14 @@ if (registerSimulatedLogin)
     builder.Services.AddSingleton<INotificationTaskSource>(sp => new HostNotificationTaskSource(sp));
 else
     builder.Services.AddSingleton<INotificationTaskSource, SeamNotificationTaskSource>();
-// BC-03 → BC-04 : projection RÉELLE des Contributions retenables (Front F2, ADR-016) — remplace le seam vide.
-builder.Services.AddSingleton<IContributionCatalog, HostContributionCatalog>();
+// BC-06 → BC-02 : référentiel des contenus RÉUTILISÉS (US-082, ADR-040). Persistance in-memory partagée
+// (singleton) : le port de réemploi y INSÈRE le contenu réutilisé (provenance reusedFrom), le catalogue
+// d'assemblage l'y LIT pour l'exposer comme candidat sélectionnable de la mission cible (BC-04, US-041).
+builder.Services.AddSingleton<ReusedContentStore>();
+// BC-03 + BC-06 → BC-04 : projection RÉELLE des candidats d'assemblage retenables (Front F2, ADR-016/030/040) —
+// Contributions BC-03 soumises/sélectionnables ET contenus réutilisés du Knowledge Centre insérés (US-082).
+builder.Services.AddSingleton<IContributionCatalog>(sp => new HostContributionCatalog(
+    sp.GetRequiredService<RequestsModule>(), sp.GetRequiredService<ReusedContentStore>()));
 // BC-03 → BC-04 (US-045 / ADR-030) : lecture RÉELLE du TEXTE inline des Contributions pour l'aperçu structuré.
 // Lit par identité (robuste à la sélectabilité — une version figée reste lisible). Aucun contenu binaire.
 builder.Services.AddSingleton<IContributionTextProvider, HostContributionTextProvider>();
@@ -204,11 +210,19 @@ else
     builder.Services.AddSingleton<IMissionArchivalContextProvider, SeamMissionArchivalContextProvider>();
     builder.Services.AddSingleton<ICalendarLinkRedirector, SeamCalendarLinkRedirector>();
 }
-// BC-02 ← BC-06 : réemploi de contenu vers une mission cible (US-082). En NonProduction, la mission de démo
-// MIS-DEMO-01 est traitée comme cible éditable (allow-list fail-closed) pour que la réutilisation aboutisse de
-// bout en bout ; toute autre cible reste refusée (403 neutre). Hors NonProduction, seam fail-closed strict.
+// BC-06 → BC-02 : réemploi de contenu vers une mission cible (US-082, ADR-030). Le port RÉEL INSÈRE le
+// contenu réutilisé dans la mission cible (lien persisté + provenance reusedFrom) qui devient un candidat
+// d'assemblage sélectionnable (BC-04). En NonProduction, la mission de démo MIS-DEMO-01 est cible éditable
+// (allow-list fail-closed) pour que la réutilisation aboutisse de bout en bout ; toute autre cible reste
+// refusée (403 neutre). Hors NonProduction, allow-list VIDE ⇒ fail-closed strict (prod bloquée DEC-0077).
+// Résolution PARESSEUSE du catalogue Knowledge (BC-06) — le port de réemploi est injecté DANS le KnowledgeModule
+// (rupture d'un cycle DI éventuel, patron déjà employé pour les autres prises inter-BC).
 var editableReuseMissions = registerSimulatedLogin ? new[] { "MIS-DEMO-01" } : Array.Empty<string>();
-builder.Services.AddSingleton<IReuseTargetGateway>(new HostReuseTargetGateway(editableReuseMissions));
+builder.Services.AddSingleton<IReuseTargetGateway>(sp => new HostReuseTargetGateway(
+    editableReuseMissions,
+    sp.GetRequiredService<ReusedContentStore>(),
+    () => sp.GetService<KnowledgeModule>()?.Catalog,
+    () => DateTimeOffset.UtcNow));
 
 // ---- ADR-038 (POC) : passerelle de fichiers SharePoint (capacité dédiée, infrastructure d'I/O) --------
 // Bascule par CONFIG (feature flag), pas par environnement : si M365GraphOptions est complètement renseigné
