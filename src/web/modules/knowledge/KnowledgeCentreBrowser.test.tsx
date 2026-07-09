@@ -72,6 +72,18 @@ describe('US-081/082 · KnowledgeCentreBrowser (SSR)', () => {
     expect(html).not.toContain('role="dialog"');
   });
 
+  it('E5 · l’aperçu docké câble le VISUALISEUR E4 sur le contenu texte GARDÉ (contentUrl serveur, pas des métadonnées)', () => {
+    // T-E5-KNOWLEDGE-CONTENT-READ : le panneau d'aperçu monte le DocumentViewer sur l'URL du contenu texte
+    // gardé (entryContentUrl → GET /knowledge-centre/{entryId}/content). Le titre de l'aperçu reprend l'entrée ;
+    // l'ancien aperçu « métadonnées seules » (inlineText) est remplacé par le vrai contenu servi derrière la garde.
+    const html = render(<ReusePanel api={makeKnowledgeCentreApi()} entry={reportEntry} canReuse={true} />);
+    expect(html).toContain(`Aperçu — ${reportEntry.title}`); // titre du visualiseur docké
+    // Le visualiseur charge un contentUrl (état Chargement du binaire), pas l'ancien texte de métadonnées.
+    expect(html).not.toContain('Le contenu détaillé est consultable dans la mission');
+    // Résidence des données : le rendu reste in-app (aucune redirection externe).
+    expect(html).toContain('aucun contenu n’est envoyé à un service externe');
+  });
+
   it('US-082 (R-AUDIT-09) · le sélecteur de mission cible est présenté dans une MODALE accessible (role=dialog, aria-modal, focus piégé)', () => {
     // Composition EXACTE rendue par ReusePanel quand la modale est ouverte : le Dialog fondation (focus piégé,
     // Échap = annuler, retour du focus à l'ouvrant — cf. Dialog.tsx) enveloppe le sélecteur des missions éditables.

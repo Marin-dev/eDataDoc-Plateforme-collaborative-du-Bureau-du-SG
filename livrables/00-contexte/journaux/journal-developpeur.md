@@ -1950,3 +1950,31 @@ suppression mission-only vs 404 héritée, édition + slot, cohérence meetingCo
 orchestrateur) ; gates build/tsc verts, scénarios ciblés verts.
 
 **Tâche** : `T-MTG-01` → **done**.
+
+## 2026-07-09 — Résidu E5 : contenu texte d'une entrée Knowledge (aperçu E4 réel) + réutilisation parlante (ADR-041)
+
+**Tâche** : `T-E5-KNOWLEDGE-CONTENT-READ` → **done**. Additif, rétro-compatible, tout vert.
+
+**Back BC-06** : champ ADDITIF `KnowledgeCentreEntry.Body` (`string?`, défaut `null`) dans Create/Rehydrate,
+neutralisé au stockage via `KnowledgeText.SanitizeOptional` (SEC-REQ-19 / ADR-013) ; copy-on-read propage le
+corps. Lecture gardée `KnowledgeCentreReader.ConsultContent` réutilisant EXACTEMENT la garde de `Consult`
+(R-SRC-02 + confidentialité + Published R-REP-02) : 404 NEUTRE hors périmètre / report non publié / introuvable,
+journalisé ; 200 + corps journalisé sinon. Corps aussi porté par la vue détail `Consult`.
+
+**Host** : endpoint `GET /api/v1/knowledge-centre/{entryId}/content` → `text/plain; charset=utf-8` (ADR-001,
+aucune logique métier). Réutilisation parlante : `ReusedContentLink.Body` résolu depuis l'entrée source
+(`HostReuseTargetGateway`) ; `HostContributionCatalog.ToReusedDescriptor` projette le vrai texte dans
+`ContentRef` (candidat d'assemblage réutilisé PARLANT, plus juste le titre). Seed NonProduction : `Body`
+réaliste sur toutes les entrées de démo.
+
+**Front** : `knowledgeCentreApi.entryContentUrl(entryId)` (fabrique d'URL pure, garde 100 % serveur) ;
+`ReusePanel` câble le `DocumentViewer` docké sur `contentUrl` (remplace l'`inlineText` de métadonnées),
+`key={entryId}` pour le rechargement ; états Chargement/Erreur/Refusé neutre + a11y conservés (DocumentViewer).
+
+**Tests** : Us081 (200 propriétaire, 404 neutre hors périmètre/report non publié, sans-corps=vide, C3 habilité) ;
+Us082ReuseInsertionWiringTests (candidat porte le vrai body) ; KnowledgeCentreBrowser.test.tsx (viewer câblé
+sur `contentUrl`). Gates : `dotnet build EDataDoc.sln` 0/0 ; `dotnet test EDataDoc.sln` 0 échec (Knowledge 8/8,
+Api 50/50) ; `npm run lint` (tsc) 0 ; `npm run test` 362/362.
+
+**Sécurité** : autorité 100 % serveur, jamais de fuite (404 neutre indistinguable), body inerte, prod
+fail-closed inchangée (DEC-0077). ADR-041 consigné.

@@ -281,7 +281,10 @@ public sealed class HostReuseTargetGateway : IReuseTargetGateway
             Classification: entry.Confidentiality,
             DepartmentCode: entry.Department?.Code,
             ContentRef: $"reused://{targetMission.Value}/{source.Value}#reusedFrom={source.Value}",
-            ReusedAtUtc: _clock());
+            ReusedAtUtc: _clock(),
+            // E5 : le CONTENU TEXTE réel de l'entrée source est propagé au lien → le candidat d'assemblage réutilisé
+            // porte le vrai texte (pas seulement le titre). Inerte (déjà neutralisé au stockage côté BC-06, ADR-013).
+            Body: entry.Body);
 
         _store.Save(link);
         return true;

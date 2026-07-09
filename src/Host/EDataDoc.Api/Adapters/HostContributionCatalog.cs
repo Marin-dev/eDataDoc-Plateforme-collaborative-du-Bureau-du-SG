@@ -101,7 +101,12 @@ public sealed class HostContributionCatalog : IContributionCatalog
     /// Projette un contenu réutilisé (US-082) en candidat d'assemblage sélectionnable (langage publié BC-04).
     /// Le contenu réutilisé est traité comme <c>Submitted</c> et <c>SelectableForAssembly</c> (déjà curé et
     /// autorisé par la garde de réemploi). Sa classification héritée et son cloisonnement Department sont
-    /// conservés (garde de niveau à l'assemblage). Le <c>ContentRef</c> porte la provenance (reusedFrom).
+    /// conservés (garde de niveau à l'assemblage).
+    ///
+    /// E5 (T-E5-KNOWLEDGE-CONTENT-READ) : le <c>ContentRef</c> porte désormais le CONTENU TEXTE RÉEL de l'entrée
+    /// source (<see cref="ReusedContentLink.Body"/>) quand il est disponible — le candidat d'assemblage réutilisé
+    /// est PARLANT (le vrai texte, pas seulement le titre). À défaut de corps, on retombe sur la référence de
+    /// provenance (reusedFrom) — jamais de perte de traçabilité. Texte INERTE (échappé au sink de sortie, ADR-013).
     /// </summary>
     private static ContributionDescriptor ToReusedDescriptor(ReusedContentLink link) =>
         new(
@@ -112,7 +117,7 @@ public sealed class HostContributionCatalog : IContributionCatalog
             SelectableForAssembly: true,
             DeliverableType: null,                                         // pas de type imposé (contenu curé libre)
             DeliverableLabel: link.Title,
-            link.ContentRef);
+            string.IsNullOrWhiteSpace(link.Body) ? link.ContentRef : link.Body!);
 
     /// <summary>Décode un ContributionRef réutilisé "reused:&lt;missionId&gt;:&lt;entryId&gt;" en ses deux identités.</summary>
     private static bool TryDecodeReusedRef(string value, out string missionId, out string entryId)

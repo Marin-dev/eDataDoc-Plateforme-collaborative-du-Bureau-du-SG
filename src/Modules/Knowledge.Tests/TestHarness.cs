@@ -222,13 +222,13 @@ public sealed class TestContext
         return report;
     }
 
-    /// <summary>Amorce une entrée du Knowledge Centre (référence/template/guideline).</summary>
+    /// <summary>Amorce une entrée du Knowledge Centre (référence/template/guideline). Le <paramref name="body"/> (contenu texte E5) est OPTIONNEL.</summary>
     public KnowledgeCentreEntry SeedEntry(
         string entryId, KnowledgeCategory category, string title,
-        ConfidentialityLevel level = ConfidentialityLevel.PublicInternal, string? department = null)
+        ConfidentialityLevel level = ConfidentialityLevel.PublicInternal, string? department = null, string? body = null)
     {
         var dept = department is null ? null : Department.Of(department);
-        var entry = KnowledgeCentreEntry.Create(EntryId.Of(entryId), category, title, dept, level);
+        var entry = KnowledgeCentreEntry.Create(EntryId.Of(entryId), category, title, dept, level, body: body);
         Catalog.Save(entry);
         return entry;
     }

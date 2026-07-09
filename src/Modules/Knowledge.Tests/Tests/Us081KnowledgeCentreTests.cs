@@ -151,5 +151,78 @@ public static class Us081KnowledgeCentreTests
                 && onlyTemplates.Value!.ByCategory.ContainsKey(KnowledgeCategory.Template)
                 && !onlyTemplates.Value!.ByCategory.ContainsKey(KnowledgeCategory.Reference));
         }
+
+        // ────────────────────────────────────────────────────────────────────────────────────────
+        //  E5 (T-E5-KNOWLEDGE-CONTENT-READ) — CONTENU texte d'une entrée servi derrière la MÊME garde
+        //  que la consultation (endpoint /content, visualiseur E4). 200 propriétaire, 404 NEUTRE hors périmètre.
+        // ────────────────────────────────────────────────────────────────────────────────────────
+
+        // Scenario: Contenu — le propriétaire habilité lit le CORPS réel (200) ; la lecture est journalisée.
+        {
+            var ctx = new TestContext();
+            var reader = TestContext.Profile(Role.P03_DSG);
+            ctx.SeedEntry("KCE-BODY", KnowledgeCategory.Reference, "Référence protocole",
+                body: "Rappel des usages protocolaires : ordre de préséance et formules d'adresse.");
+
+            var content = ctx.Module.KnowledgeCentre.ConsultContent(reader, "KCE-BODY");
+            t.Check("Contenu autorisé (propriétaire habilité) → 200 + corps réel",
+                content.Success && content.Value!.Contains("ordre de préséance"));
+            t.Check("Lecture de contenu journalisée", ctx.Audit.Has("KnowledgeEntryContentRead", "Recorded"));
+
+            // Consult porte AUSSI le corps (cohérence detail view E5).
+            var consult = ctx.Module.KnowledgeCentre.Consult(reader, "KCE-BODY");
+            t.Check("Consult détail porte le corps texte (E5)", consult.Success && (consult.Value!.Body?.Contains("préséance") ?? false));
+        }
+
+        // Scenario: Contenu — entrée sans corps → 200 + chaîne vide (rétro-compatible, jamais d'erreur).
+        {
+            var ctx = new TestContext();
+            var reader = TestContext.Profile(Role.P03_DSG);
+            ctx.SeedEntry("KCE-NOBODY", KnowledgeCategory.Template, "Modèle sans corps");
+
+            var content = ctx.Module.KnowledgeCentre.ConsultContent(reader, "KCE-NOBODY");
+            t.Check("Entrée sans corps → 200 + chaîne vide (rétro-compatible)", content.Success && content.Value == string.Empty);
+        }
+
+        // Scenario: GARDE contenu — cloisonnement Department non habilité → 404 NEUTRE + journalisé (aucune fuite).
+        {
+            var ctx = new TestContext();
+            var reader = TestContext.Profile(Role.P03_DSG); // non habilité Finance/confidentiel
+            ctx.SeedEntry("KCE-FIN", KnowledgeCategory.KeyCorporateDocument, "Budget mission",
+                ConfidentialityLevel.Confidential, department: "Finance",
+                body: "Hypothèses budgétaires sensibles — ne doit jamais fuiter hors périmètre.");
+
+            var content = ctx.Module.KnowledgeCentre.ConsultContent(reader, "KCE-FIN");
+            var absent = ctx.Module.KnowledgeCentre.ConsultContent(reader, "KCE-INEXISTANT");
+            t.Check("Contenu hors périmètre → 404 NEUTRE", content.Failure == FailureKind.NotFound);
+            t.Check("Hors périmètre indistinct d'un introuvable (même 404 — aucun oracle)", content.Failure == absent.Failure);
+            t.Check("Tentative de lecture de contenu hors périmètre journalisée (Denied)",
+                ctx.Audit.HasSecurityEvent("UnauthorizedEntryAccess"));
+        }
+
+        // Scenario: GARDE contenu — Mission Report NON publié → 404 NEUTRE (R-REP-02 appliquée aussi au contenu).
+        {
+            var ctx = new TestContext();
+            var reader = TestContext.Profile(Role.P03_DSG);
+            ctx.SeedEnrichedReport("R-UP", "M-UP");             // enrichi mais NON publié
+            ctx.SeedReportEntry("KCE-UNPUB", "Rapport confidentiel", "R-UP", "M-UP");
+
+            var content = ctx.Module.KnowledgeCentre.ConsultContent(reader, "KCE-UNPUB");
+            t.Check("Contenu d'un report non publié → 404 NEUTRE (R-REP-02)", content.Failure == FailureKind.NotFound);
+        }
+
+        // Scenario: GARDE contenu — profil habilité C3/Finance lit le contenu cloisonné (200).
+        {
+            var ctx = new TestContext();
+            var cleared = TestContext.Profile(Role.P06_MissionHRFinance);
+            ctx.KnowledgeAccess.ClearConfidential(cleared.ProfileId);
+            ctx.KnowledgeAccess.ClearDepartment(cleared.ProfileId, "Finance");
+            ctx.SeedEntry("KCE-FIN2", KnowledgeCategory.KeyCorporateDocument, "Dossier Finance",
+                ConfidentialityLevel.HighlyConfidential, department: "Finance", body: "Contenu financier réservé aux habilités C3.");
+
+            var content = ctx.Module.KnowledgeCentre.ConsultContent(cleared, "KCE-FIN2");
+            t.Check("Profil habilité C3/Finance lit le contenu cloisonné (200)",
+                content.Success && content.Value!.Contains("réservé aux habilités C3"));
+        }
     }
 }

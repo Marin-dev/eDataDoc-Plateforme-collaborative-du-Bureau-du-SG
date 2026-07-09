@@ -101,6 +101,23 @@ public static class KnowledgeCentreApiEndpoints
             return ToOk(mod.KnowledgeCentre.Consult(profile, entryId));
         });
 
+        // --- E5 (T-E5-KNOWLEDGE-CONTENT-READ) : CONTENU texte d'une entrée, consommé par le visualiseur E4 (front). ---
+        //     RÉUTILISE EXACTEMENT la garde d'accès de la consultation (KnowledgeCentreReader.ConsultContent :
+        //     cloisonnement R-SRC-02 + confidentialité + Published R-REP-02) → 404 NEUTRE hors périmètre (aucune
+        //     fuite d'existence). AUCUNE logique métier ici (ADR-001) : le host se contente de servir le flux texte
+        //     du corps déjà neutralisé au stockage (inerte, ADR-013). Route à segment terminal LITTÉRAL "content"
+        //     (le routage ASP.NET la distingue de "/knowledge-centre/{entryId}"). Même patron que documents/requests /content.
+        v1.MapGet("/knowledge-centre/{entryId}/content", (string entryId, HttpContext ctx, KnowledgeModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var result = mod.KnowledgeCentre.ConsultContent(profile, entryId);
+            if (!result.Success)
+                return Problem(result.Failure, result.Field, result.Message);
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(result.Value ?? string.Empty);
+            return Results.File(bytes, "text/plain; charset=utf-8", $"knowledge-{entryId}.txt");
+        });
+
         // --- F5 / US-082 : missions ÉDITABLES par le profil (alimente le sélecteur de mission cible). ----
         //     Route LITTÉRALE placée AVANT "/knowledge-centre/{entryId}" (le routage ASP.NET privilégie le
         //     segment littéral) : liste filtrée par droits CÔTÉ SERVICE, jamais une saisie d'ID libre.

@@ -16,7 +16,8 @@
     "targetProfile": "architecte-technique",
     "priority": "normal",
     "phaseId": "G5",
-    "status": "todo"
+    "status": "done",
+    "note": "Fait (2026-07-09, @developpeur, ADR-041). Domaine BC-06 : champ ADDITIF KnowledgeCentreEntry.Body (Create/Rehydrate, neutralise via KnowledgeText, retro-compatible). Lecture gardee : KnowledgeCentreReader.ConsultContent + endpoint GET /api/v1/knowledge-centre/{entryId}/content (text/plain utf-8) reutilisant EXACTEMENT la garde de Consult (R-SRC-02 + confidentialite + Published R-REP-02 ; 404 NEUTRE hors perimetre, journalise). Reutilisation parlante : Body propage dans ReusedContentLink (via HostReuseTargetGateway) et dans le candidat d'assemblage (HostContributionCatalog.ToReusedDescriptor : ContentRef = vrai texte). Seed NonProduction : body realiste sur toutes les entrees de demo. Front : knowledgeCentreApi.entryContentUrl(entryId) + DocumentViewer docke cable sur contentUrl (remplace l'inlineText de metadonnees), etats Chargement/Erreur/Refuse conserves. Tests : Us081 (200 proprietaire, 404 neutre hors perimetre/report non publie, sans-corps=vide, C3 habilite) ; Us082ReuseInsertionWiringTests (candidat porte le vrai body) ; KnowledgeCentreBrowser.test.tsx (viewer cable sur contentUrl). Gates : dotnet build 0/0, dotnet test 0 echec, tsc 0, vitest 362/362. Voir 06-dev/vertical-slices/T-E5-knowledge-content-read-impl.md."
   },
   {
     "id": "T-REUSE-APPSEC-INSERTION",

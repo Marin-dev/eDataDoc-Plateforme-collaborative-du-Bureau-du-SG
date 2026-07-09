@@ -103,13 +103,19 @@ public sealed record ArchivedMissionView(
     int RetentionYears);
 
 /// <summary>Vue d'une entrée du Knowledge Centre (US-081/082). Ne matérialise que des entrées habilitées.</summary>
+/// <param name="Body">
+/// Contenu texte lisible de l'entrée (E5). ADDITIF/rétro-compatible (<c>null</c> = aperçu métadonnées seul). Porté
+/// UNIQUEMENT dans la vue Consult d'une entrée habilitée (le parcours Browse ne le charge pas — projection légère) ;
+/// le contenu texte servi au visualiseur passe par l'endpoint gardé <c>/content</c>. Inerte (échappé au sink de sortie).
+/// </param>
 public sealed record KnowledgeCentreEntryView(
     string EntryId,
     KnowledgeCategory Category,
     string Title,
     ConfidentialityLevel Confidentiality,
     string? Department,
-    int ReuseCount);
+    int ReuseCount,
+    string? Body = null);
 
 /// <summary>
 /// Vue du parcours du Knowledge Centre (US-081) : entrées habilitées REGROUPÉES par catégorie. L'état Vide

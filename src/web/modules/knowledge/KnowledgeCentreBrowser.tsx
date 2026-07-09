@@ -441,22 +441,18 @@ export function ReusePanel({ api, entry, canReuse, onOpenMission }: ReusePanelPr
   const cat = knowledgeCategoryLabel(entry.category);
   const conf = confidentialityLabel(entry.confidentiality);
 
-  // E5 — Source de l'aperçu VISUALISEUR E4 (panneau docké) de la ressource sélectionnée. Le contenu binaire
-  // du Knowledge n'est pas encore servi (chantier back E5 / IReuseTargetGateway — cahier §7) : on rend donc un
-  // aperçu TEXTE lisible (métadonnées + provenance) via `inlineText`, échappé au sink par React. Dès que le
-  // back exposera un `contentUrl`, il suffira de le brancher ici pour un rendu binaire réel (image/PDF).
+  // E5 (T-E5-KNOWLEDGE-CONTENT-READ) — Source de l'aperçu VISUALISEUR E4 (panneau docké) de la ressource
+  // sélectionnée. Le contenu texte RÉEL est désormais servi par un endpoint GARDÉ serveur
+  // (`entryContentUrl(entryId)` → GET /api/v1/knowledge-centre/{entryId}/content) réutilisant EXACTEMENT la
+  // garde de la consultation (cloisonnement R-SRC-02 + confidentialité + Published R-REP-02). Le visualiseur
+  // charge ce `contentUrl` (aucune décision d'accès côté client) : un 403/404 → état « Accès refusé » NEUTRE
+  // (aucune fuite). Le texte est rendu comme CONTENU TEXTE échappé au sink (ADR-013), jamais de HTML actif.
+  // La clé `entry.entryId` force le remontage du visualiseur à chaque changement de sélection (rechargement).
   const viewerSource: DocumentViewerSource = {
-    filename: entry.title,
+    filename: `${entry.title}.txt`,
     contentType: 'text/plain',
     confidentiality: VIEWER_CONF[entry.confidentiality] ?? 'public',
-    inlineText:
-      `${entry.title}\n` +
-      `Catégorie : ${cat.fr}\n` +
-      (entry.department ? `Direction : ${entry.department}\n` : '') +
-      `Confidentialité : ${conf.fr}\n` +
-      `${knowledgeCentreEntityLabels.reuseCount.fr} : ${entry.reuseCount}\n\n` +
-      `Aperçu de la ressource du Knowledge Centre. Le contenu détaillé est consultable dans la mission ` +
-      `après réutilisation ; l'origine (provenance) est tracée.`,
+    contentUrl: api.entryContentUrl(entry.entryId),
   };
 
   const reuse = async () => {
@@ -516,7 +512,7 @@ export function ReusePanel({ api, entry, canReuse, onOpenMission }: ReusePanelPr
       {/* E5 — Panneau d'aperçu VISUALISEUR E4 (docké) de la ressource sélectionnée. Toolbar + confidentialité +
           filigrane si classifié. Le rendu du contenu reste in-app (aucune redirection externe). */}
       <div className="h-[320px]">
-        <DocumentViewer source={viewerSource} variant="docked" title={`Aperçu — ${entry.title}`} />
+        <DocumentViewer key={entry.entryId} source={viewerSource} variant="docked" title={`Aperçu — ${entry.title}`} />
       </div>
 
       <p className="m-0 text-xs text-ink-soft">

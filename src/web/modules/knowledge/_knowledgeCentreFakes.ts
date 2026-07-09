@@ -161,6 +161,8 @@ export function makeKnowledgeCentreApi(over: Partial<KnowledgeCentreApi> = {}): 
     publishWallPost: () => ok(sampleWallPost),
     listDirectory: (kind) => ok(kind === 'Hotel' ? hotelsView : contactsView),
     upsertDirectoryEntry: () => ok(contactEntry),
+    // E5 : fabrique d'URL du contenu texte gardé (pure, aucune I/O) — même forme que le vrai client.
+    entryContentUrl: (entryId) => `/api/v1/knowledge-centre/${encodeURIComponent(entryId)}/content`,
     ...over,
   };
 }

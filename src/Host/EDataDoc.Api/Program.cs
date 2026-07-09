@@ -362,32 +362,60 @@ if (registerSimulatedLogin)
 
         // 3) Entrées curées (catalogue read-model US-081/082). Confidentialité + cloisonnement Department portés
         //    par l'entrée ; le filtre R-SRC-02 est appliqué CÔTÉ SERVEUR par le reader (HostKnowledgeAccessPolicy).
+        //    E5 (T-E5-KNOWLEDGE-CONTENT-READ) : chaque entrée de démo porte un CONTENU TEXTE réaliste (body) →
+        //    aperçu PARLANT dans le visualiseur E4 et candidat d'assemblage réutilisé porteur du vrai texte. Le
+        //    body est neutralisé au stockage (SEC-REQ-19) et servi derrière la MÊME garde que la consultation.
         void Seed(string id, KnowledgeCategory cat, string title, ConfidentialityLevel level,
-            string? dept = null, string? sourceReport = null, string? sourceMission = null) =>
+            string? dept = null, string? sourceReport = null, string? sourceMission = null, string? body = null) =>
             knowledge.Catalog.Save(EDataDoc.Modules.Knowledge.Domain.KnowledgeCentreEntry.Create(
                 EDataDoc.Modules.Knowledge.Domain.EntryId.Of(id), cat, title,
                 dept is null ? null : Department.Of(dept), level,
                 sourceReport is null ? null : EDataDoc.Modules.Knowledge.Domain.ReportId.Of(sourceReport),
-                sourceMission is null ? null : EDataDoc.Modules.Knowledge.Domain.MissionRef.Of(sourceMission)));
+                sourceMission is null ? null : EDataDoc.Modules.Knowledge.Domain.MissionRef.Of(sourceMission),
+                body));
 
         Seed("KCE-DEMO-RPT", KnowledgeCategory.MissionReport, "Mission Report — Sommet économique régional",
-            ConfidentialityLevel.PublicInternal, sourceReport: kcReportId, sourceMission: "MIS-KC-DEMO");
+            ConfidentialityLevel.PublicInternal, sourceReport: kcReportId, sourceMission: "MIS-KC-DEMO",
+            body: "Synthèse de mission — Sommet économique régional.\n\n" +
+                  "Contexte : rencontre bilatérale sur les échanges commerciaux, tenue à Genève sur deux jours. " +
+                  "Objectifs : cadrer les priorités économiques, préparer les points de langage et coordonner la logistique protocolaire.\n\n" +
+                  "Enseignements clés : anticiper la validation des accréditations, prévoir une marge sur les créneaux de transport, " +
+                  "et consolider les briefings sectoriels 48 h avant l'ouverture. Ce rapport publié sert de référence réutilisable pour des missions comparables.");
         Seed("KCE-DEMO-REF", KnowledgeCategory.Reference, "Référence — Protocole diplomatique",
-            ConfidentialityLevel.PublicInternal);
+            ConfidentialityLevel.PublicInternal,
+            body: "Référence — Protocole diplomatique.\n\n" +
+                  "Rappel des usages : ordre de préséance, formules d'adresse, gestion des délégations et des accompagnants. " +
+                  "Prévoir un référent protocole par délégation et un point de contact unique pour les ajustements de dernière minute. " +
+                  "Vérifier les titres et fonctions officiels avant toute correspondance nominative.");
         Seed("KCE-DEMO-TPL", KnowledgeCategory.Template, "Modèle — Note de briefing (2 pages)",
-            ConfidentialityLevel.PublicInternal);
+            ConfidentialityLevel.PublicInternal,
+            body: "Modèle — Note de briefing (2 pages).\n\n" +
+                  "1) Contexte et enjeu (5 lignes).\n2) Position recommandée et arguments (points de langage).\n" +
+                  "3) Points de vigilance et lignes rouges.\n4) Éléments logistiques et interlocuteurs.\n\n" +
+                  "Rédiger en phrases courtes, une idée par puce ; réserver la dernière section aux questions/réponses anticipées.");
         Seed("KCE-DEMO-GLN", KnowledgeCategory.Guideline, "Guideline — Rédaction des points de langage",
-            ConfidentialityLevel.PublicInternal);
+            ConfidentialityLevel.PublicInternal,
+            body: "Guideline — Rédaction des points de langage.\n\n" +
+                  "Un point de langage tient en une phrase affirmative, factuelle et vérifiable. Éviter le jargon, " +
+                  "privilégier les chiffres sourcés, prévoir une variante courte (10 s) et une variante développée (30 s). " +
+                  "Chaque message doit pouvoir être répété sans ambiguïté par n'importe quel porte-parole habilité.");
         // Cloisonnement Department (C2, HR) : visible pour un profil dont la portée couvre HR (P03/P06),
         // NON rendu pour un contributeur Finance (P04-FIN) — preuve R-SRC-02 depuis l'UI.
         Seed("KCE-DEMO-HR", KnowledgeCategory.KeyCorporateDocument, "Cadre RH — grille de fonctions",
-            ConfidentialityLevel.Confidential, dept: "HR");
+            ConfidentialityLevel.Confidential, dept: "HR",
+            body: "Cadre RH — grille de fonctions (confidentiel, Direction RH).\n\n" +
+                  "Description des niveaux de fonction, périmètres de responsabilité et critères d'évolution. " +
+                  "Document de travail interne à la Direction des ressources humaines ; toute réutilisation reste cloisonnée à cette Direction.");
         // C3 Finance : seul un rôle habilité par l'ACL C3 (P06) le voit ; même le pivot P03 ne le voit pas (R-ACC-04).
         Seed("KCE-DEMO-FIN", KnowledgeCategory.KeyCorporateDocument, "Dossier Finance — annexe sensible",
-            ConfidentialityLevel.HighlyConfidential, dept: "Finance");
+            ConfidentialityLevel.HighlyConfidential, dept: "Finance",
+            body: "Dossier Finance — annexe sensible (fortement confidentiel, Direction Finance).\n\n" +
+                  "Hypothèses budgétaires et arbitrages financiers de la mission. Accès strictement réservé aux profils " +
+                  "habilités par l'ACL de confidentialité (C3). Le contenu n'est servi qu'après vérification de l'habilitation côté serveur.");
         // Entrée « Mission Report » adossée à un report NON publié : invisible pour tous (R-REP-02).
         Seed("KCE-DEMO-UNPUB", KnowledgeCategory.MissionReport, "Rapport non publié (ne doit pas apparaître)",
-            ConfidentialityLevel.PublicInternal, sourceReport: unpubReportId, sourceMission: "MIS-KC-UNPUB");
+            ConfidentialityLevel.PublicInternal, sourceReport: unpubReportId, sourceMission: "MIS-KC-UNPUB",
+            body: "Contenu d'un rapport NON publié — ne doit jamais être servi tant que le report n'est pas Published (R-REP-02).");
     }
 
     // ── O4 — Amorce NonProduction du DataDoc Wall + Annuaires (Contacts / Hôtels) ──────────────────────

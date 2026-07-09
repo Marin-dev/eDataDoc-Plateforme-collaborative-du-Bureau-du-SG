@@ -172,7 +172,7 @@ public sealed class InMemoryKnowledgeCentreCatalog : IKnowledgeCentreCatalog
     }
 
     private static KnowledgeCentreEntry Clone(KnowledgeCentreEntry e) =>
-        KnowledgeCentreEntry.Rehydrate(e.Id, e.Category, e.Title, e.Department, e.Confidentiality, e.SourceReport, e.SourceMission, e.ReuseCount);
+        KnowledgeCentreEntry.Rehydrate(e.Id, e.Category, e.Title, e.Department, e.Confidentiality, e.SourceReport, e.SourceMission, e.ReuseCount, e.Body);
 }
 
 /// <summary>Adaptateur en mémoire du catalogue des annonces <see cref="DataDocWallPost"/> (O4). Copy-on-read.</summary>

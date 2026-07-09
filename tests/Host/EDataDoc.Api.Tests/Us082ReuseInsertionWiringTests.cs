@@ -86,6 +86,38 @@ public sealed class Us082ReuseInsertionWiringTests
     }
 
     [Fact]
+    public void Reused_content_candidate_carries_the_real_body_text_not_just_the_title()
+    {
+        // E5 (T-E5-KNOWLEDGE-CONTENT-READ) — l'entrée source porte un CORPS texte réel ; après réutilisation, le
+        // candidat d'assemblage réutilisé expose ce VRAI TEXTE (ContentRef = body), pas seulement le titre.
+        using var sp = BuildContainer(TargetMission);
+        var access = sp.GetRequiredService<AccessModule>();
+        var knowledge = sp.GetRequiredService<KnowledgeModule>();
+        var catalog = sp.GetRequiredService<IContributionCatalog>();
+        var store = sp.GetRequiredService<ReusedContentStore>();
+
+        Assert.True(access.Profiles.TryGet("P03", out var p03));
+
+        const string body = "Rappel des usages : ordre de préséance, formules d'adresse et gestion des délégations.";
+        knowledge.Catalog.Save(KnowledgeCentreEntry.Create(
+            KnowledgeDomain.EntryId.Of(EntryId), KnowledgeCategory.Reference,
+            "Référence — Protocole diplomatique", department: null, ConfidentialityLevel.PublicInternal,
+            body: body));
+
+        Assert.True(knowledge.Reuse.Reuse(p03, new ReuseContentCommand { EntryId = EntryId, TargetMissionId = TargetMission }).Success);
+
+        // Le lien réutilisé PERSISTE le corps réel (propagation BC-06 → BC-02).
+        Assert.True(store.TryGet(TargetMission, EntryId, out var link));
+        Assert.Equal(body, link.Body);
+
+        // Le candidat d'assemblage réutilisé porte le VRAI TEXTE (ContentRef = body), pas seulement le titre.
+        var candidate = Assert.Single(catalog.ForMission(DocumentsMissionRef.Of(TargetMission)));
+        Assert.Equal(body, candidate.ContentRef);
+        Assert.Equal("Référence — Protocole diplomatique", candidate.DeliverableLabel);
+        Assert.NotEqual(candidate.ContentRef, candidate.DeliverableLabel); // le contenu ≠ le titre
+    }
+
+    [Fact]
     public void Reused_content_is_assemblable_into_a_final_document_end_to_end()
     {
         using var sp = BuildContainer(TargetMission);

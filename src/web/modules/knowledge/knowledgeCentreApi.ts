@@ -181,6 +181,14 @@ export interface KnowledgeCentreApi {
   listDirectory(kind: DirectoryEntryKindCode, filter?: string, signal?: AbortSignal): Promise<ApiResult<DirectoryView>>;
   /** O4 : ajouter / mettre à jour une entrée d'annuaire (garde SERVEUR P05/P07 ; 403 neutre sinon). */
   upsertDirectoryEntry(payload: UpsertDirectoryPayload): Promise<ApiResult<DirectoryEntryView>>;
+  /**
+   * E5 (visualiseur E4) — URL (relative) du CONTENU TEXTE d'une entrée du Knowledge Centre, pour l'afficher
+   * dans le visualiseur in-app. L'adressage passe par l'identité (entryId) ; la garde d'accès reste 100 %
+   * SERVEUR (même garde que la consultation : cloisonnement R-SRC-02 + confidentialité + Published R-REP-02 →
+   * 404 NEUTRE hors périmètre, aucune fuite). Aucune décision de visibilité côté client : cette méthode ne
+   * fabrique qu'une URL (aucune I/O). Même patron que documentsApi.documentContentUrl / requestsApi.attachmentContentUrl.
+   */
+  entryContentUrl(entryId: string): string;
 }
 
 export function createHttpKnowledgeCentreApi(baseUrl = ''): KnowledgeCentreApi {
@@ -231,5 +239,6 @@ export function createHttpKnowledgeCentreApi(baseUrl = ''): KnowledgeCentreApi {
     publishWallPost: (payload) => post<WallPostView>('/api/v1/knowledge-centre/wall', payload),
     listDirectory: (kind, filter, signal) => get<DirectoryView>(directoryPath(kind, filter), signal),
     upsertDirectoryEntry: (payload) => post<DirectoryEntryView>('/api/v1/knowledge-centre/directory', payload),
+    entryContentUrl: (entryId) => url(`${entry(entryId)}/content`),
   };
 }
