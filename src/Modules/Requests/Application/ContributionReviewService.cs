@@ -25,14 +25,19 @@ public sealed class ContributionReviewService
     private readonly IContributionStore _contributions;
     private readonly IRequestsAuditSink _audit;
     private readonly IClock _clock;
+    // ADR-039 : content store des octets — permet de renseigner IsPreviewable/PreviewContentUri de l'aperçu
+    // mission-scoped (US-094) de façon COHÉRENTE avec le lecteur de contenu ADR-039. Défaut FAIL-CLOSED.
+    private readonly IAttachmentContentStore _contentStore;
 
     public ContributionReviewService(
-        IInputRequestStore requests, IContributionStore contributions, IRequestsAuditSink audit, IClock clock)
+        IInputRequestStore requests, IContributionStore contributions, IRequestsAuditSink audit, IClock clock,
+        IAttachmentContentStore? contentStore = null)
     {
         _requests = requests ?? throw new ArgumentNullException(nameof(requests));
         _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _contentStore = contentStore ?? NullAttachmentContentStore.Instance;
     }
 
     // --- US-039 : LISTER les contributions reçues à réviser pour une mission (DataDoc P03). ---------------
@@ -230,8 +235,20 @@ public sealed class ContributionReviewService
             Detail: $"Contribution={contribution.Id.Value};Classification={contribution.Classification}"));
 
         // 6. Projection : métadonnées de pièces jointes SANS ContentRef (ADR-034), texte intégral inerte, lien US-046.
+        //    ADR-039 : indicateur/URI de contenu binaire prévisualisable, cohérent avec ContributionContentReader —
+        //    previewable SSI la pièce est marquée stockée ET les octets sont encore présents dans le content store.
         var attachments = contribution.Attachments
-            .Select(a => new PreviewAttachment(a.Filename, a.ContentType, a.SizeBytes))
+            .Select((a, index) =>
+            {
+                var previewable = a.HasStoredContent && _contentStore.TryGet(a.ContentRef, out _);
+                return new PreviewAttachment(
+                    a.Filename, a.ContentType, a.SizeBytes,
+                    IsPreviewable: previewable,
+                    // URI GARDÉE : jamais le ContentRef interne — l'index positionnel adresse la pièce jointe.
+                    PreviewContentUri: previewable
+                        ? $"/api/v1/contributions/{contribution.Id.Value}/attachments/{index}/content"
+                        : null);
+            })
             .ToList();
 
         return RequestResult<ContributionPreview>.Ok(new ContributionPreview(

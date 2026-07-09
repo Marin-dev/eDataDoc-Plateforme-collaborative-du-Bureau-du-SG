@@ -77,7 +77,8 @@ public sealed class RequestsModule
         Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter, theLinkPolicy, AttachmentContent);
         Lifecycle = new DraftLifecycleService(Requests, Contributions, audit, theClock, emitter);
         // US-039 : porte de révision #1 (lecture file à réviser + validation), réutilise les mêmes stores testés.
-        Review = new ContributionReviewService(Requests, Contributions, audit, theClock);
+        // ADR-039 : reçoit aussi le content store pour renseigner IsPreviewable/PreviewContentUri de l'aperçu.
+        Review = new ContributionReviewService(Requests, Contributions, audit, theClock, AttachmentContent);
         Tracking = new RequestTrackingReader(Requests, Contributions, audit, theClock);
         Dashboard = new DashboardReader(Requests, notifications, theClock);
         // ADR-039 : lecture GARDÉE de l'aperçu + du contenu réel (mêmes stores testés, garde rôle + cloisonnement).
