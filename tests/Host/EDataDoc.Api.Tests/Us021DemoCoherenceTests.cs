@@ -230,6 +230,8 @@ public sealed class Us021DemoCoherenceTests
         services.AddSingleton<IFinalDocumentPreviewProvider, SeamFinalDocumentPreviewProvider>();
         services.AddSingleton<INotificationTaskSource, SeamNotificationTaskSource>();
         // Prise RÉELLE BC-03 → BC-04 : le catalogue projette les contributions retenables (condition d'assemblage).
+        // Intégration E5 (ADR-040) : HostContributionCatalog prend aussi le ReusedContentStore (contenus Knowledge réutilisés).
+        services.AddSingleton<ReusedContentStore>();
         services.AddSingleton<IContributionCatalog, HostContributionCatalog>();
         services.AddSingleton<IContributionTextProvider, HostContributionTextProvider>();
         // Prises RÉELLES BC-04↔BC-05 + garde de transmission (US-052) + rattachement demande→mission (US-030).

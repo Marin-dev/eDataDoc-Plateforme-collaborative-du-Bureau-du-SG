@@ -176,7 +176,12 @@ public sealed record ContributionReviewItem(
 public sealed record PreviewAttachment(
     string Filename,
     string ContentType,
-    long SizeBytes);
+    long SizeBytes,
+    // ADR-039 (additif) : indicateur/URI de contenu binaire prévisualisable in-app. L'aperçu US-094 (qui ne
+    // connaît pas le content store) laisse false/null ; le lecteur de contenu ADR-039 (ContributionContentReader)
+    // les renseigne. PreviewContentUri = URI relative GARDÉE (jamais ContentRef), null si aucun octet stocké.
+    bool IsPreviewable = false,
+    string? PreviewContentUri = null);
 
 /// <summary>
 /// Read model d'APERÇU d'une contribution INDIVIDUELLE au moment du contrôle (US-094 / ADR-034, grain
@@ -199,7 +204,7 @@ public sealed record ContributionPreview(
     /// <summary>Métadonnées des pièces jointes (nom, type, taille). Jamais de <c>ContentRef</c> ni de contenu binaire.</summary>
     IReadOnlyList<PreviewAttachment> Attachments,
     /// <summary>US-046 : lien/chemin fichier source (liste blanche) ou null. Seul lien affichable — jamais <c>ContentRef</c>.</summary>
-    string? SourceFileLink);
+    string? SourceFileLink = null);
 
 /// <summary>Accusé de réception d'une soumission (US-032) : référence claire et immédiate (RUX2).</summary>
 public sealed record ContributionReceipt(
@@ -212,36 +217,10 @@ public sealed record ContributionReceipt(
     // sûr par le front (neutralisation au sink, rel="noopener noreferrer").
     string? SourceFileLink = null);
 
-/// <summary>
-/// Métadonnées d'une pièce jointe projetées dans l'aperçu de contribution (ADR-039). NE PORTE QUE le nom,
-/// le type MIME et la taille : la référence de stockage interne <c>AttachmentRef.ContentRef</c> n'est
-/// <b>JAMAIS</b> exposée. <see cref="IsPreviewable"/> = les octets réels sont stockés (le visualiseur E4
-/// peut les afficher) ; <see cref="PreviewContentUri"/> = URI relative GARDÉE où lire ces octets (jamais
-/// <c>ContentRef</c>), ou <c>null</c> si aucun contenu n'est stocké (métadonnées seules).
-/// </summary>
-public sealed record PreviewAttachment(
-    string Filename,
-    string ContentType,
-    long SizeBytes,
-    bool IsPreviewable,
-    string? PreviewContentUri);
-
-/// <summary>
-/// Read model d'APERÇU d'une contribution (ADR-039) : le texte intégral inline (déjà neutralisé au
-/// stockage, échappé AU SINK d'affichage — ADR-013) et la liste des pièces jointes AVEC un indicateur de
-/// contenu prévisualisable + son URI gardée. Calculé CÔTÉ SERVEUR par
-/// <see cref="ContributionContentReader.GetPreview"/>, derrière une garde d'accès (rôle habilité +
-/// cloisonnement Department). Ne porte QUE ce que le rôle habilité peut voir (aucun oracle hors périmètre)
-/// et JAMAIS de <c>ContentRef</c>.
-/// </summary>
-public sealed record ContributionPreview(
-    string ContributionId,
-    string DepartmentCode,
-    ConfidentialityLevel Classification,
-    /// <summary>Texte INTÉGRAL de la contribution, neutralisé au stockage — échappé au sink d'affichage (ADR-013).</summary>
-    string FullContent,
-    /// <summary>Métadonnées + indicateur/URI de contenu prévisualisable des pièces jointes (jamais <c>ContentRef</c>).</summary>
-    IReadOnlyList<PreviewAttachment> Attachments);
+// NOTE intégration E4/E5 : les read models d'aperçu `PreviewAttachment` et `ContributionPreview` d'ADR-039
+// ont été UNIFIÉS avec ceux d'US-094 ci-dessus (champs additifs IsPreviewable/PreviewContentUri + SourceFileLink
+// optionnel). Une seule définition existe désormais ; ContributionContentReader (ADR-039) et
+// ContributionReviewService.GetContributionPreview (US-094) produisent tous deux ce type unifié.
 
 /// <summary>
 /// Ligne de suivi côté DataDoc/Coordinator (US-036) : une par Draft, dans le périmètre autorisé.

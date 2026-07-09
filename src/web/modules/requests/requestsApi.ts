@@ -82,6 +82,11 @@ export interface PreviewAttachmentView {
   filename: string;
   contentType: string;
   sizeBytes: number;
+  // ADR-039 (optionnels, additifs) : indicateur/URL de contenu binaire prévisualisable in-app (visualiseur E4).
+  // Absents = métadonnées seules (Production fail-closed, ou fichier sans octets stockés). Le rendu binaire passe
+  // par `attachmentContentUrl(contributionId, index)` ; l'accès reste 100 % gardé serveur (403/404 neutre).
+  isPreviewable?: boolean;
+  previewContentUri?: string | null;
 }
 
 /**
@@ -130,33 +135,8 @@ export interface ContributionReceiptView {
   sourceFileLink?: string | null;
 }
 
-/**
- * ADR-039 — Métadonnées d'une pièce jointe dans l'aperçu d'une contribution. `isPreviewable` = les octets
- * réels sont stockés côté serveur (le visualiseur E4 peut les afficher) ; `previewContentUri` = URL relative
- * GARDÉE où lire ces octets (jamais la référence de stockage interne `contentRef`), ou `null` si aucun
- * contenu n'est prévisualisable (métadonnées seules — Production fail-closed, ou fichier sans octets). Le
- * cloisonnement et l'autorisation restent 100 % SERVEUR : cet URI répond 403/404 neutre hors périmètre.
- */
-export interface PreviewAttachmentView {
-  filename: string;
-  contentType: string;
-  sizeBytes: number;
-  isPreviewable: boolean;
-  previewContentUri?: string | null;
-}
-
-/**
- * ADR-039 — Aperçu d'une contribution : texte intégral (déjà neutralisé serveur, à échapper AU SINK par
- * React — ADR-013) + pièces jointes avec indicateur/URI de contenu prévisualisable. Calculé SERVEUR
- * derrière la garde d'accès (rôle habilité + cloisonnement Department) ; ne porte JAMAIS le `contentRef`.
- */
-export interface ContributionPreviewView {
-  contributionId: string;
-  departmentCode: string;
-  classification: ConfidentialityCode;
-  fullContent: string;
-  attachments: PreviewAttachmentView[];
-}
+// NOTE intégration E4/E5 : `PreviewAttachmentView` et `ContributionPreviewView` d'ADR-039 ont été UNIFIÉS avec
+// ceux d'US-094 ci-dessus (champs additifs `isPreviewable`/`previewContentUri` optionnels). Une seule définition.
 
 /**
  * Résultat générique. `empty` est indistinguable d'une absence réelle (aucun compteur masqué).
@@ -246,15 +226,6 @@ export interface RequestsApi {
   saveInputRequestDraft(payload: InputRequestDraftPayload): Promise<ApiResult<{ draftRef: string }>>;
   submitContribution(payload: SubmitContributionPayload): Promise<ApiResult<ContributionReceiptView>>;
   /**
-   * ADR-039 : APERÇU d'une contribution (texte intégral + pièces jointes avec indicateur/URI de contenu).
-   * Garde SERVEUR (rôle habilité P03/P04 + cloisonnement Department) : 403 hors rôle, 404 neutre hors
-   * périmètre / inexistant. Le visualiseur E4 consomme `attachments[].previewContentUri` pour le rendu.
-   */
-  getContributionPreview(
-    contributionId: string,
-    signal?: AbortSignal,
-  ): Promise<ApiResult<ContributionPreviewView>>;
-  /**
    * ADR-039 : URL (relative) du CONTENU RÉEL (octets) d'une pièce jointe, pour l'afficher dans le
    * visualiseur E4 (balise `<img>`/`<iframe>`/`<embed>` ou `fetch` → Blob). Identique à
    * `previewContentUri` renvoyé par l'aperçu (adressage par identité + index, jamais le `contentRef`).
@@ -336,11 +307,6 @@ export function createHttpRequestsApi(baseUrl = ''): RequestsApi {
       post<ContributionReceiptView>(
         `/api/v1/drafts/${encodeURIComponent(payload.draftId)}/contribution`,
         payload,
-      ),
-    getContributionPreview: (contributionId, signal) =>
-      get<ContributionPreviewView>(
-        `/api/v1/contributions/${encodeURIComponent(contributionId)}/preview`,
-        signal,
       ),
     attachmentContentUrl: (contributionId, attachmentIndex) =>
       url(

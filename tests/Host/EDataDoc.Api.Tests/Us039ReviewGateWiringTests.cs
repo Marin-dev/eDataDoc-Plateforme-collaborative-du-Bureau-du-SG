@@ -133,7 +133,10 @@ public sealed class Us039ReviewGateWiringTests
         services.AddSingleton<INotificationTaskSource, SeamNotificationTaskSource>();
         // PRISE RÉELLE BC-03 → BC-04 : le catalogue de contributions consommé par BC-04 projette les
         // Contributions BC-03 (sélectabilité = validée). C'est CE câblage qui rend la porte #1 vérifiable.
-        services.AddSingleton<IContributionCatalog>(sp => new HostContributionCatalog(sp.GetRequiredService<RequestsModule>()));
+        // Intégration E5 (ADR-040) : le catalogue prend aussi le ReusedContentStore (contenus Knowledge réutilisés).
+        services.AddSingleton<ReusedContentStore>();
+        services.AddSingleton<IContributionCatalog>(sp => new HostContributionCatalog(
+            sp.GetRequiredService<RequestsModule>(), sp.GetRequiredService<ReusedContentStore>()));
         services.AddSingleton<ISignOffGateway>(sp => new HostSignOffGateway(sp));
         services.AddSingleton<IFrozenVersionChecker>(sp => new HostFrozenVersionChecker(sp));
         services.AddSingleton<ISignOffNotificationPort>(sp => new HostSignOffNotificationPort(sp));
