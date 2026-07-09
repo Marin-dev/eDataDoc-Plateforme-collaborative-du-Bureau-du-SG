@@ -32,6 +32,10 @@ public sealed class RequestsModule
     public ContributionReviewService Review { get; }
     public RequestTrackingReader Tracking { get; }
     public DashboardReader Dashboard { get; }
+    /// <summary>ADR-039 : aperçu + contenu réel d'une contribution (texte + octets des pièces jointes), gardé.</summary>
+    public ContributionContentReader Content { get; }
+    /// <summary>ADR-039 : content store des octets des pièces jointes (in-memory NonProduction, no-op Production).</summary>
+    public IAttachmentContentStore AttachmentContent { get; }
     /// <summary>Détection des échéances approchantes + émission RequestDeadlineApproaching (US-037, R-AUDIT-09).</summary>
     public DeadlineScanService Deadlines { get; }
 
@@ -46,7 +50,8 @@ public sealed class RequestsModule
         IRequestsNotificationPort? notificationEmitter = null,
         IMissionRequestLinkPort? missionLink = null,
         IInputRequestDraftStore? requestDraftStore = null,
-        Edatadoc.Access.Domain.ILinkSchemePolicy? linkPolicy = null)
+        Edatadoc.Access.Domain.ILinkSchemePolicy? linkPolicy = null,
+        IAttachmentContentStore? attachmentContentStore = null)
     {
         ArgumentNullException.ThrowIfNull(audit);
         ArgumentNullException.ThrowIfNull(notifications);
@@ -59,18 +64,24 @@ public sealed class RequestsModule
         var theScanner = scanner ?? new ConformanceAttachmentScanner();
         var emitter = notificationEmitter ?? NoOpRequestsNotificationPort.Instance;
         var missionLinkPort = missionLink ?? NoOpMissionRequestLinkPort.Instance;
+        // ADR-039 : défaut FAIL-CLOSED (no-op) — la persistance réelle des octets n'existe qu'en NonProduction
+        // (le host branche InMemoryAttachmentContentStore). En Production, aucun octet n'est stocké (DEC-0077).
+        AttachmentContent = attachmentContentStore ?? NullAttachmentContentStore.Instance;
 
         Creation = new CreateInputRequestService(Requests, ids, audit, theClock, emitter, missionLinkPort, RequestDrafts);
         RequestCentre = new RequestCentreReader(Requests, Contributions, audit, theClock);
         // US-046 : politique de schéma de lien fournie par le host (NonProduction relâche file:/UNC),
         // sinon défaut fail-safe (https only). Passée au service de soumission de contribution.
         var theLinkPolicy = linkPolicy ?? Edatadoc.Access.Domain.FixedLinkSchemePolicy.ProductionDefault;
-        Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter, theLinkPolicy);
+        // ADR-039 : le content store (octets, fail-closed par défaut) est aussi passé au service de soumission.
+        Contribution = new SubmitContributionService(Requests, Contributions, theScanner, ids, audit, theClock, emitter, theLinkPolicy, AttachmentContent);
         Lifecycle = new DraftLifecycleService(Requests, Contributions, audit, theClock, emitter);
         // US-039 : porte de révision #1 (lecture file à réviser + validation), réutilise les mêmes stores testés.
         Review = new ContributionReviewService(Requests, Contributions, audit, theClock);
         Tracking = new RequestTrackingReader(Requests, Contributions, audit, theClock);
         Dashboard = new DashboardReader(Requests, notifications, theClock);
+        // ADR-039 : lecture GARDÉE de l'aperçu + du contenu réel (mêmes stores testés, garde rôle + cloisonnement).
+        Content = new ContributionContentReader(Requests, Contributions, AttachmentContent, audit, theClock);
         // US-037 : déclencheur d'échéance approchante (émet vers le MÊME port BC-09 que « demande reçue »).
         Deadlines = new DeadlineScanService(Requests, emitter, audit, theClock);
     }

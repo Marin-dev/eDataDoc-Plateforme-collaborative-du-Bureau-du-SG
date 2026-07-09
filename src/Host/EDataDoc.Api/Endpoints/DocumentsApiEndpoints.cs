@@ -207,7 +207,62 @@ public static class DocumentsApiEndpoints
                 return ToResult(mod.Preview.GetPreview(actor, missionId, docId, versionId));
             });
 
+        // --- ADR-039 : CONTENU RÉEL du document ASSEMBLÉ (flux texte lisible in-app / téléchargeable). --------
+        //     RÉUTILISE la garde de lecture existante (Consultation.GetAssembledContent : capacité ReadDocument
+        //     + habilitation mission + C3) → 403 hors capacité ; 404 NEUTRE hors portée / autre mission /
+        //     inexistant. AUCUNE logique métier ici (ADR-001) : le host se contente de COMPOSER le texte réel
+        //     des Contributions sources (lecture BC-03 par identité), APRÈS que la garde BC-04 a autorisé. Le
+        //     rendu binaire fidèle (DOCX/PDF) reste POST-MVP (ADR-028) ; ici un rendu texte POC parlant.
+        v1.MapGet("/missions/{missionId}/final-documents/{finalDocId}/versions/{versionId}/content",
+            (string missionId, string finalDocId, string versionId, HttpContext ctx, DocumentsModule mod,
+             EDataDoc.Modules.Requests.RequestsModule requests, IAccessProfileStore profiles) =>
+            {
+                var actor = HostRequestsProfileResolver.Resolve(ctx, profiles);
+                var descriptor = mod.Consultation.GetAssembledContent(actor, missionId, finalDocId, versionId);
+                if (!descriptor.Success)
+                    return Problem(descriptor.Failure, descriptor.Field, descriptor.Message);
+
+                var d = descriptor.Value!;
+                var rendered = ComposeAssembledText(requests, d);
+                var bytes = System.Text.Encoding.UTF8.GetBytes(rendered);
+                return Results.File(bytes, "text/plain; charset=utf-8", $"document-{d.FinalDocId}-v{d.Ordinal}.txt");
+            });
+
         return app;
+    }
+
+    /// <summary>
+    /// Compose (host-level, ADR-001 : aucune règle métier) le TEXTE RÉEL d'un document assemblé à partir des
+    /// Contributions sources (lecture BC-03 par identité). Le texte inline d'une contribution est déjà
+    /// neutralisé au stockage (SEC-REQ-19) ; il est ici transporté INERTE dans un flux texte (aucun HTML actif,
+    /// aucun sink d'exécution — cohérent ADR-013). N'est appelé qu'APRÈS que la garde BC-04 a autorisé la lecture.
+    /// </summary>
+    private static string ComposeAssembledText(EDataDoc.Modules.Requests.RequestsModule requests, AssembledContentDescriptor d)
+    {
+        // Index des contributions par identité (contenu réel = SubmittedContentRef, le texte inline soumis).
+        var byId = requests.Contributions.All().ToDictionary(c => c.Id.Value, c => c, StringComparer.Ordinal);
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"Document assemblé {d.FinalDocId} — version v{d.Ordinal} (mission {d.MissionId})");
+        sb.AppendLine(new string('=', 60));
+        var order = 0;
+        foreach (var sourceId in d.SourceContributionIds)
+        {
+            order++;
+            sb.AppendLine();
+            if (byId.TryGetValue(sourceId, out var contribution))
+            {
+                sb.AppendLine($"Section {order} — Direction {contribution.Department.Code}");
+                sb.AppendLine(contribution.SubmittedContentRef);
+            }
+            else
+            {
+                // Source non récupérable (texte non disponible) : listée mais vide — jamais d'appel externe.
+                sb.AppendLine($"Section {order} — (contenu source indisponible)");
+            }
+        }
+        if (order == 0)
+            sb.AppendLine("(Aucune section consolidée — document sans contenu assemblé.)");
+        return sb.ToString();
     }
 
     private static T? ParseEnum<T>(string? value) where T : struct, Enum =>

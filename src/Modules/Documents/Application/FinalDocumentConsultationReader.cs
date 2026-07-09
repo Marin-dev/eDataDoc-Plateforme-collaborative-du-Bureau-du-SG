@@ -81,6 +81,58 @@ public sealed class FinalDocumentConsultationReader
     }
 
     /// <summary>
+    /// ADR-039 : descripteur de CONTENU d'une version précise (identité + classification + Contributions
+    /// sources dans l'ordre d'assemblage), pour que le host compose le TEXTE RÉEL du document assemblé et le
+    /// serve en flux (rendu in-app). Réutilise EXACTEMENT la même garde de lecture que
+    /// <see cref="OpenVersion"/> (capacité <c>ReadDocument</c> + habilitation mission + C3) : refus NEUTRE
+    /// (<see cref="FailureKind.NotFound"/>) hors portée, tentative journalisée. Aucun contenu ici (identités
+    /// seules) — le texte est composé par le host, APRÈS que cette garde a autorisé la lecture.
+    /// </summary>
+    public DocumentResult<AssembledContentDescriptor> GetAssembledContent(
+        AccessProfile actor, string missionId, string finalDocId, string versionId)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        MissionRef mission; FinalDocId docId; DocumentVersionId verId;
+        try
+        {
+            mission = MissionRef.Of(missionId);
+            docId = FinalDocId.Of(finalDocId);
+            verId = DocumentVersionId.Of(versionId);
+        }
+        catch (DocumentsValidationException ex) { return DocumentResult<AssembledContentDescriptor>.Invalid(ex.Field, ex.Message); }
+
+        FinalDocument document;
+        try { if (!_store.TryGet(docId, out document)) return DocumentResult<AssembledContentDescriptor>.NotFound(); }
+        catch (DocumentsStoreUnavailableException) { return DocumentResult<AssembledContentDescriptor>.Unavailable(); }
+
+        // Cohérence de route : le document doit relever de la mission demandée. Décalage = MÊME 404 neutre
+        // qu'une ressource absente (aucun oracle d'existence — non-divulgation).
+        if (document.Mission != mission)
+            return DocumentResult<AssembledContentDescriptor>.NotFound();
+
+        // Garde de lecture SERVEUR (capacité ReadDocument + habilitation mission + C3). Refus NEUTRE, journalisé.
+        if (!Authorized(actor, document))
+        {
+            AuditDenied(actor, document);
+            return DocumentResult<AssembledContentDescriptor>.NotFound();
+        }
+
+        var version = document.Versions.SingleOrDefault(v => v.Id == verId);
+        if (version is null)
+            return DocumentResult<AssembledContentDescriptor>.NotFound();
+
+        // Journalisation de la consultation du contenu (qui/quand/version) — jamais le contenu lui-même.
+        _audit.Record(new DocumentsAuditEntry(
+            _clock.UtcNow, actor.ProfileId, "AssembledContentOpened", document.Mission.Value, document.Id.Value,
+            version.Id.Value, "Recorded", $"v{version.Ordinal};Sources={version.SourceContributions.Count}"));
+
+        return DocumentResult<AssembledContentDescriptor>.Ok(new AssembledContentDescriptor(
+            document.Id.Value, version.Id.Value, version.Ordinal, document.Mission.Value,
+            version.Classification, version.SourceContributions.Select(s => s.Value).ToList()));
+    }
+
+    /// <summary>
     /// Renvoie la version faisant foi courante d'un Final Document (US-043 workspace / US-061 mobile). Si
     /// aucune version faisant foi n'existe → état Vide (<see cref="FailureKind.NotFound"/> métier neutre côté
     /// lecture : « aucun document faisant foi »), distinct d'un refus d'accès.

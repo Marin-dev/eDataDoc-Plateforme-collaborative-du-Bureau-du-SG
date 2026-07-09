@@ -245,7 +245,9 @@ else
 builder.Services.AddAccessModule(registerSimulatedLogin);   // BC-08 en premier (ADR-012 §1)
 builder.Services.AddPlanningModule();                       // BC-01
 builder.Services.AddMissionModule();                        // BC-02
-builder.Services.AddRequestsModule();                       // BC-03
+// BC-03 — ADR-039 : le content store des octets des pièces jointes (aperçu in-app du CONTENU RÉEL) n'est
+// activé qu'en NonProduction. En Production, le module reste fail-closed (aucun octet stocké — DEC-0077).
+builder.Services.AddRequestsModule(enableAttachmentContentStore: registerSimulatedLogin);
 builder.Services.AddDocumentsModule();                      // BC-04
 builder.Services.AddSignOffModule();                        // BC-05
 builder.Services.AddKnowledgeModule();                      // BC-06
@@ -513,6 +515,13 @@ if (registerSimulatedLogin)
             && access.Profiles.TryGet("P04-FIN", out var financeContributor)
             && f2Request.Value!.DraftFor(Department.Of("Finance")) is { } financeDraft)
         {
+            // ADR-039 (POC content store) : la contribution de démonstration porte désormais une PIÈCE JOINTE
+            // avec des OCTETS RÉELS (contenu fictif encodé base64) → l'aperçu in-app rend un CONTENU RÉEL
+            // (fin du « POC peu parlant » : plus seulement des métadonnées). Le content store est en mémoire
+            // (NonProduction) ; en Production il resterait fail-closed (aucun octet — DEC-0077).
+            var demoAttachmentBytes = System.Text.Encoding.UTF8.GetBytes(
+                "Pièce jointe Finance (démonstration POC) — contenu réel prévisualisable in-app.\r\n"
+                + "Enveloppes budgétaires, points d'attention et annexes de la note de briefing.");
             requestsModule.Contribution.Submit(financeContributor, new SubmitContributionCommand
             {
                 DraftId = financeDraft.Id.Value,
@@ -528,6 +537,17 @@ if (registerSimulatedLogin)
                     + "briefing du Secrétaire Général (cadrage des enveloppes et points d'attention). "
                     + "Contrôle de sécurité (démo) — la charge d'injection "
                     + "<script>alert('xss-preview')</script> ci-incluse doit rester inerte à l'affichage.",
+                // ADR-039 (POC content store) : pièce jointe avec OCTETS RÉELS (contenu fictif base64) → l'aperçu
+                // in-app rend un CONTENU RÉEL, pas seulement des métadonnées. Fail-closed en Production (DEC-0077).
+                Attachments = new[]
+                {
+                    new EDataDoc.Modules.Requests.Application.IncomingAttachment(
+                        "note-de-briefing-finance.docx",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        demoAttachmentBytes.LongLength,
+                        "upload://note-de-briefing-finance.docx",
+                        ContentBase64: Convert.ToBase64String(demoAttachmentBytes)),
+                },
             });
 
             // US-039 (porte de révision #1) : depuis US-039, une contribution soumise N'EST PAS sélectionnable

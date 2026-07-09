@@ -31,4 +31,5 @@ public sealed class HarnessFacts
     [Fact] public void Us037_DeadlineScan() => RunScenarioGroup(Us037DeadlineScanTests.Run);
     [Fact] public void Us002_Dashboard() => RunScenarioGroup(Us002DashboardTests.Run);
     [Fact] public void Us046_SourceFileLink() => RunScenarioGroup(Us046SourceFileLinkTests.Run);
+    [Fact] public void Adr039_ContentStore() => RunScenarioGroup(Adr039ContentStoreTests.Run);
 }

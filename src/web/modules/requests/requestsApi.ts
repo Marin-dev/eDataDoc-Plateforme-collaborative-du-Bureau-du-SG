@@ -131,6 +131,34 @@ export interface ContributionReceiptView {
 }
 
 /**
+ * ADR-039 — Métadonnées d'une pièce jointe dans l'aperçu d'une contribution. `isPreviewable` = les octets
+ * réels sont stockés côté serveur (le visualiseur E4 peut les afficher) ; `previewContentUri` = URL relative
+ * GARDÉE où lire ces octets (jamais la référence de stockage interne `contentRef`), ou `null` si aucun
+ * contenu n'est prévisualisable (métadonnées seules — Production fail-closed, ou fichier sans octets). Le
+ * cloisonnement et l'autorisation restent 100 % SERVEUR : cet URI répond 403/404 neutre hors périmètre.
+ */
+export interface PreviewAttachmentView {
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  isPreviewable: boolean;
+  previewContentUri?: string | null;
+}
+
+/**
+ * ADR-039 — Aperçu d'une contribution : texte intégral (déjà neutralisé serveur, à échapper AU SINK par
+ * React — ADR-013) + pièces jointes avec indicateur/URI de contenu prévisualisable. Calculé SERVEUR
+ * derrière la garde d'accès (rôle habilité + cloisonnement Department) ; ne porte JAMAIS le `contentRef`.
+ */
+export interface ContributionPreviewView {
+  contributionId: string;
+  departmentCode: string;
+  classification: ConfidentialityCode;
+  fullContent: string;
+  attachments: PreviewAttachmentView[];
+}
+
+/**
  * Résultat générique. `empty` est indistinguable d'une absence réelle (aucun compteur masqué).
  * `forbidden` = 403 neutre ; `notfound` = 404 neutre (non-divulgation) ; `unavailable`/`error`
  * pilotent l'état Erreur avec reprise ; `invalid` remonte un message de champ (validation).
@@ -184,9 +212,18 @@ export interface SubmitContributionPayload {
   draftId: string;
   inlineContent?: string;
   proposedTopics?: string[];
-  // Les pièces jointes sont téléversées via multipart ; contrôle antimalware/conformité côté serveur
-  // AVANT stockage (SEC-REQ-20). Ici, seule la référence logique est passée.
-  attachmentRefs?: { filename: string; contentType: string; sizeBytes: number; contentRef: string }[];
+  // Contrôle antimalware/conformité côté serveur AVANT stockage (SEC-REQ-20). Les pièces jointes sont
+  // téléversées via multipart ; ici la référence logique est passée.
+  // ADR-039 (POC content store) : `contentBase64` OPTIONNEL = les OCTETS RÉELS du fichier (base64), pour
+  // rendre le contenu prévisualisable in-app (visualiseur E4). Persistés seulement APRÈS un scan accepté
+  // et seulement en NonProduction (fail-closed en Production). Absent = comportement métadonnées seules.
+  attachmentRefs?: {
+    filename: string;
+    contentType: string;
+    sizeBytes: number;
+    contentRef: string;
+    contentBase64?: string;
+  }[];
   // US-046 (DEC-0109) : lien/chemin de fichier source optionnel (chemin local en dev, URL SharePoint en
   // prod). Validé côté serveur (liste blanche de schémas) puis stocké tel quel. Le serveur ignore/refuse
   // tout schéma dangereux — aucune décision de sécurité côté client.
@@ -208,6 +245,22 @@ export interface RequestsApi {
   /** US-030 (R-AUDIT-09) : enregistre la saisie comme BROUILLON (non émise ; aucun Draft, aucune notification). */
   saveInputRequestDraft(payload: InputRequestDraftPayload): Promise<ApiResult<{ draftRef: string }>>;
   submitContribution(payload: SubmitContributionPayload): Promise<ApiResult<ContributionReceiptView>>;
+  /**
+   * ADR-039 : APERÇU d'une contribution (texte intégral + pièces jointes avec indicateur/URI de contenu).
+   * Garde SERVEUR (rôle habilité P03/P04 + cloisonnement Department) : 403 hors rôle, 404 neutre hors
+   * périmètre / inexistant. Le visualiseur E4 consomme `attachments[].previewContentUri` pour le rendu.
+   */
+  getContributionPreview(
+    contributionId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ContributionPreviewView>>;
+  /**
+   * ADR-039 : URL (relative) du CONTENU RÉEL (octets) d'une pièce jointe, pour l'afficher dans le
+   * visualiseur E4 (balise `<img>`/`<iframe>`/`<embed>` ou `fetch` → Blob). Identique à
+   * `previewContentUri` renvoyé par l'aperçu (adressage par identité + index, jamais le `contentRef`).
+   * La garde d'accès reste 100 % SERVEUR : cette URL répond 403/404 neutre hors périmètre.
+   */
+  attachmentContentUrl(contributionId: string, attachmentIndex: number): string;
   /** US-032 : enregistre le brouillon serveur SANS soumettre (le Draft reste Pending). */
   saveDraft(payload: SaveDraftPayload): Promise<ApiResult<null>>;
   declareNoInputs(draftId: string, reason?: string): Promise<ApiResult<null>>;
@@ -283,6 +336,15 @@ export function createHttpRequestsApi(baseUrl = ''): RequestsApi {
       post<ContributionReceiptView>(
         `/api/v1/drafts/${encodeURIComponent(payload.draftId)}/contribution`,
         payload,
+      ),
+    getContributionPreview: (contributionId, signal) =>
+      get<ContributionPreviewView>(
+        `/api/v1/contributions/${encodeURIComponent(contributionId)}/preview`,
+        signal,
+      ),
+    attachmentContentUrl: (contributionId, attachmentIndex) =>
+      url(
+        `/api/v1/contributions/${encodeURIComponent(contributionId)}/attachments/${attachmentIndex}/content`,
       ),
     saveDraft: (payload) =>
       post<null>(`/api/v1/drafts/${encodeURIComponent(payload.draftId)}/save`, {

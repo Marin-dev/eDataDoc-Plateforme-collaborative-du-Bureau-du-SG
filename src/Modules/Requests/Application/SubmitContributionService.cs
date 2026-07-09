@@ -39,11 +39,13 @@ public sealed class SubmitContributionService
     private readonly IClock _clock;
     private readonly IRequestsNotificationPort _notifications;
     private readonly ILinkSchemePolicy _linkPolicy;
+    private readonly IAttachmentContentStore _contentStore;
 
     public SubmitContributionService(
         IInputRequestStore requests, IContributionStore contributions, IAttachmentScanner scanner,
         IRequestIdFactory ids, IRequestsAuditSink audit, IClock clock,
-        IRequestsNotificationPort? notifications = null, ILinkSchemePolicy? linkPolicy = null)
+        IRequestsNotificationPort? notifications = null, ILinkSchemePolicy? linkPolicy = null,
+        IAttachmentContentStore? contentStore = null)
     {
         _requests = requests ?? throw new ArgumentNullException(nameof(requests));
         _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
@@ -54,6 +56,8 @@ public sealed class SubmitContributionService
         _notifications = notifications ?? NoOpRequestsNotificationPort.Instance;
         // US-046 : défaut fail-safe (https only) si le host ne fournit pas de politique (posture Production).
         _linkPolicy = linkPolicy ?? FixedLinkSchemePolicy.ProductionDefault;
+        // ADR-039 : défaut FAIL-CLOSED (Production ne stocke aucun octet — DEC-0077) si le host n'en fournit pas.
+        _contentStore = contentStore ?? NullAttachmentContentStore.Instance;
     }
 
     public RequestResult<ContributionReceipt> Submit(AccessProfile actor, SubmitContributionCommand command)
@@ -108,8 +112,19 @@ public sealed class SubmitContributionService
             }
             // US-094 / ADR-034 : la taille (IncomingAttachment.SizeBytes) est portée sur l'AttachmentRef pour
             // l'aperçu de contrôle (métadonnées). ContentRef reste interne (jamais surfacé en lien — US-046).
+            // ADR-039 (POC content store) : si les OCTETS réels sont fournis (base64) ET seulement APRÈS un
+            // scan antimalware ACCEPTÉ, on persiste le contenu keyé par la référence interne. Le store est
+            // NO-OP fail-closed en Production (DEC-0077) : `stored` reste false → métadonnées seules. Un
+            // base64 invalide est ignoré (le fichier reste métadonnées seules) — jamais un échec de soumission.
+            var stored = false;
+            if (!string.IsNullOrEmpty(incoming.ContentBase64) && TryDecode(incoming.ContentBase64, out var bytes))
+            {
+                _contentStore.Put(incoming.ContentRef, bytes, incoming.ContentType);
+                stored = _contentStore.TryGet(incoming.ContentRef, out _); // confirmé stocké (false en Production)
+            }
             scanned.Add(new AttachmentRef(
-                incoming.Filename, incoming.ContentType, incoming.ContentRef, request.Classification, incoming.SizeBytes));
+                incoming.Filename, incoming.ContentType, incoming.ContentRef, request.Classification,
+                incoming.SizeBytes, HasStoredContent: stored));
         }
 
         // 4. Contenu inline OPTIONNEL (neutralisation du texte).
@@ -200,4 +215,19 @@ public sealed class SubmitContributionService
     private void AuditDenied(AccessProfile actor, string? requestId, string? draftId, string action) =>
         _audit.Record(new RequestsAuditEntry(
             _clock.UtcNow, actor.ProfileId, action, requestId, draftId, "Denied", "SecurityEvent:Unauthorized"));
+
+    /// <summary>Décode un base64 en octets. Renvoie <c>false</c> (sans lever) si l'entrée est malformée.</summary>
+    private static bool TryDecode(string base64, out byte[] bytes)
+    {
+        try
+        {
+            bytes = Convert.FromBase64String(base64);
+            return true;
+        }
+        catch (FormatException)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+    }
 }

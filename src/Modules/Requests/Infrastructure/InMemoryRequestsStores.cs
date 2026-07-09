@@ -125,11 +125,47 @@ public sealed class InMemoryContributionStore : IContributionStore
         Contribution.Rehydrate(
             source.Id, source.DraftId, source.RequestId, source.Department, source.SubmittedContentRef,
             source.Classification, source.SubmittedAtUtc, source.SelectableForAssembly,
+            // ADR-039 : AttachmentRef est un record — la copie préserve HasStoredContent (marqueur de contenu stocké).
             source.Attachments,
             // US-046 : préserver le lien/chemin fichier à travers la copie (copy-on-read).
             source.SourceFileLink,
             // US-039 : préserver le verdict de révision + traçabilité de validation à travers la copie.
             source.ReviewStatus, source.ValidatedByProfileId, source.ValidatedAtUtc);
+}
+
+/// <summary>
+/// Adaptateur EN MÉMOIRE du content store des pièces jointes (ADR-039, POC NonProduction). Conserve les
+/// OCTETS réels indexés par la référence interne <c>ContentRef</c ; thread-safe (concurrence des requêtes
+/// HTTP). Le contenu ne survit PAS au redémarrage (limite POC assumée). Substituable par un adaptateur
+/// durable (EF Core / SharePoint) sans toucher au domaine. En Production, le module utilise à la place
+/// <see cref="NullAttachmentContentStore"/> (fail-closed, aucun octet — DEC-0077).
+/// </summary>
+public sealed class InMemoryAttachmentContentStore : IAttachmentContentStore
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, StoredAttachmentContent> _content
+        = new(StringComparer.Ordinal);
+
+    public void Put(string contentRef, byte[] bytes, string contentType)
+    {
+        if (string.IsNullOrWhiteSpace(contentRef) || bytes is null)
+            return;
+        _content[contentRef] = new StoredAttachmentContent(
+            bytes, string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType, contentRef);
+    }
+
+    public bool TryGet(string contentRef, out StoredAttachmentContent content)
+    {
+        if (!string.IsNullOrWhiteSpace(contentRef) && _content.TryGetValue(contentRef, out var stored))
+        {
+            content = stored;
+            return true;
+        }
+        content = null!;
+        return false;
+    }
+
+    /// <summary>Nombre d'entrées stockées (support de test : prouver l'aller-retour stockage→lecture).</summary>
+    public int Count => _content.Count;
 }
 
 /// <summary>Fournisseur d'identités déterministe (préfixe + compteur) — reproductible pour les tests.</summary>

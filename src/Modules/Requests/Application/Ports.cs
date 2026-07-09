@@ -81,8 +81,57 @@ public sealed record AttachmentScanResult(bool Accepted, string? Reason)
     public static AttachmentScanResult Rejected(string reason) => new(false, reason);
 }
 
-/// <summary>Descripteur d'une pièce jointe soumise, tel que reçu du client (contrôlé AVANT stockage).</summary>
-public sealed record IncomingAttachment(string Filename, string ContentType, long SizeBytes, string ContentRef);
+/// <summary>
+/// Descripteur d'une pièce jointe soumise, tel que reçu du client (contrôlé AVANT stockage).
+/// </summary>
+/// <remarks>
+/// ADR-039 (POC content store) — <see cref="ContentBase64"/> est ADDITIF/optionnel : les OCTETS réels du
+/// fichier, encodés base64, transportés à la soumission pour rendre le contenu prévisualisable in-app
+/// (visualiseur E4). Persistés seulement APRÈS un scan antimalware accepté, et seulement si un content
+/// store réel est branché (NonProduction). <c>null</c> = comportement métadonnées-seules inchangé.
+/// </remarks>
+public sealed record IncomingAttachment(
+    string Filename, string ContentType, long SizeBytes, string ContentRef, string? ContentBase64 = null);
+
+/// <summary>
+/// Contenu binaire d'une pièce jointe relu depuis le content store (ADR-039) : octets + type MIME + nom
+/// de fichier. Renvoyé DERRIÈRE la garde d'accès serveur (rôle + cloisonnement Department) par
+/// <see cref="ContributionContentReader.GetAttachmentContent"/> — jamais servi hors périmètre.
+/// </summary>
+public sealed record StoredAttachmentContent(byte[] Bytes, string ContentType, string Filename);
+
+/// <summary>
+/// PORT du CONTENT STORE des pièces jointes (ADR-039, POC). BC-03 DÉPEND de ce port mais NE l'implémente
+/// PAS : l'adaptateur MVP est EN MÉMOIRE (NonProduction) ; le DÉFAUT du module est un store NO-OP
+/// FAIL-CLOSED (Production ne stocke ni ne sert aucun octet — DEC-0077). L'adaptateur durable (EF Core /
+/// SharePoint via Graph) le remplacera sans toucher au domaine. La clé de stockage est la référence
+/// INTERNE <c>AttachmentRef.ContentRef</c> — jamais exposée au client (adressage de lecture par identité
+/// de contribution + index de pièce jointe, derrière la garde de <see cref="ContributionContentReader"/>).
+/// </summary>
+public interface IAttachmentContentStore
+{
+    /// <summary>Persiste les octets d'une pièce jointe (idempotent, écrase). No-op fail-closed en Production.</summary>
+    void Put(string contentRef, byte[] bytes, string contentType);
+
+    /// <summary><c>true</c> + contenu si des octets sont stockés pour cette référence ; sinon <c>false</c>.</summary>
+    bool TryGet(string contentRef, out StoredAttachmentContent content);
+}
+
+/// <summary>
+/// Adaptateur NO-OP FAIL-CLOSED par défaut (ADR-039) : ne stocke ni ne sert aucun octet. Utilisé quand le
+/// host ne fournit PAS de content store réel (posture Production — DEC-0077). Garantit qu'aucun contenu
+/// binaire ne peut être persisté ni relu hors NonProduction.
+/// </summary>
+public sealed class NullAttachmentContentStore : IAttachmentContentStore
+{
+    public static readonly NullAttachmentContentStore Instance = new();
+    public void Put(string contentRef, byte[] bytes, string contentType) { /* fail-closed : aucun stockage */ }
+    public bool TryGet(string contentRef, out StoredAttachmentContent content)
+    {
+        content = null!;
+        return false;
+    }
+}
 
 /// <summary>
 /// PORT d'analyse antimalware et de conformité des pièces jointes (SEC-REQ-20). BC-03 DÉPEND de ce port

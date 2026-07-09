@@ -19,7 +19,13 @@ public static class RequestsModuleExtensions
 {
     /// <summary>Enregistre BC-03 avec les stores in-memory (MVP NonProduction). Les adaptateurs EF Core
     /// (schéma <c>requests</c>) les remplaceront par config sans toucher au domaine.</summary>
-    public static IServiceCollection AddRequestsModule(this IServiceCollection services)
+    /// <param name="enableAttachmentContentStore">
+    /// ADR-039 : quand <c>true</c> (NonProduction), branche le content store EN MÉMOIRE (les octets réels des
+    /// pièces jointes sont persistés et relisibles → aperçu in-app). Quand <c>false</c> (Production/défaut),
+    /// le module reste FAIL-CLOSED (aucun octet stocké ni servi — DEC-0077).
+    /// </param>
+    public static IServiceCollection AddRequestsModule(
+        this IServiceCollection services, bool enableAttachmentContentStore = false)
     {
         services.TryAddSingleton<IClock, SystemClock>();
         services.TryAddSingleton(sp => new RequestsModule(
@@ -33,7 +39,9 @@ public static class RequestsModuleExtensions
             missionLink: sp.GetService<IMissionRequestLinkPort>(),
             // US-046 : politique de sûreté des liens fichier (NonProduction relâche file:/UNC). Fournie par
             // le composition root host ; sinon défaut fail-safe https only.
-            linkPolicy: sp.GetService<Edatadoc.Access.Domain.ILinkSchemePolicy>()));
+            linkPolicy: sp.GetService<Edatadoc.Access.Domain.ILinkSchemePolicy>(),
+            // ADR-039 : content store des octets — en mémoire seulement en NonProduction ; sinon fail-closed.
+            attachmentContentStore: enableAttachmentContentStore ? new InMemoryAttachmentContentStore() : null));
         return services;
     }
 }

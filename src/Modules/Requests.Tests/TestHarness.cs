@@ -126,6 +126,9 @@ public sealed class TestContext
     public InMemoryContributionStore ContributionStore { get; } = new();
     public RequestsModule Module { get; }
 
+    /// <summary>ADR-039 : content store des octets (in-memory NonProduction). Null quand fail-closed (Production).</summary>
+    public InMemoryAttachmentContentStore? ContentStore { get; }
+
     /// <summary>Échéance future par défaut (relative à l'horloge figée).</summary>
     public DateTimeOffset FutureDeadline => Clock.UtcNow.AddDays(14);
     public DateTimeOffset PastInstant => Clock.UtcNow.AddDays(-1);
@@ -136,8 +139,13 @@ public sealed class TestContext
     /// <summary>Rattachements BC-03 → BC-02 capturés (compteur « Demandes d'inputs » de l'espace mission US-021).</summary>
     public RecordingMissionRequestLinkPort MissionLink { get; } = new();
 
-    public TestContext(IAttachmentScanner? scanner = null, ILinkSchemePolicy? linkPolicy = null)
+    /// <param name="enableContentStore">
+    /// ADR-039 : <c>true</c> = content store EN MÉMOIRE branché (NonProduction, octets persistés/relisibles) ;
+    /// <c>false</c> = fail-closed (le module utilise le NullAttachmentContentStore — posture Production).
+    /// </param>
+    public TestContext(IAttachmentScanner? scanner = null, ILinkSchemePolicy? linkPolicy = null, bool enableContentStore = true)
     {
+        ContentStore = enableContentStore ? new InMemoryAttachmentContentStore() : null;
         Module = new RequestsModule(
             Audit, Notifications, Clock,
             requestStore: RequestStore,
@@ -148,7 +156,8 @@ public sealed class TestContext
             missionLink: MissionLink,
             // US-046 : par défaut posture Production (https only) ; les tests NonProduction (file:/UNC)
             // passent une politique relâchée.
-            linkPolicy: linkPolicy);
+            linkPolicy: linkPolicy,
+            attachmentContentStore: ContentStore);
     }
 
     // --- Profils simulés (rôle + portée transverse BC-08). ---

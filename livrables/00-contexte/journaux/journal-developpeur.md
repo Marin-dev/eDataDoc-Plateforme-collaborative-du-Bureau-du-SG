@@ -23,6 +23,32 @@
 
 ## Suivi du travail
 
+- **2026-07-09 — ADR-039 : content store POC, aperçu in-app du CONTENU RÉEL (Back-only + contrat d'API, feedback point 3).**
+  Ferme « POC peu parlant » (pièces jointes = métadonnées seules ; aperçu assemblé = texte concaténé non récupérable).
+  **Décision ADR-039** (Proposed) : content store borné NonProduction, Production fail-closed (DEC-0077).
+  **BC-03** : port `IAttachmentContentStore` (adapt. `InMemoryAttachmentContentStore` NonProduction ; défaut
+  `NullAttachmentContentStore` fail-closed) ; `IncomingAttachment.ContentBase64` (additif) → octets persistés à la
+  soumission **APRÈS scan antimalware accepté** ; `AttachmentRef.HasStoredContent`. Lecture GARDÉE
+  `ContributionContentReader` (`GetPreview` texte + pièces jointes `IsPreviewable`/`PreviewContentUri` ;
+  `GetAttachmentContent` octets) — garde `CanPreviewContribution` (P03/P04) + cloisonnement `CoversDepartment`,
+  **403** hors rôle, **404 NEUTRE** hors périmètre/inexistant/index/aucun octet, **`ContentRef` jamais exposé**
+  (adressage par identité + index), audit append-only. **BC-04** : `FinalDocumentConsultationReader.GetAssembledContent`
+  (réutilise la garde `ReadDocument`+mission+C3) ; le host compose le **texte réel** des contributions sources (flux
+  `text/plain`). **Endpoints** (NonProduction) : `GET /contributions/{id}/preview`,
+  `GET /contributions/{id}/attachments/{index}/content`, `GET /missions/{m}/final-documents/{d}/versions/{v}/content` ;
+  `SubmitBody.attachmentRefs[].contentBase64`. Seed démo Finance porte une pièce jointe avec octets réels.
+  **Contrat front** (`requestsApi.ts` + `_fakes.ts`) : `contentBase64`, `ContributionPreviewView`/`PreviewAttachmentView`,
+  `getContributionPreview`, `attachmentContentUrl` — **visualiseur E4 câblé séparément par l'orchestrateur**
+  (T-ADR039-FRONT-E4). **PREUVES** : `dotnet build EDataDoc.sln` **0/0** ; `dotnet test` **0 échec** (Requests **11/11**
+  +1 `Adr039_ContentStore`, Documents **7/7** +1 `Adr039_AssembledContent`, Api 40, total 110) ; `npm run lint` (tsc)
+  **0** ; `npm run test` vitest **243/243** ; **host LIVE port 5091** (NonProduction) : soumission base64 → aperçu
+  `isPreviewable`+`previewContentUri` (aucun `upload://`) → `/content` **200** octets réels ; garde P05 **403**, P04 autre
+  Direction **404 neutre** (=inexistant), P04-FIN propriétaire **200** ; document assemblé `/content` **200** texte réel
+  concaténé, mission décalée/non habilité **404**. Host arrêté **par PID/port 5091** (aucun mass-kill). Risques
+  `R-ADR039-01` (store mémoire, @architecte-technique), `R-ADR039-02` (fuite C2/C3, @security-architect). Renvoi
+  **@appsec-reviewer** (T-ADR039-APPSEC) + **@security-architect** (T-ADR039-THREATMODEL). Intégré sur branche
+  `integration-back-e4-e5` (cherry-pick 9176abf, rejoué sur la base réelle US-039/045/046/094).
+
 - **2026-07-09 — Feedback #2 : la reutilisation Knowledge (US-082) INSERE reellement le contenu (ADR-040).**
   Back-only + contrat d'integration inter-BC (BC-06 -> BC-02/BC-04). Avant : `HostReuseTargetGateway.AttachReusedContent`
   etait un seam (allow-list + bool, AUCUNE insertion, aucune provenance). Livre : **`ReusedContentStore`** (nouveau,

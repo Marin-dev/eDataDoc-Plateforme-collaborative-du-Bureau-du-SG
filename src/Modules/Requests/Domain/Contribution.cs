@@ -27,16 +27,22 @@ public enum ContributionReviewStatus
 /// US-094 / ADR-034 — <see cref="SizeBytes"/> est ADDITIF (paramètre positionnel à défaut <c>0</c>) : il
 /// porte la taille du fichier telle que soumise (<c>IncomingAttachment.SizeBytes</c>) au moment de la
 /// soumission, pour l'APERÇU de contrôle (métadonnées de pièce jointe). Défaut <c>0</c> en réhydratation
-/// d'un état antérieur au champ (rétro-compatibilité des stores in-memory). <see cref="ContentRef"/> reste
-/// une référence de STOCKAGE INTERNE, NON validée par la liste blanche US-046 : elle n'est JAMAIS exposée
-/// en lien cliquable ni surfacée par le read model d'aperçu (ADR-034 §Contrainte de sécurité).
+/// d'un état antérieur au champ (rétro-compatibilité des stores in-memory).
+/// ADR-039 (POC content store) — <see cref="HasStoredContent"/> est également ADDITIF (défaut <c>false</c>,
+/// rétro-compatible). Il marque une pièce jointe dont les OCTETS ont réellement été persistés dans le content
+/// store à la soumission (NonProduction) : le front (visualiseur E4) sait alors qu'un contenu prévisualisable
+/// existe. <see cref="ContentRef"/> reste une référence de STOCKAGE INTERNE, NON validée par la liste blanche
+/// US-046 : elle n'est JAMAIS exposée en lien cliquable ni surfacée par le read model d'aperçu — l'adressage de
+/// lecture des octets se fait par identité de contribution + index de pièce jointe, derrière une garde d'accès
+/// serveur (ADR-034 §Contrainte de sécurité + ADR-039).
 /// </remarks>
 public sealed record AttachmentRef(
     string Filename,
     string ContentType,
     string ContentRef,
     ConfidentialityLevel Classification,
-    long SizeBytes = 0);
+    long SizeBytes = 0,
+    bool HasStoredContent = false);
 
 /// <summary>
 /// Aggregate Root <c>Contribution</c> (Inputs Received item — domain-model.md §BC-03).

@@ -35,7 +35,9 @@ internal sealed record CreateRequestBody(
     ConfidentialityLevel? Classification);
 
 /// <summary>Pièce jointe entrante (US-032). Miroir de l'entrée <c>attachmentRefs</c> (front).</summary>
-internal sealed record AttachmentBody(string Filename, string ContentType, long SizeBytes, string ContentRef);
+/// <remarks>ADR-039 : <c>ContentBase64</c> OPTIONNEL = octets réels du fichier (aperçu in-app du contenu).</remarks>
+internal sealed record AttachmentBody(
+    string Filename, string ContentType, long SizeBytes, string ContentRef, string? ContentBase64 = null);
 
 /// <summary>Corps de soumission d'une contribution (US-032). Miroir de <c>SubmitContributionPayload</c> (front).</summary>
 internal sealed record SubmitBody(
@@ -137,11 +139,39 @@ public static class RequestsApiEndpoints
                 InlineContent = body.InlineContent,
                 ProposedTopics = body.ProposedTopics ?? Array.Empty<string>(),
                 Attachments = (body.AttachmentRefs ?? Array.Empty<AttachmentBody>())
-                    .Select(a => new IncomingAttachment(a.Filename, a.ContentType, a.SizeBytes, a.ContentRef))
+                    // ADR-039 : transporte les octets réels (base64) quand le front les fournit (aperçu in-app).
+                    .Select(a => new IncomingAttachment(a.Filename, a.ContentType, a.SizeBytes, a.ContentRef, a.ContentBase64))
                     .ToList(),
                 SourceFileLink = body.SourceFileLink,
             };
             return ToOk(mod.Contribution.Submit(profile, command));
+        });
+
+        // --- ADR-039 : APERÇU d'une contribution (texte intégral + pièces jointes avec indicateur/URI de -----
+        //     contenu prévisualisable). Garde SERVEUR (rôle habilité P03/P04 + cloisonnement Department) :
+        //     403 hors rôle ; 404 NEUTRE si introuvable OU hors périmètre (aucun oracle). AUCUN ContentRef
+        //     exposé. Délégation au read service testé ContributionContentReader (ADR-001).
+        v1.MapGet("/contributions/{contributionId}/preview",
+            (string contributionId, HttpContext ctx, RequestsModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            return ToOk(mod.Content.GetPreview(profile, contributionId));
+        });
+
+        // --- ADR-039 : CONTENU RÉEL (octets) d'une pièce jointe d'une contribution, pour rendu in-app (E4). --
+        //     MÊME garde que l'aperçu (rôle + cloisonnement). 403 hors rôle ; 404 NEUTRE si introuvable / hors
+        //     périmètre / index invalide / aucun octet stocké (Production fail-closed). Renvoie octets +
+        //     Content-Type + Content-Disposition inline. Adressage par identité + INDEX (jamais ContentRef).
+        v1.MapGet("/contributions/{contributionId}/attachments/{index:int}/content",
+            (string contributionId, int index, HttpContext ctx, RequestsModule mod, IAccessProfileStore profiles) =>
+        {
+            var profile = HostRequestsProfileResolver.Resolve(ctx, profiles);
+            var result = mod.Content.GetAttachmentContent(profile, contributionId, index);
+            if (!result.Success)
+                return Problem(result.Failure, result.Field, result.Message);
+            var content = result.Value!;
+            // `inline` : le navigateur/visualiseur affiche le contenu ; nom de fichier réel préservé.
+            return Results.File(content.Bytes, content.ContentType, content.Filename, enableRangeProcessing: false);
         });
 
         // --- US-032 : enregistrer le brouillon serveur SANS soumettre (Contributeur Department). -------

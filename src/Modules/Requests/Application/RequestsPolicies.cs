@@ -65,6 +65,15 @@ public static class RequestsCommandPolicy
 
     /// <summary>US-031 : un contributeur Department (P04) consulte son Request Centre.</summary>
     public static bool CanReadRequestCentre(Role role) => role == Role.P04_DEPT;
+
+    /// <summary>
+    /// ADR-039 : rôles habilités à CONSULTER l'APERÇU / le CONTENU d'une contribution (texte intégral +
+    /// octets des pièces jointes). Le DataDoc pivot (P03, qui relit avant assemblage) et le contributeur
+    /// Direction (P04, qui relit sa propre soumission) ; le cloisonnement Department reste appliqué EN PLUS
+    /// (P04 ne voit que sa Direction — <see cref="RequestsCloisonnement"/>). P05 (support) reste en
+    /// suivi/relance seulement (métadonnées, US-036) : pas de lecture du contenu C2/C3.
+    /// </summary>
+    public static bool CanPreviewContribution(Role role) => role is Role.P03_DSG or Role.P04_DEPT;
 }
 
 /// <summary>

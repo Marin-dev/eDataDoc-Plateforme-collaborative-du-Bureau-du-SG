@@ -27,6 +27,16 @@ export function makeRequestsApi(overrides: Partial<RequestsApi> = {}): RequestsA
         submittedAtUtc: '2026-07-03T00:00:00Z',
         overdue: false,
       }),
+    getContributionPreview: (contributionId: string) =>
+      ok<ContributionPreviewView>({
+        contributionId,
+        departmentCode: 'DEPT-TEST',
+        classification: 'PublicInternal',
+        fullContent: '',
+        attachments: [],
+      }),
+    attachmentContentUrl: (contributionId: string, attachmentIndex: number) =>
+      `/api/v1/contributions/${contributionId}/attachments/${attachmentIndex}/content`,
     saveDraft: () => ok<null>(null),
     declareNoInputs: () => ok<null>(null),
     returnForRevision: () => ok<null>(null),

@@ -114,6 +114,21 @@ public sealed record FinalDocumentVersionView(
     // dans le périmètre autorisé (cette vue n'est produite qu'après la garde de lecture serveur, US-003).
     string? SourceFileLink = null);
 
+/// <summary>
+/// Descripteur de CONTENU d'une version de Final Document (ADR-039) : identité + classification + les
+/// identités des Contributions sources dans l'ordre d'assemblage. Produit DERRIÈRE la garde de lecture
+/// (<see cref="FinalDocumentConsultationReader.GetAssembledContent"/>) ; le host compose le TEXTE réel des
+/// sources (lecture BC-03) pour servir un flux de rendu in-app — aucun contenu transporté par ce read model
+/// (identités seules, aucune fuite si le lecteur n'est pas habilité : la garde a déjà refusé en amont).
+/// </summary>
+public sealed record AssembledContentDescriptor(
+    string FinalDocId,
+    string VersionId,
+    int Ordinal,
+    string MissionId,
+    ConfidentialityLevel Classification,
+    IReadOnlyList<string> SourceContributionIds);
+
 /// <summary>Accusé de production d'un Final Document (assemblage US-041 / upload US-042).</summary>
 public sealed record FinalDocumentReceipt(
     string FinalDocId,

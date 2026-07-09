@@ -59,6 +59,20 @@ public sealed record RequestResult<T>
         new() { Success = false, Failure = FailureKind.Conflict, Message = message };
     public static RequestResult<T> Unavailable() =>
         new() { Success = false, Failure = FailureKind.Unavailable, Message = "Service indisponible." };
+
+    /// <summary>
+    /// Propage un échec déjà décidé (garde partagée — ADR-039) sans valeur. <see cref="FailureKind.None"/>
+    /// n'est pas un échec valide ici (une garde franchie ne passe pas par ce chemin) → traité en 503 défensif.
+    /// </summary>
+    public static RequestResult<T> From(FailureKind failure) => failure switch
+    {
+        FailureKind.Forbidden => Forbidden(),
+        FailureKind.NotFound => NotFound(),
+        FailureKind.Unavailable => Unavailable(),
+        FailureKind.Conflict => Conflict("Conflit d'état."),
+        FailureKind.Validation => Invalid("(global)", "Entrée invalide."),
+        _ => Unavailable(),
+    };
 }
 
 /// <summary>
@@ -197,6 +211,37 @@ public sealed record ContributionReceipt(
     // US-046 (DEC-0109) : lien/chemin fichier accepté (stocké tel quel) ou null. Rendu en lien ouvrable
     // sûr par le front (neutralisation au sink, rel="noopener noreferrer").
     string? SourceFileLink = null);
+
+/// <summary>
+/// Métadonnées d'une pièce jointe projetées dans l'aperçu de contribution (ADR-039). NE PORTE QUE le nom,
+/// le type MIME et la taille : la référence de stockage interne <c>AttachmentRef.ContentRef</c> n'est
+/// <b>JAMAIS</b> exposée. <see cref="IsPreviewable"/> = les octets réels sont stockés (le visualiseur E4
+/// peut les afficher) ; <see cref="PreviewContentUri"/> = URI relative GARDÉE où lire ces octets (jamais
+/// <c>ContentRef</c>), ou <c>null</c> si aucun contenu n'est stocké (métadonnées seules).
+/// </summary>
+public sealed record PreviewAttachment(
+    string Filename,
+    string ContentType,
+    long SizeBytes,
+    bool IsPreviewable,
+    string? PreviewContentUri);
+
+/// <summary>
+/// Read model d'APERÇU d'une contribution (ADR-039) : le texte intégral inline (déjà neutralisé au
+/// stockage, échappé AU SINK d'affichage — ADR-013) et la liste des pièces jointes AVEC un indicateur de
+/// contenu prévisualisable + son URI gardée. Calculé CÔTÉ SERVEUR par
+/// <see cref="ContributionContentReader.GetPreview"/>, derrière une garde d'accès (rôle habilité +
+/// cloisonnement Department). Ne porte QUE ce que le rôle habilité peut voir (aucun oracle hors périmètre)
+/// et JAMAIS de <c>ContentRef</c>.
+/// </summary>
+public sealed record ContributionPreview(
+    string ContributionId,
+    string DepartmentCode,
+    ConfidentialityLevel Classification,
+    /// <summary>Texte INTÉGRAL de la contribution, neutralisé au stockage — échappé au sink d'affichage (ADR-013).</summary>
+    string FullContent,
+    /// <summary>Métadonnées + indicateur/URI de contenu prévisualisable des pièces jointes (jamais <c>ContentRef</c>).</summary>
+    IReadOnlyList<PreviewAttachment> Attachments);
 
 /// <summary>
 /// Ligne de suivi côté DataDoc/Coordinator (US-036) : une par Draft, dans le périmètre autorisé.
