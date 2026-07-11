@@ -177,7 +177,7 @@ export function HomeDashboard({ api, roleLabel, content, onNavigate, onOpenTask 
  */
 export function RoleResponsibilitiesBlock({ roleLabel, content }: { roleLabel: string; content: HomeRoleContent }) {
   return (
-    <div className="card mt-4 border-l-[6px] border-l-brand">
+    <div className="card mt-4">
       <p className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-ink-soft">Votre rôle</p>
       <h2 className="m-0 mb-1 mt-1 text-[19px] font-semibold text-brand">
         Vous êtes <span title={content.roleEn} aria-label={`${roleLabel} (${content.roleEn})`}>{roleLabel}</span>
@@ -242,7 +242,7 @@ function HomeGrid({ main, aside }: { main: ReactNode; aside: ReactNode }) {
 export function OnboardCard({ content, onNavigate }: { content: HomeRoleContent; onNavigate: (path: string) => void }) {
   const cta = content.primaryCta;
   return (
-    <div className="card !overflow-hidden !p-0 border-l-[6px] border-l-accent">
+    <div className="card !overflow-hidden !p-0">
       <div className="p-5 sm:p-6">
         <p className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-ink-soft">Pour démarrer</p>
         <h3 className="m-0 mb-2 mt-1.5 text-[19px] leading-snug text-brand">{content.valueLine}</h3>

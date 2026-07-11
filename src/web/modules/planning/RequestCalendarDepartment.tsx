@@ -186,7 +186,7 @@ function DepartmentFace({ api }: { api: ParticipationApi }) {
 
       {flash ? (
         <div className="mt-2" role="status" aria-live="polite">
-          <div className="errorstate !border-0 !py-3 !text-left" style={{ background: 'var(--brand-subtle, #eef4fb)' }}>
+          <div className="errorstate !border-0 !py-3 !text-left bg-brand-subtle">
             <span aria-hidden="true">✓ </span>{flash}
           </div>
         </div>

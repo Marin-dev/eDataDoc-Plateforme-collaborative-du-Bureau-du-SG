@@ -30,7 +30,8 @@ export default {
         ink: { DEFAULT: 'var(--fg)', soft: 'var(--fg2)' },
         stroke: { DEFAULT: 'var(--stroke)', soft: 'var(--stroke-soft)' },
         canvas: 'var(--canvas)',
-        surface: { DEFAULT: 'var(--bg)', alt: 'var(--surface-alt)' },
+        // `subtle` = surface légèrement enfoncée (aperçus imbriqués dans une carte blanche) → token canvas.
+        surface: { DEFAULT: 'var(--bg)', alt: 'var(--surface-alt)', subtle: 'var(--canvas)' },
         // --- Sémantiques (toujours doublées d'un libellé/icône, jamais couleur seule — R3) ---
         info: { DEFAULT: 'var(--info)', bg: 'var(--info-bg)' },
         success: { DEFAULT: 'var(--success)', bg: 'var(--success-bg)' },

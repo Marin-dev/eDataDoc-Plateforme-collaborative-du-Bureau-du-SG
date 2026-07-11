@@ -317,7 +317,7 @@ export function MissionWorkspaceScreen({
         <div className="grid2">
           <div className="card">
             <h3>Avancement de la mission</h3>
-            <div className="mb-4 flex gap-2.5">
+            <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               <Stat n={v.meetingCount} label="Réunions" titleEn="Meetings" />
               {/* Désambiguïsation (BC-02 vs BC-03) : ce compteur = nombre de DEMANDES d'inputs émises,
                   distinct du bloc « Suivi des demandes » ci-dessous qui compte les CONTRIBUTIONS attendues

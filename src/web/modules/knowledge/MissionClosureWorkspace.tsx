@@ -797,7 +797,7 @@ function ArchiveBlock({ api, missionId, capabilities, report, archived, archive,
   const reportExists = report !== null;
 
   return (
-    <section className="card border-l-4 border-l-danger" aria-labelledby="archive-title">
+    <section className="card" aria-labelledby="archive-title">
       <div className="sectionhead">
         <h2 id="archive-title" className="!text-base" title={knowledgeEntityLabels.archivedMission.en}>
           Archivage

@@ -228,7 +228,7 @@ export function RequestList({
                 <article
                   key={r.draftId}
                   className="card flex flex-col gap-3"
-                  style={overdue ? { borderLeft: '4px solid var(--danger)' } : undefined}
+                  style={overdue ? { borderColor: 'var(--danger)', background: 'var(--danger-bg)' } : undefined}
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div>

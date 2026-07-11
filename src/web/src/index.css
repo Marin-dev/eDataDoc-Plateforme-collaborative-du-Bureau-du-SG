@@ -201,7 +201,9 @@
   .kpi .ico { width: 40px; height: 40px; border-radius: var(--radius-s); display: flex; align-items: center; justify-content: center; background: var(--subtle); color: var(--brand); margin-bottom: var(--sp-s); }
   .kpi .label { font-size: var(--fs-100); text-transform: uppercase; letter-spacing: .04em; color: var(--fg2); }
   .kpi .num { font-size: var(--fs-display); line-height: 1; font-weight: var(--fw-semibold); color: var(--brand); }
-  .kpi.alert { border-left: 4px solid var(--danger); }
+  /* Alerte KPI : bordure pleine + fond teinté danger (jamais un filet latéral — R7/bans).
+     Le statut reste doublé par la couleur du nombre/label. */
+  .kpi.alert { border-color: var(--danger); background: var(--danger-bg); }
   .kpi.alert .num, .kpi.alert .label { color: var(--danger); }
 
   /* ---- Liste datée ------------------------------------------------------ */

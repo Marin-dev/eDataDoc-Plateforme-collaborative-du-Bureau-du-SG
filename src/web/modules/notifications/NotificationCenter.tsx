@@ -191,7 +191,7 @@ export function MissionGroups({
                 <li
                   key={n.notificationId}
                   className={`mb-2 flex items-start justify-between gap-3 rounded-m border border-stroke px-3.5 py-3 ${
-                    n.isRead ? 'bg-surface' : 'border-l-[3px] border-l-brand bg-brand-subtle'
+                    n.isRead ? 'bg-surface' : 'bg-brand-subtle'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
