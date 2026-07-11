@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant qu'utilisateur de la plateforme, je veux un centre de notifications DANS l'outil, regroupees par mission, afin d'etre informe des evenements qui me concernent (demande recue, soumission, echeance approchante, decision d'approbation) sans surcharge et sans quitter la plateforme.
@@ -33,48 +34,52 @@ DEC-0015 : au MVP, les notifications sont PLATEFORME uniquement — pas d'e-mail
 - **SEC-REQ-25** : anti shadow IT — les notifications n'invitent pas a sortir de l'outil (pas de lien e-mail/externe au MVP), toute action reste dans la plateforme.
 - **Abuse case** : un utilisateur ne doit pas recevoir ni deviner l'existence d'une notification relative a une mission/Department hors de son PermissionScope, ni via le libelle ni via un compteur.
 
+## Découpage Back / Front
+- **Back** : generer et filtrer les notifications cote serveur selon le PermissionScope du profil (aucune notification hors droits, ni via libelle ni via compteur) ; regrouper les notifications par mission (RUX6) ; ne porter que le minimum de donnees sensibles — aucun contenu documentaire ni extrait C2/C3 (R-NOT-01) ; valider l'appartenance de la notification a l'utilisateur sur les actions (marquer lu, ouvrir), anti-IDOR ; correler la generation liee a une decision d'approbation au journal d'audit (US-004) sans dupliquer de contenu sensible ; anti shadow IT — aucun lien e-mail/externe (SEC-REQ-25).
+- **Front** : composant NotificationCenter (`02-ui/design-system.md` — NotificationCenter ; composants du `02-ui/ui-kit/`). Etats **Chargement** (skeleton), **Vide** (message guidant, pas de cul-de-sac), **Erreur** (bouton "Reessayer"), **Permission refusee** (notification hors droits non rendue, sans reveler son existence). Nouvelles notifications annoncees via region live `role=status` ; operable au clavier ; libelles FR + canonique EN en aria-label ; regroupement par mission (Mission Workspace).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Notification plateforme sur evenement (DEC-0015)
+Scenario: [front] Notification plateforme sur evenement (DEC-0015)
 Given une decision d'approbation me concernant est prise
 When le centre de notifications est mis a jour
 Then une notification apparait DANS la plateforme (aucun e-mail au MVP)
 And elle est annoncee via region live role=status
 
-Scenario: Regroupement par mission (anti-surcharge RUX6)
+Scenario: [front] Regroupement par mission (anti-surcharge RUX6)
 Given plusieurs evenements surviennent sur la meme mission
 When j'ouvre le centre de notifications
 Then les notifications de cette mission sont regroupees sous la mission (Mission Workspace)
 And le flux n'est pas un flux plat illimite
 
-Scenario: Minimum de donnees sensibles (R-NOT-01)
+Scenario: [serveur] Minimum de donnees sensibles (R-NOT-01)
 Given une notification concerne un document classe C2 ou C3
 When la notification est affichee
 Then son libelle n'expose aucun contenu C2/C3 ni extrait
 And seul le type d'evenement et la reference de mission autorisee sont montres
 
-Scenario: Etat Chargement (skeleton)
+Scenario: [front] Etat Chargement (skeleton)
 Given les notifications ne sont pas encore chargees
 When j'ouvre le centre de notifications
 Then un skeleton de chargement est affiche
 
-Scenario: Etat Vide guidant
+Scenario: [front] Etat Vide guidant
 Given je n'ai aucune notification
 When j'ouvre le centre de notifications
 Then un message Vide guidant est affiche (pas de cul-de-sac)
 
-Scenario: Etat Erreur avec reprise
+Scenario: [front] Etat Erreur avec reprise
 Given le chargement des notifications echoue
 When j'ouvre le centre de notifications
 Then un message d'erreur avec un bouton "Reessayer" est affiche
 
-Scenario negatif: Filtrage par droits (pas de fuite)
+Scenario negatif: [serveur] Filtrage par droits (pas de fuite)
 Given une notification concerne une mission hors de mon PermissionScope
 When mes notifications sont calculees cote serveur
 Then je ne reçois pas cette notification
 And aucun compteur ni libelle ne revele son existence
 
-Scenario negatif: Anti shadow IT (SEC-REQ-25)
+Scenario negatif: [serveur] Anti shadow IT (SEC-REQ-25)
 Given une notification est generee
 When je la consulte
 Then elle n'invite pas a sortir de l'outil (aucun lien e-mail/externe au MVP)

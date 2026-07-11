@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-US094-01",
+    "title": "Contrôle des contributions sans aperçu in-app complet (écart de couverture)",
+    "description": "ÉCART DE SCOPE (pas un bug d'implémentation) révélé par la revue du parcours DataDoc (2026-07). La porte de révision #1 (US-039) est câblée et fonctionne, mais au moment du contrôle le réviseur P03 valide/renvoie sur un aperçu PAUVRE : un extrait de texte tronqué à 280 caractères (ContributionReviewService.cs, champ ContentPreview) + un lien externe « Ouvrir le fichier source » (US-046). Les pièces jointes de la contribution (US-032, Attachments) ne sont NI listées NI rendues in-app dans le panneau de révision. L'app sait faire un aperçu in-app riche ailleurs (US-045 contenu consolidé, US-060/061 package final) mais AUCUN visualiseur n'existe au grain de la contribution individuelle au moment du contrôle. Conséquence : décision de validation prise sans contrôle complet du contenu. Origine de l'écart : la porte de révision avant assemblage était explicite à l'intake (09_exigences_fonctionnelles_exprimees.md:29) mais l'aperçu in-app complet de chaque contribution n'a pas été spécifié comme US dédiée — il s'est traduit par un simple lien externe (US-046).",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@po",
+    "status": "resolved",
+    "mitigation": "Arbitrage MVP rendu (T-US094-PO-PRIORISER, done) + faisabilité Niveau 1 tranchée (ADR-034) + LIVRÉ (@developpeur, G5) : read model ContributionPreview au grain contribution (texte intégral neutralisé + métadonnées de pièces jointes + SourceFileLink adapté), query GetContributionPreview (gardes de révision réutilisées), endpoint GET /api/v1/missions/{missionId}/contributions/{contributionId}/preview, front câblé dans ContributionReviewPanel (Voir le détail, états Chargement/Vide/Erreur). L'écart de couverture au contrôle est comblé.",
+    "note": "2026-07-07 @developpeur : US-094 Niveau 1 IMPLÉMENTÉE et testée (back build 0/0, 118/118 facts xUnit ; front tsc 0, vitest 325/325). Preuve L3/UI SSR (ContributionReviewPanel.preview.test.tsx). Le rendu binaire (Niveau 2) reste post-MVP par ADR-034 — hors périmètre, non un report unilatéral. Voir 06-dev/vertical-slices/US-094-impl.md."
+  }
+]

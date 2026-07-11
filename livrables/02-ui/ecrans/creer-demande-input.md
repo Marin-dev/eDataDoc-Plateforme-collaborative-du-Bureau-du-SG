@@ -5,7 +5,8 @@
 **Source domaine**: BC-03 Input Request & Contribution (`InputRequest`, `DraftDocument`, `DraftStatus`, `Deadline`) ; BC-02 (`MissionWorkspace`, `Meeting` refs) ; BC-08 (`Department`, `ConfidentialityLevel`, R-ACC-03) ; BC-09 (`Notification`, R-NOT-01) ; BC-01 (`Meeting`). Invariants clés : R-INP-01 (champs obligatoires + ≥1 Department), R-INP-02 (un draft par Department), deadline future.
 **Persona**: P03 DSG, P05 Support
 **User Story / Flow**: Parcours 2 — cadrer une demande guidée et cibler les Departments destinataires, prévisualiser la notification, envoyer. Route : `/missions/{id}/demandes/nouvelle`
-**Status**: Draft
+**Prototype**: `livrables/02-ui/prototypes/creer-demande-input.html` (production-grade, ui-kit partagé, 5 états)
+**Status**: Ready for review
 
 ## Intention
 
@@ -51,6 +52,28 @@ Permettre à DataDoc (P03/P05) de **cadrer une demande d'inputs guidée** en un 
   - **R-NOT-01** : l'aperçu de notification n'expose pas de données sensibles inutiles.
 - **Domain Events ou statuts exposés**: à l'envoi -> `InputRequestIssued` puis `DraftDocumentCreated` (×N Departments) ; statut initial des drafts = `Pending` (« À faire / en cours »). « Enregistrer comme brouillon » ne déclenche pas d'événement d'émission.
 - **Bounded Context concerné**: BC-03 (racine) ; réfs BC-01 (`Meeting`) et BC-02 (`MissionWorkspace`) ; gardes BC-08 (`Department`, confidentialité) ; projection BC-09 (notification).
+
+## Liaison données
+
+- **Client API** : `requestsApi` (`src/web/src/app/apis.ts` → `modules/requests/requestsApi`).
+- **Agrégat / entité (BC-03)** : `InputRequest` (racine) ; à l'envoi, création de N `DraftDocument` (un par `Department`, R-INP-02, statut `Pending`).
+- **Références** : `MissionWorkspace` (BC-02, `missionApi` pour le contexte mission) ; `Meeting[]` de la mission (BC-01) ; `Department[]` catalogue (BC-08).
+- **Champs du payload de création** :
+  - `topic` *(obligatoire)* — Objet de la demande.
+  - `deliverable` *(obligatoire)* — format attendu (docx/xlsx/pptx/pdf/texte).
+  - `audience` *(facultatif)* — public visé.
+  - `sendBy` / `deadline` *(obligatoire, futur)* — `Deadline`.
+  - `meetingIds[]` *(facultatif)* — réunions liées de la mission.
+  - `departmentIds[]` *(obligatoire, ≥1)* — Directions ciblées.
+  - `missionId` *(contexte de route)*.
+- **Actions** :
+  - `requestsApi.createInputRequest(payload)` → émet `InputRequestIssued` + `DraftDocumentCreated ×N` ; réponse : `requestId` + drafts créés. Redirection vers `/suivi-demandes`.
+  - `requestsApi.saveInputRequestDraft(payload)` (« Enregistrer comme brouillon ») → persiste sans émission ni création de drafts destinataires.
+  - Aperçu de notification : projeté (pas d'appel serveur) ; le canal réel (plateforme, BC-09) est déclenché côté serveur à l'envoi (DEC-0015).
+- **Règles confidentialité / rôle** :
+  - Garde d'accès **serveur** : seul un `AccessProfile` DataDoc (P03) crée une demande sur cette mission ; sinon `ÉTAT accès refusé` (pas de rendu du formulaire).
+  - Validation R-INP-01 **serveur** (source de vérité) en plus du front (Title/topic, Deliverables, Deadline future, ≥1 Department).
+  - Le topic hérite de la `ConfidentialityLevel` de la mission (bandeau) ; l'aperçu de notification n'expose pas plus que nécessaire (R-NOT-01).
 
 ## États de l'écran
 - **Chargement** `[chargement]` : chargement de la liste des Departments et des meetings de la mission (squelette des sélecteurs).

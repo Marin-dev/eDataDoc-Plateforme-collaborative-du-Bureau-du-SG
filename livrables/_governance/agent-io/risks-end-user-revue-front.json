@@ -1,0 +1,24 @@
+[
+  {
+    "id": "R-G6R-01",
+    "title": "Fil d'Ariane 'accueil' casse -> page introuvable (vrai cul-de-sac, contredit R2 zero cul-de-sac)",
+    "description": "Aucune route /accueil n'existe (routes.tsx:38 ; racine reelle = /). Or NotificationCenter.tsx:94, AdministrationWorkspace.tsx:135, InvitationsList.tsx:140/174 et MissionsCalendar.tsx:135 pointent leur 1er niveau de fil d'Ariane vers #/accueil -> resolveRoute renvoie 'Page introuvable'. Depuis Notifications/Administration/Invitations/Calendrier, cliquer 'revenir a l'accueil' atterrit sur une page d'erreur. Reproductible, contredit la promesse produit 'zero cul-de-sac' (R2). Verifie fichier+ligne.",
+    "severity": "medium",
+    "phaseId": "G6", "gate": "G6R",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Remplacer #/accueil par #/ sur les 4 ecrans, PUIS introduire un composant Breadcrumb partage (libelle racine + cible uniques). Test L3 de non-regression sur les fils d'Ariane transverses.",
+    "note": "2026-07-08 RESOLU (correctif BQ1) : #/accueil -> #/ sur NotificationCenter/AdministrationWorkspace/InvitationsList(x2)/MissionsCalendar. Cul-de-sac supprime. Front tsc 0 + vitest 330/330. Composant Breadcrumb partage reste un nice-to-have UX (tache T-REVF-UX-01)."
+  },
+  {
+    "id": "R-G6R-02",
+    "title": "Feedback apres action manquant sur des gestes engageants (creation de demande, decision de sign-off)",
+    "description": "IM2 : CreateInputRequest passe en 'success' puis navigue synchroniquement (screens.tsx:229) -> l'accuse 'demande envoyee a N Directions' est du code mort, la destination /suivi-demandes n'affiche aucune confirmation de creation. IM3 : SignOffPanel Approuver/Rejeter (DecisionBlock:368-391) s'executent sans phrase de consequence, sans confirmation, sans accuse 'decision enregistree' (incoherent avec le Confirmer/Annuler + receipt de P04). Risque d'adoption (reassurance RUX1/RUX2) sur des actions irreversibles.",
+    "severity": "medium",
+    "phaseId": "G6", "gate": "G6R",
+    "owner": "@ux",
+    "status": "resolved",
+    "mitigation": "Garantir l'affichage de l'accuse de creation ; ajouter consequence+confirmation+accuse sur la decision de sign-off. Test L3 (@qa) que la confirmation est effectivement rendue.",
+    "note": "2026-07-08 RESOLU (correctifs IM2+IM3) : CreateInputRequest n'ecrase plus l'ecran de succes (accuse 'envoyee a N Directions' visible) ; SignOffPanel a phrase de consequence + confirmation Approuver/Rejeter + accuse 'Decision enregistree'. Front tsc 0 + vitest 330/330. Test L3 dedie reste a ajouter (tache T-REVF-QA-01)."
+  }
+]

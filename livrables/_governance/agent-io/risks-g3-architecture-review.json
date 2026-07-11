@@ -1,0 +1,62 @@
+[
+  {
+    "id": "R-G3R-01",
+    "title": "Deployabilite / composition non specifiee a G3",
+    "description": "A G3, l'architecture applicative ne definissait ni host, ni racine de composition, ni adaptateurs reels : le depot n'etait pas deployable. Ce trou a provoque un G7 FAIL initial et a du etre comble apres-coup par ADR-012 (host EDataDoc.Api). Angle mort structurant qui aurait du etre couvert au niveau architecture des G3.",
+    "severity": "medium",
+    "phaseId": "G3",
+    "gate": "G3",
+    "owner": "@architecte-technique",
+    "status": "mitigating",
+    "mitigation": "ADR-012 (host de composition + adaptateurs reels) a comble le trou et est Accepted ; risque conserve pour tracer la lecon (section 'Composition & deployabilite' a exiger des G3).",
+    "note": "2026-07-05 : cree par le challenge independant @architecture-reviewer (G3-architecture-review.md, PASS_WITH_RISK 4,0/5)."
+  },
+  {
+    "id": "R-G3R-02",
+    "title": "Completude d'audit sous-specifiee a G3",
+    "description": "A G3, ni la regle de significativite des evenements d'audit ni le catalogue ferme n'etaient definis ; des evenements (MissionWorkspaceProvisioned, InputRequestIssued) restaient hors du journal officiel. Sous-specification structurante de l'invariant d'auditabilite.",
+    "severity": "medium",
+    "phaseId": "G3",
+    "gate": "G3",
+    "owner": "@security-architect",
+    "status": "mitigating",
+    "mitigation": "ADR-014 (doctrine de completude du journal d'audit) et DEC-0082 (catalogue ferme + promotion de 21 codes) ont tranche la question ; risque conserve comme lecon de methode.",
+    "note": "2026-07-05 : cree par le challenge independant @architecture-reviewer."
+  },
+  {
+    "id": "R-G3R-03",
+    "title": "Contrat d'integration ACL M365 et reconciliation classification->permission restes au niveau de l'intention",
+    "description": "Le contrat d'interface du M365Gateway, le schema de reconciliation entre la classification C0-C3 et les permissions Graph (Sites.Selected), et la solution antimalware (SEC-REQ-20) restaient au niveau de l'intention a G3, sans contrat testable ni solution retenue.",
+    "severity": "medium",
+    "phaseId": "G3",
+    "gate": "G3",
+    "owner": "@architecte-technique",
+    "status": "open",
+    "mitigation": "Formaliser le contrat de gateway + tests de contrat/reconciliation ACL (SEC-REQ-32) ; antimalware partiellement traite par DEC-0053 (adaptateur reel). A confirmer en G5/G7.",
+    "note": "2026-07-05 : cree par le challenge independant @architecture-reviewer ; recouvre RT-01/OR-05 du gate G3 d'origine."
+  },
+  {
+    "id": "R-G3R-04",
+    "title": "Couplage de connaissance BC-08 -> actions d'ecriture des autres modules",
+    "description": "DEC-0072 fait connaitre a BC-08 (garde d'acces / AuthorizationMatrix) les actions d'ecriture des autres modules, ce qui peut eroder l'invariant '1 module = 1 BC' si non surveille par un test d'architecture.",
+    "severity": "low",
+    "phaseId": "G3",
+    "gate": "G3",
+    "owner": "@developpeur",
+    "status": "open",
+    "mitigation": "Ajouter un test d'architecture verifiant que l'AuthorizationMatrix ne devient pas un vecteur de couplage fort avec la logique interne des modules.",
+    "note": "2026-07-05 : cree par le challenge independant @architecture-reviewer."
+  },
+  {
+    "id": "R-G3R-05",
+    "title": "Cibles operationnelles non chiffrees a G3",
+    "description": "RPO/RTO, disponibilite 24/7 et cible de fraicheur des projections (read models) n'etaient pas chiffres a G3.",
+    "severity": "low",
+    "phaseId": "G3",
+    "gate": "G3",
+    "owner": "@devops",
+    "status": "open",
+    "mitigation": "Chiffrer RPO/RTO, disponibilite et lag de projection en G7 (provisioning / operational readiness).",
+    "note": "2026-07-05 : cree par le challenge independant @architecture-reviewer ; recouvre OR-06 du gate G3 d'origine."
+  }
+]

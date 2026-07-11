@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Search.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    Harnais de test BC-07 migré vers xUnit (convergence outillage DEC-0060/DEC-0069 ; xUnit approuvé DEC-0034/DEC-0037).
+    La LOGIQUE des scénarios est INCHANGÉE : le pont HarnessFacts.cs expose les groupes de scénarios BCL existants à
+    dotnet test / CI TRX. Couvre les critères d'acceptation Gherkin d'US-080 (L1 domaine : validation/normalisation +
+    matching léger ; L2 application/garde : cloisonnement AB-06, états Vide/Erreur, résidence, journalisation).
+    Réutilise le module BC-07 et le contrat transverse BC-08 réel (AccessModule) pour un filtrage par PermissionScope
+    + ACL AUTHENTIQUE.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Search\EDataDoc.Modules.Search.csproj" />
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Examen de Contribution</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .active-gold-border {
+            border-left: 3px solid #C8A15A !important;
+        }
+        /* Custom scrollbar for a cleaner corporate look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d1d1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0F4C81;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e5e2e1",
+                        "on-surface-variant": "#42474f",
+                        "error-container": "#ffdad6",
+                        "inverse-surface": "#313030",
+                        "inverse-on-surface": "#f3f0ef",
+                        "on-primary-fixed": "#001c37",
+                        "primary-container": "#0f4c81",
+                        "on-primary-container": "#8ebdf9",
+                        "surface": "#fcf9f8",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-container-high": "#eae7e7",
+                        "primary": "#00355f",
+                        "outline": "#727780",
+                        "outline-variant": "#c2c7d1",
+                        "secondary": "#785919",
+                        "secondary-container": "#ffd488"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "sidebar-width": "280px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "title-lg": ["Segoe UI"],
+                        "label-md": ["Segoe UI"],
+                        "body-md": ["Segoe UI"],
+                        "headline-md": ["Segoe UI"]
+                    },
+                    "fontSize": {
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-16 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center px-lg z-50">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">eDataDoc</span>
+<div class="h-6 w-px bg-outline-variant mx-sm"></div>
+<div class="bg-secondary-container/20 px-4 py-1 rounded-full flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">warning</span>
+<span class="text-secondary font-label-md uppercase tracking-wider">Mode Simulé</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-low transition-colors rounded-full text-on-surface-variant">
+<span class="material-symbols-outlined">warning</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low transition-colors rounded-full text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low transition-colors rounded-full text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant ml-2">
+<img class="w-full h-full object-cover" data-alt="Close-up professional portrait of a high-level government official wearing a navy blue tailored suit against a soft-focus office background. The lighting is bright and even, reflecting a professional corporate light-mode aesthetic with clean lines and a sense of calm authority, consistent with an institutional trust theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFV0W29_st6DcjJ0aSRoZyFHF8RS4vz4lyHbgKqNEeSkfrf4ab51QBnB35YrSFEmQvz0d3Tk96lZUZa-GxKAxnNXhAdvztGLx59RPNGHE5Z4B-_f6q39__G6O5KzVCBL8nl2enNknb1raokTSjRiN5_v9dCQ_dDdmC3bMhFY6GGNSqwJ9MVXzuSBbO9OPz0vQqASIU5p2iqahTsW9l5I7_vscRc7Wqs__1Af_1SpK3TZ5mJTcLrDT9bZpkwuy9APnimpTzXzbF5U0"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md overflow-y-auto z-40">
+<div class="px-lg mb-xl">
+<h2 class="font-title-lg text-title-lg text-primary">Secrétaire Général</h2>
+<p class="text-on-surface-variant text-label-md">Cabinet de Direction</p>
+</div>
+<nav class="flex-grow space-y-1 px-sm">
+<!-- Navigation Items Mapping from JSON -->
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Accueil</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">event_note</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Calendrier des missions</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Invitations & décisions</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">request_quote</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Request Centre</span>
+</a>
+<!-- Active State Logic: Suivi des demandes -->
+<a class="flex items-center gap-md px-md py-3 bg-primary-container/10 text-primary active-gold-border font-semibold rounded-xl group" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Suivi des demandes</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Recherche</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">library_books</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Knowledge Centre</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Journal d'audit</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="font-body-md group-hover:translate-x-1 transition-transform">Administration</span>
+</a>
+</nav>
+<div class="mt-auto px-sm border-t border-outline-variant pt-md space-y-1">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-body-md">Aide</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container-high transition-all duration-200 rounded-xl group" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-body-md">Déconnexion</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-sidebar-width mt-16 p-lg max-w-[1440px] mx-auto min-h-[calc(100vh-64px)]">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-xl">
+<div>
+<nav class="flex items-center gap-2 text-on-surface-variant text-label-md mb-2">
+<span>Suivi des demandes</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Examen de Contribution</span>
+</nav>
+<h1 class="font-headline-md text-headline-md text-primary">Examen de Contribution : Rapport de synthèse Q3</h1>
+<div class="flex items-center gap-md mt-2">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Portrait of Jean-Luc Moreau, a professional senior manager in his 50s with grey hair, wearing a white shirt and dark blue blazer. He has a composed, trust-inspiring expression. High-end corporate photography style with professional studio lighting and a clean, light grey background to fit a premium administrative platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFDpsCmt3Y9hhjQk6438Te31wGOkzINLCt2MR8CZove7htA-vNMB-IIVYYDUcVP9vxqZiv1Ro5kNfDKU9ZZ2W7qOn1HikB3PNXTQZaZU2192YrkyJzU2HOpZCIReVjfmIv2Q9lINBlra8xa7ewMMr6yykQZ2jsjYwhYOoKntwHUxynIydY1pGgYnMrRmewxNP3fG_4fiLj_VKF3erzs5ZD7KknagMolcFxuxYECHjj9IdIeaWioSn0DLjVUUMHy4NWklwaE7PhjVg"/>
+</div>
+<span class="text-body-md font-medium">Jean-Luc Moreau</span>
+</div>
+<span class="h-4 w-px bg-outline-variant"></span>
+<div class="flex items-center gap-2 px-3 py-1 bg-secondary-container/10 border border-secondary/30 rounded-full">
+<span class="material-symbols-outlined text-[16px] text-secondary">pending_actions</span>
+<span class="text-secondary font-label-md">En attente d'examen</span>
+</div>
+</div>
+</div>
+<div class="flex gap-sm">
+<button class="px-md py-2 border border-outline-variant text-on-surface-variant font-title-md hover:bg-surface-container-low transition-colors rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">download</span>
+                    Exporter
+                </button>
+<button class="px-md py-2 border border-outline-variant text-on-surface-variant font-title-md hover:bg-surface-container-low transition-colors rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">history</span>
+                    Historique complet
+                </button>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-lg">
+<!-- Content Review Panel (Left/Center) -->
+<div class="col-span-12 lg:col-span-8 space-y-lg">
+<!-- Bento Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col justify-between">
+<span class="text-label-md text-on-surface-variant uppercase mb-sm">Budget Total</span>
+<div>
+<span class="text-headline-md font-bold text-primary">1,240,000 €</span>
+<div class="flex items-center gap-1 text-on-surface-variant text-label-sm mt-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+                                +4.2% vs Q2
+                            </div>
+</div>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col justify-between">
+<span class="text-label-md text-on-surface-variant uppercase mb-sm">Réalisation</span>
+<div>
+<span class="text-headline-md font-bold text-primary">1,012,450 €</span>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3">
+<div class="bg-[#0F4C81] h-1.5 rounded-full w-[82%]"></div>
+</div>
+<span class="text-label-sm text-on-surface-variant mt-1 block">82% du budget consommé</span>
+</div>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm flex flex-col justify-between">
+<span class="text-label-md text-on-surface-variant uppercase mb-sm">Écart (Variance)</span>
+<div>
+<span class="text-headline-md font-bold text-[#B10E1C]">-18,200 €</span>
+<span class="text-label-sm text-on-surface-variant mt-1 block">Hors-prévisions opérationnelles</span>
+</div>
+</div>
+</div>
+<!-- Qualitative Summary Card -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<div class="px-lg py-md bg-surface-container-low border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-title-md text-primary">Résumé Qualitatif</h3>
+<span class="text-label-md text-on-surface-variant">Dernière modification : 14/10/2023</span>
+</div>
+<div class="p-lg">
+<p class="text-body-md text-on-surface mb-md leading-relaxed">
+                            Le troisième trimestre a été marqué par une accélération significative des déploiements d'infrastructure. Malgré les défis logistiques rencontrés en juillet, l'équipe a réussi à stabiliser les coûts opérationnels. Le rapport met en évidence une optimisation de 12% des ressources partagées sur le pôle Innovation.
+                        </p>
+<p class="text-body-md text-on-surface leading-relaxed">
+                            Points d'attention : La variance négative de 18,2k € s'explique par un ajustement tarifaire imprévu des fournisseurs cloud au mois d'août. Des mesures de compensation sont prévues pour le Q4.
+                        </p>
+</div>
+</div>
+<!-- Attached Documents Table -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<div class="px-lg py-md bg-surface-container-low border-b border-outline-variant">
+<h3 class="font-title-md text-primary">Pièces Jointes & Justificatifs</h3>
+</div>
+<table class="w-full text-left">
+<thead class="bg-surface-container-low/50 text-label-md text-on-surface-variant border-b border-outline-variant">
+<tr>
+<th class="px-lg py-3 font-semibold">Document</th>
+<th class="px-lg py-3 font-semibold">Catégorie</th>
+<th class="px-lg py-3 font-semibold">Taille</th>
+<th class="px-lg py-3 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#B10E1C]">picture_as_pdf</span>
+<span class="text-body-md font-medium">Financial_Statements_Q3_v2.pdf</span>
+</div>
+</td>
+<td class="px-lg py-4 text-on-surface-variant">Comptabilité</td>
+<td class="px-lg py-4 text-on-surface-variant">4.2 MB</td>
+<td class="px-lg py-4 text-right">
+<button class="text-primary hover:underline font-label-md">Visualiser</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">description</span>
+<span class="text-body-md font-medium">Audit_Justifications_Internal.docx</span>
+</div>
+</td>
+<td class="px-lg py-4 text-on-surface-variant">Audit interne</td>
+<td class="px-lg py-4 text-on-surface-variant">1.8 MB</td>
+<td class="px-lg py-4 text-right">
+<button class="text-primary hover:underline font-label-md">Visualiser</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Side Panels (Right) -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<!-- Reviewer Actions Panel -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden sticky top-20">
+<div class="px-lg py-md bg-primary-container text-white">
+<h3 class="font-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">rate_review</span>
+                            Action de l'Orchestrateur
+                        </h3>
+</div>
+<div class="p-lg space-y-lg">
+<div>
+<label class="block text-label-md text-on-surface-variant mb-2">Commentaires de révision</label>
+<textarea class="w-full border border-outline-variant rounded-lg p-3 text-body-md focus:ring-2 focus:ring-primary focus:border-transparent min-h-[120px]" placeholder="Saisissez vos observations pour le contributeur..."></textarea>
+</div>
+<div class="space-y-sm">
+<button class="w-full bg-[#0F4C81] text-white py-3 rounded-lg font-title-md flex items-center justify-center gap-2 hover:bg-[#0B3A63] transition-colors shadow-sm">
+<span class="material-symbols-outlined">check_circle</span>
+                                Approuver la contribution
+                            </button>
+<button class="w-full border border-outline-variant text-on-surface-variant py-3 rounded-lg font-title-md flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">edit_note</span>
+                                Demander des corrections
+                            </button>
+<button class="w-full border border-[#B10E1C] text-[#B10E1C] py-3 rounded-lg font-title-md flex items-center justify-center gap-2 hover:bg-[#B10E1C]/5 transition-colors">
+<span class="material-symbols-outlined">cancel</span>
+                                Rejeter la soumission
+                            </button>
+</div>
+<div class="pt-lg border-t border-outline-variant">
+<h4 class="text-label-md text-on-surface-variant font-bold uppercase mb-md tracking-wider">Piste d'Audit</h4>
+<div class="space-y-lg">
+<!-- Audit Trail Timeline -->
+<div class="flex gap-md relative">
+<div class="absolute left-3 top-6 bottom-0 w-px bg-outline-variant"></div>
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div>
+<p class="text-body-md font-semibold text-on-surface">Soumission finalisée</p>
+<p class="text-label-sm text-on-surface-variant">14 Oct 2023, 16:45 par J.L. Moreau</p>
+</div>
+</div>
+<div class="flex gap-md relative">
+<div class="absolute left-3 top-6 bottom-0 w-px bg-outline-variant"></div>
+<div class="w-6 h-6 rounded-full bg-outline-variant flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-white text-[14px]">upload</span>
+</div>
+<div>
+<p class="text-body-md text-on-surface">Documents téléchargés</p>
+<p class="text-label-sm text-on-surface-variant">14 Oct 2023, 16:20</p>
+</div>
+</div>
+<div class="flex gap-md">
+<div class="w-6 h-6 rounded-full bg-outline-variant flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-white text-[14px]">add_task</span>
+</div>
+<div>
+<p class="text-body-md text-on-surface">Contribution créée</p>
+<p class="text-label-sm text-on-surface-variant">12 Oct 2023, 09:12</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Contextual Info Card -->
+<div class="bg-surface-container-low rounded-xl border border-outline-variant p-lg">
+<h4 class="font-title-md text-primary mb-md">Détails de la Mission</h4>
+<div class="space-y-md">
+<div class="flex justify-between items-center">
+<span class="text-label-md text-on-surface-variant">Code Mission</span>
+<span class="text-body-md font-mono font-medium">MS-2023-Q3-DIR</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-on-surface-variant">Échéance</span>
+<span class="text-body-md font-medium text-[#B10E1C]">Dans 2 jours</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-on-surface-variant">Niveau de Confiance</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="text-body-md font-semibold text-secondary">Interne (C2)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Simple micro-interaction for button scaling
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', () => {
+                button.classList.add('scale-95');
+            });
+            button.addEventListener('mouseup', () => {
+                button.classList.remove('scale-95');
+            });
+            button.addEventListener('mouseleave', () => {
+                button.classList.remove('scale-95');
+            });
+        });
+    </script>
+</body></html>

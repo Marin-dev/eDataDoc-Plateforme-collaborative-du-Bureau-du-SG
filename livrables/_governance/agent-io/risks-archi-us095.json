@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-US095-01",
+    "title": "Divergence scope : 'modifiable tant que Pending' (SRC-008) absent d'US-095",
+    "description": "SRC-008 §3-26 (Request Calendar) spécifie qu'une demande de participation reste MODIFIABLE tant qu'elle n'est ni approuvée ni déclinée. US-095 (@po) ne couvre que soumettre / suivre / décider — la modification en Pending n'y figure pas. Écart entre la source d'intake et le périmètre US. Impact fonctionnel faible au MVP (la Direction peut re-soumettre), mais divergence de fidélité à tracer pour éviter un trou de couverture non arbitré.",
+    "severity": "low",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@po",
+    "status": "open",
+    "mitigation": "ADR-036 §Alternatives(5) + §Consequences : capacité 'modifiable tant que Pending' classée POST-MVP par défaut ; le modèle append-only la supporte via une future méthode Amend gardée sur l'état Pending (+ POST/PATCH /{id}) sans refonte. @po à trancher (inclure au MVP vs post-MVP) lors de la mise en Prête d'US-095.",
+    "note": "2026-07-08 @architecte-technique : risque ouvert au cadrage ADR-036. Non bloquant pour l'implémentation du scope US-095 actuel (soumettre/suivre/décider)."
+  }
+]

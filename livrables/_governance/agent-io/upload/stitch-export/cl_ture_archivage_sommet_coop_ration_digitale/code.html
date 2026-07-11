@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Clôture & Archivage</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .fluent-shadow {
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+        }
+        .fluent-border {
+            border: 1px solid #D1D1D1;
+        }
+        body {
+            background-color: #F5F6F8;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .gold-border-active {
+            border-left: 3px solid #C8A15A;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-primary": "#a0c9ff",
+                      "secondary": "#785919",
+                      "on-secondary-container": "#795a19",
+                      "surface": "#fcf9f8",
+                      "primary": "#00355f",
+                      "on-error": "#ffffff",
+                      "on-surface": "#1b1b1b",
+                      "tertiary-fixed": "#ebdcff",
+                      "surface-bright": "#fcf9f8",
+                      "inverse-on-surface": "#f3f0ef",
+                      "surface-container": "#f0eded",
+                      "tertiary-fixed-dim": "#d4bbff",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-high": "#eae7e7",
+                      "primary-fixed-dim": "#a0c9ff",
+                      "surface-container-highest": "#e5e2e1",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-container": "#caabff",
+                      "background": "#fcf9f8",
+                      "secondary-fixed-dim": "#eac076",
+                      "inverse-surface": "#313030",
+                      "surface-tint": "#2d6197",
+                      "surface-container-low": "#f6f3f2",
+                      "on-secondary-fixed": "#271900",
+                      "primary-fixed": "#d2e4ff",
+                      "surface-variant": "#e5e2e1",
+                      "secondary-container": "#ffd488",
+                      "surface-container-lowest": "#ffffff",
+                      "outline": "#727780",
+                      "on-primary-container": "#8ebdf9",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-fixed": "#270058",
+                      "on-secondary-fixed-variant": "#5e4200",
+                      "on-background": "#1b1b1b",
+                      "secondary-fixed": "#ffdea7",
+                      "on-primary-fixed-variant": "#07497d",
+                      "on-tertiary-fixed-variant": "#5d00c2",
+                      "primary-container": "#0f4c81",
+                      "on-surface-variant": "#42474f",
+                      "on-primary-fixed": "#001c37",
+                      "tertiary": "#450093",
+                      "outline-variant": "#c2c7d1",
+                      "surface-dim": "#dcd9d9",
+                      "on-primary": "#ffffff",
+                      "tertiary-container": "#6100cb",
+                      "on-error-container": "#93000a",
+                      "error": "#ba1a1a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xl": "32px",
+                      "unit": "4px",
+                      "xs": "4px",
+                      "sidebar-width": "280px",
+                      "sidebar-collapsed": "64px",
+                      "md": "16px",
+                      "sm": "8px",
+                      "lg": "24px",
+                      "max-content-width": "1440px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Segoe UI"],
+                      "display": ["Segoe UI"],
+                      "headline-lg-mobile": ["Segoe UI"],
+                      "label-sm": ["Segoe UI"],
+                      "headline-lg": ["Segoe UI"],
+                      "title-md": ["Segoe UI"],
+                      "body-md": ["Segoe UI"],
+                      "title-lg": ["Segoe UI"],
+                      "body-lg": ["Segoe UI"],
+                      "label-md": ["Segoe UI"]
+              },
+              "fontSize": {
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-surface-container-low text-on-surface antialiased">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-lg h-16 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="text-title-lg font-title-lg font-bold text-primary">eDataDoc</span>
+<div class="h-8 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="flex items-center bg-surface-container-low px-sm py-1 rounded-sm">
+<span class="material-symbols-outlined text-secondary mr-2 text-[18px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="text-label-md font-label-md text-secondary tracking-widest uppercase">Mode Simulé</span>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-high p-2 rounded-full transition-colors">notifications</span>
+<div class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full border-2 border-white"></div>
+</div>
+<div class="flex items-center gap-sm cursor-pointer hover:bg-surface-container-high p-1 pr-3 rounded-full transition-colors">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-label-md">SG</div>
+<span class="material-symbols-outlined text-on-surface-variant">account_circle</span>
+</div>
+</div>
+</header>
+<!-- Sidebar Shell -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[280px] z-40 flex flex-col py-md bg-surface border-r border-outline-variant">
+<div class="px-lg mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container">shield</span>
+</div>
+<div>
+<div class="text-title-md font-title-md font-bold text-primary">eDataDoc</div>
+<div class="text-[11px] text-on-surface-variant">Secrétariat Général</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-sm space-y-1 overflow-y-auto">
+<!-- Navigation Sections -->
+<div class="px-md py-2 text-label-md font-label-md text-on-surface-variant uppercase">Mon Espace</div>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">home</span>
+<span class="text-body-md font-body-md">Accueil</span>
+</a>
+<div class="px-md py-2 mt-4 text-label-md font-label-md text-on-surface-variant uppercase">Cycle Mission</div>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">calendar_month</span>
+<span class="text-body-md font-body-md">Calendrier des missions</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 bg-surface-container-high text-primary border-l-[3px] border-secondary font-bold group" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">assignment_turned_in</span>
+<span class="text-body-md font-body-md">Invitations & décisions</span>
+</a>
+<div class="px-md py-2 mt-4 text-label-md font-label-md text-on-surface-variant uppercase">Collaboration</div>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">hub</span>
+<span class="text-body-md font-body-md">Request Centre</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">pending_actions</span>
+<span class="text-body-md font-body-md">Suivi des demandes</span>
+</a>
+<div class="px-md py-2 mt-4 text-label-md font-label-md text-on-surface-variant uppercase">Gouvernance</div>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">history_edu</span>
+<span class="text-body-md font-body-md">Journal d'audit</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">admin_panel_settings</span>
+<span class="text-body-md font-body-md">Administration</span>
+</a>
+</nav>
+<div class="px-sm pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-md px-md py-2 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-body-md font-body-md">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-2 text-on-surface-variant hover:bg-surface-container rounded-sm transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-body-md font-body-md">Aide</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-[280px] pt-16 min-h-screen">
+<div class="max-w-[1440px] mx-auto p-lg">
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant mb-6">
+<span>Tableau de bord</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span>Missions</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span>Sommet Coopération Digitale</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-primary font-bold">Clôture</span>
+</nav>
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+<div class="flex flex-col gap-2">
+<h1 class="text-headline-md font-headline-md text-primary flex items-center gap-md">
+                        Clôture & Archivage — Sommet Coopération Digitale
+                    </h1>
+<div class="flex items-center gap-sm">
+<span class="flex items-center gap-1.5 px-3 py-1 bg-primary-container/10 text-primary border border-primary/20 rounded-full text-label-md font-label-md">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">task_alt</span>
+                            Exécutée
+                        </span>
+<span class="flex items-center gap-1.5 px-3 py-1 bg-tertiary-container/10 text-tertiary border border-tertiary/20 rounded-full text-label-md font-label-md">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+                            Confidentiel
+                        </span>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 border border-outline text-on-surface font-title-md hover:bg-surface-container-high transition-colors rounded-sm">
+<span class="material-symbols-outlined">print</span>
+                        Exporter
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary font-title-md hover:opacity-90 transition-all rounded-sm shadow-sm active:scale-95">
+<span class="material-symbols-outlined">archive</span>
+                        Générer Archive PDF
+                    </button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Section: Décisions & Outcomes -->
+<section class="col-span-12 lg:col-span-8 flex flex-col gap-md">
+<div class="bg-surface-container-lowest p-lg fluent-border fluent-shadow rounded-sm h-full">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">gavel</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Décisions & Outcomes</h2>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary text-label-md font-label-md rounded-sm hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                                Saisir une décision
+                            </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 py-3 text-label-md font-label-md text-on-surface-variant uppercase">Type</th>
+<th class="px-4 py-3 text-label-md font-label-md text-on-surface-variant uppercase">Description</th>
+<th class="px-4 py-3 text-label-md font-label-md text-on-surface-variant uppercase">Responsable</th>
+<th class="px-4 py-3 text-label-md font-label-md text-on-surface-variant uppercase">Statut</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container transition-colors">
+<td class="px-4 py-4">
+<span class="bg-primary/10 text-primary px-2 py-0.5 rounded-sm text-xs font-bold">COMMITMENT</span>
+</td>
+<td class="px-4 py-4 text-body-md font-body-md text-on-surface">Mise en place du fonds souverain numérique partagé (Phase 1).</td>
+<td class="px-4 py-4 flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-[10px] font-bold">AB</div>
+<span class="text-body-md">A. Berthier</span>
+</td>
+<td class="px-4 py-4">
+<span class="flex items-center gap-1 text-primary text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                                Validé
+                                            </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="px-4 py-4">
+<span class="bg-secondary-container/30 text-secondary px-2 py-0.5 rounded-sm text-xs font-bold">DECISION</span>
+</td>
+<td class="px-4 py-4 text-body-md font-body-md text-on-surface">Validation de l'interopérabilité des protocoles de données 5G.</td>
+<td class="px-4 py-4 flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center text-[10px] font-bold">JL</div>
+<span class="text-body-md">J. Lefebvre</span>
+</td>
+<td class="px-4 py-4">
+<span class="flex items-center gap-1 text-primary text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                                Validé
+                                            </span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="px-4 py-4">
+<span class="bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded-sm text-xs font-bold">FOLLOW-UP</span>
+</td>
+<td class="px-4 py-4 text-body-md font-body-md text-on-surface">Audit de cybersécurité post-sommet (Echéance Q4 2024).</td>
+<td class="px-4 py-4 flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-outline-variant text-on-surface flex items-center justify-center text-[10px] font-bold">MM</div>
+<span class="text-body-md">M. Morel</span>
+</td>
+<td class="px-4 py-4">
+<span class="flex items-center gap-1 text-secondary text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">schedule</span>
+                                                En attente
+                                            </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Section: Mission Report -->
+<section class="col-span-12 lg:col-span-4 flex flex-col gap-lg">
+<div class="bg-surface-container-lowest p-lg fluent-border fluent-shadow rounded-sm">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary">description</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Rapport de Mission</h2>
+</div>
+<div class="bg-surface-container-low rounded-sm p-md mb-6 relative group overflow-hidden border border-outline-variant/30">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent"></div>
+<div class="relative z-10 flex flex-col items-center justify-center py-4">
+<span class="material-symbols-outlined text-[48px] text-outline-variant mb-2">article</span>
+<span class="text-label-md font-label-md text-on-surface-variant">Rapport_Sommet_V_Finale.pdf</span>
+<span class="text-[11px] text-outline mt-1">Dernière modif: 12 oct. 2023</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md text-on-surface-variant">Statut de publication</span>
+<span class="flex items-center gap-1.5 px-2.5 py-0.5 bg-secondary-container/20 text-secondary border border-secondary/30 rounded-full text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                                    Non publié
+                                </span>
+</div>
+<div class="pt-4 space-y-2">
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-primary text-primary font-title-md rounded-sm hover:bg-primary/5 transition-colors">
+<span class="material-symbols-outlined text-[20px]">edit_note</span>
+                                    Enrichir le rapport
+                                </button>
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#107C41] text-white font-title-md rounded-sm hover:opacity-90 transition-all shadow-md active:scale-95">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">publish</span>
+                                    Publier sur la plateforme
+                                </button>
+</div>
+</div>
+</div>
+<!-- Section: Archivage -->
+<div class="bg-surface-container-lowest p-lg fluent-border fluent-shadow rounded-sm border-l-4 border-error">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-error">inventory_2</span>
+<h2 class="text-title-lg font-title-lg text-on-surface">Archivage</h2>
+</div>
+<p class="text-body-md text-on-surface-variant leading-relaxed mb-6">
+                            L'archivage fige l'intégralité du workspace et le rend disponible uniquement en lecture. Cette action est irréversible pour les intervenants de niveau P03.
+                        </p>
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-error text-on-error font-title-md rounded-sm hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-[20px]">lock_reset</span>
+                            Archiver la mission
+                        </button>
+</div>
+</section>
+<!-- Section: Journal d'audit -->
+<section class="col-span-12">
+<div class="bg-surface-container-lowest fluent-border rounded-sm">
+<div class="px-lg py-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low/50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">history</span>
+<h2 class="text-title-md font-title-md text-on-surface">Journal d'audit de clôture</h2>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant italic">Mode Append-only — Preuve de conformité</span>
+</div>
+<div class="p-lg">
+<div class="space-y-4 max-h-[300px] overflow-y-auto pr-4">
+<!-- Audit Entry 1 -->
+<div class="flex items-start gap-md">
+<div class="mt-1 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"></div>
+<div class="flex-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-md font-bold text-primary">P02 a approuvé le sign-off final</span>
+<span class="text-label-sm text-on-surface-variant">Aujourd'hui, 14:22</span>
+</div>
+<p class="text-body-md text-on-surface-variant">Validation technique effectuée sur l'ensemble des livrables de la mission.</p>
+</div>
+</div>
+<!-- Audit Entry 2 -->
+<div class="flex items-start gap-md">
+<div class="mt-1 w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="flex-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-md font-bold text-on-surface">P03 a finalisé l'assemblage</span>
+<span class="text-label-sm text-on-surface-variant">Aujourd'hui, 09:15</span>
+</div>
+<p class="text-body-md text-on-surface-variant">Consolidation des contributions sectorielles et vérification de la nomenclature.</p>
+</div>
+</div>
+<!-- Audit Entry 3 -->
+<div class="flex items-start gap-md">
+<div class="mt-1 w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="flex-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-md font-bold text-on-surface">Système : Génération du rapport de synthèse</span>
+<span class="text-label-sm text-on-surface-variant">Hier, 18:45</span>
+</div>
+<p class="text-body-md text-on-surface-variant">Compilation automatique des KPIs de mission et extraction des métadonnées.</p>
+</div>
+</div>
+<!-- Audit Entry 4 -->
+<div class="flex items-start gap-md">
+<div class="mt-1 w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="flex-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-md font-bold text-on-surface">P05 a clôturé les fils de discussion de collaboration</span>
+<span class="text-label-sm text-on-surface-variant">10 oct. 2023, 11:30</span>
+</div>
+<p class="text-body-md text-on-surface-variant">Verrouillage des espaces d'échange informels suite à la finalisation des décisions.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="px-lg py-3 bg-surface-container-low flex items-center justify-center border-t border-outline-variant">
+<button class="text-label-md font-label-md text-primary hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+                                Voir l'historique complet
+                            </button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Visual Polish: Smooth transitions and hover scripts -->
+<script>
+        // Simple micro-interaction for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.classList.add('scale-[0.98]'));
+            btn.addEventListener('mouseup', () => btn.classList.remove('scale-[0.98]'));
+            btn.addEventListener('mouseleave', () => btn.classList.remove('scale-[0.98]'));
+        });
+    </script>
+</body></html>

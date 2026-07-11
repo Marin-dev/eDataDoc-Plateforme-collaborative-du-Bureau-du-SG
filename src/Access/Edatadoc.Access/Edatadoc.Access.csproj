@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Edatadoc.Access</RootNamespace>
+    <AssemblyName>Edatadoc.Access</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    BC-08 Access & Confidentiality — moteur d'autorisation serveur (domaine + application).
+    Contrainte d'architecture (architecture-applicative.md) : le domaine ne dépend NI d'EF Core,
+    NI de Graph, NI de HTTP. Aucune dépendance externe ici hormis l'ABSTRACTION DI (TryAdd*) pour
+    exposer AddAccessModule : les frontières (audit BC-10, environnement, persistance) restent
+    des PORTS branchés par l'infrastructure/host.
+  -->
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) sans dépendre d'AspNetCore ici. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

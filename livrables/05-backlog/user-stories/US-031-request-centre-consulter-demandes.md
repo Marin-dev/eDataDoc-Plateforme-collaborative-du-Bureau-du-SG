@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que contributeur Department, je veux voir dans mon Request Centre uniquement les demandes reçues par ma Direction, afin de savoir quoi produire et pour quand, sans avoir à trier des e-mails.
@@ -33,9 +34,13 @@ Le contributeur Department est un utilisateur occasionnel à tolérance zéro co
 - Classification : les demandes affichées portent leur niveau (C1..C3) ; aucun contenu C2/C3 d'une autre Department ne peut apparaître.
 - Abuse case AB-01 : un contributeur de Department A tente de consulter une demande adressée à Department B (via recherche par mot-clé/identifiant) ; la demande n'apparaît nulle part et l'accès est refusé, sans indiquer que la demande existe.
 
+## Découpage Back / Front
+- **Back** : read model Request Centre filtré serveur par Department de l'AccessProfile (R-ACC-03, R-INP-06, SEC-REQ-06) ; statut/échéance dérivés de l'état réel du DraftDocument ; validation des paramètres de filtre/recherche ; un identifiant hors périmètre ne renvoie rien (AB-01) ; journalisation d'accès ; respect de la classification (aucun C2/C3 d'une autre Department).
+- **Front** : écran `02-ui/ecrans/request-centre-department.md` (liste des demandes reçues, lien vers Draft Zone) ; états **Chargement** (skeleton liste), **Vide** (« Aucune demande reçue », sans fuite d'existence), **Erreur** (avec action « Réessayer »), **Permission refusée** (message neutre, sans révéler d'existence) ; composants du `02-ui/ui-kit/` (table/liste, badges de statut, lien).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Consultation nominale de mes demandes reçues
+Scenario: [serveur] Consultation nominale de mes demandes reçues
 Given je suis authentifié comme contributeur de Department A
 And des demandes ont été adressées à Department A et à Department B
 When j'ouvre mon Request Centre
@@ -43,27 +48,27 @@ Then je vois uniquement les demandes adressées à Department A
 And chaque ligne affiche le statut (Draft Status), l'échéance (SendBy) et un lien vers la Draft Zone
 And aucune demande de Department B n'apparaît
 
-Scenario: État Vide - aucune demande reçue
+Scenario: [front] État Vide - aucune demande reçue
 Given je suis contributeur de Department A
 And aucune demande n'est adressée à Department A
 When j'ouvre mon Request Centre
 Then un état vide guidant s'affiche indiquant qu'aucune demande n'est reçue
 And aucune information sur d'autres Departments n'est exposée
 
-Scenario: Abuse AB-01 - tentative de voir une demande d'une autre Department par recherche
+Scenario: [serveur] Abuse AB-01 - tentative de voir une demande d'une autre Department par recherche
 Given je suis contributeur de Department A
 And une demande D existe pour Department B
 When je recherche la demande D par mot-clé ou identifiant
 Then aucun résultat n'est retourné
 And rien n'indique que la demande D existe
 
-Scenario: État Erreur - échec de chargement
+Scenario: [front] État Erreur - échec de chargement
 Given le service de lecture est temporairement indisponible
 When j'ouvre mon Request Centre
 Then un état d'erreur s'affiche avec une action "Réessayer"
 And aucune donnée partielle d'une autre Department n'est affichée
 
-Scenario: Permission refusée
+Scenario: [front] Permission refusée
 Given mon compte n'est rattaché à aucune Department active
 When j'ouvre mon Request Centre
 Then un message de permission refusée neutre s'affiche

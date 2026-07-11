@@ -1,0 +1,14 @@
+[
+  {
+    "id": "T-CAL-01",
+    "title": "Implémenter les filtres de calendrier (2 facettes) + le drill-down mission-chapeau",
+    "description": "Implémenter l'évolution UR2 du calendrier des missions selon ADR-035 (taxonomie de filtre + vue mission-chapeau). Spec de référence : livrables/_governance/decisions/ADR-035-taxonomie-calendrier-et-vue-mission-chapeau.md ; écran 02-ui/ecrans/calendrier-missions.md. (1) FILTRES — deux facettes orthogonales, PAS un select plat : facette « Nature » (déjà livrée = filtre Type : Visite/Réunion/Événement haut niveau) + NOUVELLE facette « Cycle de vie » {Invitation (à décider) = decisionStatus Pending & missionId absent ; Mission (provisionnée) = missionId présent ; Refusée (option, masquée par défaut) = Declined}. Le cycle de vie est dérivable des champs DÉJÀ exposés dans EngagementCalendarItem (decisionStatus + missionId) et n'est PAS une dimension de sécurité : dérivation front acceptable au MVP ; la confidentialité RESTE filtrée serveur (R-ACC-02). Optionnel additif : paramètre serveur `lifecycle` sur GET /api/v1/calendar (ensemble fermé validé serveur, valeur inconnue ignorée — même patron que type/confidentiality). (2) MISSION-CHAPEAU — ligne mission (missionId présent + meetingCount > 0) dépliable ; au dépliage, charger les réunions enfants via le détail EXISTANT GET /api/v1/engagements/{id} → EngagementDetailView.Meetings[] (visibilité déjà appliquée, 404 neutre hors périmètre). AUCUN nouvel endpoint requis au MVP. Réutiliser planningLabels (JAMAIS recalculer un libellé — R4) ; libellé « Réunions » FR + Meeting EN en tooltip ; « Mission » seul mot d'entité exposé. États R2/R3 complets (chargement du drill-down, vide, erreur avec reprise). Hors MVP (ne pas implémenter) : promotion des Meetings en entrées de calendrier de premier niveau ; select unique 4 valeurs ; embarquement inline meetings[] dans le payload calendrier.",
+    "targetProfile": "developpeur",
+    "priority": "medium",
+    "phaseId": "G6",
+    "status": "done",
+    "doneBy": "@developpeur",
+    "doneDate": "2026-07-08",
+    "doneNote": "Front-only additif (ADR-035) : facette « Cycle de vie » {Invitation/Mission} dérivée front (présentationnel, non sécuritaire) + vue mission-chapeau (drill-down réunions via GET /api/v1/engagements/{id} existant, états Chargement/Vide/Erreur, a11y aria-expanded/aria-controls). Aucun changement serveur ; confidentialité reste filtrée serveur. npx tsc --noEmit (src/web) = 0 erreur. Suites vitest/e2e NON lancées (groupées en fin de chaîne). Détail : livrables/06-dev/vertical-slices/UR2-calendrier-filtres-chapeau-impl.md"
+  }
+]

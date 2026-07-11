@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Administration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #F5F6F8;
+            color: #1b1b1b;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .fluent-shadow {
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+        }
+        .fluent-border {
+            border: 1px solid #D1D1D1;
+        }
+        /* Custom scrollbar for a clean UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d1d1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-bright": "#fcf9f8",
+                      "surface-variant": "#e5e2e1",
+                      "primary-container": "#0f4c81",
+                      "on-tertiary-container": "#caabff",
+                      "tertiary-fixed": "#ebdcff",
+                      "on-primary-fixed": "#001c37",
+                      "on-tertiary-fixed-variant": "#5d00c2",
+                      "inverse-primary": "#a0c9ff",
+                      "on-secondary-fixed-variant": "#5e4200",
+                      "on-background": "#1b1b1b",
+                      "secondary": "#785919",
+                      "on-tertiary-fixed": "#270058",
+                      "surface-container": "#f0eded",
+                      "secondary-container": "#ffd488",
+                      "on-tertiary": "#ffffff",
+                      "surface": "#fcf9f8",
+                      "primary-fixed-dim": "#a0c9ff",
+                      "outline-variant": "#c2c7d1",
+                      "inverse-surface": "#313030",
+                      "on-primary-container": "#8ebdf9",
+                      "tertiary": "#450093",
+                      "error": "#ba1a1a",
+                      "tertiary-fixed-dim": "#d4bbff",
+                      "surface-container-low": "#f6f3f2",
+                      "surface-tint": "#2d6197",
+                      "outline": "#727780",
+                      "on-secondary-fixed": "#271900",
+                      "surface-container-lowest": "#ffffff",
+                      "primary": "#00355f",
+                      "on-secondary-container": "#795a19",
+                      "error-container": "#ffdad6",
+                      "surface-container-highest": "#e5e2e1",
+                      "primary-fixed": "#d2e4ff",
+                      "surface-dim": "#dcd9d9",
+                      "on-surface": "#1b1b1b",
+                      "on-primary-fixed-variant": "#07497d",
+                      "inverse-on-surface": "#f3f0ef",
+                      "surface-container-high": "#eae7e7",
+                      "tertiary-container": "#6100cb",
+                      "secondary-fixed-dim": "#eac076",
+                      "background": "#fcf9f8",
+                      "on-secondary": "#ffffff",
+                      "on-surface-variant": "#42474f",
+                      "on-error": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed": "#ffdea7",
+                      "on-error-container": "#93000a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "sm": "8px",
+                      "unit": "4px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "sidebar-width": "280px",
+                      "xs": "4px",
+                      "md": "16px",
+                      "sidebar-collapsed": "64px",
+                      "max-content-width": "1440px"
+              },
+              "fontFamily": {
+                      "label-md": ["Segoe UI"],
+                      "display": ["Segoe UI"],
+                      "body-md": ["Segoe UI"],
+                      "title-lg": ["Segoe UI"],
+                      "label-sm": ["Segoe UI"],
+                      "headline-lg": ["Segoe UI"],
+                      "headline-md": ["Segoe UI"],
+                      "title-md": ["Segoe UI"],
+                      "body-lg": ["Segoe UI"]
+              },
+              "fontSize": {
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-surface-container-low min-h-screen flex flex-col overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest h-16 border-b border-outline-variant flex items-center px-lg justify-between shadow-sm">
+<div class="flex items-center gap-md">
+<span class="text-title-lg font-bold text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="corporate_fare">corporate_fare</span>
+                eDataDoc
+            </span>
+<div class="ml-xl flex items-center bg-surface-container border border-outline-variant px-md py-1 rounded-lg w-96">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-full placeholder:text-on-surface-variant" placeholder="Recherche globale..." type="text"/>
+</div>
+</div>
+<!-- Mode Simulé Warning -->
+<div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-xs px-md py-1 bg-secondary-fixed text-on-secondary-fixed rounded-full text-label-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+            MODE SIMULÉ - ENVIRONNEMENT DE TEST
+        </div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<div class="text-right hidden sm:block">
+<p class="text-label-md text-primary">Jean Administrateur</p>
+<p class="text-label-sm text-on-surface-variant">Rôle P07 - Plateforme</p>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs border border-primary">
+                    JA
+                </div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-16 h-screen">
+<!-- Sidebar -->
+<aside class="w-[280px] bg-surface border-r border-outline-variant h-full flex flex-col py-md overflow-y-auto z-40 fixed left-0">
+<nav class="flex flex-col gap-sm px-md">
+<!-- Group 1 -->
+<div class="mt-md mb-sm px-sm">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Mon Espace</span>
+</div>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-body-md">Accueil</span>
+</a>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="text-body-md">Calendrier</span>
+</a>
+<!-- Group 2 -->
+<div class="mt-md mb-sm px-sm">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Cycle Mission</span>
+</div>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="text-body-md">Missions</span>
+</a>
+<!-- Group 3 -->
+<div class="mt-md mb-sm px-sm">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Collaboration</span>
+</div>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="text-body-md">Groupes</span>
+</a>
+<!-- Group 4 -->
+<div class="mt-md mb-sm px-sm">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Connaissance</span>
+</div>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="library_books">library_books</span>
+<span class="text-body-md">Knowledge Centre</span>
+</a>
+<!-- Group 5 -->
+<div class="mt-md mb-sm px-sm">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Gouvernance</span>
+</div>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg bg-surface-container-high text-primary border-l-[3px] border-secondary font-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span class="text-body-md">Administration</span>
+</a>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="text-body-md">Journal d'audit</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md px-md">
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-body-md">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="text-body-md">Aide</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-[280px] flex-1 overflow-y-auto p-lg flex flex-col gap-lg" id="main-content">
+<!-- Success State Header -->
+<div class="max-w-[1440px] mx-auto w-full" id="admin-header">
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h1 class="font-headline-md text-headline-md text-primary">Administration</h1>
+<p class="text-body-md text-on-surface-variant">Gestion des utilisateurs, des configurations et de la conformité de la plateforme eDataDoc.</p>
+</div>
+<button class="bg-primary hover:bg-primary-container text-white px-md py-2 flex items-center gap-sm transition-all rounded-lg fluent-shadow font-title-md">
+<span class="material-symbols-outlined text-sm" data-icon="person_add">person_add</span>
+                        Ajouter un utilisateur
+                    </button>
+</div>
+<!-- Tabs -->
+<div class="flex gap-lg border-b border-outline-variant mb-lg overflow-x-auto whitespace-nowrap">
+<button class="pb-3 px-1 border-b-2 border-primary text-primary font-bold text-body-md transition-all">Accès & rôles</button>
+<button class="pb-3 px-1 border-b-2 border-transparent text-on-surface-variant hover:text-primary font-body-md transition-all">Configuration</button>
+<button class="pb-3 px-1 border-b-2 border-transparent text-on-surface-variant hover:text-primary font-body-md transition-all">Publications</button>
+<button class="pb-3 px-1 border-b-2 border-transparent text-on-surface-variant hover:text-primary font-body-md transition-all">Sign-off</button>
+</div>
+<!-- Access & Roles Workspace -->
+<div class="flex flex-col gap-md">
+<!-- Filter Bar -->
+<div class="bg-surface-container-lowest fluent-border p-md flex flex-wrap items-center gap-md rounded-lg">
+<div class="flex items-center bg-surface-container border border-outline-variant px-md py-1 rounded-lg flex-1 min-w-[300px]">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2" data-icon="filter_list">filter_list</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-full" placeholder="Filtrer par nom, direction ou rôle..." type="text"/>
+</div>
+<select class="border border-outline-variant bg-surface-container text-body-md rounded-lg focus:ring-primary focus:border-primary px-lg py-1 pr-10">
+<option>Toutes les directions</option>
+<option>Secrétariat Général</option>
+<option>Direction des Affaires Publiques</option>
+<option>Département Gouvernance</option>
+</select>
+<select class="border border-outline-variant bg-surface-container text-body-md rounded-lg focus:ring-primary focus:border-primary px-lg py-1 pr-10">
+<option>Tous les statuts</option>
+<option>Actif</option>
+<option>Inactif</option>
+</select>
+</div>
+<!-- Users Table -->
+<div class="bg-surface-container-lowest fluent-border rounded-lg overflow-hidden fluent-shadow">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container text-on-surface-variant border-b border-outline-variant">
+<tr>
+<th class="p-md text-label-md uppercase">Nom</th>
+<th class="p-md text-label-md uppercase">Direction</th>
+<th class="p-md text-label-md uppercase">Rôle</th>
+<th class="p-md text-label-md uppercase">Périmètre d'accès</th>
+<th class="p-md text-label-md uppercase">Statut</th>
+<th class="p-md text-label-md uppercase text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-body-md divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container transition-colors group">
+<td class="p-md flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">ML</div>
+<span>Marie Lefebvre</span>
+</td>
+<td class="p-md">Secrétariat Général</td>
+<td class="p-md font-semibold text-primary">P07 (Admin)</td>
+<td class="p-md">Plateforme Complète</td>
+<td class="p-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                            Actif
+                                        </span>
+</td>
+<td class="p-md text-right">
+<div class="flex justify-end gap-2">
+<button class="text-primary hover:underline text-xs flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span> Modifier
+                                            </button>
+<button class="text-error hover:underline text-xs flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="block">block</span> Désactiver
+                                            </button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors group">
+<td class="p-md flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs">JD</div>
+<span>Jean Dupont</span>
+</td>
+<td class="p-md">Affaires Juridiques</td>
+<td class="p-md">P03 (Validateur)</td>
+<td class="p-md">Missions Juridiques HQ</td>
+<td class="p-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                            Actif
+                                        </span>
+</td>
+<td class="p-md text-right text-xs">
+<div class="flex justify-end gap-2">
+<button class="text-primary hover:underline flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span> Modifier
+                                            </button>
+<button class="text-error hover:underline flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="block">block</span> Désactiver
+                                            </button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors group">
+<td class="p-md flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold text-xs">SM</div>
+<span>Sophie Morel</span>
+</td>
+<td class="p-md">Gouvernance Locale</td>
+<td class="p-md">P01 (Consultation)</td>
+<td class="p-md">Région Ouest</td>
+<td class="p-md">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]" data-icon="pause_circle" style="font-variation-settings: 'FILL' 1;">pause_circle</span>
+                                            Inactif
+                                        </span>
+</td>
+<td class="p-md text-right">
+<div class="flex justify-end gap-2">
+<button class="text-primary hover:underline text-xs flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span> Modifier
+                                            </button>
+<button class="text-green-600 hover:underline text-xs flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span> Réactiver
+                                            </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="bg-surface-container p-sm px-md flex justify-between items-center text-label-sm border-t border-outline-variant">
+<span>Affichage de 3 sur 142 utilisateurs</span>
+<div class="flex gap-2">
+<button class="px-2 py-1 border border-outline-variant rounded bg-white hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span></button>
+<button class="px-2 py-1 border border-outline-variant rounded bg-white hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Audit Log Section -->
+<div class="mt-xl flex flex-col gap-sm">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<h2 class="font-title-md text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+                            Journal d'audit administratif
+                        </h2>
+<button class="text-primary text-label-md flex items-center gap-xs hover:underline">
+                            Voir tout l'historique <span class="material-symbols-outlined text-xs" data-icon="open_in_new">open_in_new</span>
+</button>
+</div>
+<div class="bg-surface-container-low p-md rounded-lg border border-dashed border-outline-variant flex flex-col gap-2 max-h-[160px] overflow-y-auto">
+<div class="flex items-center justify-between text-body-md border-b border-outline-variant border-opacity-20 pb-1">
+<div class="flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-bold">P07 (JA)</span> a modifié le rôle de <span class="font-semibold italic">Jean Dupont</span>
+</div>
+<span class="text-on-surface-variant text-xs">12/10/2023 - 14:23</span>
+</div>
+<div class="flex items-center justify-between text-body-md border-b border-outline-variant border-opacity-20 pb-1">
+<div class="flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+<span class="font-bold">Système</span> a généré le rapport de conformité trimestriel
+                            </div>
+<span class="text-on-surface-variant text-xs">11/10/2023 - 09:00</span>
+</div>
+<div class="flex items-center justify-between text-body-md border-b border-outline-variant border-opacity-20 pb-1">
+<div class="flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-error rounded-full"></span>
+<span class="font-bold">P07 (JA)</span> a désactivé l'accès de <span class="font-semibold italic">Sophie Morel</span>
+</div>
+<span class="text-on-surface-variant text-xs">10/10/2023 - 17:45</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-bold">P07 (JA)</span> a mis à jour les configurations de périmètre
+                            </div>
+<span class="text-on-surface-variant text-xs">09/10/2023 - 11:32</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Permission Denied Overlay (Hidden by Default) -->
+<div class="hidden fixed inset-0 z-[60] bg-surface-container-highest bg-opacity-80 backdrop-blur-sm flex items-center justify-center p-md" id="permission-denied">
+<div class="bg-surface-container-lowest max-w-md w-full p-xl rounded-xl fluent-shadow border border-outline flex flex-col items-center text-center gap-md">
+<div class="w-16 h-16 bg-error-container text-error rounded-full flex items-center justify-center mb-2">
+<span class="material-symbols-outlined text-4xl" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<h2 class="text-headline-md font-bold text-on-surface">Permission refusée</h2>
+<p class="text-body-lg text-on-surface-variant">Vous ne possédez pas les droits d'accès nécessaires (Rôle P07 requis) pour accéder à l'espace d'administration.</p>
+<button class="mt-md px-xl py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-container transition-all flex items-center gap-sm" id="exit-btn">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+                        Retour à l'accueil
+                    </button>
+</div>
+</div>
+</main>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+        // Simulate role checking
+        const userRole = "P07"; // Set to "P01" to see the "Permission Denied" card
+
+        window.onload = () => {
+            const deniedView = document.getElementById('permission-denied');
+            const adminContent = document.getElementById('admin-header');
+
+            if (userRole !== "P07") {
+                deniedView.classList.remove('hidden');
+                // Optional: blur the admin content
+                document.getElementById('main-content').classList.add('pointer-events-none');
+            }
+        };
+
+        document.getElementById('exit-btn').addEventListener('click', () => {
+            alert('Navigation vers la page d\'accueil...');
+        });
+
+        // Search Bar Focus Effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput?.parentElement?.addEventListener('click', () => searchInput.focus());
+    </script>
+</body></html>

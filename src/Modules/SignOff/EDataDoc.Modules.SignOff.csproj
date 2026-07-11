@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-05 — Approval & Sign-off (module interne du monolithe modulaire, ADR-001).
+    Tranches verticales US-050/051/052/053/054/092.
+    AUTO-CONTENU : ce module ne référence AUCUN autre module BC. Les liens inter-BC (garde d'accès
+    BC-08, journal d'audit BC-10, notifications BC-09, version figée BC-04, retour mission BC-02)
+    sont exprimés par des PORTS (interfaces), câblés au moment de l'intégration transverse.
+    Aucune dépendance tierce (politique librairies) : BCL uniquement.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.SignOff</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.SignOff</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddSignOffModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,213 @@
+name: CI
+
+# Pipeline d'intégration continue eDataDoc (@devops, G7).
+# Provisionne le "runner CI" exigé par la remédiation G7 (lève R-G5-02 résidu / Q-0035).
+# Point d'entrée de test unique : dotnet test EDataDoc.sln (66 tests / 0 échec en local).
+# Résidence : ce workflow ne fait sortir aucun artefact ni log de l'écosystème du tenant ;
+# en production ce runner doit être un runner auto-hébergé dans le tenant/région Azure du projet.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # remontée SARIF (SAST)
+  actions: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"   # aucune donnée ne sort (résidence, G0 q8)
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  NODE_VERSION: "20.x"
+
+jobs:
+  build-test:
+    name: Build + Tests (.NET 8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore EDataDoc.sln
+
+      # Étape bloquante : 0 erreur / 0 avertissement (module Audit en TreatWarningsAsErrors).
+      - name: Build (Release)
+        run: dotnet build EDataDoc.sln -c Release --no-restore
+
+      # Point d'entrée de test unique. Inclut Us093ProdGuardTests (garde-fou A-SIM runtime, fail-closed).
+      - name: Test (Release, TRX + couverture)
+        run: >
+          dotnet test EDataDoc.sln -c Release --no-build
+          --logger "trx;LogFileName=EDataDoc.trx"
+          --results-directory ./_trx
+          --collect:"XPlat Code Coverage"
+
+      - name: Publier la preuve de test (TRX + couverture)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ./_trx
+          retention-days: 180
+
+  front-build-test:
+    name: Front — Build + Preuves L3/UI (vitest SSR + smoke E2E navigateur)
+    runs-on: ubuntu-latest
+    # Câble le socle de preuve L3/UI front (ADR-017 : SSR react-dom/server) dans la CI, désormais
+    # que le runner CI existe (Q-0035 levé, T-004-FUP-DEVOPS-TL). Aucune nouvelle librairie : vitest,
+    # react, react-dom sont déjà approuvés (politique librairies). Verrouille la non-régression des
+    # 147 tests SSR (24 fichiers) qui prouvent états / conditionnement rôle+statut (R5) / cloisonnement.
+    # @testing-library et E2E navigateur restent une décision de librairie post-MVP (voir la note
+    # 08-devops/reevaluation-tests-interaction-ci.md).
+    defaults:
+      run:
+        working-directory: ./src/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+
+      - name: Install (npm ci, reproductible)
+        run: npm ci
+
+      # Étape bloquante : typecheck (tsc --noEmit) + bundle Vite doivent passer.
+      - name: Build (tsc --noEmit + vite build)
+        run: npm run build
+
+      # Preuves L3/UI front : rendu SSR react-dom/server (socle ADR-017). 24 fichiers / 147 tests.
+      - name: Preuves L3/UI (vitest run)
+        run: npm test
+
+      # Scan de dépendances vulnérables (npm — front). Symétrie avec le scan .NET du job
+      # "security" : bloque sur High/Critical, rapporte les moderate sans bloquer.
+      # R-G6-NPM-DEPS : advisories d'outillage de dev (vite/esbuild/vitest) corrigées par bump
+      # (vite 8 / vitest 4 / @vitejs/plugin-react 6, T-004-FUP-NPM-DEPS-BUMP). Node déjà
+      # provisionné + npm ci déjà exécuté ci-dessus : aucun setup dupliqué.
+      - name: Scan de dépendances vulnérables (npm audit — High/Critical bloquant)
+        run: npm audit --audit-level=high
+
+      # ── E2E navigateur (Playwright — DEC-0103/DEC-0105, T-CI-E2E-PLAYWRIGHT) ───────────
+      # Verrouille en NON-RÉGRESSION la concordance chemin/verbe/DTO front↔back au plus près
+      # de l'utilisateur (trou R-G6-E2E-AUTO), en pilotant un vrai navigateur headless contre
+      # le host .NET réel — pas un rendu SSR, pas un mock. Le runner ubuntu-latest sait exécuter
+      # des navigateurs headless (Q-0035 levé). Aucune nouvelle librairie : @playwright/test est
+      # déjà approuvé. playwright.config.ts démarre LUI-MÊME les deux serveurs (dotnet run + vite),
+      # d'où le besoin du SDK .NET dans ce job.
+      #
+      # NON BLOQUANT en préversion non-prod (continue-on-error) : un flottement E2E ne doit pas
+      # bloquer la livraison de la préversion, mais tourne à chaque push/PR pour signaler toute
+      # régression front↔back. AU JALON PRODUCTION : basculer bloquant sur un runner AUTO-HÉBERGÉ
+      # dans le tenant/région du projet (résidence — les smokes exercent le host réel ; ADR-019 §Prérequis).
+      - name: Setup .NET SDK (host réel piloté par Playwright webServer)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Installer Chromium + dépendances système (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke E2E navigateur (front↔back réel — non bloquant préversion)
+        continue-on-error: true
+        run: npm run test:e2e
+
+      - name: Publier le rapport Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: src/web/playwright-report
+          retention-days: 180
+
+  security:
+    name: Sécurité (barrière A-SIM + secrets + dépendances)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique nécessaire au scan de secrets
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # Barrière anti-prod A-SIM (SEC-REQ-02 / US-093) — défense en profondeur au niveau CI.
+      # Complète le garde-fou runtime SimulatedModeGuard : interdit qu'une configuration de
+      # production embarque le mode d'auth simulé. Fail-closed. Owner @devops.
+      - name: Barrière A-SIM (aucune auth simulée en production)
+        shell: pwsh
+        run: ./infrastructure/scripts/assert-prod-no-simulated-auth.ps1 -RepoRoot "."
+
+      - name: Restore (pour l'audit de dépendances)
+        run: dotnet restore EDataDoc.sln
+
+      # Aucune dépendance vulnérable High/Critical (transitives comprises).
+      - name: Scan de dépendances vulnérables (.NET)
+        shell: pwsh
+        run: |
+          $out = dotnet list EDataDoc.sln package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Host $out
+          if ($out -match '(?im)\b(High|Critical)\b') {
+            Write-Error "Dépendance vulnérable High/Critical détectée (politique librairies)."
+            exit 1
+          }
+
+      # Scan de secrets committés (aucun secret en clair — SEC-REQ Secrets / Key Vault).
+      - name: Scan de secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+  sast:
+    name: SAST (CodeQL C# / TS)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ["csharp"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Initialiser CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Build (Release) pour l'analyse
+        run: dotnet build EDataDoc.sln -c Release
+
+      - name: Analyse CodeQL
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "T-ADR039-FRONT-E4",
+    "title": "Câbler le visualiseur E4 sur le contrat de contenu réel (ADR-039)",
+    "description": "Monter le visualiseur in-app : (1) à la soumission (DraftZone), lire le fichier choisi en base64 et le passer dans attachmentRefs[].contentBase64 ; (2) sur l'aperçu d'une contribution, appeler getContributionPreview(id) et rendre chaque pièce jointe isPreviewable via previewContentUri (attachmentContentUrl) avec états R2/R3 ; (3) pour le document assemblé, proposer l'ouverture du flux .../versions/{v}/content. Le contrat d'API (routes + DTO) est livré et tsc-vert ; seul le composant React reste à monter.",
+    "owner": "@developpeur",
+    "status": "open",
+    "phaseId": "G5",
+    "note": "Ouvert par @developpeur (ADR-039). Point de câblage front laissé à l'orchestrateur — le back + contrat sont prêts et prouvés live."
+  },
+  {
+    "id": "T-ADR039-APPSEC",
+    "title": "Revue AppSec de la garde de lecture du contenu (ADR-039)",
+    "description": "Vérifier : garde de lecture (rôle habilité + cloisonnement Department BC-03 ; ReadDocument + mission + C3 BC-04), refus 404 neutre hors périmètre (aucun oracle), scan antimalware AVANT stockage, non-exposition du ContentRef, Production fail-closed (aucun octet). Tests d'abus 403/404 présents + preuve live.",
+    "owner": "@appsec-reviewer",
+    "status": "open",
+    "phaseId": "G5",
+    "note": "Ouvert par @developpeur (ADR-039)."
+  },
+  {
+    "id": "T-ADR039-THREATMODEL",
+    "title": "Threat-model du content store POC (ADR-039)",
+    "description": "Modéliser la fuite C2/C3 via l'endpoint de contenu, la réutilisation de garde, la non-exposition de ContentRef, la posture Production fail-closed, et la limite du store en mémoire. Mettre à jour 10-security/threat-model.md.",
+    "owner": "@security-architect",
+    "status": "open",
+    "phaseId": "G5",
+    "note": "Ouvert par @developpeur (ADR-039)."
+  }
+]

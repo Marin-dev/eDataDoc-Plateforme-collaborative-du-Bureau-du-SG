@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T-G7-IAC-STAGING-NONPROD",
+    "title": "Aligner le slot staging Bicep sur EDATADOC_ENVIRONMENT=NonProduction (préversion MVP)",
+    "description": "infrastructure/main.bicep slot staging pose ASPNETCORE_ENVIRONMENT=Staging + Auth__Mode=EntraId au lieu de EDATADOC_ENVIRONMENT=NonProduction + auth simulée que requiert la préversion MVP (Entra ID post-MVP). Le step 2 du runbook corrige à la main (obligatoire), mais aligner l'IaC du slot staging sur NonProduction rendrait le provisioning cohérent avec la posture. Non-gating pour G7. Réf. R-G7-IAC-01, checklist-execution-preversion-nonprod.md.",
+    "targetProfile": "devops",
+    "priority": "normal",
+    "phaseId": "G7",
+    "status": "todo"
+  },
+  {
+    "id": "T-G7-IAC-HEALTHPATH",
+    "title": "Corriger healthCheckPath Bicep (/health/ready -> /health) ou exposer /health/ready au host",
+    "description": "infrastructure/main.bicep healthCheckPath='/health/ready' (webApp + slot) alors que le host n'expose que /health. Aligner le Bicep sur /health OU ajouter MapHealthChecks(\"/health/ready\") dans src/Host/EDataDoc.Api/Program.cs (co-owner @developpeur). N'affecte pas le smoke deploy.yml (qui sonde /health) mais l'auto-heal App Service pointe un 404. Non-gating. Réf. R-G7-IAC-02.",
+    "targetProfile": "devops",
+    "priority": "normal",
+    "phaseId": "G7",
+    "status": "todo"
+  }
+]

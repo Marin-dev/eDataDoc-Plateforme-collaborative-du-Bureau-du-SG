@@ -1,0 +1,59 @@
+[
+  {
+    "id": "T-UIF-01",
+    "title": "Confirmer le catalogue d'eventType exposes a l'UI du Journal d'audit + portee du nominatif/export",
+    "description": "Le prototype/spec journal-audit rend un sous-ensemble d'evenements canoniques (MissionWorkspaceProvisioned, MissionPackageAssembled, ContributionSubmitted, SignOffRequested, ApprovalDecisionRecorded, EngagementDecisionRecorded, MissionReportPublished/Unpublished, PermissionScopeChanged). Confirmer la liste rendue a l'ecran (vs. journalisee en interne, catalogue ADR-014/DEC-0082) et la portee du nominatif d'acteur affiche + le contenu de l'export CSV (minimisation).",
+    "owner": "@developpeur",
+    "route_to": "@developpeur",
+    "cc": ["@qa", "@appsec-reviewer"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/journal-audit.md",
+      "livrables/02-ui/prototypes/journal-audit.html"
+    ]
+  },
+  {
+    "id": "T-UIF-02",
+    "title": "Revue AppSec : nominatif minimal + filtrage serveur + export du Journal d'audit ; payload minimal des notifications",
+    "description": "Journal d'audit (lecture seule, BC-10) : verifier que le nominatif est expose au strict necessaire, que le filtrage par perimetre est applique COTE SERVEUR (403 neutre, pas de fuite d'existence d'entree), et cadrer la portee du nominatif/cibles dans l'export CSV. Notifications (BC-09) : verifier que le payload d'une notification ne transporte AUCUN contenu sensible (R-NOT-01) et que le lien vers l'objet respecte le cloisonnement (verif serveur avant navigation).",
+    "owner": "@appsec-reviewer",
+    "route_to": "@appsec-reviewer",
+    "cc": ["@security-architect"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/journal-audit.md",
+      "livrables/02-ui/ecrans/notifications.md"
+    ]
+  },
+  {
+    "id": "T-UIF-03",
+    "title": "Confirmer le client API notifications (module notifications) : list/markRead/markAllRead + compteur badge",
+    "description": "La spec notifications suppose un client de notifications (module 'notifications' dans src/web/src/app/apis.ts) avec list(filter), markRead(id), markAllRead(), le compte non lues alimentant le badge .bell (source unique). Confirmer/creer ce client, et cote back le regroupement par mission + priorisation (RUX6) et le filtrage du perimetre de l'objet lie.",
+    "owner": "@developpeur",
+    "route_to": "@developpeur",
+    "cc": ["@architecte-technique"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/notifications.md",
+      "livrables/02-ui/prototypes/notifications.html"
+    ]
+  },
+  {
+    "id": "T-UIF-04",
+    "title": "Rattacher les US et deriver les cas de test des 3 ecrans de gouvernance",
+    "description": "Rattacher journal-audit -> US-004, notifications -> US-005, administration-acces -> F6 (US-090..093, publication reelle US-072). @qa : deriver les cas negatifs prioritaires : audit non mutable / entree hors perimetre non renvoyee / vide->reset / erreur->registre intact ; notifications non lu->lu / tout lu / objet lie hors perimetre neutre ; administration non-P07 bloque cote serveur (403 neutre) + publication tracee + reversible + incoherence d'acces refusee.",
+    "owner": "@po",
+    "route_to": "@po",
+    "cc": ["@qa"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/journal-audit.md",
+      "livrables/02-ui/ecrans/notifications.md",
+      "livrables/02-ui/ecrans/administration-acces.md"
+    ]
+  }
+]

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Knowledge Centre</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .document-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D1D1;
+            border-radius: 2px;
+        }
+        .modal-backdrop {
+            background-color: rgba(27, 27, 27, 0.4);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#a0c9ff",
+                        "on-primary-container": "#8ebdf9",
+                        "background": "#fcf9f8",
+                        "secondary-container": "#e1dfdf",
+                        "on-tertiary-fixed": "#271900",
+                        "outline": "#727780",
+                        "on-error-container": "#93000a",
+                        "surface": "#fcf9f8",
+                        "on-primary-fixed-variant": "#07497d",
+                        "surface-tint": "#2d6197",
+                        "surface-container-low": "#f6f3f2",
+                        "on-tertiary-container": "#ddb46b",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "inverse-on-surface": "#f3f0ef",
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-surface-variant": "#42474f",
+                        "surface-container": "#f0eded",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary": "#00355f",
+                        "outline-variant": "#c2c7d1",
+                        "on-background": "#1b1b1b",
+                        "surface-dim": "#dcd9d9",
+                        "tertiary-container": "#624503",
+                        "surface-container-high": "#eae7e7",
+                        "secondary": "#5e5e5e",
+                        "surface-bright": "#fcf9f8",
+                        "on-secondary-container": "#636262",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#464747",
+                        "surface-variant": "#e5e2e1",
+                        "secondary-fixed-dim": "#c7c6c6",
+                        "inverse-surface": "#313030",
+                        "tertiary-fixed": "#ffdea7",
+                        "primary-fixed": "#d2e4ff",
+                        "secondary-fixed": "#e4e2e2",
+                        "tertiary-fixed-dim": "#eac076",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#1b1b1b",
+                        "surface-container-highest": "#e5e2e1",
+                        "tertiary": "#463000",
+                        "primary-container": "#0f4c81",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001c37"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "top_bar_height": "48px",
+                        "gutter": "16px",
+                        "base_unit": "4px",
+                        "margin": "24px",
+                        "sidebar_width": "280px",
+                        "target_size": "44px"
+                    },
+                    "fontFamily": {
+                        "display": ["Libre Franklin"],
+                        "label-bold": ["Public Sans"],
+                        "caption": ["Public Sans"],
+                        "title-lg": ["Public Sans"],
+                        "body-sm": ["Public Sans"],
+                        "body-default": ["Public Sans"],
+                        "headline": ["Libre Franklin"]
+                    },
+                    "fontSize": {
+                        "display": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "caption": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "title-lg": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "body-default": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-default overflow-hidden h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full h-[48px] bg-surface dark:bg-surface-container flex justify-between items-center px-gutter z-50 border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<span class="font-display text-display font-bold text-primary dark:text-inverse-primary">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<h1 class="font-headline text-headline text-on-surface">Knowledge Centre</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="material-symbols-outlined text-primary p-2 hover:bg-surface-container-high transition-colors cursor-pointer">notifications</button>
+<button class="material-symbols-outlined text-primary p-2 hover:bg-surface-container-high transition-colors cursor-pointer">help</button>
+<div class="flex items-center ml-4 gap-2 cursor-pointer group">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional corporate headshot of a government official in a sharp navy suit, looking directly at the camera with a neutral, competent expression. The lighting is soft studio quality, set against a blurred minimalist office background with cold blue tones and high-key brightness." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoxLrRxVgl24tolDlwo5KYAJkcj1PbiSo1buk810n0DXdVefP9utnXsfkk13bGZmJD2tBe8m2qPmopUVjh7GHqjrY2FpAh_V1qxFfnfn1CNZKqoLcsfXN50aDxqKBAU4BzZmqel3AaEfCeFpQrIL_4dqVX-qySDVplSez8o2_SXtbMkxDSkduXiLkevyH2YQRa-KbQoJkp7nFjQrj0YzBu8AcUf1IdDFB2I09it_OV5RRAiiqF-xVkRjjuvb9ul4qMbf9c85PuvYU"/>
+</div>
+<span class="font-label-bold text-label-bold text-on-surface">S. Lefebvre</span>
+</div>
+</div>
+</header>
+<!-- Sidebar -->
+<aside class="fixed left-0 top-[48px] w-sidebar_width h-[calc(100vh-48px)] bg-surface-container-low dark:bg-surface-container-lowest border-r border-outline-variant flex flex-col py-4">
+<nav class="flex-1">
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-bold text-label-bold">Mon Espace</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-bold text-label-bold">Cycle Mission</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-bold text-label-bold">Collaboration</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer bg-primary-container text-on-primary-container font-bold rounded-lg transition-all">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-bold text-label-bold">Connaissance</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-bold text-label-bold">Gouvernance</span>
+</div>
+</nav>
+<div class="mt-auto">
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container transition-all">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-bold text-label-bold">Settings</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container transition-all">
+<span class="material-symbols-outlined">contact_support</span>
+<span class="font-label-bold text-label-bold">Support</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar_width mt-[48px] flex-1 flex flex-row overflow-hidden relative">
+<!-- Left: Knowledge Repository -->
+<section class="flex-1 flex flex-col border-r border-outline-variant bg-surface">
+<!-- Search & Filters -->
+<div class="p-4 border-b border-outline-variant space-y-3">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full h-8 pl-10 pr-4 bg-surface-container border border-outline-variant rounded-sm text-body-default focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Rechercher une ressource..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-primary text-white text-caption font-bold rounded-full">Tous</button>
+<button class="px-3 py-1 border border-outline-variant text-on-surface-variant text-caption font-bold rounded-full hover:bg-surface-container-high transition-colors">Notes</button>
+<button class="px-3 py-1 border border-outline-variant text-on-surface-variant text-caption font-bold rounded-full hover:bg-surface-container-high transition-colors">Rapports</button>
+<button class="px-3 py-1 border border-outline-variant text-on-surface-variant text-caption font-bold rounded-full hover:bg-surface-container-high transition-colors">Discours</button>
+</div>
+</div>
+<!-- Resource List -->
+<div class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+<!-- Selected Item -->
+<div class="p-3 bg-primary-container/10 border border-primary-container rounded-sm flex flex-col gap-1 cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-title-lg text-title-lg text-primary">Note de cadrage 2024</span>
+<span class="material-symbols-outlined text-primary text-[20px]">verified</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+<span class="font-bold">Direction S.G.</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>12 réutilisations</span>
+</div>
+<div class="mt-2 flex gap-1">
+<span class="px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed-variant text-caption font-bold rounded-sm uppercase tracking-wider">Confidentiel</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant text-caption font-bold rounded-sm">STRATÉGIE</span>
+</div>
+</div>
+<!-- Other Items -->
+<div class="p-3 hover:bg-surface-container transition-colors border border-transparent rounded-sm flex flex-col gap-1 cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-title-lg text-title-lg text-on-surface">Rapport Annuel 2023 - Digitalisation</span>
+<span class="material-symbols-outlined text-outline text-[20px]">description</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+<span class="font-bold">DSI Central</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>4 réutilisations</span>
+</div>
+</div>
+<div class="p-3 hover:bg-surface-container transition-colors border border-transparent rounded-sm flex flex-col gap-1 cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-title-lg text-title-lg text-on-surface">Discours Inaugural - GouvLab</span>
+<span class="material-symbols-outlined text-outline text-[20px]">chat_bubble</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+<span class="font-bold">Cabinet Ministre</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>8 réutilisations</span>
+</div>
+</div>
+<!-- Repeat Items to fill space -->
+<div class="p-3 hover:bg-surface-container transition-colors border border-transparent rounded-sm flex flex-col gap-1 cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-title-lg text-title-lg text-on-surface">Audit de performance Q3</span>
+<span class="material-symbols-outlined text-outline text-[20px]">analytics</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+<span class="font-bold">Coordination État</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>2 réutilisations</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Right: Docked Document Viewer -->
+<section class="w-[45%] flex flex-col bg-surface-variant/30">
+<!-- Document Toolbar -->
+<div class="h-10 bg-white border-b border-outline-variant flex items-center justify-between px-4">
+<div class="flex items-center gap-3">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">zoom_in</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">zoom_out</button>
+<div class="h-4 w-[1px] bg-outline-variant mx-1"></div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">rotate_right</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-caption font-bold text-on-surface-variant">FR | EN</span>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">open_in_new</button>
+</div>
+</div>
+<!-- Document Surface -->
+<div class="flex-1 overflow-y-auto p-8 custom-scrollbar flex justify-center bg-surface-dim">
+<div class="w-full max-w-2xl bg-white document-shadow p-12 min-h-[1100px] relative">
+<div class="absolute top-8 right-8 flex items-center gap-1 text-[#D19D00]">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="text-caption font-bold uppercase tracking-[0.1em]">Confidentiel</span>
+</div>
+<h2 class="font-display text-display text-primary mb-6">Note de cadrage 2024</h2>
+<p class="text-body-default text-on-surface mb-4 leading-relaxed">
+                        Ce document définit les axes stratégiques pour l'exercice 2024, en mettant l'accent sur la transformation numérique souveraine et l'interopérabilité des systèmes d'information d'État.
+                    </p>
+<!-- Source of Truth Highlighted Paragraph -->
+<div class="bg-[#E8F5E9] border-l-4 border-[#2E7D32] p-4 my-6">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-[#2E7D32] text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="text-caption font-bold text-[#2E7D32] uppercase">Source de Vérité - Validé le 12/01/24</span>
+</div>
+<p class="text-body-default text-[#1B5E20] font-semibold italic">
+                            "L'architecture de données doit répondre aux critères de sécurité de niveau 3, garantissant la confidentialité absolue des échanges inter-services sans compromis sur la vélocité opérationnelle."
+                        </p>
+</div>
+<p class="text-body-default text-on-surface mb-4 leading-relaxed">
+                        Les chapitres suivants détaillent l'allocation budgétaire par direction fonctionnelle, ainsi que les jalons de validation trimestriels pour le projet eDataDoc.
+                    </p>
+<div class="grid grid-cols-2 gap-8 mt-12 opacity-20 pointer-events-none">
+<div class="h-4 bg-on-surface-variant rounded-full w-3/4"></div>
+<div class="h-4 bg-on-surface-variant rounded-full w-1/2"></div>
+<div class="h-4 bg-on-surface-variant rounded-full w-full"></div>
+<div class="h-4 bg-on-surface-variant rounded-full w-2/3"></div>
+<div class="h-4 bg-on-surface-variant rounded-full w-full"></div>
+<div class="h-4 bg-on-surface-variant rounded-full w-3/4"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Sticky Footer Action Bar -->
+<div class="absolute bottom-0 left-0 right-0 h-16 bg-white border-t border-[#D1D1D1] flex items-center justify-between px-6 z-40">
+<div class="flex items-center gap-4">
+<span class="text-body-sm text-on-surface-variant font-semibold">1 document sélectionné</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-[44px] px-6 text-on-surface-variant font-bold hover:bg-surface-container transition-colors rounded-sm">Annuler</button>
+<button class="h-[44px] px-8 bg-primary text-white font-bold hover:bg-primary-container transition-all flex items-center gap-2 rounded-sm shadow-sm" onclick="document.getElementById('modal').classList.remove('hidden')">
+<span>Réutiliser dans...</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Modal Step 1 -->
+<div class="hidden fixed inset-0 z-[100] flex items-center justify-center modal-backdrop p-4" id="modal">
+<div class="w-full max-w-[480px] bg-white rounded-lg shadow-2xl border border-outline-variant overflow-hidden flex flex-col">
+<!-- Header -->
+<div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+<div>
+<h3 class="font-headline text-headline text-primary">Réutiliser un contenu</h3>
+<p class="text-caption text-on-surface-variant font-bold uppercase tracking-wider mt-1">Étape 1 : Choisir la cible</p>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors" onclick="document.getElementById('modal').classList.add('hidden')">close</button>
+</div>
+<!-- Content -->
+<div class="p-6 space-y-4 bg-white">
+<label class="group flex items-center p-4 border border-outline-variant rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary" name="target" type="radio"/>
+<div class="ml-4">
+<span class="block font-title-lg text-title-lg text-on-surface">Section d'assemblage</span>
+<span class="block text-body-sm text-on-surface-variant mt-0.5">Fusionner avec un document existant en cours de rédaction.</span>
+</div>
+</label>
+<label class="group flex items-center p-4 border border-outline-variant rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary" name="target" type="radio"/>
+<div class="ml-4">
+<span class="block font-title-lg text-title-lg text-on-surface">Pièce de contribution</span>
+<span class="block text-body-sm text-on-surface-variant mt-0.5">Ajouter comme nouvelle ressource à un dossier partagé.</span>
+</div>
+</label>
+<!-- Document Context Card -->
+<div class="mt-6 bg-surface-container rounded p-3 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary/10 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">description</span>
+</div>
+<div class="overflow-hidden">
+<span class="block text-body-sm font-bold text-on-surface truncate">Note de cadrage 2024</span>
+<span class="block text-caption text-on-surface-variant">Direction S.G. • 2.4 MB</span>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-end gap-3">
+<button class="h-10 px-4 text-on-surface-variant font-bold hover:bg-surface-container transition-colors rounded-sm text-body-default" onclick="document.getElementById('modal').classList.add('hidden')">Annuler</button>
+<button class="h-10 px-6 bg-primary text-white font-bold hover:bg-primary-container transition-all rounded-sm text-body-default">Suivant</button>
+</div>
+</div>
+</div>
+<script>
+        // Micro-interaction for list item selection
+        const listItems = document.querySelectorAll('.overflow-y-auto .p-3');
+        listItems.forEach(item => {
+            item.addEventListener('click', () => {
+                listItems.forEach(i => {
+                    i.classList.remove('bg-primary-container/10', 'border-primary-container');
+                    i.classList.add('border-transparent');
+                    const title = i.querySelector('.text-title-lg');
+                    if(title) title.classList.replace('text-primary', 'text-on-surface');
+                });
+                item.classList.add('bg-primary-container/10', 'border-primary-container');
+                item.classList.remove('border-transparent');
+                const title = item.querySelector('.text-title-lg');
+                if(title) title.classList.replace('text-on-surface', 'text-primary');
+            });
+        });
+    </script>
+</body></html>

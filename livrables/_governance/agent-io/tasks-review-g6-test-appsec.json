@@ -1,0 +1,29 @@
+[
+  {
+    "id": "T-G6REV-QA-REFONTE",
+    "title": "Re-consolider G6 sur le front refondu (ADR-024) : reparer 2 fixtures e2e + re-verifier matrice etats/gating nav (R-G6-REFONTE)",
+    "description": "Le gate G6 a ete re-fonde au HEAD post-refonte (back 92/92, front 194/194 vitest, tsc 0 ré-executes par le test-reviewer ; e2e navigateur refonte 22/24). Le gate G5-consolidation-refonte-ui.md exige que @qa : (1) repare les 2 fixtures e2e Playwright (semer la mission MIS-0001 dans pilote-mission / _debug) et re-passe Playwright 24/24 ; (2) re-verifie et ENREGISTRE la matrice 5 etats (loading/vide/succes/erreur/permission-refusee) x ~22 ecrans refondus + le gating de navigation par profil (P07 vs P03) ; (3) re-consolide G6-verification-done.md sur le perimetre refondu. Base : G5-consolidation-refonte-ui.md, 06-dev/consolidation-refonte-ui-revue-coherence.md, src/web/e2e/*. Leve R-G6-REFONTE. Condition de sortie du FAIL G6R.",
+    "targetProfile": "qa",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "todo"
+  },
+  {
+    "id": "T-G6REV-APPSEC-ADMIN",
+    "title": "Produire la revue AppSec formelle des surfaces HTTP admin/remind/reuse (R-G5-12)",
+    "description": "Ecrire les revues AppSec par US des surfaces apparues apres la synthese du 2026-07-02 : AdministrationApiEndpoints (US-090/092), POST /drafts/{id}/remind (US-036/037), GET editable-missions + POST reuse (US-082). Confirmer : 403/404 neutres hors habilitation (aucune fuite de la vue admin ni d'existence C3), journalisation des mutations sur la surface HTTP, filtrage cote serveur du selecteur de reutilisation, innocuite du statut garde-fou expose. Base : endpoints src/Host/EDataDoc.Api/Endpoints/{AdministrationApiEndpoints,RequestsApiEndpoints,KnowledgeCentreApiEndpoints}.cs + services testes. Deposer sous 10-security/reviews/. Leve R-G5-12.",
+    "targetProfile": "securite",
+    "priority": "normal",
+    "phaseId": "G6",
+    "status": "todo"
+  },
+  {
+    "id": "T-G6REV-ENDUSER-RERECETTE",
+    "title": "Re-passer G6R (recette metier) sur le MVP complet une fois T-007-qa enregistre",
+    "description": "Les builds DEC-0101 (Relancer) et DEC-0102 (recap lecture) qui motivaient le FAIL G6R sont desormais construits et passent la verification automatisee au HEAD (back 92/92, front 155/155, tsc 0 — ré-execute par le test-reviewer). Des que @qa aura enregistre le live-smoke independant (T-007-qa), re-recetter les parcours P05 (relancer depuis l'outil) et P03 (creer une mission depuis l'invitation approuvee sans re-saisie) puis mettre a jour G6R-recette-metier.md. Depend de T-007-qa.",
+    "targetProfile": "end-user",
+    "priority": "high",
+    "phaseId": "G6R",
+    "status": "todo"
+  }
+]

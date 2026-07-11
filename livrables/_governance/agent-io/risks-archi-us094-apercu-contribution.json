@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-US094-01",
+    "title": "Contrôle des contributions sans aperçu in-app complet (écart de couverture)",
+    "description": "ÉCART DE SCOPE révélé par la revue du parcours DataDoc (2026-07) : au contrôle (US-039), P03 valide/renvoie sur un extrait tronqué 280 car. + un lien externe ; les pièces jointes (US-032) ne sont ni listées ni rendues in-app.",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@po",
+    "status": "resolved",
+    "mitigation": "US-094 Niveau 1 (texte intégral + métadonnées de pièces jointes + SafeLink adapté) LIVRÉE (@developpeur, G5) via l'extension additive prévue par ADR-034 : read model ContributionPreview + query GetContributionPreview (gardes de révision réutilisées) + endpoint + SizeBytes sur AttachmentRef + câblage front (ContributionReviewPanel). Rendu binaire des pièces jointes = post-MVP (aucun flux d'octets serveur, appel externe proscrit).",
+    "note": "2026-07-07 @developpeur : IMPLÉMENTÉ et testé (back 0/0 + 118/118 facts ; front tsc 0 + vitest 325/325 ; preuve L3/UI SSR). Écart de couverture comblé. Voir 06-dev/vertical-slices/US-094-impl.md."
+  },
+  {
+    "id": "R-US094-02",
+    "title": "Aperçu de contribution : exposition du texte intégral élargit la surface de fuite C3",
+    "description": "ADR-034 fait passer l'aperçu du contrôle d'un extrait 280 car. au TEXTE INTÉGRAL neutralisé de la contribution. Cela accroît la surface de fuite de contenu confidentiel (C3) hors périmètre si la garde serveur ou le cloisonnement échouent. Risque connexe : surfacer AttachmentRef.ContentRef (référence de stockage interne, non validée US-046) exposerait des chemins internes / contournerait la liste blanche de schémas.",
+    "severity": "medium",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@security-architect",
+    "status": "accepted",
+    "mitigation": "Réutiliser les gardes serveur de ContributionReviewService (P03 403 ; cloisonnement Department 404 neutre, AB-01) sur l'endpoint preview ; neutralisation au sink (ADR-013) ; aucun appel binaire externe (G0 q8) ; ne jamais exposer ContentRef en lien (seul SourceFileLink US-046 est sûr) ; journalisation de la consultation, refus append-only. Threat-model : T-US094-SEC-THREATMODEL-PREVIEW (@security-architect).",
+    "note": "2026-07-08 @security-architect : THREAT MODEL RÉALISÉ (livrables/10-security/threat-model-us094-apercu-contribution.md). Résiduel ACCEPTABLE en l'état — les menaces nommées (fuite C3 hors périmètre, IDOR/oracle, exposition ContentRef, injection au sink, exfiltration) sont couvertes par des mitigations préventives RÉELLES et TESTÉES (gardes P03 403 + cloisonnement 404 neutre réutilisées, read model sans ContentRef à sentinelle, neutralisation ADR-013, aucun flux binaire, audit consultation+refus append-only). Aucun durcissement CODE bloquant. Deux résiduels moyens ACCEPTÉS : (TM-8/OR-US094-B) l'audit ContributionPreviewOpened ne porte pas le niveau C2/C3 → alerte ciblée C3 plus difficile → durcissement CODE léger NON BLOQUANT routé @developpeur (T-US094-SEC-HARDEN-AUDIT-CLASSIF) ; (TM-9/OR-US094-A) abus d'accès légitime P03 (moissonnage C3) couvert en détectif par l'audit, préventif (rate-limit/watermark/revue d'accès) post-MVP (OR-06 @devops). Statut open->accepted."
+  }
+]

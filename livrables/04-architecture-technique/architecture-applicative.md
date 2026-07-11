@@ -129,6 +129,18 @@ Principe : **une seule source de vérité par donnée**, propriété alignée su
   **référence** (driveItemId/URL) + métadonnées → évite la duplication et respecte la résidence.
 - **Audit append-only** (BC-10) : aucune mise à jour/suppression, garantie par droits SQL + revue
   (support de R-SGN-02, R-AUD-01).
+- **Complétude du journal d'audit — catalogue fermé + routage à 3 familles** (ADR-014, complète
+  DEC-0073) : le journal officiel BC-10 est un **registre des événements métier significatifs**
+  (changement d'état : création, transition, soumission, approbation, publication, gel/supersession
+  de version, invalidation de sign-off, provisioning, émission de demande, purge de rétention). Le
+  catalogue `AuditEventType` **reste fermé** mais est **complété** de tout événement significatif
+  réellement émis par les modules (ex. `MissionWorkspaceProvisioned`, `InputRequestIssued`). Par
+  conception, **hors** journal officiel : les **consultations/lectures** (`*Consulted`, `*Accessed`,
+  `ReadDocument`…) → log applicatif ; les **refus d'autorisation** (`*Attempt`/`*Blocked`,
+  `SecurityEvent:Unauthorized`) → télémétrie sécurité (App Insights). Ce routage n'est pas un trou
+  d'audit mais un choix de périmètre (valeur probante, rétention 3 ans, « logs sans PII »). La prise
+  d'audit unique (`HostAuditSink`, ADR-012/DEC-0046) mappe la Famille 1 vers BC-10 et reste
+  best-effort ; `FromCode` rejette tout code inconnu (primitive de confiance, US-004).
 - **Source unique de vérité** (R-FIN-01, R-MIS-04) : un seul `FinalDocument` `isCurrentSourceOfTruth`
   par (mission, type) ; un seul Mission Package courant — invariants gardés côté BC-04/BC-02.
 
@@ -182,5 +194,5 @@ critique isolé par l'ACL (ADR-005) ; **Microsoft Graph sendMail** pour les noti
 ## Traçabilité
 
 - **Amont** : `bounded-contexts.md`, `context-map.md`, `domain-model.md`, `modules-fonctionnels.md`, `perimetre-mvp.md`, `handoff-dev.md`, DEC-0019.
-- **Latéral** : `design-decisions.md`, `schemas-integration.md`, `exigences-non-fonctionnelles.md` (ce dossier).
+- **Latéral** : `design-decisions.md`, `schemas-integration.md`, `exigences-non-fonctionnelles.md`, `contrats-techniques-partages-revue-parcours.md` (5 contrats partagés US-007/008/045/046/055 + ADR-032) (ce dossier).
 - **Aval** : @security-architect (threat model par frontière, G3), @po (contraintes techniques des US, G4), @developpeur (tranches verticales, G5), @devops (déploiement, G7), @architecture-reviewer.

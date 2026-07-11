@@ -1,0 +1,104 @@
+name: Deploy (staging → production)
+
+# Déploiement blue-green par deployment slots Azure App Service (@devops, G7).
+# POSTURE (DEC-0081, sponsor, 2026-07-02) : préversion interne NON-PRODUCTION autorisée.
+#   - target=staging  = slot NON-PRODUCTION (EDATADOC_ENVIRONMENT=NonProduction) → préversion interne
+#     AUTORISÉE (données synthétiques uniquement, aucune donnée réelle C2/C3, audience interne bornée).
+#   - target=production = swap vers le slot de PRODUCTION → reste BLOQUÉ tant qu'Entra ID (post-MVP) n'a
+#     pas remplacé l'auth simulée et que G7 n'est pas re-passé PASS. La barrière A-SIM (job guard) rejette
+#     structurellement toute cible Production embarquant le mode simulé — donc la prod est verrouillée par
+#     conception au MVP, sans dépendre de la vigilance humaine.
+# Prérequis d'exécution : un tenant Azure/M365 non-production doit être fourni (variables AZURE_* de
+# l'environnement GitHub) — non disponible aux agents de build. Le host déployable existe (src/Host/EDataDoc.Api).
+# Ce workflow est MANUEL (workflow_dispatch) et gardé par une approbation d'environnement GitHub.
+# Il n'auto-déploie jamais. Authentification à Azure par fédération OIDC (aucun secret cloud stocké).
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Cible de déploiement"
+        required: true
+        type: choice
+        options: ["staging", "production"]
+        default: "staging"
+
+permissions:
+  contents: read
+  id-token: write   # OIDC vers Azure (pas de secret cloud en CI)
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  AZURE_RESOURCE_GROUP: "rg-edatadoc-mvp"
+  AZURE_WEBAPP_NAME: "app-edatadoc-mvp"
+
+jobs:
+  guard:
+    name: Préconditions de release (A-SIM + host présent)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Barrière anti-prod A-SIM — hard gate avant tout packaging/déploiement (SEC-REQ-02, US-093).
+      - name: Barrière A-SIM
+        shell: pwsh
+        run: ./infrastructure/scripts/assert-prod-no-simulated-auth.ps1 -RepoRoot "."
+
+      # Garde structurel : refuser le déploiement tant que le host applicatif est absent (R-G5-04).
+      - name: Vérifier la présence d'un host déployable
+        shell: pwsh
+        run: |
+          $appHost = Get-ChildItem -Path ./src -Recurse -File -Include "Program.cs","*.Host.csproj","*.Api.csproj" -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch '(?i)\.Tests\.' }
+          if (-not $appHost) {
+            Write-Error "Aucun host applicatif déployable trouvé (racine de composition absente, R-G5-04). Déploiement refusé."
+            exit 1
+          }
+          Write-Host "Host applicatif détecté : $($appHost.FullName -join ', ')"
+
+  deploy:
+    name: Déployer (${{ github.event.inputs.target }})
+    needs: guard
+    runs-on: ubuntu-latest
+    # Approbation humaine via l'environnement GitHub (release-judge + @devops/sponsor).
+    environment: ${{ github.event.inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publier l'artefact (Release)
+        run: dotnet publish EDataDoc.sln -c Release -o ./_publish
+
+      - name: Connexion Azure (OIDC, moindre privilège)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Déploiement sur le slot staging (jamais directement en production).
+      - name: Déployer sur le slot staging
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: staging
+          package: ./_publish
+
+      # Sonde de démarrage exposée par le host (MapHealthChecks("/health"), vérifiée en local :
+      # host démarre + écoute + graphe DI validé ValidateOnBuild → 200 "Healthy").
+      - name: Smoke test staging (health)
+        shell: pwsh
+        run: |
+          $base = "https://$($env:AZURE_WEBAPP_NAME)-staging.azurewebsites.net"
+          $r = Invoke-WebRequest -Uri "$base/health" -UseBasicParsing -TimeoutSec 30
+          if ($r.StatusCode -ne 200) { Write-Error "Smoke KO: /health → $($r.StatusCode)"; exit 1 }
+          Write-Host "Smoke test staging OK (/health → 200)."
+
+      # Promotion production = swap de slot (blue-green), uniquement si target=production.
+      - name: Swap staging → production
+        if: ${{ github.event.inputs.target == 'production' }}
+        run: az webapp deployment slot swap --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_WEBAPP_NAME" --slot staging --target-slot production

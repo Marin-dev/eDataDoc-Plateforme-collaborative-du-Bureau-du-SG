@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-COHSWEEP-FINAL-01",
+    "title": "Confirmation appsec de la garde de role sur /participation-requests/mine (#13a)",
+    "description": "La garde de role ajoutee a ParticipationRequestReader.Mine reserve /mine aux contributeurs (P04/P06, CanSubmit). Un decideur (P02/P05) ou tout autre role recoit un 403 NEUTRE journalise (ParticipationMineAttempt, SecurityEvent:Unauthorized) ; le cloisonnement Direction R-PRQ-04 reste applique EN PLUS pour les contributeurs. A confirmer par @appsec-reviewer : non-fuite du 403 (indistinct d'absence de droit), abuse case P02/P05 couvert par un test, aucun contournement du cloisonnement Direction subsistant.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@appsec-reviewer",
+    "status": "open",
+    "mitigation": "Revue appsec de la garde /mine (#13a) : verifier le 403 neutre, la journalisation de l'evenement de securite, et l'invariance du cloisonnement Direction. Test d'abus present (Us095ParticipationTests : P02/P05 -> 403 ; P04/P06 -> leurs demandes).",
+    "note": "Ouvert par @developpeur au coherence-sweep-final (2026-07-08). Renforce le cloisonnement (moins de fuite) ; residuel = confirmation appsec formelle."
+  }
+]

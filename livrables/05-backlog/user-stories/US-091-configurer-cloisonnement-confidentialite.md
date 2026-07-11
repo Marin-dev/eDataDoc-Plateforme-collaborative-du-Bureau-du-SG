@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant qu'Admin, je veux configurer le cloisonnement par Departments et les niveaux de confidentialite (Public/Interne, Confidentiel, Fortement confidentiel — RH/Finance/protocole), afin que chaque materiau ne soit accessible qu'aux profils reellement habilites des le MVP.
@@ -23,7 +24,8 @@ Le cloisonnement est un pilier du bureau electronique du Secretaire General. L'A
 ## Exigences non fonctionnelles
 - SEC-REQ-32 : coherence de l'ACL applicative comme source de verite unique.
 - Etats couverts : Chargement, Vide, Erreur (avec retry), Succes.
-- Accessibilite AA ; libelles FR, entites EN (Access Profile, Confidentiality Level, Department).
+- Accessibilite AA ; libelles FR, entites EN (Access Profile, Confidentiality Level, `Department`).
+  **`Department` s'affiche « Direction »** en UI FR (ADR-023 ; mapping `design-system.md`) — jamais le mot anglais brut.
 
 ## Exigences sécurité
 - **Autorisation** : seule P07 configure le cloisonnement ; refus par defaut pour tout autre role (SEC-REQ-06).
@@ -32,33 +34,38 @@ Le cloisonnement est un pilier du bureau electronique du Secretaire General. L'A
 - **Classification** : C0..C3 pilotee ici ; C3 restreint des le MVP (SEC-REQ-07).
 - **Abuse case AB-02** : apres configuration, un Role non habilite qui tente d'ouvrir un materiau RH/Finance C3 est refuse et l'action est journalisee.
 
+## Découpage Back / Front
+- **Back** : configuration de la matrice Department x Confidentiality Level x Access Profile dans l'ACL applicative (source de verite unique, SEC-REQ-32) reservee au Role Admin P07, refus par defaut (SEC-REQ-06) ; application du cloisonnement par Department (R-ACC-03) et de la restriction C3 RH/Finance/protocole des le MVP (R-ACC-04, SEC-REQ-07) ; validation de coherence (pas d'habilitation orpheline, Department/Confidentiality Level existants) ; refus serveur des acces C3 non habilites (AB-02) ; journalisation avant/apres de toute modification de cloisonnement ou d'habilitation C3 et des tentatives refusees.
+- **Front** : ecran `02-ui/ecrans/administration-acces.md` ; etats **Chargement**, **Vide**, **Erreur** (avec retry), **Permission refusee** (ecran d'administration reserve a P07 : sortie proposee, sans divulgation de la configuration de cloisonnement), plus **Succes**. Composants `02-ui/ui-kit/` (matrice d'habilitation Department x Confidentiality Level, formulaire d'habilitation, etats vides/erreur).
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` pour rendre visible la couche testée.
 ```gherkin
-Scenario: Configuration nominale du cloisonnement
+Scenario: [serveur] Configuration nominale du cloisonnement
 Given je suis authentifie en Admin (P07)
 When j'habilite un Access Profile au Department "Finance" pour le Confidentiality Level "Confidentiel"
 Then la configuration est enregistree dans l'ACL applicative
 And l'action est journalisee (avant/apres)
 
-Scenario: Refus C3 apres configuration (abuse AB-02)
+Scenario: [serveur] Refus C3 apres configuration (abuse AB-02)
 Given un Access Profile de Role NON habilite au C3 "RH"
 And le cloisonnement RH/C3 a ete configure
 When ce profil tente d'ouvrir un materiau RH classe C3
 Then l'acces est refuse cote serveur
 And la tentative est journalisee
 
-Scenario: Validation de coherence de l'ACL
+Scenario: [serveur] Validation de coherence de l'ACL
 Given je suis Admin (P07)
 When je tente d'enregistrer une habilitation referencant un Department ou un Confidentiality Level inexistant
 Then l'enregistrement est rejete avec un message clair
 And l'ACL applicative reste coherente
 
-Scenario: Non-admin refuse
+Scenario: [serveur] Non-admin refuse
 Given je suis authentifie avec un Access Profile NON Admin
 When je tente de modifier le cloisonnement
 Then l'action est refusee et journalisee
 
-Scenario: Etat Erreur avec retry
+Scenario: [front] Etat Erreur avec retry
 Given le service de configuration est indisponible
 When j'ouvre la configuration du cloisonnement
 Then un etat Erreur s'affiche avec une action de reessai

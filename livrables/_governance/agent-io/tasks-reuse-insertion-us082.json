@@ -1,0 +1,31 @@
+[
+  {
+    "id": "T-REUSE-FRONT-ASSEMBLAGE",
+    "title": "Cabler le front : afficher/selectionner le contenu reutilise dans l'ecran d'assemblage de la mission cible (R-G5-REUSE-FRONT)",
+    "description": "Le back rend desormais le contenu reutilise (US-082) comme candidat d'assemblage selectionnable de la mission cible (ADR-030 ; GET .../contributions/selectable renvoie les refs reused:<missionId>:<entryId> avec label + provenance). Cabler le front : (1) dans l'ecran d'assemblage (US-041, ConsolidationAssembly.tsx), afficher les candidats reutilises aux cotes des Contributions, distinguer visuellement leur provenance (issu du Knowledge Centre) ; (2) les rendre selectionnables pour la generation d'un Final Document ; (3) gerer les etats Chargement/Vide/Erreur ; (4) preuve L3/UI (SSR + e2e navigateur) contre le vrai back montrant qu'un contenu reutilise apparait et est assemblable. Base : src/web/modules/documents/*, src/Host/EDataDoc.Api/Endpoints/DocumentsApiEndpoints.cs, ADR-030, 06-dev/vertical-slices/US-082-reuse-insertion-impl.md. Leve R-G5-REUSE-FRONT.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "note": "Fait (2026-07-09, refonte Stitch E2). ConsolidationAssembly.tsx : candidats reused:<mission>:<entry> distingues par un badge « Issu du Knowledge Centre » (helper pur isReusedFromKnowledge) dans la liste retenable ET dans l'ordre des sections ; selectionnables comme les contributions ; etats Chargement/Vide/Erreur conserves. Preuve L3/UI : modules/documents/reusedProvenance.test.tsx (SSR + fonction pure). E2E navigateur a rejouer par @qa. Voir 06-dev/vertical-slices/refonte-stitch-e1-e5-front-impl.md."
+  },
+  {
+    "id": "T-E5-KNOWLEDGE-CONTENT-READ",
+    "title": "Exposer un flux de LECTURE du contenu d'une entree Knowledge (apercu E4 reel dans E5)",
+    "description": "Le back E5 (ADR-040) INSERE le contenu reutilise comme candidat d'assemblage mais n'expose AUCUN endpoint de lecture du contenu d'une entree Knowledge. Consequence : le panneau d'apercu E4 docke de l'ecran E5 (KnowledgeCentreBrowser.tsx, ReusePanel) affiche un apercu TEXTE de metadonnees (titre/categorie/direction/confidentialite/provenance) au lieu du contenu reel. Ouvrir un endpoint garde (cloisonnement R-SRC-02, 403/404 neutre) rendant le contenu (texte/binaire) d'une entree habilitee, + une methode client knowledgeCentreApi.entryContentUrl(entryId) ; puis brancher DocumentViewerSource.contentUrl dans ReusePanel a la place de l'inlineText de metadonnees. Base : modules/knowledge/KnowledgeCentreBrowser.tsx, knowledgeCentreApi.ts, modules/documents/DocumentViewer.tsx.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "done",
+    "note": "Fait (2026-07-09, @developpeur, ADR-041). Domaine BC-06 : champ ADDITIF KnowledgeCentreEntry.Body (Create/Rehydrate, neutralise via KnowledgeText, retro-compatible). Lecture gardee : KnowledgeCentreReader.ConsultContent + endpoint GET /api/v1/knowledge-centre/{entryId}/content (text/plain utf-8) reutilisant EXACTEMENT la garde de Consult (R-SRC-02 + confidentialite + Published R-REP-02 ; 404 NEUTRE hors perimetre, journalise). Reutilisation parlante : Body propage dans ReusedContentLink (via HostReuseTargetGateway) et dans le candidat d'assemblage (HostContributionCatalog.ToReusedDescriptor : ContentRef = vrai texte). Seed NonProduction : body realiste sur toutes les entrees de demo. Front : knowledgeCentreApi.entryContentUrl(entryId) + DocumentViewer docke cable sur contentUrl (remplace l'inlineText de metadonnees), etats Chargement/Erreur/Refuse conserves. Tests : Us081 (200 proprietaire, 404 neutre hors perimetre/report non publie, sans-corps=vide, C3 habilite) ; Us082ReuseInsertionWiringTests (candidat porte le vrai body) ; KnowledgeCentreBrowser.test.tsx (viewer cable sur contentUrl). Gates : dotnet build 0/0, dotnet test 0 echec, tsc 0, vitest 362/362. Voir 06-dev/vertical-slices/T-E5-knowledge-content-read-impl.md."
+  },
+  {
+    "id": "T-REUSE-APPSEC-INSERTION",
+    "title": "Revue AppSec de l'insertion de contenu reutilise (ADR-030) : cloisonnement source, provenance, fail-closed",
+    "description": "Reviser la surface d'insertion du contenu reutilise (US-082, ADR-030) : confirmer que (1) un contenu source NON visible pour l'Access Profile n'est jamais insere (cloisonnement R-SRC-02 garanti en amont par ContentReuseService, teste par le negatif C3 Finance hors portee) ; (2) la classification/cloisonnement de l'entree source sont herites par le candidat projete (garde de niveau a l'assemblage) ; (3) la provenance persistee ne fuite aucun contenu sensible superflu ; (4) hors NonProduction, l'allow-list editable vide interdit toute insertion (fail-closed, prod bloquee DEC-0077). Base : ReusedContentStore.cs, CrossContextAdapters.cs (HostReuseTargetGateway), HostContributionCatalog.cs, Us082ReuseInsertionWiringTests.cs. Deposer sous 10-security/reviews/.",
+    "targetProfile": "securite",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "todo"
+  }
+]

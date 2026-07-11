@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-COV-01",
+    "title": "Request Calendar (canal d'entrée Department) non arbitré — trou de couverture",
+    "description": "Le Request Calendar (SRC-008 §3-26) — demandes de participation de P01 initiées par les Departments, suivi du statut Approved/Declined/Pending, lecture des commentaires de décision — est un besoin fonctionnel nommé dans une source dédiée. Il était marqué capability C1.5 « À confirmer → @po » et n'avait JAMAIS été résolu : ni US, ni décision de report. US-011 ne couvre que la saisie interne P05.",
+    "severity": "medium",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@po",
+    "status": "resolved",
+    "mitigation": "T-COV-PO-01 clos (2026-07-08) : arbitrage @po = rédaction de l'US Department-facing US-095-request-calendar-department-facing.md (Statut Proposed) fermant le canal d'entrée ; capability C1.5 close dans capability-map.md (retrait de « À confirmer ») ; DEC-0110 trace le contexte d'arbitrage des oublis. Evidence présente dans les livrables (US-095 + capability-map + features.md F01.3 + traceability-matrix). Résidu : inclusion MVP vs post-MVP d'US-095 = arbitrage humain (@sponsor), suivi hors de ce risque de couverture.",
+    "note": "2026-07-08 open -> resolved : oubli O1 fermé par US-095 (Proposed) + clôture C1.5. La priorisation MVP/post-MVP d'US-095 relève d'un arbitrage humain de périmètre, pas d'un trou de couverture."
+  }
+]

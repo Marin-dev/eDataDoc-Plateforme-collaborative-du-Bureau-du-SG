@@ -1,0 +1,178 @@
+[
+  {
+    "id": "T-RP-ARCHI-01-TASKSOURCE",
+    "title": "Contrat de source de tâches réelle (remplacer SeamNotificationTaskSource)",
+    "description": "FAIT (design) — Contrat 2 dans 04-architecture-technique/contrats-techniques-partages-revue-parcours.md : adaptateur host HostNotificationTaskSource (compose BC-05 sign-offs en attente via Contrat 3 + BC-01 invitations), relâche de garde DashboardReader.MyTasks (P02/P04/P06 obtiennent leurs tâches), cloisonnement CoversDepartment inchangé, tri retard d'abord, endpoint /dashboard/my-tasks inchangé. Aligné DEC-0054. Câblage @developpeur = T-RP-DEV-02.",
+    "targetProfile": "architecte-technique",
+    "priority": "high",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-ARCHI-02-SIGNOFF-INBOX",
+    "title": "Surface HTTP « sign-offs en attente de la décision du profil courant » (BC-05)",
+    "description": "FAIT (design) — Contrat 3 : ISignOffRepository.ListOpenAsync (additif) + PendingApprovalsReader.ForApproverAsync (réutilise RoleBasedSignOffAuthorization.CanDecide, SEC-REQ-05/R-SGN-04) + endpoint GET /api/v1/signoffs/pending (rôle non-approbateur -> [] sans fuite, items cliquables vers SignOffPanel). Alimente aussi le Contrat 2. Câblage @developpeur = T-RP-DEV-04 (back).",
+    "targetProfile": "architecte-technique",
+    "priority": "high",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-ARCHI-03-APERCU-STRUCTURE",
+    "title": "Modèle d'aperçu structuré du contenu consolidé (sous réserve ADR-030)",
+    "description": "FAIT (design) — Contrat 5 : read model StructuredPreview { Sections ordonnées (texte neutralisé), Sources, IsSourceOfTruth } + endpoint GET /api/v1/missions/{m}/documents/{d}/versions/{v}/preview ; texte inline neutralisé via IContributionCatalog/IContributionTextProvider ; aucun appel binaire externe ; seam getAssemblyPreview reste post-MVP (ADR-028/016/DEC-0077). Précise ADR-028. Câblage @developpeur = T-RP-DEV-06.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-ARCHI-04-LIEN-FICHIER",
+    "title": "Champ « chemin / lien fichier » sur Contribution/Document (sous réserve DEC-0109)",
+    "description": "FAIT (design) — Contrat 4 : champ optionnel SourceFileLink (nullable, stocké tel quel) sur Contribution (BC-03, param optionnel de Submit/Rehydrate) et DocumentVersion (BC-04, suit la version US-054) ; validateur de schéma partagé (https ; file/UNC NonProduction only ; rejet javascript:/data:/vbscript:) ; neutralisation au sink + noopener ; cloisonnement US-003 ; journalisation saisie/modif. Câblage @developpeur = T-RP-DEV-07.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-ARCHI-05-TABLE-ACCES-NAV",
+    "title": "Table d'accès rôle → route comme projection de l'autorisation serveur (US-008)",
+    "description": "FAIT (design) — Contrat 1 + ADR-032 : table faisant autorité rôle -> route (P01..P07) dérivée de AuthorizationMatrix ; RouteAccessMap.Default + endpoint GET /api/v1/access/my-routes (autorité serveur) ; miroir front routeAccess.ts + RouteGuard + lock de concordance ; remplace adminOnly/auditOnly. Défense en profondeur : gardes API 403 inchangées. Câblage @developpeur = T-RP-DEV-03.",
+    "targetProfile": "architecte-technique",
+    "priority": "high",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-DEV-01-COCKPIT",
+    "title": "Câbler l'accueil-cockpit rôle-aware (US-006)",
+    "description": "Implémenter le bloc « qui vous êtes / vos responsabilités » + CTA de rôle + raccourcis vers uniquement les rubriques accessibles (P01..P07), descripteur résolu côté serveur ; états Chargement/Vide/Erreur ; écran accueil-role.md. Complète US-002. Consomme Contrat 1 (routeAccess.ts, filtrage raccourcis/CTA) et Contrat 2 (file alimentée). Dépend de T-RP-DEV-03 (US-008) et T-RP-DEV-02 (US-007). Réf: 04-architecture-technique/contrats-techniques-partages-revue-parcours.md.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "completedBy": "@developpeur",
+    "completedDate": "2026-07-07",
+    "note": "Front-only (justifie) : les responsabilites du role sont un MAPPING STATIQUE derive de personas.md (aucune donnee de portee/Department, aucun contenu confidentiel), resolu synchrone dans homeContent.ts ; ajouter un endpoint serveur pour du texte de role n'apporterait aucune valeur de securite. La dimension securisee (CTA/raccourcis ne pointent QUE des routes ouvertes au role) reste VALIDEE cote serveur via le lock de concordance routeAccess (US-008). Livre : homeContent.ts (HomeResponsibility + roleEn/roleSummary/responsibilities P01..P07) ; HomeDashboard.tsx nouveau bloc RoleResponsibilitiesBlock (« Vous etes [role] » + responsabilites, rendu synchrone dans TOUS les etats, bilingue R4, puce+libelle jamais couleur seule R3) + CtaCard extraite + restructuration des etats : le cockpit (role+CTA+raccourcis) reste utile en Chargement/Vide/Erreur (aside toujours rendu hors skeleton). CORRIGE un cul-de-sac latent : l'etat Vide ne pointe plus le Knowledge Centre en dur (route REFUSEE a P04/P06) mais les raccourcis FILTRES du role (R5). Preuves : front lint 0 + vitest 288/288 (6 tests US-006 : bloc role P02/P03/P04, montage synchrone, raccourcis filtres P02/P04) + build OK ; e2e accueil-cockpit-us006 2/2 (P02 : bloc role+responsabilites, raccourcis filtres sans route interdite, file Mes taches peuplee ; P04 : bloc role, Request Centre seul, file integree) ; non-regression e2e US-007 2/2 (assertion P06 corrigee sur la sortie autorisee), US-008 4/4, US-055 2/2. Aucune nouvelle librairie. Serveurs liberes par port (0 orphelin 5000/5173). Voir 06-dev/vertical-slices/US-006-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-02-FILE-TACHES",
+    "title": "Câbler la file « Mes tâches » sur la source réelle (US-007)",
+    "description": "Contrat 2 (04-architecture-technique/contrats-techniques-partages-revue-parcours.md §Contrat 2) : créer src/Host/.../HostNotificationTaskSource.cs (résolution paresseuse IServiceProvider, compose PendingApprovalsReader du Contrat 3 + invitations BC-01, aucune règle métier ADR-001) ; l'enregistrer dans Program.cs À LA PLACE de SeamNotificationTaskSource ; relâcher la garde DashboardReader.MyTasks (P02/P04/P06 obtiennent leurs tâches, Source 1 demandes reste P03/P05, cloisonnement CoversDepartment inchangé) ; brancher la file US-002/US-006 ; « en retard » = échéance serveur ; routing par Kind/Origin (SignOffPending->SignOffPanel, EngagementDecision->/invitations/:id, InputRequest->/suivi-demandes). DÉPEND de T-RP-DEV-04 back (Contrat 3).",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "completedBy": "@developpeur",
+    "completedDate": "2026-07-07",
+    "note": "Back : HostNotificationTaskSource (resolution paresseuse IServiceProvider, compose PendingApprovalsReader BC-05 du Contrat 3 + invitations BC-01 EngagementDecision, aucune regle metier ADR-001) enregistre dans Program.cs A LA PLACE de SeamNotificationTaskSource (NonProduction ; seam vide conserve en Production) ; garde DashboardReader.MyTasks RELACHEE (tout profil authentifie obtient ses taches ; Source 1 demandes reste P03/P05 ; CoversDepartment inchange) ; NotificationTaskItem/DashboardTaskItem portent Kind+MissionId (routage). Front : DashboardTaskView.kind/missionId ; taskRoute (SignOffPending->SignOffPanel, EngagementDecision->/invitations/:id, InputRequest->suivi/request-centre) cable dans HomeScreen. Preuves : dotnet test sln 0 echec (Requests 10/10, host 41/41 dont Us007MyTasksSourceWiring), front lint 0 + vitest 282/282 (dont taskRoute.test), e2e mes-taches-us007 2/2 (P02 file non vide -> SignOffPanel ; P06 200 [] + vide guidant), non-regression e2e US-008 4/4 + US-055 2/2. Voir 06-dev/vertical-slices/US-007-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-03-NAV-FILTREE",
+    "title": "Filtrer la navigation et tous les points d'entrée par rôle (US-008)",
+    "description": "Contrat 1 + ADR-032 (04-architecture-technique/contrats-techniques-partages-revue-parcours.md §Contrat 1) : côté back, RouteAccessMap.Default(AuthorizationMatrix) dans le module Access + endpoint GET /api/v1/access/my-routes ; côté front, src/web/src/app/routeAccess.ts (miroir de la table §1.3) + remplacer le filter adminOnly/auditOnly de AppShell.tsx (l.200-203) par isRouteAllowed(persona.code, it.path) + supprimer adminOnly/auditOnly de NavItem + filtrer NAV_FOOT + filtrer shortcuts/CTA de homeContent.ts + RouteGuard (redirection vers / si route non autorisée) + routeAccess.concordance.test.ts (lock front==serveur pour P01..P07). Masquer (pas griser) ; le serveur reste l'autorité (403 API inchangés).",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "completedBy": "@developpeur",
+    "completedAt": "2026-07-07",
+    "note": "Livre: back RouteAccessMap.Default + GET /api/v1/access/my-routes (Access BC-08) ; front routeAccess.ts (miroir) + AppShell filtre generalise isRouteAllowed (adminOnly/auditOnly supprimes) + NAV_FOOT filtre + homeContent.homeRoleContentForPersona (shortcuts/CTA) + RouteGuard (App.tsx redirige vers /). Tests: Access.Tests Us008RouteAccess 7/7 ; front routeAccess.test + concordance lock + AppShell.nav SSR (38 verts) ; e2e navigation-filtree-us008 4/4 (P02 sans Suivi/Request Centre, P04 avec Request Centre, /suivi-demandes P02 redirige, my-routes exclut). Impl: 06-dev/vertical-slices/US-008-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-04-INBOX-SIGNOFF",
+    "title": "Câbler l'inbox « Mes approbations » P02 vers SignOffPanel (US-055)",
+    "description": "Contrat 3 (04-architecture-technique/contrats-techniques-partages-revue-parcours.md §Contrat 3). BACK d'abord (fondation partagée, faible risque, additif) : ISignOffRepository.ListOpenAsync + InMemorySignOffRepository ; PendingApprovalsReader.ForApproverAsync (réutilise RoleBasedSignOffAuthorization.CanDecide) ; endpoint GET /api/v1/signoffs/pending (non-approbateur -> [] sans fuite). FRONT : signoffApi.listPending ; entrée « Mes approbations » (rendue seulement si route autorisée, R5) + tâche dans la file US-007 ; items -> SignOffPanel ; états Chargement/Vide/Erreur. Le back de cette tâche alimente aussi le Contrat 2 (à faire AVANT T-RP-DEV-02).",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "completedBy": "@developpeur",
+    "completedDate": "2026-07-07",
+    "note": "Back (ISignOffRepository.ListOpenAsync + PendingApprovalsReader.ForApproverAsync + GET /api/v1/signoffs/pending, non-approbateur -> [] sans fuite) + Front (signoffApi.listPending, ecran MesApprobations, entree nav/raccourci P02 filtree routeAccess, etats Chargement/Vide/Erreur) livres. Route /mes-approbations ajoutee aux DEUX cotes (RouteAccessMap.cs + routeAccess.ts), lock de concordance vert. Preuves : SignOff.Tests 7/7, Access.Tests 7/7, dotnet test sln 0 echec, vitest 275/275, e2e mes-approbations-us055 2/2. Voir 06-dev/vertical-slices/US-055-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-05-VALIDER-CONTRIB",
+    "title": "Implémenter la porte de révision #1 « valider une contribution » (US-039)",
+    "description": "Branche VALIDER (complément de US-034 RENVOYER) : une contribution ne devient sélectionnable pour l'assemblage (R-CON-03, US-040) qu'après validation par un DataDoc habilité ; P05 en suivi/relance seulement (actions de décision non rendues) ; journal append-only ; abuse cases (P04/P05 tentent de décider). Front sur request-centre-department.md.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G5",
+    "status": "done",
+    "completedDate": "2026-07-07",
+    "note": "Livré G5 (2026-07-07, @developpeur), full-stack + preuve L3/UI. RÈGLE FONDATRICE inversée (ADR-033) : une contribution soumise n'est PLUS sélectionnable par défaut — Contribution.Submit met SelectableForAssembly=false + ReviewStatus=PendingReview ; elle ne devient assemblable (R-CON-03) qu'après Contribution.ValidateForAssembly (validée par/à traçés). Back BC-03: ContributionReviewService (ListForReview file de révision par mission + ValidateContribution, garde P03, cloisonnement neutre 404, depuis Submitted seulement, journal ContributionValidated) ; endpoints POST /drafts/{id}/validate + GET /missions/{id}/contributions/review ; RETURN (US-034) restreint P03 (matrice BC-08 : ReturnForRevision retiré de P05, ownership humain) ; motif de renvoi obligatoire (déjà SanitizeRequired). BC-04 inchangé : ConsolidationReader/HostContributionCatalog filtrent déjà SelectableForAssembly → la porte est automatiquement appliquée à l'assemblage. Seed Program.cs : la contribution Finance amorcée est désormais validée (sinon US-055 sans contribution retenable). Front: ContributionReviewPanel monté SUR ConsolidationAssembly (P03) — aperçu inerte + SafeLink (US-046) + Valider/Renvoyer(motif obligatoire), états Chargement/Vide/Erreur, R5 (masqué hors P03). Tests EXÉCUTÉS : Requests.Tests 12/12 (Us039 : nominal, non sélectionnable avant validation, depuis Submitted only, re-validation 409, abuse P04/P05 403 journalisés, renvoi P05 403, renvoi sans motif 422, file P04/P05 403) ; Api.Tests 42/42 (Us039ReviewGateWiring : chemin vif BC-03→BC-04 réel — soumise non retenable, validée retenable, renvoyée retirée, P04/P05 403) ; sln Release 0 échec (117 xUnit) ; vitest 303/303 (+3 SSR panneau) ; e2e 42/42 dont revision-porte1-us039 (P03 valide→+1 sélectionnable, renvoie avec motif→disparaît, renvoi sans motif refusé, P04/P05 validate+review 403). Us032/Us034 mis à jour (règle inversée). ADR-033. Détail : 06-dev/vertical-slices/US-039-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-06-APERCU-STRUCTURE",
+    "title": "Câbler l'aperçu structuré du contenu consolidé (US-045, sous réserve ADR-030)",
+    "description": "Contrat 5 (04-architecture-technique/contrats-techniques-partages-revue-parcours.md §Contrat 5) : read model StructuredPreview (Sections ordonnées texte neutralisé + Sources + IsSourceOfTruth) ; exposer le texte inline neutralisé des contributions retenues (IContributionCatalog/IContributionTextProvider, aucun appel binaire externe) ; endpoint GET /api/v1/missions/{m}/documents/{d}/versions/{v}/preview (garde US-003 + cloisonnement C2/C3, 403 neutre) ; front sections + liste sources + marqueur version faisant foi (jamais couleur seule), neutralisation au sink, états R2 ; réutilisable consultation US-061 et sign-off US-051. Pas de rendu binaire (post-MVP).",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "done",
+    "note": "Livre G5 (2026-07-07, @developpeur). Back: read model StructuredPreview + StructuredPreviewReader (sections texte ordre assemblage + sources + IsSourceOfTruth R-FIN-01) ; port IContributionTextProvider + HostContributionTextProvider (texte inline BC-03 par identite, aucun appel binaire) ; endpoint GET /api/v1/missions/{m}/documents/{d}/versions/{v}/preview (garde US-003 + cloisonnement C2/C3, 404 neutre). Front: StructuredContentPreview reutilisable cable ConsolidationAssembly (P03) + SignOffPanel (P02), neutralisation au sink, etats R2. Tests: Documents.Tests 8/8 (Us045 : ordre, sources, marqueur, injection verbatim, refus neutre P04/C3, mismatch), vitest 300/300 (+4 SSR : ordre, sources, marqueur SoT-only, injection echappee), e2e apercu-structure-us045 1/1 (P02 live contenu+sources+marqueur, injection inerte sans dialog, P04 404). Detail 06-dev/vertical-slices/US-045-impl.md."
+  },
+  {
+    "id": "T-RP-DEV-07-LIEN-FICHIER",
+    "title": "Câbler le champ « chemin / lien fichier » (US-046, sous réserve DEC-0109)",
+    "description": "Contrat 4 (04-architecture-technique/contrats-techniques-partages-revue-parcours.md §Contrat 4) : champ optionnel SourceFileLink sur Contribution (Submit/Rehydrate param optionnel en fin, rétro-compatible) et DocumentVersion (New/Rehydrate, suit la version US-054) ; validateur de schéma partagé (https ; file/UNC NonProduction only via composition root ; rejet javascript:/data:/vbscript: ; longueur bornee) ; stockage tel quel ; neutralisation au sink + rel=noopener + nom accessible + nouvel onglet ; cloisonnement US-003 ; journalisation saisie/modif (ContributionLinkSet/VersionLinkSet) ; propager DTO SubmitContributionCommand/ContributionReceiptView/AssembleDocumentCommand ; saisie draftzone + upload/assemblage ; abuse cases (javascript:, hors portée). DONE 2026-07-07 (@developpeur) : back BC-03+BC-04 + validateur partagé Edatadoc.Access.Domain/SourceFileLink.cs (ILinkSchemePolicy au composition root) + front SafeLink (foundation) + DraftZone/Upload/Consolidation + composition root Program.cs. Preuves : xUnit 8/8 Access, 11/11 Requests, 7/7 Documents (abuse javascript/data/vbscript, gating file/UNC prod vs dev, longueur, stockage tel quel, journalisation) ; vitest 296/296 (SafeLink) ; e2e lien-fichier-us046 1/1 (https ouvrable sûr + javascript rejeté 422). Note: 06-dev/vertical-slices/US-046-impl.md.",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "done"
+  },
+  {
+    "id": "T-RP-SEC-01-THREAT-LIEN-APERCU",
+    "title": "Threat model : champ lien fichier (Contrat 4) + aperçu structuré (Contrat 5)",
+    "description": "Menacer/valider les 2 fondations à risque haut de 04-architecture-technique/contrats-techniques-partages-revue-parcours.md : (R-G4RP-04) Contrat 4 — liste blanche de schéma de lien (https ; file/UNC NonProduction only ; rejet javascript:/data:/vbscript:), neutralisation au sink, rel=noopener, cloisonnement, journalisation ; (R-G4RP-05) Contrat 5 — garde d'accès serveur US-003 + cloisonnement C2/C3 sur l'endpoint preview, neutralisation au sink du texte des contributions, aucun appel binaire externe (résidence G0 q8). Confirmer les abuse cases à couvrir par @qa.",
+    "targetProfile": "security-architect",
+    "priority": "high",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-RP-SEC-02-DEFENSE-PROFONDEUR-NAV",
+    "title": "Confirmer défense en profondeur de la nav filtrée (Contrat 1 / ADR-032)",
+    "description": "Valider que le masquage UI de la table rôle → route (Contrat 1) ne remplace jamais la garde serveur : endpoint /api/v1/access/my-routes ne divulgue que des clés de nav (aucune existence de ressource) ; les API de données restent gardées (403 neutres journalisés US-003/004) ; accès direct URL à une route non autorisée -> RouteGuard redirige + API 403. Confirmer non-fuite d'existence des rubriques réservées (R5).",
+    "targetProfile": "security-architect",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-QA-E2E-GOUV18-P03-AUDIT",
+    "title": "Aligner e2e gouvernance #18 (P03 /audit) sur le RouteGuard US-008",
+    "description": "Pre-existant, revele pendant US-055 (non cause par elle). gouvernance-bc08-09-10.e2e.ts #18 attend GET /api/v1/audit=403 pour P03, mais le RouteGuard US-008 (App.tsx) redirige P03 de /audit vers / AVANT tout appel API -> waitForResponse timeout. Le test doit refleter le comportement US-008 : redirection sure attendue (pas un 403 UI). Aucun code produit fautif ; test a mettre a jour.",
+    "targetProfile": "qa",
+    "priority": "medium",
+    "phaseId": "G6",
+    "status": "done",
+    "raisedBy": "@developpeur",
+    "raisedDate": "2026-07-07",
+    "resolvedBy": "@qa",
+    "resolvedDate": "2026-07-07",
+    "resolution": "gouvernance-bc08-09-10.e2e.ts #18 (P03) re-decoupe en 2 tests honnetes : (a) acces direct /audit -> REDIRECTION sure vers l'accueil (heading 'Bonjour — Advisor / DSG'), item de nav + ecran audit NON rendus, zero cul-de-sac (comportement US-008/ADR-031, R5) ; (b) DEFENSE EN PROFONDEUR : GET /api/v1/audit appele directement (page.evaluate fetch, hors UI) reste 403 NEUTRE pour P03 (ProblemDetails Forbidden standard, aucune fuite eventTypeCode/targetId). Suite e2e complete RE-EXECUTEE : 41/41 verte (1.4m). Autorite serveur (403 API) preservee, non regressee. Aucun code applicatif modifie (le test rattrape le comportement voulu)."
+  },
+  {
+    "id": "T-RP-SEC-US039-REVIEW",
+    "title": "Revue AppSec de la porte de révision #1 (US-039)",
+    "description": "Revoir US-039 : garde serveur P03-only sur validation/renvoi + file de révision (403 neutre pour P04/P05, journalisé) ; cloisonnement refus NEUTRE 404 hors périmètre (non-fuite AB-01) ; motif de renvoi obligatoire + neutralisé (422) ; aperçu du contenu INERTE (échappé au sink React, ADR-013) ; journal append-only ContributionValidated (qui/quand) ; invariant classification inchangée par la validation ; abuse cases P04/P05 valident/renvoient (403) et forçage assemblage d'une contribution non validée (impossible R-CON-03). Preuves : 06-dev/vertical-slices/US-039-impl.md ; tests Us039ReviewGateTests + Us039ReviewGateWiringTests + e2e revision-porte1-us039.",
+    "targetProfile": "appsec-reviewer",
+    "priority": "normal",
+    "phaseId": "G5",
+    "status": "done",
+    "resolvedBy": "@appsec-reviewer",
+    "resolvedDate": "2026-07-07",
+    "resolution": "PASS — revue 10-security/reviews/US-039-appsec-review.md. Garde P03-only (ListForReview l.49-53, ValidateContribution l.117-121) + refus NEUTRE 404 inter-Department (l.135-139) + ReturnForRevision retire de P05 dans AuthorizationMatrix (BC-08 SoT) + motif obligatoire 422 (SanitizeRequired) + journal append-only ContributionValidated + invariant classification inchangee + apercu inerte au sink : tous CONFIRMES dans le code et PROUVES par abuse cases executes (Requests 12/12, host wiring 42/42, e2e 1/1 : P04/P05 validate+review 403). Finding Minor : ValidateContribution reste un predicat local non promu au catalogue ferme AccessAction (dette SoT, non exploitable, T-RP-ARCHI-US039-CATALOG @architecte-technique)."
+  },
+  {
+    "id": "T-RP-ARCHI-US039-CATALOG",
+    "title": "Évaluer la promotion de ValidateContribution au catalogue fermé BC-08 (US-039/ADR-033)",
+    "description": "US-039 introduit la capacité « valider une contribution » (porte de révision #1) via un prédicat LOCAL P03-only (RequestsCommandPolicy.CanValidateContribution), faute d'action dédiée dans le catalogue fermé AccessAction (BC-08). Décider si cette capacité doit être promue au catalogue fermé (comme ReturnForRevision) pour rester source de vérité unique role×action (DEC-0072), ou rester locale (précédent : CanContribute/CanTrackRequests). Dette assumée documentée dans ADR-033.",
+    "targetProfile": "architecte-technique",
+    "priority": "low",
+    "phaseId": "G5",
+    "status": "todo"
+  }
+]

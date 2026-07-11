@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant qu'Admin, je veux gerer les profils et roles simules (P01..P07 / Admin) et leurs portees de permission (PermissionScope), afin d'obtenir un modele d'acces clair et de moindre privilege (fin du "quite messy" actuel).
@@ -22,7 +23,9 @@ Le MVP fonctionne en connexion simulee par profil, mais l'autorisation serveur e
 
 ## Exigences non fonctionnelles
 - Etats couverts : Chargement, Vide (aucun profil), Erreur (avec retry), Succes.
-- Accessibilite AA ; libelles FR, entites EN (Access Profile, Role, Department, Confidentiality Level).
+- Accessibilite AA ; libelles FR, entites EN (Access Profile, Role, `Department`, Confidentiality Level).
+  **`Department` s'affiche « Direction »** en UI FR (ADR-023 ; mapping `design-system.md`) — jamais le
+  mot anglais brut (« Toutes les Directions », « Directions specifiques », « Directions habilitees »).
 - Modele lisible : matrice Role x action consultable.
 
 ## Exigences sécurité
@@ -32,34 +35,39 @@ Le MVP fonctionne en connexion simulee par profil, mais l'autorisation serveur e
 - **Classification** : la gestion des profils determine l'acces aux objets C0..C3 ; toute modification de portee est auditee.
 - **Abuse case** : un non-admin qui tente de modifier des roles est refuse et l'action est journalisee.
 
+## Découpage Back / Front
+- **Back** : gestion CRUD des AccessProfile (Role + PermissionScope) sous RBAC serveur, refus par defaut, reservee au Role Admin P07 (SEC-REQ-05, matrice role x action) ; application du moindre privilege R-ACC-06 (aucune permission au-dela du scope defini) ; validation d'integrite du modele (Role valide, PermissionScope non vide, pas de privilege orphelin) ; journalisation avant/apres de toute creation/modification/suppression et des tentatives non-admin refusees.
+- **Front** : ecran `02-ui/ecrans/administration-acces.md` ; etats **Chargement**, **Vide** (aucun profil, avec action de creation), **Erreur** (avec retry), **Permission refusee** (ecran d'administration reserve a P07 : sortie proposee, sans divulgation des donnees d'administration), plus **Succes**. Composants `02-ui/ui-kit/` (matrice Role x action consultable, formulaire de profil, etats vides/erreur).
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` pour rendre visible la couche testée.
 ```gherkin
-Scenario: Admin gere un Access Profile en moindre privilege
+Scenario: [serveur] Admin gere un Access Profile en moindre privilege
 Given je suis authentifie avec un Access Profile de Role Admin (P07)
 When je cree un Access Profile avec un Role et un PermissionScope minimal
 Then le profil est enregistre avec exactement les permissions accordees
 And aucune permission n'est accordee par defaut au-dela du scope defini
 And l'action est journalisee (avant/apres)
 
-Scenario: Non-admin refuse (abuse)
+Scenario: [serveur] Non-admin refuse (abuse)
 Given je suis authentifie avec un Access Profile NON Admin
 When je tente de modifier un Role ou un PermissionScope
 Then l'action est refusee cote serveur
 And aucune modification n'est appliquee
 And la tentative est journalisee
 
-Scenario: Validation du modele
+Scenario: [serveur] Validation du modele
 Given je suis Admin (P07)
 When je tente d'enregistrer un Access Profile sans PermissionScope ou avec un Role invalide
 Then l'enregistrement est rejete avec un message clair
 And aucun profil incoherent n'est cree
 
-Scenario: Etat Vide
+Scenario: [front] Etat Vide
 Given aucun Access Profile n'est encore defini
 When j'ouvre l'administration des acces
 Then un etat Vide s'affiche avec une action de creation
 
-Scenario: Etat Erreur avec retry
+Scenario: [front] Etat Erreur avec retry
 Given le service d'administration est indisponible
 When j'ouvre la gestion des profils
 Then un etat Erreur s'affiche avec une action de reessai

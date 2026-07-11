@@ -31,13 +31,16 @@ Conventions :
 
 - **Identité** : `EngagementId`
 - **Attributs** : Title, EngagementType {Visite, Réunion, ÉvénementHautNiveau}, Country,
-  Location, DateRange (Start/End), Confidentiality (VO), EngagementDecision (VO), Meetings (entités)
-- **Entities** : `Meeting` { MeetingId, Title, Date, Participants }
+  Location, DateRange (Start/End), Confidentiality (VO), EngagementDecision (VO), Meetings (les
+  réunions PORTÉES par l'engagement, cf. `Meeting` ci-dessous — plus une entité interne exclusive
+  depuis ADR-037 : la Réunion porte deux liens optionnels Engagement ET/OU Mission)
 - **Value Objects** : `DateRange`, `Confidentiality` {Public | Confidential/Internal},
   `EngagementDecision` { status: Pending|Approved|Declined, decidedBy, decidedAt, rationale }
 - **Invariants** :
   - **R-ENG-01** : `DateRange.End >= DateRange.Start`.
-  - **R-ENG-02** : un Meeting appartient à exactement un Engagement.
+  - **R-ENG-02** : ~~un Meeting appartient à exactement un Engagement~~ **SUPERSÉDÉ par R-MTG-01
+    (ADR-037)** : une Réunion porte deux liens optionnels (Engagement ET/OU Mission) avec l'invariant
+    « au moins un ». Référence conservée pour la traçabilité des tests existants. Voir `Meeting` (BC-01/BC-02).
   - **R-ENG-03** : un engagement `Confidential/Internal` n'est visible que du groupe restreint
     (P02 / bureau du SG) — appliqué via BC-08.
   - **R-ENG-04** : le provisioning d'un Mission Workspace (BC-02) n'est autorisé que si
@@ -53,7 +56,49 @@ Pending --recordDecline--> Declined
 Approved/Declined : terminal pour la décision (réouverture = nouvel arbitrage tracé)
 ```
 
-### Aggregate `ParticipationRequest` (Request Calendar — secondaire, périmètre MVP à confirmer)
+### `Meeting` (Réunion) — objet relié à Engagement ET/OU Mission (ADR-037)
+
+> **Raffinement ADR-037 (2026-07-08).** Avant : `Meeting` était une **entité interne exclusive** de
+> `Engagement` (R-ENG-02). Après : la Réunion porte **deux liens optionnels** — `EngagementId?` et
+> `MissionId?` — avec l'invariant **« au moins un des deux présent »**. Elle est reliée par identité
+> à ses racines (BC-01 Engagement et/ou BC-02 Mission). La classification n'est **pas** stockée sur la
+> réunion : elle est **héritée** de la mission/engagement lié (évite la désynchronisation).
+
+- **Identité** : `MeetingId`
+- **Attributs** : `EngagementId?`, `MissionId?`, Title (neutralisé/borné), `MeetingSlot` (start/end cohérent)
+- **Trois cas de vie légitimes** :
+  1. **engagement-only** (pré-mission) : `EngagementId` seul.
+  2. **deux liens** : réunion d'un engagement **provisionné** → héritage du `MissionId` au provisioning.
+  3. **mission-only** : créée directement sur la Mission, pas forcément liée à un engagement.
+- **Invariants** :
+  - **R-MTG-01** : une Réunion porte **au moins un** des deux liens (`EngagementId` ou `MissionId`) ;
+    les deux absents = état illégal. **Remplace R-ENG-02.**
+  - **R-MTG-02** : réunion engagement-only = `EngagementId` renseigné, `MissionId = null` tant que
+    l'engagement n'est pas provisionné.
+  - **R-MTG-03** : **propagation au provisioning** — à la création de la Mission (US-020), **toutes**
+    les réunions de l'engagement source reçoivent **en plus** le `MissionId` (ajout de lien, pas de
+    déplacement ni duplication) ; opération **atomique** avec le provisioning.
+  - **R-MTG-04** : réunion mission-only = `MissionId` renseigné, `EngagementId = null`.
+  - **R-MTG-05** : une Réunion **hérite** de la visibilité (classification + cloisonnement) de sa
+    mission ET/OU de son engagement ; filtrage appliqué à la lecture (R-ACC-02 / R-ENG-03), refus hors
+    périmètre **neutre 404**. La classification n'est pas stockée sur la réunion.
+  - **R-MTG-06** : intitulé neutralisé/borné (SEC-REQ-19), créneau cohérent (fin ≥ début).
+- **Surface de gestion** : sur l'**espace Mission** dès que la mission existe (ajouter/éditer/lister/
+  supprimer) ; sur l'**Engagement** pour la phase pré-mission. Le renvoi « gérer sur l'invitation liée »
+  est **retiré**.
+- **Domain Events** : `MeetingAdded`, `MeetingLinkedToMission` (à la propagation, consommé BC-10 audit +
+  projection calendrier `meetingCount`), `MeetingUpdated`, `MeetingRemoved`.
+
+**Machine à états — liens de la Réunion** :
+
+```
+(création côté engagement)  --> engagement-only { EngagementId }
+engagement-only --provisioning de la mission (US-020, R-MTG-03)--> deux liens { EngagementId, MissionId }
+(création côté mission, après provisioning) --> mission-only { MissionId }
+Invariant transverse : au moins un lien présent à tout instant (R-MTG-01)
+```
+
+### Aggregate `ParticipationRequest` (Request Calendar — cf. ADR-036)
 
 - **Identité** : `ParticipationRequestId`
 - **Attributs** : requestingDepartment, targetDate, subject, status {Requested|Approved|Declined}
@@ -66,7 +111,9 @@ Approved/Declined : terminal pour la décision (réouverture = nouvel arbitrage 
 ### Aggregate `MissionWorkspace`
 
 - **Identité** : `MissionId` (association 1:1 avec `EngagementId`)
-- **Attributs** : status (Mission Lifecycle Status, VO), meetingRefs, documentCategories
+- **Attributs** : status (Mission Lifecycle Status, VO), meetingRefs (réunions liées à la mission —
+  union des réunions héritées de l'engagement au provisioning **+** réunions mission-only ; gérables
+  depuis l'espace mission depuis ADR-037, plus seulement lues), documentCategories
   {Voyage & infos pratiques, Revue de presse & messages clés, docs dédiés par réunion},
   logisticsItems (entités), inputRequestRefs, missionPackage (entité)
 - **Entities** : `LogisticsItem` { id, type, label, attachedDocRef? }, `MissionPackage`
@@ -76,6 +123,11 @@ Approved/Declined : terminal pour la décision (réouverture = nouvel arbitrage 
   KPI ; répond à l'irritant existant > 2 min / échec ~20 %).
 - **Invariants** :
   - **R-MIS-01** : un MissionWorkspace n'existe que pour un Engagement `Approved` (cf. R-ENG-04).
+  - **Propagation des réunions au provisioning (R-MTG-03, ADR-037)** : au provisioning, toutes les
+    réunions de l'engagement source héritent du `MissionId` dans la même opération atomique ; la mission
+    peut ensuite **lister et gérer** ces réunions (+ créer des réunions mission-only). *(Le code
+    applicatif réserve déjà `R-MIS-06` au verrouillage des transitions aux artefacts : cette règle de
+    propagation est donc portée par R-MTG-03, pas par un nouveau numéro R-MIS.)*
   - **R-MIS-02** : transition vers `Delivered` interdite sans `SignedOff` (délégué à BC-05).
   - **R-MIS-03** : transition vers `Archived` interdite sans mission `Executed` **et** Mission
     Report existant (BC-06).
@@ -334,6 +386,8 @@ Published --unpublish(admin)--> Unpublished
 | Événement | BC émetteur | Consommateurs principaux |
 |---|---|---|
 | EngagementDecisionRecorded | BC-01 | BC-02, BC-10 |
+| MeetingAdded / MeetingUpdated / MeetingRemoved | BC-01/BC-02 | BC-10 (audit), projection calendrier (meetingCount) |
+| MeetingLinkedToMission (propagation au provisioning, ADR-037) | BC-01→BC-02 | BC-10 (qui/quand/mission), projection calendrier |
 | MissionWorkspaceProvisioned | BC-02 | BC-09, BC-10 |
 | InputRequestIssued | BC-03 | BC-09 (Request Centre), BC-10 |
 | DraftDocumentCreated | BC-03 | BC-09 |

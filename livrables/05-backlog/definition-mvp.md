@@ -43,6 +43,21 @@ Repris de `perimetre-mvp.md` (exclusions de profondeur, jamais de parcours) :
 | Hierarchie de ciblage multi-niveaux (Direction parente) | Post-MVP (niveau Department plat au MVP) |
 | Responsable de contribution nominatif redevable | Post-MVP (tracabilite via Audit Trail) |
 | CMK / Key Vault pour C3, MFA, politique reseau | Durcissement post-MVP |
+| Transmission Notes (correspondance legacy .Net/SQL/FAST) — oubli **O2** | **DEC-0110** : legacy, rattache au cadrage migration ; correspondance active = post-MVP |
+| Change tracking de contenu documentaire fin (diff intra-corps) — oubli **O3** | **DEC-0110** : intention MVP satisfaite par **audit + versioning** ; diff fin post-MVP (co-edition M365/OpenXML) |
+| ~~DataDoc Wall + annuaires contacts/hotels du Knowledge Centre — oubli **O4**~~ | **BASCULE MVP, LIVRE (2026-07-08)** — arbitrage humain revisant DEC-0110. N'est plus hors MVP : livre en sous-onglets du Knowledge Centre (Wall + Annuaires Contacts/Hotels ; back BC-06 additif read models `DataDocWallPost`/`DirectoryEntry` + front). Voir `06-dev/vertical-slices/O4-datadoc-wall-impl.md`. |
+| Drag & drop (usabilite P05) — oubli **O5** | **DEC-0110** : post-MVP (enhancement ; selecteurs de fichiers standard au MVP) |
+| Pages pays agregatives (country pages) — oubli **O6** | **DEC-0110** : post-MVP, groupe avec RSS/Media review deja differe |
+
+## Chantier front engage (DEC-0097, 2026-07-03)
+
+**Decision Chef de projet : « Tout construire maintenant ».** Le **front** des 21 US encore en
+placeholder ou non reflete dans l'UI (back deja teste, 66 verts) **cesse d'etre un risque
+residuel** (R-G5-05, porte en G7) et devient du **perimetre engage**. Aucun report front n'est
+autorise sur ces US : une US visible-utilisateur sans front est **`FAIL`** (`quality-gates.md`),
+pas un risque accepte. Le cadrage, le decoupage en tranches (F1..F6) et le sequencement par
+vagues sont detailles dans **`plan-construction-front.md`** (ce dossier). Vague 1 = boucle
+collaborative Core (F1 Demandes/Contributions + F2 Assemblage/Version finale).
 
 ## Sequence de livraison (tranches verticales)
 

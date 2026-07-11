@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Demande de Corrections</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .modal-blur-bg {
+            backdrop-filter: blur(4px);
+            background-color: rgba(0, 0, 0, 0.32);
+        }
+        .fluent-shadow {
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.14), 0px 0px 2px rgba(0,0,0,0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D1D1;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-surface": "#313030",
+                    "tertiary-fixed": "#ebdcff",
+                    "secondary-container": "#ffd488",
+                    "on-error-container": "#93000a",
+                    "outline": "#727780",
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "primary-container": "#0f4c81",
+                    "on-secondary-fixed": "#271900",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed": "#001c37",
+                    "surface": "#fcf9f8",
+                    "on-primary-fixed-variant": "#07497d",
+                    "primary": "#00355f",
+                    "on-tertiary": "#ffffff",
+                    "secondary": "#785919",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface-variant": "#e5e2e1",
+                    "surface-dim": "#dcd9d9",
+                    "inverse-on-surface": "#f3f0ef",
+                    "surface-container": "#f0eded",
+                    "surface-bright": "#fcf9f8",
+                    "on-background": "#1b1b1b",
+                    "secondary-fixed": "#ffdea7",
+                    "secondary-fixed-dim": "#eac076",
+                    "outline-variant": "#c2c7d1",
+                    "on-primary-container": "#8ebdf9",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "on-secondary-container": "#795a19",
+                    "on-surface-variant": "#42474f",
+                    "inverse-primary": "#a0c9ff",
+                    "tertiary": "#450093",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#eae7e7",
+                    "surface-container-highest": "#e5e2e1",
+                    "primary-fixed": "#d2e4ff",
+                    "error": "#ba1a1a",
+                    "surface-container-low": "#f6f3f2",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "on-tertiary-container": "#caabff",
+                    "tertiary-container": "#6100cb",
+                    "surface-tint": "#2d6197",
+                    "on-surface": "#1b1b1b",
+                    "background": "#fcf9f8",
+                    "on-tertiary-fixed": "#270058"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "xs": "4px",
+                    "sm": "8px",
+                    "xl": "32px",
+                    "sidebar-collapsed": "64px",
+                    "sidebar-width": "280px",
+                    "max-content-width": "1440px",
+                    "md": "16px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Segoe UI"],
+                    "title-md": ["Segoe UI"],
+                    "headline-lg": ["Segoe UI"],
+                    "headline-md": ["Segoe UI"],
+                    "label-sm": ["Segoe UI"],
+                    "body-md": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-surface-container-low font-body-md text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-lg h-16 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-[28px]">account_balance</span>
+<span class="text-title-lg font-title-lg font-bold text-primary">eDataDoc</span>
+</div>
+<!-- Mode Simulé Banner -->
+<div class="absolute left-1/2 -translate-x-1/2 top-0 bg-secondary-fixed/30 px-4 py-1 rounded-b-lg border-x border-b border-secondary-fixed flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">warning</span>
+<span class="text-label-md text-secondary font-bold uppercase tracking-wider">MODE SIMULÉ</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<div class="flex items-center gap-sm bg-surface-container p-1 pr-3 rounded-full">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold text-label-md">
+                    SG
+                </div>
+<span class="text-label-md font-bold text-on-surface">Secrétariat Général</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[280px] z-40 bg-surface border-r border-outline-variant flex flex-col py-md overflow-y-auto custom-scrollbar">
+<div class="px-lg mb-md">
+<h2 class="text-label-md font-label-md uppercase text-on-surface-variant opacity-60">Cycle Mission</h2>
+</div>
+<nav class="flex flex-col gap-1 px-sm mb-lg">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-body-md">Accueil</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="text-body-md">Calendrier des missions</span>
+</a>
+<!-- Active Item -->
+<a class="flex items-center gap-md px-md py-3 bg-surface-container-high text-primary border-l-[3px] border-secondary font-bold transition-all" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span class="text-body-md">Invitations & décisions</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="text-body-md">Request Centre</span>
+</a>
+</nav>
+<div class="px-lg mb-md mt-4">
+<h2 class="text-label-md font-label-md uppercase text-on-surface-variant opacity-60">Gouvernance</h2>
+</div>
+<nav class="flex flex-col gap-1 px-sm">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="text-body-md">Journal d'audit</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="text-body-md">Administration</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-4 px-sm">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-body-md">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant hover:bg-surface-container transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-body-md">Aide</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas (Background of Modal) -->
+<main class="ml-[280px] mt-16 p-lg max-w-[1440px] mx-auto min-h-screen">
+<nav class="flex items-center gap-2 text-label-md text-on-surface-variant mb-4">
+<span>Cycle Mission</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Examen de Contribution</span>
+</nav>
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h1 class="text-headline-md font-headline-md text-primary mb-2">Examen de Contribution</h1>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 bg-primary-container/10 text-primary-container text-label-md rounded-full font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+                        EN RÉVISION
+                    </span>
+<span class="text-on-surface-variant text-body-md">Ref: 2023-Q3-SGM-0012</span>
+</div>
+</div>
+<div class="flex gap-md">
+<button class="px-6 py-2 border border-outline text-on-surface font-bold rounded-lg hover:bg-surface-container transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined">download</span>
+                    Exporter
+                </button>
+<button class="px-6 py-2 bg-primary text-on-primary font-bold rounded-lg hover:brightness-110 transition-all shadow-sm flex items-center gap-2">
+<span class="material-symbols-outlined">check_circle</span>
+                    Approuver
+                </button>
+</div>
+</div>
+<!-- Bento Layout Preview for background context -->
+<div class="grid grid-cols-12 gap-lg">
+<div class="col-span-8 bg-white p-lg rounded-xl border border-outline-variant fluent-shadow min-h-[400px]">
+<div class="flex items-center justify-between border-b border-outline-variant pb-md mb-md">
+<h3 class="text-title-md text-primary">Rapport de synthèse Q3 — Jean-Luc Moreau</h3>
+<span class="text-label-md text-on-surface-variant">Dernière modification: Il y a 2h</span>
+</div>
+<div class="space-y-4 opacity-50">
+<div class="h-4 bg-surface-container-high w-3/4 rounded"></div>
+<div class="h-4 bg-surface-container-high w-full rounded"></div>
+<div class="h-4 bg-surface-container-high w-5/6 rounded"></div>
+<div class="h-32 bg-surface-container-low w-full rounded-lg border border-dashed border-outline-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-outline-variant">image</span>
+</div>
+<div class="h-4 bg-surface-container-high w-2/3 rounded"></div>
+</div>
+</div>
+<div class="col-span-4 space-y-lg">
+<div class="bg-white p-lg rounded-xl border border-outline-variant fluent-shadow">
+<h3 class="text-title-md text-primary mb-md">Contributeur</h3>
+<div class="flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed font-bold text-title-md">JM</div>
+<div>
+<p class="font-bold text-on-surface">Jean-Luc Moreau</p>
+<p class="text-label-md text-on-surface-variant uppercase">Direction Financière</p>
+</div>
+</div>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant fluent-shadow">
+<h3 class="text-title-md text-primary mb-md">Pièces jointes</h3>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-2 rounded hover:bg-surface-container-low cursor-pointer">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">description</span>
+<span class="text-body-md underline">Annexe_Technique_v2.pdf</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">1.2 MB</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- MODAL OVERLAY -->
+<div class="fixed inset-0 z-[100] modal-blur-bg flex items-center justify-center p-md" id="modal-overlay">
+<!-- Modal Container -->
+<div class="bg-white w-full max-w-[600px] rounded-xl fluent-shadow overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200">
+<!-- Modal Header -->
+<div class="px-lg py-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed/50 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">edit_document</span>
+</div>
+<div>
+<h2 class="text-title-lg font-title-lg text-primary">Demander des corrections</h2>
+<p class="text-label-md text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">link</span>
+                            Rapport de synthèse Q3 — Jean-Luc Moreau
+                        </p>
+</div>
+</div>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors text-on-surface-variant" onclick="document.getElementById('modal-overlay').classList.add('hidden')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Modal Form Body -->
+<div class="p-lg space-y-lg">
+<!-- Nature of Correction -->
+<div class="space-y-2">
+<label class="block text-label-md font-label-md text-on-surface-variant uppercase tracking-wide" for="correction-nature">
+                        Nature de la correction
+                    </label>
+<div class="relative">
+<select class="w-full h-12 bg-white border border-outline-variant rounded-lg px-md text-body-md focus:ring-2 focus:ring-primary focus:border-primary appearance-none transition-all outline-none" id="correction-nature">
+<option disabled="" selected="" value="">Sélectionner une option...</option>
+<option value="data">Données erronées</option>
+<option value="attachment">Pièce jointe manquante</option>
+<option value="incomplete">Synthèse incomplète</option>
+<option value="other">Autre</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<!-- Detailed Instructions -->
+<div class="space-y-2">
+<label class="block text-label-md font-label-md text-on-surface-variant uppercase tracking-wide" for="instructions">
+                        Instructions détaillées
+                    </label>
+<textarea class="w-full border border-outline-variant rounded-lg p-md text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none resize-none custom-scrollbar" id="instructions" placeholder="Décrivez précisément les ajustements nécessaires pour le contributeur..." rows="5"></textarea>
+<p class="text-[11px] text-on-surface-variant italic">Ces instructions seront envoyées par e-mail et enregistrées dans l'historique de la mission.</p>
+</div>
+<!-- Revised Deadline -->
+<div class="space-y-2">
+<label class="block text-label-md font-label-md text-on-surface-variant uppercase tracking-wide" for="deadline">
+                        Nouvelle échéance
+                    </label>
+<div class="flex items-center gap-md">
+<div class="relative flex-1">
+<input class="w-full h-12 bg-white border border-outline-variant rounded-lg px-md pl-11 text-body-md focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none" id="deadline" type="date"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">calendar_today</span>
+</div>
+<div class="px-md py-2 bg-surface-container rounded-lg flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">info</span>
+<span class="text-label-sm">Impacte le planning global</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-lg py-md border-t border-outline-variant bg-surface-container-low flex justify-end items-center gap-md">
+<button class="px-6 py-2.5 rounded-lg border border-outline text-on-surface-variant font-bold hover:bg-surface-container-high transition-colors text-body-md" onclick="document.getElementById('modal-overlay').classList.add('hidden')">
+                    Annuler
+                </button>
+<button class="px-8 py-2.5 rounded-lg bg-primary text-on-primary font-bold hover:brightness-110 transition-all shadow-sm text-body-md flex items-center gap-2" onclick="submitRequest()">
+<span class="material-symbols-outlined text-[20px]">send</span>
+                    Envoyer la demande
+                </button>
+</div>
+</div>
+</div>
+<!-- Success Feedback Overlay (Hidden by default) -->
+<div class="fixed bottom-lg right-lg z-[110] bg-inverse-surface text-inverse-on-surface px-lg py-4 rounded-xl fluent-shadow hidden flex items-center gap-4 border-l-4 border-secondary translate-y-10 opacity-0 transition-all duration-300" id="success-toast">
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+<div>
+<p class="font-bold text-body-md">Demande envoyée</p>
+<p class="text-label-md opacity-80">Jean-Luc Moreau a été notifié de vos corrections.</p>
+</div>
+</div>
+<script>
+        function submitRequest() {
+            const overlay = document.getElementById('modal-overlay');
+            const toast = document.getElementById('success-toast');
+            
+            // Visual logic for the demo
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('opacity-0');
+                
+                // Show success toast
+                toast.classList.remove('hidden');
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-10', 'opacity-0');
+                }, 10);
+
+                // Auto hide toast
+                setTimeout(() => {
+                    toast.classList.add('translate-y-10', 'opacity-0');
+                    setTimeout(() => toast.classList.add('hidden'), 300);
+                }, 4000);
+            }, 300);
+        }
+
+        // Add a micro-interaction to form inputs
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('focus', () => {
+                el.parentElement.classList.add('scale-[1.01]');
+                el.style.transition = 'all 0.2s ease';
+            });
+            el.addEventListener('blur', () => {
+                el.parentElement.classList.remove('scale-[1.01]');
+            });
+        });
+    </script>
+</body></html>

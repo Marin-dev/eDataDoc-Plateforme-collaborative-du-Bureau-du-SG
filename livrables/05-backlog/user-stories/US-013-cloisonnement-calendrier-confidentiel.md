@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Back-only
 
 ## User Story
 En tant que responsable de la confidentialité de l'agenda du Secrétaire Général, je veux garantir que le calendrier interne/confidentiel n'est visible que du groupe restreint (P02) et qu'aucun engagement C2/C3 n'apparaît via la recherche pour un non-P02, afin d'éviter toute fuite d'existence d'un engagement sensible.
@@ -33,34 +34,38 @@ Cette US durcit le cloisonnement introduit en US-010 et couvre le vecteur recher
 - SEC-REQ-10 : pas de fuite via la recherche (nombre de résultats, pagination, suggestions incluses).
 - Abuse case : AB-06 — un non-P02 lance une recherche qui matcherait un engagement C2/C3 -> aucun résultat, aucune fuite d'existence (ni compteur, ni suggestion, ni écart de temps de réponse exploitable).
 
+## Découpage Back / Front
+- **Back** : garde serveur de cloisonnement — filtrage à la source (calendrier et recherche) selon l'AccessProfile serveur (R-ACC-02), non-rendu des engagements C2/C3 pour un non-P02 (R-ENG-03, R-ACC-01, SEC-REQ-08) ; pas de fuite via la recherche — ni résultat, ni compteur, ni suggestion, ni écart de temps exploitable (SEC-REQ-10, AB-06) ; requête de recherche bornée et échappée (pas d'injection) ; le serveur ignore tout paramètre client de « niveau d'accès » ; journalisation des accès et tentatives d'accès au périmètre confidentiel.
+- **Front** : N/A (Back-only). *(L'écran calendrier et son état Vide de recherche relèvent de US-010 ; cette US ne livre que la garde serveur.)*
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Le groupe restreint voit le périmètre confidentiel
+Scenario: [serveur] Le groupe restreint voit le périmètre confidentiel
 Given je suis authentifié avec le profil P02 (groupe restreint)
 And un engagement classé C3 existe
 When je consulte le calendrier interne et que je recherche cet engagement
 Then l'engagement C3 est visible dans le calendrier et retourné par la recherche
 
-Scenario: Cloisonnement calendrier - non-P02
+Scenario: [serveur] Cloisonnement calendrier - non-P02
 Given je suis authentifié avec le profil P03 (ou P05, ou P06)
 And un engagement classé C2 existe
 When je consulte le calendrier
 Then l'engagement C2 n'est pas rendu et n'est pas présent dans la réponse serveur
 
-Scenario: Abuse AB-06 - recherche ne fuit pas un engagement confidentiel (SEC-REQ-10)
+Scenario: [serveur] Abuse AB-06 - recherche ne fuit pas un engagement confidentiel (SEC-REQ-10)
 Given je suis authentifié avec le profil P05
 And un engagement classé C3 dont le titre correspond au terme recherché existe
 When je lance une recherche avec ce terme
 Then aucun résultat correspondant à l'engagement C3 n'est retourné
 And aucun compteur, suggestion ou indice ne révèle l'existence de cet engagement
 
-Scenario: Décision d'accès portée par le serveur (R-ACC-02)
+Scenario: [serveur] Décision d'accès portée par le serveur (R-ACC-02)
 Given un client tente de forcer un paramètre "niveau d'accès" côté requête
 When la requête atteint le serveur avec le profil P05
 Then le serveur ignore le paramètre client et applique l'AccessProfile réel
 And les engagements C2/C3 restent masqués
 
-Scenario: État Vide de recherche sans fuite
+Scenario: [serveur] État Vide de recherche sans fuite
 Given je suis authentifié avec le profil P05
 And ma recherche ne correspond qu'à des engagements confidentiels que je ne suis pas habilité à voir
 When je lance la recherche

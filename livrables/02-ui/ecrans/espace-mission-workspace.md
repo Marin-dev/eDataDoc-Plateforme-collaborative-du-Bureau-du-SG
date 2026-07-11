@@ -11,6 +11,14 @@
 
 Offrir le **hub unique** d'une mission après provisioning : d'un coup d'œil, le statut global du cycle de vie (`MissionLifecycleStatus`), la progression des demandes d'inputs, les prochaines échéances, et l'accès aux documents finaux dont la **version faisant foi** (`SourceOfTruthBadge`, RUX3) est toujours évidente. L'écran matérialise le principe « simplicité d'abord » (chemin nominal court) et « cloisonnement visible et sûr » : l'onglet Logistique (Logistics) est filtré par domaine pour P06 (R-ACC-04) et les contenus confidentiels sont bannerisés. Aucun cul-de-sac : chaque onglet vide guide vers l'action suivante.
 
+> **Mise à jour 2026-07-06 (P2-B — conformité R-AUDIT-09, US-021)** : l'onglet **Aperçu** rend
+> désormais le widget **`MissionRequestsSummary`** — **bandeau de progression Reçues / En attente /
+> En retard** + liste **« Prochaines échéances » triée** (échéance croissante). Il **réutilise le
+> read model de suivi existant** (`GET /api/v1/requests/tracking?missionId=`, cloisonné serveur) sans
+> recalcul de libellé de statut (design-system). Rôle non habilité au suivi → widget retiré
+> silencieusement (complémentaire, aucune fuite R5). L'onglet **Historique** reste l'**écran `/audit`
+> unique** (ADR-021), non embarqué.
+
 ## Layout
 
 - **AppShell** (TopBar + SideNav « Missions » actif + zone contenu, `layout.appMaxWidth` 1440 px, contenu centré).

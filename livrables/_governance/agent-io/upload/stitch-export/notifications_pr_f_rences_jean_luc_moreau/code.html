@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Notifications & Préférences</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        /* Custom Toggle Switch Style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #D1D1D1;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #0F4C81; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Custom Scrollbar for administrative look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D1D1D1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0F4C81; }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-container": "#6100cb",
+                    "on-surface-variant": "#42474f",
+                    "tertiary": "#450093",
+                    "surface-container-high": "#eae7e7",
+                    "primary": "#00355f",
+                    "outline": "#727780",
+                    "error-container": "#ffdad6",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "tertiary-fixed": "#ebdcff",
+                    "surface-container-low": "#f6f3f2",
+                    "on-tertiary-fixed": "#270058",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container": "#f0eded",
+                    "primary-fixed": "#d2e4ff",
+                    "on-surface": "#1b1b1b",
+                    "secondary-fixed-dim": "#eac076",
+                    "on-background": "#1b1b1b",
+                    "on-secondary-container": "#795a19",
+                    "on-primary-fixed-variant": "#07497d",
+                    "background": "#fcf9f8",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#caabff",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "surface-variant": "#e5e2e1",
+                    "inverse-primary": "#a0c9ff",
+                    "secondary-fixed": "#ffdea7",
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "on-primary-container": "#8ebdf9",
+                    "on-secondary": "#ffffff",
+                    "surface-container-highest": "#e5e2e1",
+                    "surface": "#fcf9f8",
+                    "surface-dim": "#dcd9d9",
+                    "on-secondary-fixed": "#271900",
+                    "on-error-container": "#93000a",
+                    "surface-bright": "#fcf9f8",
+                    "outline-variant": "#c2c7d1",
+                    "primary-container": "#0f4c81",
+                    "secondary-container": "#ffd488",
+                    "inverse-surface": "#313030",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed": "#001c37",
+                    "inverse-on-surface": "#f3f0ef",
+                    "error": "#ba1a1a",
+                    "secondary": "#785919",
+                    "surface-tint": "#2d6197"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "max-content-width": "1440px",
+                    "md": "16px",
+                    "lg": "24px",
+                    "unit": "4px",
+                    "xs": "4px",
+                    "sidebar-collapsed": "64px",
+                    "xl": "32px",
+                    "sidebar-width": "280px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Segoe UI"],
+                    "title-md": ["Segoe UI"],
+                    "label-sm": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"],
+                    "title-lg": ["Segoe UI"],
+                    "headline-md": ["Segoe UI"],
+                    "body-md": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-secondary-fixed-dim selection:text-on-secondary-fixed">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 w-full h-[64px] bg-surface flex items-center justify-between px-md z-50 border-b border-outline-variant">
+<div class="flex items-center gap-lg">
+<span class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</span>
+<div class="hidden md:flex items-center gap-sm bg-surface-container rounded-lg px-sm py-1 border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-64" placeholder="Rechercher une mission..." type="text"/>
+</div>
+</div>
+<!-- Mode Simulé Banner -->
+<div class="absolute left-1/2 -translate-x-1/2 top-0 bg-secondary-container/10 px-lg py-1 flex items-center gap-sm rounded-b-lg border-x border-b border-secondary/20">
+<span class="material-symbols-outlined text-secondary text-[18px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-label-md text-label-md text-on-secondary-container tracking-wider">MODE SIMULÉ</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-sm rounded-full hover:bg-surface-container-low transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+</button>
+<button class="p-sm rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="help">help</span>
+</button>
+<button class="p-sm rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-primary" data-icon="settings">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer active:opacity-80">
+<img class="w-full h-full object-cover" data-alt="Official portrait of a senior government administrator, professional lighting, sharp suit, clean corporate background, high-resolution aesthetic, echoing authority and institutional trust." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfphsrCLmZ0Artq16c2jU8Z_g8IKN-r0_gNdUA8YgC7Wr2GZ-GHHbDXJL0s0t6Cj6rpEMp00xt9rpz_JNdAPL50UBs07QS7_RWCpIxecfqrQzuT90116T8axXZ6mCKkohbgEC1v-PjcATLGUxGEfUyHg0DCEk1OC01ThK3Ds95qMoIlYtRzfUkhIhzXPtNQWwRGlGEVFi-FNuKBVsF6Lz-YPC1SoqHzJTVtNxgGSI9jlvn_1qKfNmjzuiNat7nHKUK3WcqWS6rD8o"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-[64px] h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant py-md flex flex-col z-40">
+<div class="px-lg mb-lg">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Navigation Principale</span>
+</div>
+<nav class="flex-1 space-y-unit">
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md uppercase">Mon Espace</span>
+</div>
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="assignment">assignment</span>
+<span class="font-label-md text-label-md uppercase">Cycle Mission</span>
+</div>
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+<span class="font-label-md text-label-md uppercase">Collaboration</span>
+</div>
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="menu_book">menu_book</span>
+<span class="font-label-md text-label-md uppercase">Connaissance</span>
+</div>
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="gavel">gavel</span>
+<span class="font-label-md text-label-md uppercase">Gouvernance</span>
+</div>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md">
+<div class="group flex items-center gap-md px-lg py-sm text-on-surface-variant hover:bg-surface-container-high cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="help">help</span>
+<span class="font-label-md text-label-md uppercase">Aide</span>
+</div>
+<div class="group flex items-center gap-md px-lg py-sm bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md uppercase">Paramètres</span>
+</div>
+<div class="px-lg mt-md">
+<div class="bg-surface-container p-sm rounded border border-outline-variant">
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Secrétariat Général</p>
+<p class="font-label-sm text-label-sm font-bold text-primary">Administration Centrale</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width mt-[64px] min-h-[calc(100vh-64px)] p-lg flex justify-center">
+<div class="w-full max-w-max-content-width">
+<!-- Header Section -->
+<header class="mb-lg">
+<nav class="flex items-center gap-xs mb-sm">
+<span class="text-on-surface-variant font-body-md">Profil & Paramètres</span>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<span class="text-primary font-bold font-body-md">Notifications & Préférences</span>
+</nav>
+<h1 class="font-headline-lg text-headline-lg text-primary">Paramètres de l'utilisateur</h1>
+</header>
+<!-- Tabs Navigation -->
+<div class="flex items-center gap-xl border-b border-outline-variant mb-lg">
+<button class="px-sm py-md text-on-surface-variant font-label-md uppercase hover:text-primary transition-colors">Général</button>
+<button class="px-sm py-md text-primary font-bold font-label-md uppercase border-b-2 border-secondary relative">
+                    Notifications
+                </button>
+<button class="px-sm py-md text-on-surface-variant font-label-md uppercase hover:text-primary transition-colors">Sécurité & Accès</button>
+<button class="px-sm py-md text-on-surface-variant font-label-md uppercase hover:text-primary transition-colors">Confidentialité</button>
+<button class="px-sm py-md text-on-surface-variant font-label-md uppercase hover:text-primary transition-colors">Journal d'audit</button>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-lg items-start mb-xl">
+<!-- Left Column: Diffusion & Frequency -->
+<div class="col-span-12 lg:col-span-5 space-y-lg">
+<!-- Canaux de Diffusion -->
+<section class="bg-surface-container-lowest border border-outline-variant p-lg rounded shadow-sm">
+<div class="flex items-center gap-sm mb-lg border-b border-outline-variant pb-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">send</span>
+<h2 class="font-title-md text-title-md text-primary">Canaux de Diffusion</h2>
+</div>
+<div class="space-y-lg">
+<div class="flex items-center justify-between group">
+<div class="space-y-unit">
+<p class="font-body-md font-bold text-on-surface">E-mail</p>
+<p class="font-body-md text-on-surface-variant text-[13px]">Alertes quotidiennes et récapitulatifs.</p>
+</div>
+<label class="switch">
+<input checked="" type="checkbox"/>
+<span class="slider"></span>
+</label>
+</div>
+<div class="flex items-center justify-between group">
+<div class="space-y-unit">
+<p class="font-body-md font-bold text-on-surface">Notifications Push</p>
+<p class="font-body-md text-on-surface-variant text-[13px]">Mises à jour directes sur le navigateur.</p>
+</div>
+<label class="switch">
+<input checked="" type="checkbox"/>
+<span class="slider"></span>
+</label>
+</div>
+<div class="flex items-center justify-between group">
+<div class="space-y-unit">
+<p class="font-body-md font-bold text-on-surface">SMS (Alertes Critiques)</p>
+<p class="font-body-md text-on-surface-variant text-[13px]">Réservé aux incidents de haute importance.</p>
+</div>
+<label class="switch">
+<input type="checkbox"/>
+<span class="slider"></span>
+</label>
+</div>
+</div>
+</section>
+<!-- Fréquence des rapports -->
+<section class="bg-surface-container-lowest border border-outline-variant p-lg rounded shadow-sm">
+<div class="flex items-center gap-sm mb-lg border-b border-outline-variant pb-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">update</span>
+<h2 class="font-title-md text-title-md text-primary">Fréquence des rapports</h2>
+</div>
+<div class="grid grid-cols-3 gap-sm">
+<label class="cursor-pointer">
+<input class="hidden peer" name="freq" type="radio" value="inst"/>
+<div class="peer-checked:bg-primary-container peer-checked:text-white border border-outline-variant p-md rounded text-center transition-all hover:bg-surface-container-high">
+<span class="font-label-md uppercase block">Instantané</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input checked="" class="hidden peer" name="freq" type="radio" value="day"/>
+<div class="peer-checked:bg-primary-container peer-checked:text-white border border-outline-variant p-md rounded text-center transition-all hover:bg-surface-container-high">
+<span class="font-label-md uppercase block">Quotidien</span>
+</div>
+</label>
+<label class="cursor-pointer">
+<input class="hidden peer" name="freq" type="radio" value="week"/>
+<div class="peer-checked:bg-primary-container peer-checked:text-white border border-outline-variant p-md rounded text-center transition-all hover:bg-surface-container-high">
+<span class="font-label-md uppercase block">Hebdo</span>
+</div>
+</label>
+</div>
+<p class="mt-md font-body-md text-on-surface-variant text-[13px] italic">Le résumé hebdomadaire est envoyé chaque lundi à 08h00.</p>
+</section>
+</div>
+<!-- Right Column: Alert Categories -->
+<div class="col-span-12 lg:col-span-7 bg-surface-container-lowest border border-outline-variant p-lg rounded shadow-sm">
+<div class="flex items-center gap-sm mb-lg border-b border-outline-variant pb-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">list_alt</span>
+<h2 class="font-title-md text-title-md text-primary">Catégories d'alertes & Événements</h2>
+</div>
+<div class="space-y-xl">
+<!-- Group 1 -->
+<div class="space-y-md">
+<h3 class="font-label-md uppercase text-on-surface-variant flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                Gestion des Missions
+                            </h3>
+<div class="grid gap-sm ml-lg">
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Nouvelle mission assignée</span>
+</label>
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Changement de statut</span>
+</label>
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Échéance proche (moins de 48h)</span>
+</label>
+</div>
+</div>
+<!-- Group 2 -->
+<div class="space-y-md">
+<h3 class="font-label-md uppercase text-on-surface-variant flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                Validation & Gouvernance
+                            </h3>
+<div class="grid gap-sm ml-lg">
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Contribution approuvée</span>
+</label>
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Demande de corrections</span>
+</label>
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Décision d'engagement finalisée</span>
+</label>
+</div>
+</div>
+<!-- Group 3 -->
+<div class="space-y-md">
+<h3 class="font-label-md uppercase text-on-surface-variant flex items-center gap-sm">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                Système & Sécurité
+                            </h3>
+<div class="grid gap-sm ml-lg">
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Mises à jour de la plateforme</span>
+</label>
+<label class="flex items-center gap-md group cursor-pointer p-sm rounded hover:bg-surface-container-low">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="font-body-md text-on-surface">Alertes de connexion suspecte</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Footer Actions -->
+<footer class="flex items-center justify-between border-t border-outline-variant pt-lg mt-xl">
+<div class="flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">info</span>
+<span class="font-body-md italic text-[13px]">Dernière modification le 12/05/2024 à 14:32 par J. Dupont</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="px-xl py-md font-label-md uppercase text-on-surface-variant hover:bg-surface-container-high transition-colors rounded">
+                        Annuler
+                    </button>
+<button class="px-xl py-md font-label-md uppercase bg-primary text-white hover:bg-primary-container shadow-lg shadow-primary/20 transition-all rounded active:scale-[0.98]">
+                        Enregistrer les modifications
+                    </button>
+</div>
+</footer>
+</div>
+</main>
+<!-- Visual Polish: Diplomatic Accents -->
+<div class="fixed bottom-0 right-0 p-lg pointer-events-none opacity-20">
+<span class="material-symbols-outlined text-[120px] text-primary" style="font-variation-settings: 'FILL' 0, 'wght' 100;">policy</span>
+</div>
+<script>
+        // Micro-interactions for form saving state
+        const saveBtn = document.querySelector('button.bg-primary');
+        saveBtn.addEventListener('click', () => {
+            const originalText = saveBtn.innerText;
+            saveBtn.innerText = 'Enregistrement...';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-70');
+            
+            setTimeout(() => {
+                saveBtn.innerText = 'Modifications Enregistrées';
+                saveBtn.classList.remove('bg-primary');
+                saveBtn.classList.add('bg-secondary');
+                
+                setTimeout(() => {
+                    saveBtn.innerText = originalText;
+                    saveBtn.disabled = false;
+                    saveBtn.classList.remove('opacity-70', 'bg-secondary');
+                    saveBtn.classList.add('bg-primary');
+                }, 2000);
+            }, 1200);
+        });
+
+        // Tab selection animation
+        const tabs = document.querySelectorAll('button.font-label-md.uppercase');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.classList.remove('text-primary', 'font-bold', 'border-b-2', 'border-secondary');
+                    t.classList.add('text-on-surface-variant');
+                });
+                tab.classList.remove('text-on-surface-variant');
+                tab.classList.add('text-primary', 'font-bold', 'border-b-2', 'border-secondary');
+            });
+        });
+    </script>
+</body></html>

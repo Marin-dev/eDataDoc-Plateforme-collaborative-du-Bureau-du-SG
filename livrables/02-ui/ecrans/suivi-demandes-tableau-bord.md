@@ -5,7 +5,21 @@
 **Source domaine**: BC-03 Input Request & Contribution (`InputRequest`, `DraftDocument`, `DraftStatus`, `Deadline`, réf. R-INP-05 reset/historique) ; BC-08 (`AccessProfile`, `ConfidentialityLevel`, R-ACC-02/03) ; BC-09 (`Notification`, `RequestReminderSent`, R-NOT-01) ; BC-10 (`AuditTrail`, R-AUD-01). Statut dérivé « overdue » depuis `Deadline`.
 **Persona**: P05 Support (principal), P03 DSG
 **User Story / Flow**: Parcours 2 (KPI) — remplacer le suivi Excel par une vue temps réel des demandes × Departments, relancer les retards (tracé), ouvrir une demande. Route : `/suivi-demandes` (candidat accueil alternatif — d1 option B)
-**Status**: Draft
+**Prototype**: `livrables/02-ui/prototypes/suivi-demandes-tableau-bord.html` (bascule de rôle P03/P05, dialogue corrections, 5 états)
+**Status**: Ready for review
+
+## Tranche P03 (crée) vs P05 (relance) — explicite (D4)
+
+Les **deux rôles voient le même tableau et le même KPI strip** ; **les actions offertes diffèrent** et sont **masquées, pas grisées** (R5) :
+
+| Élément | P03 (orchestrateur) | P05 (support) |
+|---|---|---|
+| CTA « Créer une demande » (haut de page + état vide) | **Visible** (→ `/missions/:id/demandes/nouvelle`) | Masqué |
+| Action « Relancer » par ligne en retard | Masquée | **Visible** — émet `RequestReminderSent` (tracé) |
+| Action « Demander des corrections » (dialogue) | Masquée | **Visible** — reset `Submitted → Pending` (R-INP-05), motif obligatoire |
+| Action « Ouvrir » | Visible | Visible |
+
+Dans le prototype, un `segmented` « Rôle simulé : P03 / P05 » bascule la classe `.role-p03` / `.role-p05` sur `.body` ; les CTA `only-p03` / `only-p05` sont réellement retirés du flux (pas seulement désactivés).
 
 ## Intention
 
@@ -46,6 +60,22 @@ Remplacer le **tracking Excel manuel** par une **vue temps réel** de l'avanceme
   - **Relance tracée** : « Relancer » émet un événement journalisé (R-AUD-01) ; pas de surcharge de notifications (RUX6, R-NOT-01).
 - **Domain Events ou statuts exposés**: statuts `DraftStatus` (Pending / Submitted / NoInputsIntended / CancelledByDataDoc) + overdue dérivé ; événements : `RequestDeadlineApproaching` (mise en évidence proche échéance), `RequestReminderSent` (relance), `ContributionSubmitted` (passage à Submitted, temps réel).
 - **Bounded Context concerné**: BC-03 (racine, read model de suivi) ; gardes BC-08 (cloisonnement) ; relance via BC-09 ; traçabilité BC-10.
+
+## Liaison données
+
+- **Client API** : `requestsApi` (`src/web/src/app/apis.ts`). Read model temps réel de BC-03.
+- **Agrégat / entité (BC-03)** : `InputRequest` (ligne) × `DraftDocument` / `DraftStatus` par `Department` (cellule) ; `Deadline` (dérive `overdue`).
+- **Champs consommés par ligne/cellule** : `requestId`, `title`, `missionId` + `missionTitle`, `departmentId` + `departmentLabel` (« Direction »), `draftStatus` (`Pending`/`Submitted`/`NoInputsIntended`/`CancelledByDataDoc`), `deadline`, `receivedCount` / `targetCount` (progression), `overdue` (dérivé serveur).
+- **Actions** :
+  - `requestsApi.listInputRequests({ missionId?, departmentId?, status?, page })` → tableau paginé (filtres reflétés dans l'URL).
+  - `requestsApi.sendReminder(requestId, departmentIds[])` (P05) → émet `RequestReminderSent`, journalisé (R-AUD-01), idempotent/throttlé (RUX6). Confirmation en région live.
+  - `requestsApi.requestCorrections(requestId, departmentId, reason)` (P05, dialogue) → reset `Submitted → Pending` (R-INP-05), motif obligatoire, historique conservé (append).
+  - « Ouvrir » → détail de la demande ; « Créer une demande » (P03) → `/missions/:id/demandes/nouvelle`.
+  - KPI : agrégats `DraftStatus` (Pending/Submitted/Overdue/NoInputsIntended), cliquables → filtre correspondant.
+- **Règles confidentialité / rôle** :
+  - Filtrage d'accès **serveur** (R-ACC-02/03) : demandes hors périmètre **non renvoyées** (pas de masquage front, pas de fuite de titres confidentiels).
+  - `overdue` = `Pending` **et** `deadline < now`, **calculé serveur** (jamais un état stocké).
+  - Libellés/tons `DraftStatus` issus du mapping `design-system.md` (ne pas recalculer localement).
 
 ## États de l'écran
 - **Chargement** `[chargement]` : squelette du `KpiStrip` et du `RequestTable`.

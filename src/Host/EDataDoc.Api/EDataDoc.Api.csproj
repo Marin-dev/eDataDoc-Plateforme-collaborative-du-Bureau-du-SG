@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    R-G5-04 / ADR-012 — HOST applicatif de composition (racine de composition unique).
+    Point d'entrée runtime déployable (ASP.NET Core .NET 8, cible Azure App Service — ADR-001/002).
+    INVARIANT (ADR-001) : AUCUNE logique métier ici. Le host référence les bibliothèques de modules
+    et se contente de composer (DI) + exposer les frontières transverses (health, problem+json,
+    barrière A-SIM, sink d'audit unique). Aucune FK inter-modules.
+
+    Packages : uniquement ceux DÉJÀ restaurés hors-ligne (EF Core 8.0.6 famille, FrameworkReference
+    AspNetCore.App). Graph / Defender / App Insights / Entra ne sont PAS référencés en package :
+    ils sont exprimés en classes d'Options + interfaces d'adaptateur (seam @devops runtime).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Api</RootNamespace>
+    <AssemblyName>EDataDoc.Api</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Le host expose son point d'entrée aux tests d'intégration de démarrage. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Provider Sqlite (famille EF Core, DÉJÀ restauré 8.0.6) : support du sink d'audit BC-10 en
+         NonProduction/local sans ressource cloud. SqlServer (Azure SQL) reste la cible production. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+    <ProjectReference Include="..\..\Modules\Planning\EDataDoc.Modules.Planning.csproj" />
+    <ProjectReference Include="..\..\Modules\Mission\EDataDoc.Modules.Mission.csproj" />
+    <ProjectReference Include="..\..\Modules\Requests\EDataDoc.Modules.Requests.csproj" />
+    <ProjectReference Include="..\..\Modules\Documents\EDataDoc.Modules.Documents.csproj" />
+    <ProjectReference Include="..\..\Modules\SignOff\EDataDoc.Modules.SignOff.csproj" />
+    <ProjectReference Include="..\..\Modules\Knowledge\EDataDoc.Modules.Knowledge.csproj" />
+    <ProjectReference Include="..\..\Modules\Search\EDataDoc.Modules.Search.csproj" />
+    <ProjectReference Include="..\..\Modules\Notifications\EDataDoc.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\EDataDoc.Modules.Audit.csproj" />
+  </ItemGroup>
+
+  <!-- Le harnais de composition du host teste des adaptateurs INTERNES (garde d'identité simulée
+       US-001 AC3 — R-AUDIT-08). Pas un nouveau package : simple visibilité vers l'assembly de test. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="EDataDoc.Api.Tests" />
+  </ItemGroup>
+
+</Project>

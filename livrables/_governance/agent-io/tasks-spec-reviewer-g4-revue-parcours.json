@@ -1,0 +1,11 @@
+[
+  {
+    "id": "T-SR-G4RP-PO-01",
+    "title": "Rafraîchir les références de décisions Accepted dans US-008/US-045/US-046",
+    "description": "Correction éditoriale non bloquante relevée au G4 (revue des parcours). Les décisions ADR-031, ADR-030 et DEC-0109 sont passées Accepted le 2026-07-07 mais le corps des US les qualifie encore de « Proposed / à arbitrer » : US-008 (l.39 « ADR-031, à arbitrer » ; l.102 « ADR-031 (Proposed) »), US-045 (l.20 et l.108 « ADR-030 (Proposed) » + « arbitrage humain requis »), US-046 (l.19 et l.103 « DEC-0109 (Proposed) » + « arbitrage humain requis »). Mettre à jour ces libellés en « Accepted » pour garder la traçabilité honnête. Ne conditionne pas le départ en développement des 7 US (G4 = PASS, 7/7 READY).",
+    "targetProfile": "po",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  }
+]

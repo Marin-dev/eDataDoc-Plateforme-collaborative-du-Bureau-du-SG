@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-06 — Knowledge & Archive (module interne du monolithe modulaire, ADR-001).
+    Lane BC-06 : US-070, US-071, US-072 [int. BC-08], US-073, US-081, US-082 [int. BC-02].
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (Role, ConfidentialityLevel,
+    AccessProfile, Department, IClock). Les frontières possédées par d'autres lanes sont branchées
+    par PORT et JAMAIS modifiées ici :
+      - BC-10 Audit                       -> IKnowledgeAuditSink
+      - BC-08 Autorisation mission        -> IMissionAccessPolicy
+      - BC-08 Cloisonnement Knowledge     -> IKnowledgeAccessPolicy
+      - BC-02 Archivabilité (Executed)    -> IMissionArchivalContextProvider
+      - BC-01/BC-02 Lien calendaire       -> ICalendarLinkRedirector
+      - BC-02 Mission Workspace (réemploi) -> IReuseTargetGateway
+    Le domaine ne dépend NI d'EF Core, NI de HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Knowledge</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Knowledge</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddKnowledgeModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

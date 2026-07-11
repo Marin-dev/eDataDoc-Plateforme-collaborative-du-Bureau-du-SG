@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-01 — Planning & Calendar (module interne du monolithe modulaire, ADR-001).
+    Lane BC-01 : US-010, US-011, US-012, US-013 [int. BC-08], US-023 [int. BC-02].
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (Role, ConfidentialityLevel,
+    AccessProfile, IClock, port d'audit IAccessAuditSink). Les frontières possédées par d'autres
+    lanes (audit BC-10) sont branchées par PORT. Le domaine ne dépend NI d'EF Core, NI de HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Planning</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Planning</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddPlanningModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

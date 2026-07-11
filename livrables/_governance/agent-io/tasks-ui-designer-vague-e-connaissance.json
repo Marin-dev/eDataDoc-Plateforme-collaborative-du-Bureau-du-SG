@@ -1,0 +1,30 @@
+[
+  {
+    "id": "T-UIE-01",
+    "title": "Revue appsec : publication org-wide du Mission Report + affichage nominatif auteur/date des decisions",
+    "description": "L'ecran Cloture & archivage (/missions/:id/cloture) expose deux surfaces sensibles : (1) la publication org-wide d'un Mission Report (surface d'exposition elargie, R-REP-02) rendue via knowledgeApi.publishReport ; (2) l'affichage nominatif auteur + date de chaque DecisionRecord (R-DEC-01, trace intentionnelle). Confirmer que la garde P07 (publication) et la minimisation (report non nominatif, EnrichReportPayload sans champ nominatif) sont suffisantes, et que l'affichage capturedBy/capturedAt reste proportionne. Prototype + spec prets.",
+    "owner": "@appsec-reviewer",
+    "route_to": "@appsec-reviewer",
+    "cc": ["@security-architect"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/capture-decisions-archivage.md",
+      "livrables/02-ui/prototypes/capture-decisions-archivage.html",
+      "src/web/modules/knowledge/knowledgeApi.ts"
+    ]
+  },
+  {
+    "id": "T-UIE-02",
+    "title": "Confirmer si la cloture (OutcomesCaptured) est un prerequis a la publication du report",
+    "description": "Question ouverte du spec cloture : la mise en OutcomesCaptured doit-elle preceder la publication du Mission Report, ou les deux transitions sont-elles independantes ? Impacte l'ordre des actions et les gardes de la machine a etats BC-02/BC-06 rendues a l'ecran.",
+    "owner": "@architecte-metier",
+    "route_to": "@architecte-metier",
+    "cc": ["@po"],
+    "phaseId": "G2",
+    "status": "open",
+    "inputs": [
+      "livrables/02-ui/ecrans/capture-decisions-archivage.md"
+    ]
+  }
+]

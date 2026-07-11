@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    Harnais de test de la lane BC-03 (Input Request & Contribution) migré vers xUnit
+    (convergence outillage DEC-0060, xUnit approuvé DEC-0034/0037). Les scénarios L1/L2
+    (domaine + application, critères Gherkin US-030..036 / US-002) sont inchangés : le pont
+    xUnit (HarnessFacts) exécute les mêmes groupes via `dotnet test` (TRX/CI).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Requests\EDataDoc.Modules.Requests.csproj" />
+  </ItemGroup>
+
+</Project>

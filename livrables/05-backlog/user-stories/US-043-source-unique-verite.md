@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03 — DSG/Advisor, je veux garantir une seule version faisant foi par (mission, Document Type[, grouping]), afin que chacun sache sans ambiguïté quelle version est la référence.
@@ -33,27 +34,31 @@ Pour éviter toute confusion, une seule version d'un Final Document est « faisa
 - Classification : la version faisant foi hérite de la classification (C2/C3) la plus élevée de son contenu ; l'affichage du badge respecte le cloisonnement C3.
 - Abuse case : tentative de forcer deux versions « faisant foi » simultanées -> rejetée par le domaine.
 
+## Découpage Back / Front
+- **Back** : R-FIN-01 (au plus une `isCurrentSourceOfTruth = true` par (mission, type[, grouping])) ; R-MIS-04 (Mission Package référence la version faisant foi courante) ; bascule atomique de l'ancienne version en non-courante conservée (SEC-REQ-22) ; autorisation P03 habilité vérifiée serveur ; journal append-only de chaque bascule (ancienne/nouvelle version, qui/quand) ; héritage de classification C2/C3 ; refus domaine de deux versions faisant foi simultanées.
+- **Front** : écrans `02-ui/ecrans/consolidation-assemblage-document.md` et `02-ui/ecrans/espace-mission-workspace.md` — SourceOfTruthBadge cohérent partout (workspace, consolidation, liste), libellé « Version faisant foi » vs « en attente d'approbation » distincts textuellement, jamais couleur seule (icône + libellé, AA) ; états **Chargement** (badge/document en cours de résolution), **Vide** (aucune version faisant foi indiquée clairement), **Erreur** (échec de résolution du badge + Réessayer), **Permission refusée** (cloisonnement C3 respecté à l'affichage) ; composants `02-ui/ui-kit/` (SourceOfTruthBadge / StatusBadge).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Nominal - nouvelle version supersède l'ancienne
+Scenario: [serveur] Nominal - nouvelle version supersède l'ancienne
 Given un FinalDocument type "BriefingNote" version v1 est faisant foi pour M1
 When une version v2 est produite et devient faisant foi
 Then v2 est la seule version "isCurrentSourceOfTruth" pour (M1, BriefingNote)
 And v1 est conservée mais marquée non-courante
 And le badge "Version faisant foi" pointe sur v2 partout
 
-Scenario: Badge - document non signé
+Scenario: [front] Badge - document non signé
 Given une version faisant foi non encore approuvée pour M1
 When j'affiche le workspace mission
 Then le badge indique "en attente d'approbation"
 And le statut n'est jamais signalé par la couleur seule
 
-Scenario: Etat Vide - aucune version faisant foi
+Scenario: [front] Etat Vide - aucune version faisant foi
 Given aucune version faisant foi n'existe pour M2
 When j'affiche le workspace mission M2
 Then l'absence de version faisant foi est indiquée clairement
 
-Scenario: Abuse - deux versions faisant foi simultanées
+Scenario: [serveur] Abuse - deux versions faisant foi simultanées
 Given une version faisant foi v1 pour (M1, BriefingNote)
 When une opération tente de marquer v2 faisant foi sans basculer v1
 Then le domaine rejette l'opération (SEC-REQ-22 / R-FIN-01)

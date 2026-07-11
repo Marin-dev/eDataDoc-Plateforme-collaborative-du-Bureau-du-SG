@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-US095-DEV-01",
+    "title": "Suites de tests non rejouees sur la tranche US-095 (Request Calendar)",
+    "description": "La tranche back+front US-095 compile (npx tsc --noEmit src/web = 0 ; dotnet build EDataDoc.sln = 0/0) mais les suites xUnit (Us095ParticipationTests, 14 scenarios : nominal, decline sans commentaire 422, immutabilite, abuse role 403 + etat Pending, cloisonnement inter-Department 404 neutre + evenement securite, XSS inerte, incoming reserve decideur, P05 delegue, Vide, indisponible) et le test front SSR (RequestCalendarDepartment.test.tsx, 3 scenarios) n'ont PAS ete executes (consigne : regroupement par l'orchestrateur en G6). Le lock hardcode Us008RouteAccessTests a ete mis a jour pour la route /request-calendar et doit etre rejoue avec le lock dynamique routeAccess.concordance.test.ts.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Rejouer dotnet test EDataDoc.sln + vitest run au run groupe ; confirmer 0 echec (dont les 2 locks route -> route) avant G6.",
+    "note": "Ouvert par @developpeur a l'implementation US-095 (2026-07-08, ADR-036)."
+  }
+]

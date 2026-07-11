@@ -1,0 +1,92 @@
+[
+  {
+    "id": "T-REVF-DEV-01-BREADCRUMB-HOME",
+    "title": "Corriger le fil d'Ariane 'accueil' casse (#/accueil -> #/) sur les ecrans transverses",
+    "description": "BQ1/R-G6R-01. Remplacer #/accueil par #/ dans NotificationCenter.tsx:94, AdministrationWorkspace.tsx:135, InvitationsList.tsx:140+174, MissionsCalendar.tsx:135. Fix trivial, supprime un vrai cul-de-sac. Voir feedback-front-revue-complete-2026-07-08.md.",
+    "targetProfile": "developpeur",
+    "priority": "high", "phaseId": "G6", "status": "done",
+    "note": "Fait (4 ecrans corriges #/accueil -> #/) avant le batch A-H (2026-07-08)."
+  },
+  {
+    "id": "T-REVF-DEV-02-SEARCH-TERM",
+    "title": "Transmettre le terme de recherche de la topbar a l'ecran /recherche",
+    "description": "IM1. AppShell.tsx:112-116 navigue vers /recherche sans passer q (input name='q'). SearchKnowledgeCentre demarre vide. Passer le terme (query hash ou prop) pour eviter la re-saisie.",
+    "targetProfile": "developpeur",
+    "priority": "high", "phaseId": "G6", "status": "done",
+    "note": "Fait via relais memoire src/app/searchHandoff.ts (setPendingSearchTerm/takePendingSearchTerm) consomme au montage par SearchScreen -> initialTerm. Avant le batch A-H (2026-07-08)."
+  },
+  {
+    "id": "T-REVF-DEV-03-MOBILE-A11Y",
+    "title": "Vue mobile SG : supprimer le double <main> + skip link + affordance de sortie",
+    "description": "IM4. App.tsx:44 <main id=main> englobe SgMobileConsultation:220 <main id=mmain> (2 landmarks main = violation R3). Rendre le wrapper non-main, ajouter un skip link vers #mmain, et une affordance de sortie (marque cliquable ou bouton 'Quitter la vue mobile').",
+    "targetProfile": "developpeur",
+    "priority": "normal", "phaseId": "G6", "status": "done",
+    "note": "Batch A-H (C/IM4, 2026-07-08) : wrapper mobile de App.tsx en <div> (un seul <main id=mmain>), skip link #mmain premier focusable, marque eDataDoc cliquable -> navigate('/'). tsc 0."
+  },
+  {
+    "id": "T-REVF-DEV-04-QUICKWINS",
+    "title": "Quick wins UI verifies (KC masque hors role, onglet Decisions, aria-controls US-094, label Consolidation)",
+    "description": "IM6 masquer 'Parcourir/Ouvrir Knowledge Centre' sur /recherche quand la route KC n'est pas ouverte au role (R5). IM7 onglet Decisions de MissionWorkspace: afficher les decisions ou lien vers cloture. A11y US-094: aligner aria-controls (draftId) et id du panneau (contributionId) sur une meme cle (ContributionReviewPanel.tsx:220 vs 336). Label/destination Consolidation forbidden (bouton 'espace mission' -> /suivi-demandes).",
+    "targetProfile": "developpeur",
+    "priority": "normal", "phaseId": "G6", "status": "done",
+    "note": "Batch A-H (2026-07-08) : IM6 SearchKnowledgeCentre.canBrowseKnowledgeCentre (calc isRouteAllowed dans SearchScreen) ; IM7 onglet Decisions actionnable -> onOpenClosure. aria-controls US-094 + label Consolidation deja faits avant le batch. tsc 0."
+  },
+  {
+    "id": "T-REVF-UX-01-DECISION-CLARITY",
+    "title": "Sign-off : consequence + confirmation + accuse de decision ; accuse de creation de demande",
+    "description": "IM2/IM3 (R-G6R-02). SignOffPanel: phrase de consequence sous Approuver/Rejeter, etape de confirmation, bandeau 'Decision enregistree'. CreateInputRequest: garantir que l'accuse 'envoyee a N Directions' soit vu (ne pas naviguer avant, ou toast a l'arrivee). Composant Breadcrumb partage (resout BQ1 + dette I4). Indicateur de non-lues sur la cloche. Patron bilingue (EN en tooltip, pas dans le libelle).",
+    "targetProfile": "ux",
+    "priority": "high", "phaseId": "G6", "status": "todo",
+    "note": "Volet code IM2/IM3 DEJA IMPLEMENTE par @developpeur (batch A-H, 2026-07-08) : CreateInputRequest garde l'accuse visible ; SignOffPanel = consequence + confirmation Approuver/Rejeter + accuse 'Decision enregistree'. RESTE @ux : composant Breadcrumb partage, indicateur de non-lues sur la cloche, patron bilingue (EN en tooltip)."
+  },
+  {
+    "id": "T-REVF-PO-01-WORKFLOW-ARBITRAGES",
+    "title": "Arbitrages workflow issus de la revue front (lien-source-seul, stepper vs artefacts, libelles lisibles)",
+    "description": "IM5: un lien source seul (US-046) est-il une contribution recevable ? aligner la garde de soumission DraftZone:176-179 si oui. IM8: relation stepper de cycle de vie mission (MissionWorkspace:74-82) vs artefacts reels (assemblage/soumission) — a arbitrer avec @architecte-metier. Read-model: exposer des libelles lisibles mission/document (vs ids bruts). Onboarding sur-mesure pour les 5 roles a checklist generique.",
+    "targetProfile": "po",
+    "priority": "normal", "phaseId": "G6", "status": "todo"
+  },
+  {
+    "id": "T-REVF-QA-01-CREATION-ACK",
+    "title": "Test L3 : l'accuse de creation de demande est effectivement rendu",
+    "description": "Couvre la regression IM2 (l'ecran de succes ne doit pas etre court-circuite par la navigation). Verifier aussi qu'une decision de sign-off produit un accuse visible. NB (2026-07-08) : le correctif code IM2/IM3 est livre (batch A-H) ; ce test L3 reste a ecrire/rejouer a la passe de tests finale (voir 'Tests a ajouter' dans 06-dev/vertical-slices/revue-front-correctifs-impl.md).",
+    "targetProfile": "qa",
+    "priority": "normal", "phaseId": "G6", "status": "todo"
+  },
+  {
+    "id": "T-REVF-UX-02-ACCUEIL-CONTENU",
+    "title": "Accueil : remplacer la checklist d'onboarding generique par du contenu utile par profil + moderniser",
+    "description": "UR4/W1/W2. P04/P06/P07 voient une checklist generique non actionnable (Choisir votre profil / Ouvrir votre point d'entree / Suivre vos taches) au rendu 'wireframe' (ronds creux), la ou P02/P03 ont un vrai tableau de taches. Definir un accueil utile par profil (ex. P04 = ses demandes assignees) et retirer le placeholder. Cle d'UR5 (modernite). Captures : edatadoc-walkthrough/P04|P06|P07-*-accueil.png.",
+    "targetProfile": "ux",
+    "priority": "high", "phaseId": "G6", "status": "todo"
+  },
+  {
+    "id": "T-REVF-UX-03-WORKSPACE-EMBED",
+    "title": "Workspace mission : embarquer les demandes ET les reunions filtrees sur la mission (vs compteur + renvoi)",
+    "description": "UR1/UR3/W4. Les onglets Demandes et Reunions n'affichent qu'un compteur et renvoient vers un ecran global (/suivi-demandes, qui a pourtant un filtre Mission) ou vers l'invitation. Concevoir l'affichage in situ de la liste (etat/echeance/Direction) avec actions (Ouvrir/Relancer/Annuler pour demandes ; detail pour reunions). Arbitrage @ux/@po puis @developpeur. NB (2026-07-08) : palliatif code livre (batch A-H, F) — onglet Demandes embarque deja le resume mission + CTA 'Ouvrir le suivi des demandes' ; onglet Reunions CTA 'Gerer les reunions' vers l'invitation liee. RESTE @ux : conception in-situ complete (liste filtree + actions par ligne).",
+    "targetProfile": "ux",
+    "priority": "high", "phaseId": "G6", "status": "todo"
+  },
+  {
+    "id": "T-REVF-UX-04-CALENDRIER-FILTRES",
+    "title": "Calendrier : filtres par categorie (evenement/invitation/reunion/mission) + vue mission-chapeau",
+    "description": "UR2. Le filtre Type ne couvre que 3 natures d'engagement (Visite/Reunion/Evenement) ; pas de filtre invitation<->mission (c'est le cycle de vie), les reunions ne sont pas des entrees distinctes (compteur meetingCount), pas de vue mission regroupant ses reunions enfants. Definir les filtres et le drill-down mission->reunions. Arbitrage domaine @architecte-metier (modele mission/reunions).",
+    "targetProfile": "ux",
+    "priority": "normal", "phaseId": "G6", "status": "todo"
+  },
+  {
+    "id": "T-REVF-DEV-05-POLISH-WALKTHROUGH",
+    "title": "Polish issus du walkthrough (overlap suivi-demandes, seed demo XSS, clutter bilingue)",
+    "description": "W5 : sur /suivi-demandes ligne 'Soumis', le bouton Ouvrir recouvre le badge de statut (layout). W6 : le seed de demo affiche <script>alert('xss-preview')</script> en clair (neutralisation OK = positif, mais donnee laide -> exemple lisible). W7 : envisager de sortir l'EN des libelles/boutons vers un tooltip (avec @ux/@architecte-metier). Captures : edatadoc-walkthrough/P03-DSG-suivi-demandes.png, P03-DSG-assembler.png.",
+    "targetProfile": "developpeur",
+    "priority": "normal", "phaseId": "G6", "status": "done",
+    "note": "Batch A-H (2026-07-08) : W5 corrige (.rowcta flex-wrap + cellule Statut nowrap -> plus de chevauchement) ; W6 corrige (seed Program.cs lisible, charge d'injection encadree conservee, libelles preuves intacts). W7 (clutter bilingue) = decision design SORTIE du perimetre dev -> routee @ux (T-REVF-UX-05-BILINGUAL-CLUTTER)."
+  },
+  {
+    "id": "T-REVF-UX-05-BILINGUAL-CLUTTER",
+    "title": "Clutter bilingue : sortir l'EN des libelles/boutons vers un tooltip (UR5/W7)",
+    "description": "W7/UR5. Beaucoup de libelles et boutons affichent 'FR · EN' en clair, chargeant l'UI. Definir le patron design-system (terme FR affiche, canonique EN en tooltip/title/aria-label, comme deja fait pour certains badges) et l'appliquer. Arbitrage @ux (+ @architecte-metier pour la langue ubiquitaire), puis application par @developpeur. Route depuis le volet dev T-REVF-DEV-05 (W7 hors perimetre code direct).",
+    "targetProfile": "ux",
+    "priority": "normal", "phaseId": "G6", "status": "todo"
+  }
+]

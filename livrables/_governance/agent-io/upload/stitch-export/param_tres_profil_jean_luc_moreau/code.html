@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Profil Utilisateur</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error-container": "#93000a",
+                      "on-primary-fixed-variant": "#07497d",
+                      "inverse-primary": "#a0c9ff",
+                      "surface": "#fcf9f8",
+                      "on-tertiary-fixed": "#270058",
+                      "primary-container": "#0f4c81",
+                      "secondary-container": "#ffd488",
+                      "on-surface": "#1b1b1b",
+                      "surface-dim": "#dcd9d9",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-fixed-dim": "#eac076",
+                      "secondary": "#785919",
+                      "tertiary-fixed": "#ebdcff",
+                      "error-container": "#ffdad6",
+                      "background": "#fcf9f8",
+                      "on-tertiary-fixed-variant": "#5d00c2",
+                      "primary-fixed": "#d2e4ff",
+                      "primary": "#00355f",
+                      "on-primary": "#ffffff",
+                      "surface-bright": "#fcf9f8",
+                      "inverse-surface": "#313030",
+                      "on-secondary": "#ffffff",
+                      "on-primary-container": "#8ebdf9",
+                      "inverse-on-surface": "#f3f0ef",
+                      "on-tertiary": "#ffffff",
+                      "on-surface-variant": "#42474f",
+                      "tertiary-fixed-dim": "#d4bbff",
+                      "tertiary-container": "#6100cb",
+                      "outline": "#727780",
+                      "on-background": "#1b1b1b",
+                      "surface-variant": "#e5e2e1",
+                      "surface-container-low": "#f6f3f2",
+                      "surface-container-highest": "#e5e2e1",
+                      "surface-container-high": "#eae7e7",
+                      "secondary-fixed": "#ffdea7",
+                      "outline-variant": "#c2c7d1",
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed": "#271900",
+                      "on-error": "#ffffff",
+                      "on-tertiary-container": "#caabff",
+                      "surface-tint": "#2d6197",
+                      "on-secondary-fixed-variant": "#5e4200",
+                      "primary-fixed-dim": "#a0c9ff",
+                      "on-primary-fixed": "#001c37",
+                      "tertiary": "#450093",
+                      "surface-container": "#f0eded",
+                      "on-secondary-container": "#795a19"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "sidebar-width": "280px",
+                      "sidebar-collapsed": "64px",
+                      "md": "16px",
+                      "xl": "32px",
+                      "unit": "4px",
+                      "max-content-width": "1440px",
+                      "sm": "8px",
+                      "lg": "24px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Segoe UI", "Inter", "sans-serif"],
+                      "label-sm": ["Segoe UI", "Inter", "sans-serif"],
+                      "label-md": ["Segoe UI", "Inter", "sans-serif"],
+                      "display": ["Segoe UI", "Inter", "sans-serif"],
+                      "title-lg": ["Segoe UI", "Inter", "sans-serif"],
+                      "body-md": ["Segoe UI", "Inter", "sans-serif"],
+                      "title-md": ["Segoe UI", "Inter", "sans-serif"],
+                      "headline-md": ["Segoe UI", "Inter", "sans-serif"],
+                      "body-lg": ["Segoe UI", "Inter", "sans-serif"]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .active-tab-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background-color: #C8A15A;
+            transition: all 0.3s ease;
+        }
+        .scroll-hide::-webkit-scrollbar { display: none; }
+        .scroll-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#F5F6F8] font-body-md text-on-surface">
+<!-- Top Warning Banner -->
+<div class="fixed top-0 left-0 w-full bg-[#FFF9E6] h-8 flex items-center justify-center z-[60] border-b border-[#F0E0B0]">
+<span class="material-symbols-outlined text-[#C8A15A] text-[18px] mr-2">warning</span>
+<span class="text-[#856404] font-label-md uppercase tracking-wider">Mode Simulé</span>
+</div>
+<!-- TopNavBar -->
+<header class="fixed top-8 w-full h-[64px] bg-surface border-b border-outline-variant flex items-center justify-between px-md z-50">
+<div class="flex items-center gap-lg">
+<span class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</span>
+<div class="hidden md:flex items-center bg-surface-container-low px-sm py-1.5 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-64" placeholder="Rechercher un dossier..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary rounded-full border-2 border-surface"></span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">help</span>
+</button>
+<button class="p-2 bg-primary-fixed text-primary rounded-full transition-colors border border-primary/10">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-px bg-outline-variant mx-2"></div>
+<div class="flex items-center gap-sm cursor-pointer hover:bg-surface-container-low p-1 rounded-lg transition-all">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="A professional corporate headshot of a middle-aged male executive named Jean-Luc Moreau. He is wearing a crisp white shirt and a dark blue tailored suit, posing against a soft-focus office background. The lighting is bright and clean, reflecting a high-end light-mode UI aesthetic with institutional blue accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfptLtM9sInl_JY8rESWb8zdMm73HvOCQVhmmFf55Vh-L8WtOM0dzO8HzUqdXaeWjF6vwuwZx63VihR6qOSK9ZhTzHQXLco0tNrjXCxrWhjs2B1ND5NM2Yugt2NpY7ssNKZkQ-sCuiQhl1HJeJ_carjUJiDIywdAp7xF2aqxV6q_Glbl1sbOadjZ6B2hKupBKD6AdFY3DKOdBkwMP9mgPj3gNK_p9iPdOQlA_kOeCpgUVp4SJrShOpj9NtYTYuyYNxggOkr9fioG8"/>
+</div>
+<div class="hidden lg:block text-left">
+<p class="font-label-md text-on-surface leading-none">J.L. Moreau</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">S.G.A.</p>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-[96px] h-[calc(100vh-96px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md z-40">
+<div class="px-lg mb-lg">
+<p class="font-headline-md text-headline-md text-primary font-bold leading-tight">eDataDoc</p>
+<p class="text-[11px] text-on-surface-variant font-medium tracking-[0.1em] uppercase">Secrétariat Général</p>
+</div>
+<div class="flex-1 overflow-y-auto px-sm space-y-1">
+<div class="px-md py-xs">
+<span class="font-label-md text-on-surface-variant uppercase tracking-widest text-[10px]">Principal</span>
+</div>
+<a class="flex items-center px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#">
+<span class="material-symbols-outlined mr-3 group-hover:text-primary">dashboard</span>
+<span class="font-label-md">MON ESPACE</span>
+</a>
+<a class="flex items-center px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#">
+<span class="material-symbols-outlined mr-3 group-hover:text-primary">assignment</span>
+<span class="font-label-md">CYCLE MISSION</span>
+</a>
+<a class="flex items-center px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#">
+<span class="material-symbols-outlined mr-3 group-hover:text-primary">group</span>
+<span class="font-label-md">COLLABORATION</span>
+</a>
+<a class="flex items-center px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#">
+<span class="material-symbols-outlined mr-3 group-hover:text-primary">menu_book</span>
+<span class="font-label-md">CONNAISSANCE</span>
+</a>
+<a class="flex items-center px-md py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#">
+<span class="material-symbols-outlined mr-3 group-hover:text-primary">gavel</span>
+<span class="font-label-md">GOUVERNANCE</span>
+</a>
+</div>
+<div class="px-sm space-y-1 mt-auto border-t border-outline-variant pt-md">
+<a class="flex items-center px-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined mr-3">help</span>
+<span class="font-label-md">AIDE</span>
+</a>
+<!-- Active State for Settings -->
+<a class="flex items-center px-md py-2.5 rounded-lg bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold transition-all shadow-sm" href="#">
+<span class="material-symbols-outlined mr-3">settings</span>
+<span class="font-label-md">PARAMÈTRES</span>
+</a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="ml-sidebar-width mt-[96px] p-lg min-h-[calc(100vh-96px)]">
+<div class="max-w-[1440px] mx-auto">
+<header class="mb-lg">
+<h1 class="font-headline-lg text-headline-lg text-primary mb-2">Paramètres de l'utilisateur</h1>
+<p class="text-on-surface-variant font-body-md">Gérez vos informations personnelles, votre sécurité et vos préférences de notification.</p>
+</header>
+<!-- Tabbed Interface -->
+<div class="bg-surface rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col min-h-[700px]">
+<!-- Tab Headers -->
+<div class="flex items-center border-b border-outline-variant bg-surface-container-low px-md">
+<button class="tab-btn px-lg py-4 font-title-md text-primary relative" id="tab-profile" onclick="switchTab('profile')">
+                        Profil Personnel
+                        <div class="active-tab-indicator w-full" id="indicator-profile"></div>
+</button>
+<button class="tab-btn px-lg py-4 font-title-md text-on-surface-variant hover:text-primary transition-colors relative" id="tab-security" onclick="switchTab('security')">
+                        Sécurité &amp; Accès
+                        <div class="active-tab-indicator w-0" id="indicator-security"></div>
+</button>
+<button class="tab-btn px-lg py-4 font-title-md text-on-surface-variant hover:text-primary transition-colors relative" id="tab-notifications" onclick="switchTab('notifications')">
+                        Préférences &amp; Notifications
+                        <div class="active-tab-indicator w-0" id="indicator-notifications"></div>
+</button>
+<button class="tab-btn px-lg py-4 font-title-md text-on-surface-variant hover:text-primary transition-colors relative" id="tab-region" onclick="switchTab('region')">
+                        Langue &amp; Région
+                        <div class="active-tab-indicator w-0" id="indicator-region"></div>
+</button>
+</div>
+<!-- Tab Content Area -->
+<div class="flex-1 p-lg overflow-y-auto">
+<!-- Content: Profil Personnel -->
+<section class="tab-content block animate-in fade-in duration-300" id="content-profile">
+<div class="grid grid-cols-12 gap-lg">
+<div class="col-span-12 lg:col-span-4 flex flex-col items-center p-lg bg-surface-container-lowest rounded-xl border border-outline-variant">
+<div class="relative group">
+<div class="w-40 h-40 rounded-full overflow-hidden border-4 border-primary-fixed shadow-md bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="A close-up, high-quality portrait of Jean-Luc Moreau, a high-ranking government official. He is wearing a sophisticated navy blue blazer over a light blue oxford shirt. His expression is professional and trustworthy. The image follows a corporate aesthetic with clean lines and soft, natural lighting, mirroring a modern administrative UI design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFOjqY8cuBGWsSI4vQ24Iv-2uydOGWU8yKrmOE_FPU7boJQwPmbaCcMkGlxjUhs5dIiOK1ukhbDRPvd9Ano2gCuk9-3k_GUep0VrqCWjR2BJsqwCPNJ8TG40FO2nax2AshUMRB07ci4ZBeUIM5g7g58yffSsv5-DYwDg5fXMxO2JlXMuKo5BzN572mAIIUjjP74KSshpGeWSPvyesZd8DiOF_jiBu6fdtuVXX0lnVmIHQDzz9lXVphnJ-YgnU7FEedjaHcewhpHzQ"/>
+</div>
+<button class="absolute bottom-2 right-2 p-2 bg-primary text-white rounded-full shadow-lg hover:bg-on-primary-fixed-variant transition-all">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+</button>
+</div>
+<h3 class="mt-lg font-headline-md text-headline-md text-on-surface text-center">Jean-Luc Moreau</h3>
+<span class="bg-secondary-fixed text-on-secondary-fixed px-3 py-1 rounded-full text-[12px] font-bold mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                                    ADMINISTRATEUR SYSTÈME
+                                </span>
+<div class="w-full mt-lg pt-lg border-t border-outline-variant space-y-3">
+<div class="flex justify-between items-center text-body-md">
+<span class="text-on-surface-variant">Statut</span>
+<span class="flex items-center text-secondary font-bold">
+<span class="w-2 h-2 bg-secondary rounded-full mr-2"></span>
+                                            Actif (Présent)
+                                        </span>
+</div>
+<div class="flex justify-between items-center text-body-md">
+<span class="text-on-surface-variant">Dernière connexion</span>
+<span class="text-on-surface">Aujourd'hui, 09:12</span>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-8 space-y-lg">
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">person</span>
+                                        Identité Administrative
+                                    </h4>
+<div class="grid grid-cols-2 gap-lg">
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Prénom</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" type="text" value="Jean-Luc"/>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Nom</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" type="text" value="Moreau"/>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Rôle Officiel</label>
+<input class="w-full bg-surface-container-low border border-outline-variant p-3 rounded-lg text-on-surface-variant" readonly="" type="text" value="Secrétaire Général Adjoint"/>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Département</label>
+<input class="w-full bg-surface-container-low border border-outline-variant p-3 rounded-lg text-on-surface-variant" readonly="" type="text" value="Gouvernance &amp; Stratégie"/>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">contact_mail</span>
+                                        Coordonnées de Contact
+                                    </h4>
+<div class="space-y-md">
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Email Professionnel</label>
+<div class="flex gap-2">
+<input class="flex-1 bg-surface border border-outline-variant p-3 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" type="email" value="jl.moreau@edatadoc.gouv.fr"/>
+<button class="px-md bg-surface border border-outline-variant text-primary rounded-lg hover:bg-surface-container-high transition-colors font-bold">Vérifié</button>
+</div>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Téléphone (Interne)</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" type="text" value="+33 (0)1 45 67 89 01"/>
+</div>
+</div>
+</div>
+<div class="flex justify-end gap-md pt-md">
+<button class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface-variant rounded-lg hover:bg-surface-container-high transition-colors">Annuler</button>
+<button class="px-lg py-2.5 bg-primary text-white rounded-lg hover:bg-on-primary-fixed-variant transition-all font-bold shadow-sm">Enregistrer les modifications</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Content: Sécurité & Accès -->
+<section class="tab-content hidden animate-in slide-in-from-right duration-300" id="content-security">
+<div class="space-y-lg">
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">lock</span>
+                                    Changement de mot de passe
+                                </h4>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Mot de passe actuel</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg" type="password"/>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Nouveau mot de passe</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg" type="password"/>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Confirmer le mot de passe</label>
+<input class="w-full bg-surface border border-outline-variant p-3 rounded-lg" type="password"/>
+</div>
+</div>
+<div class="mt-md bg-secondary-fixed/10 p-md rounded-lg border border-secondary-fixed flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary">info</span>
+<p class="text-body-md text-on-secondary-container">Le mot de passe doit contenir au moins 12 caractères, une majuscule, un chiffre et un caractère spécial conformément à la directive de sécurité SG-04.</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<div class="flex justify-between items-center mb-md">
+<h4 class="font-title-lg text-title-lg text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">security</span>
+                                        Double Authentification (2FA)
+                                    </h4>
+<span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                        ACTIVÉ
+                                    </span>
+</div>
+<p class="text-body-md text-on-surface-variant mb-md">La double authentification ajoute une couche de sécurité supplémentaire à votre compte en exigeant un code de validation à chaque connexion.</p>
+<div class="flex gap-md">
+<button class="px-md py-2 bg-primary text-white rounded-lg font-bold">Gérer les méthodes</button>
+<button class="px-md py-2 border border-error text-error rounded-lg font-bold hover:bg-error-container transition-colors">Désactiver</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="p-lg border-b border-outline-variant bg-surface-container-low">
+<h4 class="font-title-lg text-title-lg text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">devices</span>
+                                        Sessions Actives
+                                    </h4>
+</div>
+<table class="w-full text-left">
+<thead class="bg-surface-container-high font-label-md text-on-surface-variant border-b border-outline-variant uppercase">
+<tr>
+<th class="px-lg py-3">Appareil / Navigateur</th>
+<th class="px-lg py-3">Localisation</th>
+<th class="px-lg py-3">Date</th>
+<th class="px-lg py-3 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">laptop_mac</span>
+<div>
+<p class="font-title-md">Chrome sur MacOS</p>
+<p class="text-[12px] text-on-surface-variant">Session actuelle • IP: 192.168.1.45</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-4 text-body-md">Paris, France</td>
+<td class="px-lg py-4 text-body-md">Maintenant</td>
+<td class="px-lg py-4 text-right">
+<span class="text-secondary font-bold text-xs uppercase">Connecté</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">smartphone</span>
+<div>
+<p class="font-title-md">Safari sur iPhone 15</p>
+<p class="text-[12px] text-on-surface-variant">IP: 10.0.4.122</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-4 text-body-md">Lyon, France</td>
+<td class="px-lg py-4 text-body-md">Hier, 18:22</td>
+<td class="px-lg py-4 text-right">
+<button class="text-error font-bold text-xs uppercase hover:underline">Déconnexion</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Content: Préférences & Notifications -->
+<section class="tab-content hidden animate-in slide-in-from-right duration-300" id="content-notifications">
+<div class="space-y-lg">
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">notifications_active</span>
+                                    Alertes Système &amp; Missions
+                                </h4>
+<div class="space-y-md">
+<div class="flex items-center justify-between p-3 border-b border-outline-variant">
+<div>
+<p class="font-title-md">Mises à jour des Missions</p>
+<p class="text-body-md text-on-surface-variant">Recevoir une alerte lors d'un changement d'état d'une mission suivie.</p>
+</div>
+<div class="flex gap-md">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">Email</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">App</span>
+</label>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 border-b border-outline-variant">
+<div>
+<p class="font-title-md">Requêtes de Saisie</p>
+<p class="text-body-md text-on-surface-variant">Notifications pour les nouvelles demandes de données ou de formulaires.</p>
+</div>
+<div class="flex gap-md">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">Email</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">App</span>
+</label>
+</div>
+</div>
+<div class="flex items-center justify-between p-3">
+<div>
+<p class="font-title-md">Corrections &amp; Validations</p>
+<p class="text-body-md text-on-surface-variant">Alertes concernant les retours de validation ou demandes de correction.</p>
+</div>
+<div class="flex gap-md">
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">Email</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary border-outline-variant rounded focus:ring-primary" type="checkbox"/>
+<span class="font-label-md">App</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">mail</span>
+                                    Rapports Périodiques
+                                </h4>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div class="p-lg bg-surface border border-outline-variant rounded-lg">
+<div class="flex justify-between items-start mb-2">
+<p class="font-title-md">Résumé Hebdomadaire</p>
+<div class="w-12 h-6 bg-surface-container-high rounded-full relative cursor-pointer overflow-hidden border border-outline-variant" onclick="toggleSwitch(this)">
+<div class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200"></div>
+</div>
+</div>
+<p class="text-body-md text-on-surface-variant">Chaque lundi matin, recevez une synthèse des missions terminées et en cours.</p>
+</div>
+<div class="p-lg bg-surface border border-outline-variant rounded-lg">
+<div class="flex justify-between items-start mb-2">
+<p class="font-title-md">Tableau de bord de Gouvernance</p>
+<div class="w-12 h-6 bg-primary rounded-full relative cursor-pointer overflow-hidden border border-primary" onclick="toggleSwitch(this)">
+<div class="absolute top-1 right-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200"></div>
+</div>
+</div>
+<p class="text-body-md text-on-surface-variant">Rapport mensuel sur les indicateurs de performance clés (KPI).</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Content: Langue & Région -->
+<section class="tab-content hidden animate-in slide-in-from-right duration-300" id="content-region">
+<div class="max-w-2xl space-y-lg">
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">language</span>
+                                    Langue de l'interface
+                                </h4>
+<div class="space-y-md">
+<label class="flex items-center p-md border-2 border-primary-fixed bg-primary-fixed/10 rounded-xl cursor-pointer">
+<input checked="" class="w-5 h-5 text-primary focus:ring-primary border-outline-variant" name="lang" type="radio"/>
+<div class="ml-4 flex-1">
+<p class="font-title-md">Français (France)</p>
+<p class="text-body-md text-on-surface-variant">Configuration par défaut du Secrétariat Général.</p>
+</div>
+<span class="text-2xl">🇫🇷</span>
+</label>
+<label class="flex items-center p-md border border-outline-variant hover:bg-surface-container-low rounded-xl cursor-pointer transition-colors">
+<input class="w-5 h-5 text-primary focus:ring-primary border-outline-variant" name="lang" type="radio"/>
+<div class="ml-4 flex-1">
+<p class="font-title-md">English (United Kingdom)</p>
+<p class="text-body-md text-on-surface-variant">Standard international for diplomatic communications.</p>
+</div>
+<span class="text-2xl">🇬🇧</span>
+</label>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-primary mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">schedule</span>
+                                    Fuseau Horaire &amp; Format
+                                </h4>
+<div class="space-y-md">
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Fuseau Horaire</label>
+<select class="w-full bg-surface border border-outline-variant p-3 rounded-lg focus:ring-2 focus:ring-primary">
+<option>(GMT+01:00) Paris, Bruxelles, Madrid</option>
+<option>(GMT+00:00) Londres, Lisbonne, Casablanca</option>
+<option>(GMT-05:00) New York, Washington, Ottawa</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Format de date</label>
+<select class="w-full bg-surface border border-outline-variant p-3 rounded-lg">
+<option>JJ/MM/AAAA (31/12/2024)</option>
+<option>MM/JJ/AAAA (12/31/2024)</option>
+</select>
+</div>
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant">Format d'heure</label>
+<select class="w-full bg-surface border border-outline-variant p-3 rounded-lg">
+<option>24 heures (14:30)</option>
+<option>12 heures (02:30 PM)</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Global Actions -->
+<footer class="mt-lg flex justify-between items-center bg-surface p-md rounded-xl border border-outline-variant border-dashed">
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary">info</span>
+<p class="text-body-md italic">Les modifications sont enregistrées localement jusqu'à la synchronisation finale.</p>
+</div>
+<div class="flex gap-md">
+<button class="px-lg py-2.5 bg-surface-container-low border border-outline-variant text-error rounded-lg font-bold hover:bg-error-container transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+                        Réinitialiser tout
+                    </button>
+<button class="px-lg py-2.5 bg-primary text-white rounded-lg font-bold shadow-md hover:translate-y-[-1px] transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+                        Synchroniser maintenant
+                    </button>
+</div>
+</footer>
+</div>
+</main>
+<script>
+        function switchTab(tabName) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+
+            // Deactivate all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-on-surface-variant');
+            });
+
+            // Reset indicators
+            document.querySelectorAll('.active-tab-indicator').forEach(ind => {
+                ind.classList.remove('w-full');
+                ind.classList.add('w-0');
+            });
+
+            // Show target content
+            const targetContent = document.getElementById(`content-${tabName}`);
+            targetContent.classList.remove('hidden');
+            targetContent.classList.add('block');
+
+            // Activate target button & indicator
+            const targetBtn = document.getElementById(`tab-${tabName}`);
+            targetBtn.classList.add('text-primary');
+            targetBtn.classList.remove('text-on-surface-variant');
+
+            const targetInd = document.getElementById(`indicator-${tabName}`);
+            targetInd.classList.remove('w-0');
+            targetInd.classList.add('w-full');
+        }
+
+        function toggleSwitch(el) {
+            const dot = el.querySelector('div');
+            if (el.classList.contains('bg-primary')) {
+                el.classList.remove('bg-primary', 'border-primary');
+                el.classList.add('bg-surface-container-high', 'border-outline-variant');
+                dot.style.transform = 'translateX(0)';
+            } else {
+                el.classList.add('bg-primary', 'border-primary');
+                el.classList.remove('bg-surface-container-high', 'border-outline-variant');
+                dot.style.transform = 'translateX(24px)';
+            }
+        }
+        
+        // Ensure initial indicator is set correctly
+        window.onload = () => {
+            const activeInd = document.getElementById('indicator-profile');
+            if (activeInd) activeInd.classList.add('w-full');
+        };
+    </script>
+</body></html>

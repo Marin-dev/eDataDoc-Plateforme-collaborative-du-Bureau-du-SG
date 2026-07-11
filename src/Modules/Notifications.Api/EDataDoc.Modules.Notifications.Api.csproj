@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-09 — Surface HTTP du module Notifications (lecture du centre + accusé « marquer lu »).
+    Séparée du core pour garder le domaine/application SANS dépendance HTTP (le core reste
+    testable en console BCL). Aucun endpoint de création côté client : les notifications sont
+    générées en interne par les événements des BC producteurs (BC-03/BC-05).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Notifications.Api</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Notifications.Api</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Notifications\EDataDoc.Modules.Notifications.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-07 — Surface HTTP du module Search (recherche légère cloisonnée, read-only).
+    Séparée du core pour garder le domaine/application SANS dépendance HTTP (le core reste testable en
+    console BCL). Un seul GET : aucune écriture côté client (l'index est alimenté en interne par les
+    événements des BC producteurs). Tout refus reste neutre (pas de fuite d'existence — AB-06).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Search.Api</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Search.Api</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Search\EDataDoc.Modules.Search.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

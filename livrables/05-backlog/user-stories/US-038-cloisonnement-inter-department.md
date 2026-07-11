@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Back-only
 
 ## User Story
 En tant que contributeur Department, je veux que la plateforme empêche de manière systématique tout accès horizontal aux données d'une autre Direction, afin qu'aucune InputRequest, Draft ou Contribution d'une autre Department ne puisse être lue ou modifiée, quelle que soit la voie d'accès.
@@ -32,9 +33,13 @@ US de sécurité dédiée : garde-fou transverse au Parcours 2. Le cloisonnement
 - Classification : le cloisonnement protège les ressources quel que soit leur niveau (C0..C3) ; aucune fuite de contenu C1..C3 inter-Department.
 - Abuse case AB-01 : un contributeur de Department A tente d'atteindre un Draft de Department B par identifiant direct (IDOR), par recherche et via une notification ; chaque tentative est refusée (403) et la ressource reste invisible.
 
+## Découpage Back / Front
+- **Back** : garde-fou d'autorisation serveur basé sur l'AccessProfile appliqué à chaque ressource BC-03, sur toutes les voies d'accès (URL/ID direct/IDOR, recherche, notification, API) : aucune ressource d'une autre Department n'est lisible, listable, recherchable ou modifiable (R-INP-06, R-ACC-03, SEC-REQ-06) ; validation de tout identifiant confronté au périmètre ; non-divulgation par différence de réponse (403 neutre indistinct entre « n'existe pas » et « interdit ») ; journalisation de toute tentative refusée ; protection quel que soit le niveau de classification.
+- **Front** : N/A (Back-only). Garde-fou transverse serveur sans écran interactif propre ; les écrans consommateurs (ex. `02-ui/ecrans/request-centre-department.md`) s'appuient sur ce contrôle et rendent leur état **Permission refusée** dans leurs propres US.
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Abuse AB-01 - accès direct par identifiant (IDOR)
+Scenario: [serveur] Abuse AB-01 - accès direct par identifiant (IDOR)
 Given je suis contributeur de Department A
 And un Draft appartient à Department B (identifiant connu)
 When je tente d'ouvrir ce Draft par son identifiant direct (URL/API)
@@ -42,20 +47,20 @@ Then l'accès est refusé côté serveur (403)
 And la réponse ne révèle pas l'existence ou le contenu du Draft
 And la tentative est journalisée
 
-Scenario: Abuse AB-01 - accès par recherche
+Scenario: [serveur] Abuse AB-01 - accès par recherche
 Given je suis contributeur de Department A
 And une InputRequest existe pour Department B
 When je recherche cette demande par mot-clé ou identifiant
 Then aucun résultat n'est retourné
 And rien n'indique que la demande existe
 
-Scenario: Abuse AB-01 - accès via notification
+Scenario: [serveur] Abuse AB-01 - accès via notification
 Given une notification concernant Department B existe
 When je tente d'accéder à la ressource liée depuis une notification qui ne m'est pas destinée
 Then l'accès est refusé côté serveur (403)
 And aucun contenu de Department B n'est exposé
 
-Scenario: Tentative de modification inter-Department
+Scenario: [serveur] Tentative de modification inter-Department
 Given je suis contributeur de Department A
 And une Contribution appartient à Department B
 When je tente de la modifier ou de changer son Draft Status
@@ -63,7 +68,7 @@ Then l'action est refusée côté serveur (403)
 And aucune donnée de Department B n'est modifiée
 And la tentative est journalisée
 
-Scenario: Non-divulgation par différence de réponse
+Scenario: [serveur] Non-divulgation par différence de réponse
 Given une ressource existe pour Department B et une autre n'existe pas
 When je tente d'y accéder en tant que contributeur de Department A
 Then les deux cas renvoient une réponse de refus équivalente

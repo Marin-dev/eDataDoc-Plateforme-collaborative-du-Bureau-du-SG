@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-G7-01",
+    "title": "Client secret de service principal généré par erreur à révoquer (OIDC)",
+    "description": "Un client secret d'app registration de déploiement a été généré par erreur alors que la doctrine cible est OIDC fédéré sans secret (DEC-0086, ratifiant DEC-0085/DEC-0090). Tant que la value n'est pas supprimée dans Entra ID, elle constitue un identifiant longue durée exploitable si elle fuit. deploy.yml n'en dépend pas (OIDC-only).",
+    "severity": "low",
+    "phaseId": "G7",
+    "gate": "G7",
+    "owner": "@devops",
+    "status": "open",
+    "mitigation": "Révoquer/supprimer la value de client secret dans Entra ID > App registrations > [app de déploiement] > Certificates & secrets (tâche T-G7-REVOKE-CLIENT-SECRET). Ne jamais la coller en GitHub Secret. Câbler à la place le federated credential OIDC (T-G7-OIDC-FEDERATED-CREDENTIAL).",
+    "note": "2026-07-06 : ouvert suite à l'intégration de la réponse humaine DEC-0086. Non-gating pour G7 (déjà PASS_WITH_RISK non-prod) ; hygiène secret à exécuter avant tout usage du chemin de déploiement."
+  }
+]

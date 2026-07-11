@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Calendrier des missions</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#eae7e7",
+                    "surface-container": "#f0eded",
+                    "surface-variant": "#e5e2e1",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "surface-bright": "#fcf9f8",
+                    "inverse-primary": "#a0c9ff",
+                    "secondary": "#785919",
+                    "on-primary": "#ffffff",
+                    "on-background": "#1b1b1b",
+                    "surface-dim": "#dcd9d9",
+                    "on-surface-variant": "#42474f",
+                    "surface-container-highest": "#e5e2e1",
+                    "surface": "#fcf9f8",
+                    "surface-container-low": "#f6f3f2",
+                    "on-secondary-container": "#795a19",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "tertiary-fixed": "#ebdcff",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "on-surface": "#1b1b1b",
+                    "on-error-container": "#93000a",
+                    "secondary-fixed": "#ffdea7",
+                    "primary": "#00355f",
+                    "tertiary": "#450093",
+                    "secondary-container": "#ffd488",
+                    "on-secondary": "#ffffff",
+                    "outline": "#727780",
+                    "on-primary-fixed": "#001c37",
+                    "primary-fixed": "#d2e4ff",
+                    "on-primary-fixed-variant": "#07497d",
+                    "on-primary-container": "#8ebdf9",
+                    "inverse-on-surface": "#f3f0ef",
+                    "background": "#fcf9f8",
+                    "on-tertiary-container": "#caabff",
+                    "on-secondary-fixed": "#271900",
+                    "inverse-surface": "#313030",
+                    "on-error": "#ffffff",
+                    "surface-tint": "#2d6197",
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "tertiary-container": "#6100cb",
+                    "secondary-fixed-dim": "#eac076",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed": "#270058",
+                    "outline-variant": "#c2c7d1",
+                    "primary-container": "#0f4c81"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "md": "16px",
+                    "xl": "32px",
+                    "sidebar-collapsed": "64px",
+                    "sidebar-width": "280px",
+                    "lg": "24px",
+                    "unit": "4px",
+                    "sm": "8px",
+                    "max-content-width": "1440px"
+            },
+            "fontFamily": {
+                    "body-md": ["Segoe UI"],
+                    "title-lg": ["Segoe UI"],
+                    "headline-md": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "headline-lg": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"],
+                    "label-sm": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "title-md": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #F5F6F8;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: minmax(120px, auto);
+        }
+        .simulated-banner {
+            background: rgba(200, 161, 90, 0.1);
+            color: #785919;
+        }
+        .mission-pill {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mission-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+        }
+        /* Custom scrollbar for Fluent look */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest dark:bg-surface-container-lowest border-b border-outline-variant dark:border-outline h-16 flex items-center justify-between px-lg">
+<div class="flex items-center gap-md">
+<span class="text-title-lg font-title-lg font-bold text-primary dark:text-primary-fixed-dim">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="simulated-banner px-md py-1 rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span class="text-label-md font-label-md uppercase tracking-wider">Mode Simulé</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full relative group">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-white"></span>
+</button>
+<button class="flex items-center gap-sm p-1 pr-3 hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors rounded-full group">
+<span class="material-symbols-outlined text-primary text-[32px]">account_circle</span>
+<div class="text-left hidden md:block">
+<p class="text-label-md font-label-md leading-tight">Secrétaire Général</p>
+<p class="text-[10px] text-on-surface-variant uppercase">Admin Office</p>
+</div>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[280px] z-40 bg-surface dark:bg-surface-dim border-r border-outline-variant dark:border-outline flex flex-col py-md overflow-y-auto">
+<div class="px-md mb-md">
+<p class="text-label-md font-label-md uppercase text-on-surface-variant px-sm mb-sm opacity-60">Cycle Mission</p>
+<nav class="space-y-1">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-body-md font-body-md">Accueil</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 bg-surface-container-high dark:bg-primary-container text-primary dark:text-on-primary-container border-l-[3px] border-secondary font-bold rounded-r-lg transition-all" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="text-body-md font-body-md">Calendrier des missions</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span class="text-body-md font-body-md">Invitations & décisions</span>
+</a>
+</nav>
+</div>
+<div class="px-md mb-md">
+<p class="text-label-md font-label-md uppercase text-on-surface-variant px-sm mb-sm opacity-60">Collaboration</p>
+<nav class="space-y-1">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="text-body-md font-body-md">Request Centre</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">pending_actions</span>
+<span class="text-body-md font-body-md">Suivi des demandes</span>
+</a>
+</nav>
+</div>
+<div class="px-md mb-md">
+<p class="text-label-md font-label-md uppercase text-on-surface-variant px-sm mb-sm opacity-60">Gouvernance</p>
+<nav class="space-y-1">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="text-body-md font-body-md">Journal d'audit</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="text-body-md font-body-md">Administration</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto px-md border-t border-outline-variant pt-md">
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-body-md font-body-md">Paramètres</span>
+</a>
+<a class="flex items-center gap-md px-md py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-variant rounded-lg transition-all group" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-body-md font-body-md">Aide</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-[280px] pt-16 min-h-screen">
+<div class="max-w-[1440px] mx-auto p-lg">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-xl gap-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-1">Calendrier des missions</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Planification stratégique et suivi des cycles diplomatiques.</p>
+</div>
+<button class="bg-primary text-white px-lg py-sm rounded-lg flex items-center gap-sm font-label-md hover:bg-primary-container transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                    Créer une mission
+                </button>
+</div>
+<!-- Toolbar / Filters -->
+<div class="bg-white rounded-xl border border-outline-variant p-md mb-md flex flex-wrap items-center justify-between gap-md">
+<div class="flex items-center gap-md">
+<div class="flex bg-surface-container-low p-1 rounded-lg">
+<button class="px-md py-1.5 rounded-md bg-white shadow-sm text-label-md font-label-md text-primary transition-all">Mois</button>
+<button class="px-md py-1.5 rounded-md text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">Semaine</button>
+<button class="px-md py-1.5 rounded-md text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">Liste</button>
+</div>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="flex items-center gap-sm">
+<button class="p-2 hover:bg-surface-container-low rounded-lg transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+<span class="font-title-md text-title-md min-w-[140px] text-center">Novembre 2024</span>
+<button class="p-2 hover:bg-surface-container-low rounded-lg transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative group">
+<label class="absolute -top-2 left-2 px-1 bg-white text-[10px] text-on-surface-variant uppercase font-bold">Type</label>
+<select class="border border-outline-variant rounded-lg px-md py-2 text-body-md min-w-[180px] focus:ring-2 focus:ring-primary focus:border-primary outline-none appearance-none bg-white pr-10">
+<option>Toutes les missions</option>
+<option>Audit Interne</option>
+<option>Diplomatie</option>
+<option>Gouvernance</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2.5 pointer-events-none opacity-40">expand_more</span>
+</div>
+<div class="relative group">
+<label class="absolute -top-2 left-2 px-1 bg-white text-[10px] text-on-surface-variant uppercase font-bold">Confidentialité</label>
+<select class="border border-outline-variant rounded-lg px-md py-2 text-body-md min-w-[180px] focus:ring-2 focus:ring-primary focus:border-primary outline-none appearance-none bg-white pr-10">
+<option>Tous les niveaux</option>
+<option>Standard</option>
+<option>Confidentiel</option>
+<option>Fortement Confidentiel</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2.5 pointer-events-none opacity-40">expand_more</span>
+</div>
+<button class="flex items-center gap-sm text-primary font-label-md px-md py-2 hover:bg-primary-fixed rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+                        Filtres avancés
+                    </button>
+</div>
+</div>
+<!-- Calendar Container -->
+<div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+<!-- Days of week header -->
+<div class="grid grid-cols-7 border-b border-outline-variant bg-surface-container-low">
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Lun</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Mar</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Mer</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Jeu</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Ven</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest border-r border-outline-variant">Sam</div>
+<div class="py-sm text-center text-label-md text-on-surface-variant uppercase font-bold tracking-widest">Dim</div>
+</div>
+<!-- Days grid -->
+<div class="calendar-grid bg-outline-variant/10 gap-[1px]">
+<!-- Placeholder days (last Oct) -->
+<div class="bg-surface-container-low p-2 opacity-40 select-none"><span class="text-label-md">28</span></div>
+<div class="bg-surface-container-low p-2 opacity-40 select-none"><span class="text-label-md">29</span></div>
+<div class="bg-surface-container-low p-2 opacity-40 select-none"><span class="text-label-md">30</span></div>
+<div class="bg-surface-container-low p-2 opacity-40 select-none"><span class="text-label-md">31</span></div>
+<!-- Nov 1 (Friday) -->
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">01</span>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">02</span>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">03</span>
+</div>
+<!-- Week 2 -->
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">04</span>
+<div class="mt-2 space-y-1">
+<!-- Mission Card -->
+<div class="mission-pill bg-[#E8EFF6] border-l-4 border-primary p-2 rounded-r-md cursor-pointer group">
+<div class="flex items-center justify-between mb-1">
+<span class="w-2 h-2 rounded-full bg-[#B10E1C]" title="Fortement Confidentiel"></span>
+<span class="text-[10px] uppercase font-bold text-primary opacity-60">Audit</span>
+</div>
+<p class="text-label-sm font-bold truncate text-primary">Révision Comptes Annuels</p>
+<p class="text-[10px] text-on-surface-variant">En cours</p>
+</div>
+</div>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">05</span>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">06</span>
+<div class="mt-2 space-y-1">
+<div class="mission-pill bg-[#FDF2F2] border-l-4 border-tertiary p-2 rounded-r-md cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="w-2 h-2 rounded-full bg-tertiary" title="Confidentiel"></span>
+<span class="text-[10px] uppercase font-bold text-tertiary opacity-60">Stratégie</span>
+</div>
+<p class="text-label-sm font-bold truncate text-tertiary">Comité de Pilotage G7</p>
+<p class="text-[10px] text-on-surface-variant">Planifié</p>
+</div>
+</div>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">07</span>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold text-primary ring-2 ring-primary ring-offset-2 rounded-full px-1.5 py-0.5">08</span>
+<!-- Multi-day spanning visual (simulated) -->
+<div class="mt-2">
+<div class="mission-pill bg-secondary-container border-l-4 border-secondary p-2 rounded-r-md cursor-pointer">
+<p class="text-label-sm font-bold truncate text-secondary">Mission Diplomatique EU</p>
+<div class="flex items-center gap-xs mt-1">
+<span class="material-symbols-outlined text-[12px] text-secondary">sync</span>
+<span class="text-[10px] text-secondary">Phase 2/3</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">09</span>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50">
+<span class="text-label-md text-on-surface-variant font-bold">10</span>
+</div>
+<!-- Week 3 -->
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">11</span></div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">12</span></div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">13</span>
+<div class="mt-2">
+<div class="mission-pill bg-surface-container p-2 rounded-md border border-outline-variant/30 flex items-center justify-center opacity-40">
+<span class="material-symbols-outlined text-[18px] mr-1">lock</span>
+<span class="text-[10px] font-bold">Accès Restreint</span>
+</div>
+</div>
+</div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">14</span></div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">15</span></div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">16</span></div>
+<div class="bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50"><span class="text-label-md text-on-surface-variant font-bold">17</span></div>
+<!-- Additional weeks simulated by generic blocks to fill space -->
+<script>
+                        const calendarGrid = document.querySelector('.calendar-grid');
+                        for(let i=18; i<=30; i++) {
+                            const day = document.createElement('div');
+                            day.className = "bg-white p-2 min-h-[140px] transition-colors hover:bg-surface-container-low/50 border-t border-outline-variant/10";
+                            day.innerHTML = `<span class="text-label-md text-on-surface-variant font-bold">${i}</span>`;
+                            calendarGrid.appendChild(day);
+                        }
+                    </script>
+</div>
+</div>
+<!-- Legends -->
+<div class="mt-lg flex flex-wrap gap-xl items-center p-md bg-white border border-outline-variant rounded-xl shadow-sm">
+<div class="flex items-center gap-md">
+<span class="text-label-md font-bold text-on-surface-variant uppercase opacity-60">Confidentialité :</span>
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="text-body-md">Confidentiel</span>
+</div>
+<div class="flex items-center gap-sm ml-md">
+<span class="w-3 h-3 rounded-full bg-[#B10E1C]"></span>
+<span class="text-body-md">Fortement confidentiel</span>
+</div>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-md">
+<span class="text-label-md font-bold text-on-surface-variant uppercase opacity-60">Types :</span>
+<div class="flex items-center gap-sm">
+<div class="w-3 h-3 rounded-sm bg-primary opacity-20"></div>
+<span class="text-body-md">Audit</span>
+</div>
+<div class="flex items-center gap-sm ml-md">
+<div class="w-3 h-3 rounded-sm bg-secondary-container"></div>
+<span class="text-body-md">Diplomatie</span>
+</div>
+<div class="flex items-center gap-sm ml-md">
+<div class="w-3 h-3 rounded-sm bg-tertiary opacity-10"></div>
+<span class="text-body-md">Stratégie</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Side Panel / Details (Hidden by default, for interaction demo) -->
+<div class="fixed right-0 top-16 h-[calc(100vh-64px)] w-[400px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 border-l border-outline-variant" id="sidePanel">
+<div class="p-lg h-full flex flex-col">
+<div class="flex justify-between items-center mb-xl">
+<h3 class="font-headline-md text-headline-md text-primary">Détails Mission</h3>
+<button class="p-2 hover:bg-surface-container rounded-full" onclick="togglePanel()"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="space-y-lg overflow-y-auto flex-1">
+<div class="bg-surface-container-low p-md rounded-xl">
+<div class="flex items-center gap-sm mb-xs">
+<span class="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded uppercase">M-2024-089</span>
+<span class="w-2 h-2 rounded-full bg-[#B10E1C]"></span>
+<span class="text-label-sm font-bold text-[#B10E1C]">FORTEMENT CONFIDENTIEL</span>
+</div>
+<h4 class="font-title-lg text-title-lg mb-2">Révision Comptes Annuels 2024</h4>
+<p class="text-body-md text-on-surface-variant">Audit approfondi des flux financiers transfrontaliers du département Gouvernance.</p>
+</div>
+<div>
+<p class="text-label-md font-bold uppercase text-on-surface-variant opacity-60 mb-sm">Chronologie</p>
+<div class="flex items-center gap-md p-sm bg-white border border-outline-variant rounded-lg">
+<span class="material-symbols-outlined text-primary">calendar_today</span>
+<div>
+<p class="text-label-sm font-bold">Période</p>
+<p class="text-body-md">04 Nov — 15 Nov 2024</p>
+</div>
+</div>
+</div>
+<div>
+<p class="text-label-md font-bold uppercase text-on-surface-variant opacity-60 mb-sm">Intervenants (4)</p>
+<div class="flex -space-x-2">
+<div class="w-10 h-10 rounded-full border-2 border-white bg-primary-fixed flex items-center justify-center font-bold text-primary text-[12px]">JD</div>
+<div class="w-10 h-10 rounded-full border-2 border-white bg-secondary-fixed flex items-center justify-center font-bold text-secondary text-[12px]">ML</div>
+<div class="w-10 h-10 rounded-full border-2 border-white bg-tertiary-fixed flex items-center justify-center font-bold text-tertiary text-[12px]">AB</div>
+<div class="w-10 h-10 rounded-full border-2 border-white bg-surface-container-high flex items-center justify-center font-bold text-on-surface-variant text-[12px]">+1</div>
+</div>
+</div>
+<div>
+<p class="text-label-md font-bold uppercase text-on-surface-variant opacity-60 mb-sm">Statut du Workflow</p>
+<div class="relative pl-6 space-y-md border-l border-outline-variant ml-2">
+<div class="relative">
+<span class="absolute -left-[31px] top-0 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-sm"></span>
+<p class="text-label-sm font-bold text-primary">Initialisation</p>
+<p class="text-[11px] text-on-surface-variant">Terminé le 28 Oct</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[31px] top-0 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-sm"></span>
+<p class="text-label-sm font-bold text-primary">Audit Terrain</p>
+<p class="text-[11px] text-on-surface-variant">En cours (J-4)</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[31px] top-0 w-4 h-4 bg-surface-container-highest rounded-full border-4 border-white shadow-sm"></span>
+<p class="text-label-sm font-bold text-on-surface-variant">Rapport Final</p>
+<p class="text-[11px] text-on-surface-variant">Prévu pour le 18 Nov</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto pt-lg border-t border-outline-variant flex gap-md">
+<button class="flex-1 bg-primary text-white py-sm rounded-lg font-label-md shadow-sm">Modifier</button>
+<button class="flex-1 border border-outline-variant py-sm rounded-lg font-label-md hover:bg-surface-container transition-all">Consulter</button>
+</div>
+</div>
+</div>
+<script>
+        function togglePanel() {
+            const panel = document.getElementById('sidePanel');
+            panel.classList.toggle('translate-x-full');
+        }
+
+        // Add click events to mission pills
+        document.querySelectorAll('.mission-pill').forEach(pill => {
+            pill.addEventListener('click', (e) => {
+                e.stopPropagation();
+                togglePanel();
+            });
+        });
+
+        // Close panel when clicking outside
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('sidePanel');
+            if (!panel.contains(e.target) && !panel.classList.contains('translate-x-full')) {
+                togglePanel();
+            }
+        });
+    </script>
+</body></html>

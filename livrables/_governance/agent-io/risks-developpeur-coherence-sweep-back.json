@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-COHSWEEP-BACK-01",
+    "title": "Preview provider, libellés de mission et retour d'approbation sont des projections host NonProduction (pas encore l'intégration BC réelle)",
+    "description": "Le sweep de cohérence back a corrigé 5 incohérences (mission Executed/doc signé, SG détail 200, my-tasks P04, recherche projetée, audit/notifs labelisés) en composant des services déjà testés. Trois chemins restent des projections de DÉMONSTRATION NonProduction : (1) HostFinalDocumentPreviewProvider projette la version faisant foi signée BC-04 par identité (à terme : projection BC-02 réelle / M365) ; (2) HostMissionLabels mappe des libellés de mission de démo (le MVP ne persiste pas de titre côté BC-02) ; (3) le marquage 'version signée' (RecordSignOffApproval) est appelé par le SEED après l'approbation P02 — à l'intégration réelle, un callback BC-05 -> BC-04 le déclenchera automatiquement à la décision d'approbation, pas via le seed. Fail-closed hors NonProduction (prod bloquée DEC-0077). Incrément documenté, remplaçable sans changer les appelants.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "open",
+    "mitigation": "À l'intégration transverse : (1) projection BC-02 réelle du titre de mission (remplace HostMissionLabels) ; (2) callback réel BC-05 -> BC-04 marquant la version signée à la décision d'approbation (remplace l'appel seed RecordSignOffApproval) ; (3) provider d'aperçu adossé au rendu in-app M365. La suite host complète (44/44) est rejouée par l'orchestrateur pour clôturer G6.",
+    "note": "Ouvert par @developpeur au coherence-sweep-back (2026-07-08). 5 incohérences corrigées et vérifiées live (port 5099 NonProduction) ; dette d'intégration documentée."
+  }
+]

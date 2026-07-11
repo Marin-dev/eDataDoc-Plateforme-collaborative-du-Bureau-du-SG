@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    Lane BC-04 (US-040..044, US-061). Migrée du harnais console BCL vers xUnit — stack de test
+    standard du projet (DEC-0034/DEC-0037 ; convergence DEC-0060/DEC-0069, BC-10 = patron de référence).
+    Les scénarios Gherkin (L1 domaine / L2 application) sont inchangés ; le pont HarnessFacts les
+    expose à `dotnet test` (TRX pour la CI). Aucune dépendance tierce hors stack xUnit approuvée.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Documents\EDataDoc.Modules.Documents.csproj" />
+  </ItemGroup>
+
+</Project>

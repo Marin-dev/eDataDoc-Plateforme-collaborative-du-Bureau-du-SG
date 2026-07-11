@@ -4,8 +4,11 @@
 **Source UX**: wireframe écran 10 (Capture des décisions & archivage)
 **Source domaine**: BC-06 Knowledge & Archive (`DecisionRecord` R-DEC-01 ; `MissionReport` R-REP-01/02/03 ; `ArchivedMission` R-ARC-01/02) ; BC-02 Mission Orchestration (`MissionLifecycleStatus` : Executed → OutcomesCaptured → Archived, R-MIS-03, R-MIS-05) ; BC-08 Access & Confidentiality (R-REP-03 / R-ACC-05, R-ACC-06)
 **Persona**: P03 (DSG, pivot) et P05 (Support) — capture des décisions et clôture ; P07 (Admin DataDoc) — **publication** du mission report (org-wide)
-**User Story / Flow**: Parcours 5 « Décisions & archivage » — capturer les outcomes structurés, relire/publier le mission report, archiver le workspace.
-**Status**: Draft
+**User Story / Flow**: Parcours 5 « Décisions & archivage » — capturer les outcomes structurés, relire/publier le mission report, archiver le workspace. US-070 (capture), US-071 (enrichir), US-072 (publier/dépublier), US-073 (archiver).
+**Route**: `/missions/:id/cloture`
+**Prototype**: `livrables/02-ui/prototypes/capture-decisions-archivage.html` (production-grade, 5 états + bascule de capacité P03/P05/P07).
+**Source Stitch**: `_governance/agent-io/upload/stitch-export/cl_ture_archivage_sommet_coop_ration_digitale/code.html` (réconcilié sur ui-kit eDataDoc ; alias Material Stitch écartés).
+**Status**: Ready for review
 
 ## Intention
 
@@ -89,6 +92,29 @@ Vue desktop-first (sessions de production, densité d'information), `AppShell` c
 - **Bounded Context concerné** : BC-06 (décisions, report, archive) ; BC-02 (transitions de
   statut) ; BC-08 (droits de publication et cloisonnement).
 
+## Liaison données
+
+Client API : **`knowledgeApi`** (`src/web/modules/knowledge/knowledgeApi.ts`) — c'est ce
+client (et non `knowledgeCentreApi`) qui sert la clôture/archivage. Libellés via
+`knowledgeLabels.ts` (mapping FR affiché + EN canonique, jamais recalculé — R4).
+
+| Bloc / composant | Entité · agrégat (BC) | Appel `knowledgeApi` | Champs consommés | Action / événement | Règle rôle · confidentialité |
+|---|---|---|---|---|---|
+| Bloc 1 — liste décisions | `DecisionRecord` (BC-06) | `listDecisions(missionId)` → `DecisionRecordView[]` | `type` (`Commitment`/`Decision`/`FollowUpAction`), `description`, `owner?`, `dueDate?`, `capturedBy`, `capturedAt` | affichage systématique **auteur + date** (R-DEC-01) | cloisonné par confidentialité mission (R-ACC-06) |
+| Bloc 1 — capture | `DecisionRecord` | `captureDecision(missionId, CaptureDecisionPayload)` | payload `type` (requis), `description`, `owner?`, `dueDate?` | émet `OutcomeCaptured` ; 422 = champ invalide, 409 = état incompatible | capture = **P03 ou P05** ; 403 neutre sinon |
+| Bloc 2 — aperçu report | `MissionReport` (BC-06) | `getReport(missionId)` → `MissionReportView` | `lifecycle` (`Created`/`Enriched`), `publicationStatus` (`Unpublished`/`Published`), `confidentiality`, `isEmpty`, `eventTitle`, `country`, `location`, `peopleCount` (**non nominatif**), `publishedBy?`, `publishedAt?` | — | report `Unpublished` restreint aux admins jusqu'à publication (R-ACC-06 / RUX4) |
+| Bloc 2 — « Enrichir » | `MissionReport` | `enrichReport(missionId, EnrichReportPayload)` | `eventTitle`, `startDate`, `endDate`, `location`, `country`, `people[] {category,title,organisation}` (**aucun nominatif**, SEC-REQ-14) | émet `MissionReportEnriched` | **P03** (bouton masqué sinon) |
+| Bloc 2 — « Publier »/« Dépublier » | `MissionReport` | `publishReport(reportId)` / `unpublishReport(reportId)` | `reportId` (URL) → `MissionReportView` mis à jour | `MissionReportPublished` / `MissionReportUnpublished` — **réversible** | **P07 uniquement** (R-REP-03) ; bouton **non rendu** sinon ; 403 neutre serveur |
+| Bloc 3 — statut/archivage | `ArchivedMission` (BC-06) | `getArchiveStatus(missionId)` → `{archived}` ; `archiveMission(missionId)` → `ArchivedMissionView` | `archived`, `archivedBy`, `archivedAt`, `finalDocumentCount`, `retentionYears` (10, DEC-0022) | émet `MissionArchived` ; 409 si garde R-ARC-01 non satisfaite | **P03 ou P07** (masqué pour P05) ; garde serveur R-ARC-01 |
+| AuditTrail | événements BC-10 (append-only) | (audit exposé côté serveur) | qui / quand / événement | lecture seule | R-AUD-01 immutable |
+
+**Contrat d'erreur** (`ApiResult`) : `forbidden` (403 neutre) → état/ bloc non rendu ou
+`PermissionDeniedState` neutre ; `conflict` (409) → garde métier (ex. archivage prématuré) ;
+`invalid` (422) → message de champ dans `DecisionCapture` ; `unavailable`/`error` → `ErrorState`
+avec reprise, saisie conservée. **Aucune décision d'autorisation côté client** : le rôle,
+le cloisonnement et les gardes de machine à états sont appliqués **serveur** (cookie
+`x-sim-profile`). Le front masque les actions hors capacité mais n'est jamais la garde.
+
 ## États de l'écran
 
 - **Chargement** : squelette des trois blocs ; `aria-busy` par bloc.
@@ -171,6 +197,19 @@ masquée par le responsive : elle reste explicite et confirmée.
   `PermissionDeniedState`. `ConfirmDialog`/`TagInput`/`PublishAction`/`ArchiveAction` sont des
   compositions/variantes à préciser dans le design system si réutilisées ailleurs.
 - Stack-agnostique (d1 arbitré en G3) ; aucune librairie imposée.
+
+## Écarts corrigés vs export Stitch (source)
+
+- **Publication** : le Stitch libellait « Publier sur la plateforme » en vert Excel sans
+  confirmation ni réversibilité. Corrigé : libellé **« Publier (org-wide) »**, `ConfirmDialog`
+  explicite, action **réversible** (« Dépublier »), **réservée P07** (bouton non rendu sinon).
+- **Archivage** : le Stitch affirmait une action « irréversible pour les intervenants P03 ».
+  Corrigé : l'archive est **préservante** (R-ARC-02, lecture seule, rétention 10 ans), pas un
+  effacement ; garde R-ARC-01 (mission `Executed` + report existant) explicitée ; capacité
+  **P03/P07** (masquée pour P05).
+- **Confidentialité** : ton de statut jamais porté par la couleur seule (badge + libellé +
+  `title` EN) ; bandeau `role="status"` en tête ; alias Material de l'export écartés au profit
+  du ui-kit eDataDoc (tokens R1).
 
 ## Questions ouvertes
 

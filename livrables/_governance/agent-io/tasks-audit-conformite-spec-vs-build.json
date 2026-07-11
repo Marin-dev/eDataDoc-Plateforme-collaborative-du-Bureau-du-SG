@@ -1,0 +1,95 @@
+[
+  {
+    "id": "T-AUDIT-P0-052",
+    "title": "P0 US-052 : brancher SignOffTransmissionGuard au chemin reel de transmission (R-AUDIT-01)",
+    "description": "Appeler SignOffTransmissionGuard.CheckAsync depuis MissionWorkspaceService.Transition (garde AVANT SignedOff->Delivered) : refuser si aucun SignOff Approved lie a la version EXACTE de la mission (R-SGN-01/SEC-REQ-16). Etendre DEC-0046 (nouvelle prise BC-02->BC-05, port + adaptateur host, reference par identite). Ajouter un test d'integration du chemin reel (piege v1 approuvee / v2 courante). Base : SignOffTransmissionGuard.cs, MissionWorkspaceService.cs:203, MissionApiEndpoints.cs:62-69. Leve R-AUDIT-01.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P0-AUDIT",
+    "title": "P0 US-038/013/053 : journaliser les refus de lecture + neutraliser l'oracle d'existence (R-AUDIT-02)",
+    "description": "Journaliser tout refus d'acces en LECTURE (RequestCentreReader.GetMyDraft, /calendar/search EngagementSearchService, lecture audit) via le sink d'audit ; uniformiser 404 neutre sur les ecritures hors perimetre (SubmitContributionService, DraftLifecycleService) pour supprimer l'oracle 404/403. Ajouter les assertions d'audit correspondantes. Leve R-AUDIT-02.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P0-002",
+    "title": "P0 US-002 : masquer le contenu C2/C3 sur l'accueil (R-AUDIT-03)",
+    "description": "Consommer Classification (deja transportee par DashboardReader) pour masquer/anonymiser le titre C2/C3 et ne montrer que titre autorise/statut/echeance sur les cartes et compteurs de l'accueil ; afficher un marqueur de confidentialite coherent avec les autres ecrans. Test de non-fuite (titre C2 non rendu en clair). Leve R-AUDIT-03.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P1-034",
+    "title": "P1 US-034 : boucle de feedback visible cote contributeur (R-AUDIT-04)",
+    "description": "Exposer RevisionHistory/RevisionFeedback dans le read model contributeur (getMyDraft / RequestCentreItem) et l'afficher dans DraftZone : banniere 'demande renvoyee pour revision' + motif, editeur rouvert distinct d'un Pending initial. Preuve L3. Leve R-AUDIT-04.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P1-032",
+    "title": "P1 US-032 : dropzone d'upload de contribution + pre-validation front + brouillon (R-AUDIT-05)",
+    "description": "Construire dans DraftZone la dropzone (drag&drop + parcourir, formats PDF/DOCX/XLSX/PPTX, liste + suppression), la pre-validation client type/taille (etat 'format invalide'), le payload attachmentRefs cable au back existant (SubmitContributionService/IAttachmentScanner), et le bouton 'Enregistrer le brouillon' persistant serveur. Preuve L3. Leve R-AUDIT-05.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P1-054",
+    "title": "P1 US-054 : front nouveau Sign-off requis + relance + preuve L3 (R-AUDIT-06)",
+    "description": "Construire la banniere 'nouveau Sign-off requis' (apres ChangesRequested/Rejected), le bouton de relance + appel requestNewSignOff (endpoint associe), les etats Vide/Chargement/Permission dedies, et les tests L3 des scenarios [front] Nominal. Leve R-AUDIT-06.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P1-043",
+    "title": "P1 US-043 : badge Source of Truth state-aware partout (R-AUDIT-07)",
+    "description": "Utiliser le composant state-aware documents/SourceOfTruthBadge (lecture de d.badge) dans MissionWorkspace et SgMobileConsultation ; distinguer 'En attente d'approbation' vs 'Version faisant foi' ; unifier/retirer le composant foundation state-blind. Tests de rendu (version courante non signee -> PendingApproval). Leve R-AUDIT-07.",
+    "targetProfile": "developpeur",
+    "priority": "high",
+    "phaseId": "G6",
+    "status": "done"
+  },
+  {
+    "id": "T-AUDIT-P2-NOTES",
+    "title": "P2 US-011/US-001 : corriger defaut classification + tracabilite notes d'impl (R-AUDIT-08)",
+    "description": "US-011 : defaut de classification = plus restrictif applicable (ou ADR assumant PublicInternal), rectifier US-011-impl.md:76-77. US-001 : rectifier la tracabilite (front reel = foundation/ProfileSwitcher), ajouter aria-label EN 'Access Profile', cabler l'AC3 negatif (refus profil inconnu + journalisation) au chemin vif (HostRequestsProfileResolver). Leve R-AUDIT-08.",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G6",
+    "status": "done",
+    "note": "2026-07-06 (@developpeur) DONE. US-011 : defaut FAIL-SAFE = plus restrictif applicable (C3) domaine+endpoint+front, ADR-026, note rectifiee, test. US-001 : note d'impl rectifiee (front reel foundation/ProfileSwitcher), aria-label EN 'Access Profile', AC3 negatif cable au chemin vif (SimulatedProfileValidationMiddleware : cookie invalide -> 403+audit ; absent/valides -> passent). R-AUDIT-08 -> resolved. Voir T-AUDIT-P2A-notes-requests-impl.md."
+  },
+  {
+    "id": "T-AUDIT-P2-DROPS",
+    "title": "P2 : implementer ou arbitrer (ADR/DEC) les drops silencieux fonctionnels (R-AUDIT-09)",
+    "description": "Par item : soit implementer, soit produire un ADR/DEC de descope arbitre. Lot fonctionnel : US-036 (filtre echeance/mission/recherche, colonne Progression, action Ouvrir), US-030 (defauts intelligents, DepartmentMultiSelect recherche, brouillon, MeetingMultiSelect), US-031 (filtre statut), US-010 (FilterBar, EngagementDetailPanel), US-012 (AuditTrail lateral), US-021 (Apercu breakdown), US-037 (job echeance approchante), US-041 (reordonnancement + apercu), US-081 (catnav tablist, pagination), US-091 (rendu Direction, matrice), US-080 (facettes, badge Publie), US-053 (filtre version/etape). Mettre a jour les specs ecran divergentes. Leve R-AUDIT-09 (partiel).",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G6",
+    "status": "done",
+    "note": "2026-07-06 (@developpeur) DONE — tout le lot FONCTIONNEL P2 (A+B+C) est traite ou arbitre. Sous-vague P2-C (Documents/Knowledge/Search/Admin) FAITE : US-041 (ordre des sections controlable clavier + apercu leger in-app ; ordre preserve par le back verifie+test ; rendu binaire M365 = seam ADR-028), US-081 (catnav role=tablist fondation Tabs + compteurs + clavier ; pagination+bornage+facette categorie serveur ; 'Direction' R4), US-080 (facette Direction + roving haut/bas + badge 'Publie/Version faisant foi' IsAuthoritative BC-07 ; facette Date descopee ADR-029), US-091 (rendu 'Direction' partout + matrice 2D Direction x Niveau). Preuves : back build 0/0 + dotnet test all green ; front lint 0, vitest 239/239, build OK ; L3 LIVE :5098 (KC pagination/facette/compteurs ; search isAuthoritative + cloisonnement P06/P03 ; admin ACL P07 200/P03 403) ; port libere PAR PID. ADR-028+ADR-029 produits ; specs consolidation/recherche annotees. R-AUDIT-09 -> mitigating (reste finition P3 a11y : US-050/082/042 = T-AUDIT-P3-A11Y). Voir T-AUDIT-P2C-documents-knowledge-search-admin-impl.md. --- AVANCEMENT sous-vague P2-B (modules Planning/calendrier+engagement, Mission, Notifications, Audit UNIQUEMENT). FAIT : US-010 item 1 FilterBar type+confidentialite RECHARGEANT serveur (CalendarQueryService filtres post-visibilite bornes/valides, endpoint /calendar ?type&confidentiality, calendarApi + MissionsCalendar FilterBar) ; US-010 item 2 EngagementDetailPanel -> ADR-027 (patron 'ligne=lien' conserve, panneau d'apercu descope gouverne, spec alignee). US-012 timeline de decision LECTURE SEULE au point de decision (DecisionTrail sourcee de la projection de l'engagement, PAS le journal BC-10 -> conforme ADR-021). US-021 widget Apercu 'Suivi des demandes' (bandeau Recues/En attente/En retard + prochaines echeances triees) reutilisant le read model tracking existant (requestsApi.track?missionId). US-037 declencheur in-process echeance approchante (DeadlineScanService BC-03 + DeadlineReminderBackgroundService PeriodicTimer, idempotent par cle, borne NonProduction) test L2. US-053 filtre VERSION + ETAPE en consultation (AuditTrailQuery + EfAuditTrailStore + endpoint valide/borne serveur + AuditTrail.tsx filtres serveur) test L2+L3. Preuves : back build 0/0 + dotnet test all green (Api.Tests 40, Requests 10, Planning 5, Audit 19) ; front lint 0, vitest 228/228, build OK ; LIVE :5097 (calendar type/confidentialite filtre + invalide ignore ; audit eventType/version filtre + invalide ignore + P03 403 ; tracking ?missionId=MIS-DEMO-01 200). Ports liberes PAR PID. RESTE (P2-C + P3) : US-041 (reordonnancement+apercu), US-080 (facettes/roving/badge Publie), US-081 (catnav tablist/pagination), US-091 (rendu Direction/matrice), US-093 (controle activation front), US-050/082/042 (P3 a11y). Voir T-AUDIT-P2B-planning-mission-audit-impl.md."
+  },
+  {
+    "id": "T-AUDIT-P3-A11Y",
+    "title": "P3 : finitions a11y/craft (R-AUDIT-09)",
+    "description": "US-050 ('Etape 1/1' rendue en mono-etape), US-080 (roving clavier haut/bas), US-082 (modal .dialog focus piege + Echap), US-042 (taille max affichee en amont), US-093 (controle d'activation front conditionne). A traiter apres la remise en conformite fonctionnelle et securite. Leve R-AUDIT-09 (finition).",
+    "targetProfile": "developpeur",
+    "priority": "low",
+    "phaseId": "G6",
+    "status": "done",
+    "note": "2026-07-07 (@developpeur) DONE. US-050 : 'Etape 1/1' rendue des la creation en mono-etape (stepIndicator depth>=1 ; SignOffStatus exporte+rend ; test fige corrige + 2 preuves L3/UI SSR). US-082 : selecteur de mission cible presente dans le Dialog fondation (role=dialog/aria-modal, FOCUS PIEGE, Echap=annuler, retour focus a l'ouvrant) ; declencheur aria-haspopup=dialog ; capacite conservee (listEditableMissions/reuse) ; preuve L3/UI SSR (composition) + e2e navigateur (ouverture focus piege + Echap + focus revenu, host :5000). US-042 : taille max EN AMONT via MAX_SIZE_LABEL derive de MAX_SIZE_BYTES (source unique) ; preuve L3/UI SSR. US-080 (roving) non retouche (deja P2-C). Reste du lot deja fait : US-091 (P2-C), US-093 (garde-fou F6 lecture seule + DEC-0098). Preuves : back build 0/0 + dotnet test all green ; front lint 0, vitest 243/243, build OK ; e2e 1/1 ; ports PAR PID, aucun orphelin. R-AUDIT-09 -> resolved. Voir 06-dev/vertical-slices/T-AUDIT-P3-a11y-impl.md."
+  }
+]

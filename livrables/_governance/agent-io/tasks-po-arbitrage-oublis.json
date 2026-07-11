@@ -1,0 +1,47 @@
+[
+  {
+    "id": "T-OUBLIS-SPONSOR-US095-INCLUSION",
+    "title": "Arbitrer l'inclusion MVP vs post-MVP de l'US-095 (Request Calendar Department-facing)",
+    "description": "US-095 (Proposed) ferme l'oubli O1 (canal d'entrée nommé, capability C1.5). C'est un changement de périmètre : décider si elle entre au MVP (priorité Should) ou est reportée post-MVP, au même titre que US-045/046/094. Voir 09-feedback/arbitrage-oublis-intake-2026-07-08.md et DEC-0110.",
+    "targetProfile": "sponsor",
+    "priority": "medium",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-OUBLIS-SPONSOR-DEC0110-CONFIRM",
+    "title": "Confirmer DEC-0110 (reports post-MVP des oublis O2..O6)",
+    "description": "DEC-0110 (Proposed) acte le report post-MVP de O2 (Transmission Notes/legacy), O4 (DataDoc Wall + annuaires), O5 (drag & drop P05), O6 (pages pays), et statue O3 (change tracking) satisfait par audit+versioning au MVP. Confirmer (Proposed -> Accepted).",
+    "targetProfile": "sponsor",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-OUBLIS-UI-ECRAN-REQUEST-CALENDAR",
+    "title": "Produire la spec d'écran request-calendar-department.md (surface Department d'US-095)",
+    "description": "US-095 requiert un écran Department self-service (soumettre une demande de participation, suivre Approved/Declined/Pending, lire le commentaire de décision) avec états Chargement/Vide/Erreur/Permission refusée, statut label+icône (jamais couleur seule), cloisonnement (aucune fuite inter-Department). Bloqueur d'entrée en 'Prête' d'US-095. Noter aussi O4 (Wall/annuaires KC) et O5 (drag & drop contribution/upload) comme améliorations post-MVP.",
+    "targetProfile": "ui-designer",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-OUBLIS-ARCHI-MODELE-PARTICIPATION-REQUEST",
+    "title": "Confirmer le modèle ParticipationRequest/ParticipationDecision (BC-01) et le rattachement à l'Engagement",
+    "description": "US-095 introduit une entité ParticipationRequest + Value Object ParticipationDecision dans BC-01, avec cloisonnement serveur R-ACC-03, décision immuable append-only, horodatage serveur, et rattachement d'une demande approuvée au flux d'enregistrement d'engagement (US-011/US-012) sans double saisie. Confirmer la faisabilité/forme. Cadrage migration legacy à prévoir pour O2 (Transmission Notes).",
+    "targetProfile": "architecte-technique",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-OUBLIS-SPECREVIEW-US095",
+    "title": "Valider la readiness d'US-095 après arbitrage d'inclusion + spec d'écran",
+    "description": "Une fois l'inclusion arbitrée (@sponsor) et l'écran produit (@ui-designer), valider la Definition of Ready d'US-095 (G4).",
+    "targetProfile": "spec-reviewer",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  }
+]

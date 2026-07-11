@@ -4,4 +4,32 @@ build/
 .state/
 *.log
 .DS_Store
+
+# Secrets & credentials locaux — NE JAMAIS versionner
 .env
+.env.*
+!.env.example
+secret.txt
+secrets.txt
+secret*.txt
+secrets/
+*.secret
+*.secrets
+local.settings.json
+*.local.json
+*.local.settings.json
+azureauth.json
+credentials.json
+
+# .NET build artifacts
+bin/
+obj/
+
+# Test run artifacts
+_trx_*/
+*.trx
+TestResults/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+

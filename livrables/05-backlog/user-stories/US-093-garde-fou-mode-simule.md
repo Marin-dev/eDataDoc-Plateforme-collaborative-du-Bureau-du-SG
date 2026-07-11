@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que Systeme (verifie par l'Admin P07 et devops), je veux empecher l'activation de la "connexion simulee par profil" dans un environnement de PRODUCTION, afin qu'aucune bascule accidentelle ne compromette l'authentification reelle.
@@ -31,28 +32,33 @@ Le MVP utilise une connexion simulee par profil (l'utilisateur choisit un Access
 - **Classification** : le mode simule ne doit jamais donner acces reel a des objets C0..C3 en production ; le garde-fou protege l'ensemble de la classification.
 - **Abuse case** : tenter d'activer le mode simule avec l'environnement = production doit etre bloque (fail-safe), sans exception ni contournement.
 
+## Découpage Back / Front
+- **Back** : garde-fou serveur verifiant la valeur d'environnement avant toute activation du mode "connexion simulee par profil" ; blocage fail-closed si environnement = "production" ou valeur absente/invalide (SEC-REQ-02) ; bascule reservee aux operateurs habilites (P07 / devops) hors production ; journalisation/alerte de toute tentative (reussie ou bloquee) avec environnement cible et auteur.
+- **Front** : ecran `02-ui/ecrans/administration-acces.md` — banniere "mode simule" et garde d'activation ; etats **Chargement**, **Vide**, **Erreur** (service de configuration d'environnement indisponible : refus par defaut fail-closed remonte a l'operateur), **Permission refusee** (bascule reservee aux operateurs habilites hors production), plus **Succes** (activation confirmee). Composants `02-ui/ui-kit/` (banniere `role="status"`, controle d'activation conditionne, etats erreur).
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` pour rendre visible la couche testée.
 ```gherkin
-Scenario: Activation autorisee hors production
+Scenario: [serveur] Activation autorisee hors production
 Given l'environnement est "developpement" (non-production)
 When un operateur habilite active la connexion simulee par profil
 Then le mode simule est active
 And l'activation est journalisee avec l'environnement cible
 
-Scenario: Blocage en production (abuse / fail-safe)
+Scenario: [serveur] Blocage en production (abuse / fail-safe)
 Given l'environnement est "production"
 When une tentative active la connexion simulee par profil
 Then l'activation est bloquee (fail-closed)
 And la tentative est journalisee et signalee
 And le mode simule reste desactive
 
-Scenario: Fail-closed sur environnement indetermine
+Scenario: [serveur] Fail-closed sur environnement indetermine
 Given la valeur d'environnement est absente ou invalide
 When une tentative active le mode simule
 Then l'activation est refusee par defaut
 And la tentative est journalisee
 
-Scenario: Etat Erreur du garde-fou
+Scenario: [front] Etat Erreur du garde-fou
 Given le service de configuration d'environnement est indisponible
 When une tentative d'activation est evaluee
 Then le systeme refuse l'activation par defaut (fail-closed)

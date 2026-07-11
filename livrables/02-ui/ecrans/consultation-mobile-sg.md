@@ -5,7 +5,8 @@
 **Source domaine**: BC-02 Mission Orchestration (`MissionWorkspace`, `MissionPackage`, statut `Delivered`/`AwaitingSignOff`, R-MIS-02, R-MIS-04) ; BC-04 (`FinalDocument`, `isCurrentSourceOfTruth`, R-FIN-01) ; BC-05 Approval & Sign-off (garde R-SGN-01) ; BC-08 Access & Confidentiality (`ConfidentialityLevel`, R-ACC-01/02, R-ACC-04, R-ACC-06)
 **Persona**: P01 — Secrétaire général (SG), consultation seule, usage mobile en mobilité (RUX5)
 **User Story / Flow**: Parcours 4 « Consultation SG » — accéder en 1 à 2 taps à la version faisant foi du jour, en lecture seule, y compris en connexion instable.
-**Status**: Draft
+**Prototype**: `/livrables/02-ui/prototypes/consultation-mobile-sg.html` (mobile-first, colonne unique, sans SideNav desktop ; états Chargement / Succès / Vide / Erreur / Hors ligne démontrés)
+**Status**: Ready for review
 
 ## Intention
 
@@ -82,6 +83,23 @@ déployée). Disposition en pile verticale, pleine largeur, cibles tactiles >= 4
   d'événements, il n'en émet aucun (lecture seule).
 - **Bounded Context concerné** : BC-02 (statut/livraison), BC-04 (version faisant foi),
   BC-05 (garde d'approbation), BC-08 (accès/confidentialité). Lecture seule, aucune écriture.
+
+## Liaison données
+
+Client API : `missionApi` (liste des missions livrées) + `documentsApi` (document faisant foi), instanciés dans `src/web/src/app/apis.ts`. Écran **lecture seule** : aucune écriture, aucun événement émis.
+
+| Zone / composant | Agrégat & BC | Client API + opération (contrat cible) | Champs consommés | Action |
+|---|---|---|---|---|
+| Liste `MissionCard` | `MissionWorkspace` / `MissionPackage` (BC-02) | `missionApi.listDeliveredForConsultation()` — projection **filtrée serveur** : `Delivered` **et** SignOff `Approved` (R-SGN-01 / R-MIS-02) | `missionId`, `title` (ou libellé cloisonné), `sessionDate`, `lifecycleStatus`, `packageReady`, `isCurrentSourceOfTruth`, `updatedAt` | tap → ouvre document |
+| Carte « En attente d'approbation » | `MissionPackage` (BC-02/BC-05) | même projection, statut `AwaitingSignOff` | statut ; **pas de contenu** | non ouvrable |
+| `DocumentViewer` (plein écran) | `FinalDocument@version` (BC-04) | `documentsApi.getDeliveredDocument(missionId)` | `version`, `isCurrentSourceOfTruth`, `updatedAt`, `confidentialityLevel`, contenu rendu M365 | lecture seule (zoom 200%) |
+| `OfflineBanner` + cache | dernier contenu lu | cache local (best-effort responsive) | horodatage du dernier chargement | lecture (dégradé) |
+
+**Règles rôle / confidentialité (garde serveur)** :
+- Ne renvoyer que les packages `Delivered` dont la version courante porte un SignOff `Approved` (R-SGN-01) — **jamais** le contenu d'un package non approuvé.
+- `SourceOfTruthBadge` lit `isCurrentSourceOfTruth` + version + date ; une seule version fait foi par mission (R-FIN-01).
+- Cloisonnement P01 (BC-08 / R-ACC-06) : aucun contenu ni titre hors périmètre ; le **cache** respecte les mêmes restrictions (pas de mise en cache de contenu cloisonné pour un profil non habilité).
+- Aucune action d'édition / partage / téléchargement sortant (G0 q8).
 
 ## États de l'écran
 

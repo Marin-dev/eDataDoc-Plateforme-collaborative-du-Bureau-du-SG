@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Tableau de Bord Global</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#ebdcff",
+                    "on-tertiary-container": "#caabff",
+                    "tertiary-container": "#6100cb",
+                    "secondary": "#785919",
+                    "on-secondary-fixed": "#271900",
+                    "surface-variant": "#e5e2e1",
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#fcf9f8",
+                    "primary-container": "#0f4c81",
+                    "secondary-fixed-dim": "#eac076",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-fixed-variant": "#07497d",
+                    "outline": "#727780",
+                    "on-tertiary-fixed": "#270058",
+                    "inverse-primary": "#a0c9ff",
+                    "secondary-container": "#ffd488",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "surface-container": "#f0eded",
+                    "tertiary": "#450093",
+                    "on-error": "#ffffff",
+                    "inverse-on-surface": "#f3f0ef",
+                    "surface": "#fcf9f8",
+                    "on-primary": "#ffffff",
+                    "on-secondary-container": "#795a19",
+                    "surface-container-low": "#f6f3f2",
+                    "on-surface": "#1b1b1b",
+                    "surface-tint": "#2d6197",
+                    "on-primary-fixed": "#001c37",
+                    "surface-container-highest": "#e5e2e1",
+                    "inverse-surface": "#313030",
+                    "primary-fixed": "#d2e4ff",
+                    "error": "#ba1a1a",
+                    "background": "#fcf9f8",
+                    "on-tertiary": "#ffffff",
+                    "outline-variant": "#c2c7d1",
+                    "on-surface-variant": "#42474f",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "secondary-fixed": "#ffdea7",
+                    "primary": "#00355f",
+                    "on-primary-container": "#8ebdf9",
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "surface-dim": "#dcd9d9",
+                    "surface-container-high": "#eae7e7",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-background": "#1b1b1b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "sidebar-width": "280px",
+                    "unit": "4px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "sidebar-collapsed": "64px",
+                    "md": "16px",
+                    "max-content-width": "1440px"
+            },
+            "fontFamily": {
+                    "title-md": ["Segoe UI"],
+                    "body-md": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"],
+                    "title-lg": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "headline-md": ["Segoe UI"],
+                    "headline-lg": ["Segoe UI"],
+                    "label-sm": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .gold-accent-left {
+            border-left: 3px solid #C8A15A;
+        }
+        .radial-progress {
+            --value: 84;
+            --size: 80px;
+            --thickness: 8px;
+            display: grid;
+            place-content: center;
+            width: var(--size);
+            height: var(--size);
+            border-radius: 50%;
+            background: radial-gradient(closest-side, white 79%, transparent 80% 100%),
+                        conic-gradient(#0f4c81 calc(var(--value) * 1%), #e5e2e1 0);
+        }
+        .safe-area-bottom {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .scrolling-touch {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+<!-- Warning Banner: MODE SIMULÉ -->
+<div class="fixed top-0 left-0 w-full z-[60] bg-[#FFF9EB] h-8 flex items-center justify-center border-b border-outline-variant/30">
+<div class="flex items-center gap-2 text-[#785919]">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Mode Simulé</span>
+</div>
+</div>
+<!-- TopNavBar -->
+<header class="fixed top-8 w-full z-50 bg-surface-container-lowest flex justify-between items-center px-md h-16 border-b border-outline-variant">
+<div class="flex items-center gap-3">
+<span class="text-title-lg font-title-lg font-extrabold text-primary">eDataDoc</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:scale-95">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-label-md border border-outline-variant">
+                JD
+            </div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="mt-[112px] px-md pb-24 max-w-full overflow-hidden">
+<!-- Header Section -->
+<section class="mb-lg">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Tableau de Bord Global</h1>
+<p class="text-on-surface-variant text-body-md">Mise à jour : Aujourd'hui, 09:42</p>
+</section>
+<!-- KPI Bento Grid (Mobile Focus) -->
+<div class="grid grid-cols-1 gap-md">
+<!-- Global Compliance Rate (Radial Chart) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex items-center justify-between shadow-sm">
+<div class="flex flex-col gap-1">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-widest">Conformité Globale</span>
+<span class="text-display text-[32px] leading-none text-primary">84.2%</span>
+<span class="flex items-center gap-1 text-[#008000] text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                        +2.4% ce mois
+                    </span>
+</div>
+<div class="radial-progress">
+<span class="font-bold text-primary text-body-md">84%</span>
+</div>
+</div>
+<!-- Mission Performance Trend (Line Chart Visual) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md shadow-sm">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-widest">Performance des Missions</span>
+<span class="material-symbols-outlined text-on-surface-variant/50">insights</span>
+</div>
+<div class="h-32 w-full relative flex items-end gap-1">
+<!-- Faux Bar/Line Chart Pattern -->
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[60%] transition-all hover:bg-primary/20"></div>
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[75%]"></div>
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[65%]"></div>
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[90%]"></div>
+<div class="flex-1 bg-primary h-[85%]"></div>
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[80%]"></div>
+<div class="flex-1 bg-primary/10 rounded-t-sm h-[95%]"></div>
+</div>
+<div class="flex justify-between mt-sm text-label-sm text-on-surface-variant">
+<span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span>
+</div>
+</div>
+<!-- Budget Utilization -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md shadow-sm">
+<h3 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-widest mb-md">Utilisation Budgétaire</h3>
+<div class="space-y-md">
+<div>
+<div class="flex justify-between text-body-md mb-xs">
+<span class="font-semibold">Missions Diplomatiques</span>
+<span class="text-on-surface-variant">72%</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 72%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-md mb-xs">
+<span class="font-semibold">Frais de Fonctionnement</span>
+<span class="text-on-surface-variant">45%</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-md mb-xs">
+<span class="font-semibold">Projets Spéciaux</span>
+<span class="text-on-surface-variant text-error font-bold">92%</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 92%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Critical Alerts Section -->
+<section class="mt-xl">
+<div class="flex items-center justify-between mb-md">
+<h2 class="text-title-md font-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">error</span>
+                    Alertes Critiques
+                </h2>
+<span class="bg-error/10 text-error px-2 py-0.5 rounded text-label-sm font-bold">3 ACTIVES</span>
+</div>
+<div class="space-y-sm">
+<!-- Alert 1 -->
+<div class="bg-surface-container-lowest border-l-4 border-error p-md shadow-sm rounded-r-lg">
+<div class="flex justify-between items-start">
+<span class="text-body-md font-bold">Dépassement de seuil budgétaire</span>
+<span class="text-label-sm text-on-surface-variant">12m ago</span>
+</div>
+<p class="text-body-md text-on-surface-variant mt-1">Mission #442-B dépasse le budget alloué de 15%.</p>
+</div>
+<!-- Alert 2 -->
+<div class="bg-surface-container-lowest border-l-4 border-secondary p-md shadow-sm rounded-r-lg">
+<div class="flex justify-between items-start">
+<span class="text-body-md font-bold">Validation manquante</span>
+<span class="text-label-sm text-on-surface-variant">1h ago</span>
+</div>
+<p class="text-body-md text-on-surface-variant mt-1">Rapport de conformité trimestriel en attente de signature.</p>
+</div>
+</div>
+</section>
+<!-- Recent Missions Table (Condensed) -->
+<section class="mt-xl">
+<div class="flex items-center justify-between mb-md">
+<h2 class="text-title-md font-title-md">Missions Récentes</h2>
+<button class="text-primary font-label-md uppercase tracking-wider text-label-md">Voir tout</button>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="overflow-x-auto scrolling-touch">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low">
+<tr>
+<th class="p-md text-label-md font-label-md text-on-surface-variant uppercase">ID / Mission</th>
+<th class="p-md text-label-md font-label-md text-on-surface-variant uppercase">Statut</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="active:bg-surface-container transition-colors">
+<td class="p-md">
+<div class="flex flex-col">
+<span class="font-bold text-body-md">#551-A: New York</span>
+<span class="text-label-sm text-on-surface-variant">SGP-2024-NY</span>
+</div>
+</td>
+<td class="p-md">
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#E6F4EA] text-[#008000] w-fit">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-label-sm font-bold uppercase">Validé</span>
+</div>
+</td>
+</tr>
+<tr class="active:bg-surface-container transition-colors">
+<td class="p-md">
+<div class="flex flex-col">
+<span class="font-bold text-body-md">#552-C: Bruxelles</span>
+<span class="text-label-sm text-on-surface-variant">EU-AFF-2024</span>
+</div>
+</td>
+<td class="p-md">
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-secondary-container/20 text-secondary w-fit">
+<span class="material-symbols-outlined text-[14px]">pending</span>
+<span class="text-label-sm font-bold uppercase">En cours</span>
+</div>
+</td>
+</tr>
+<tr class="active:bg-surface-container transition-colors">
+<td class="p-md">
+<div class="flex flex-col">
+<span class="font-bold text-body-md">#553-D: Genève</span>
+<span class="text-label-sm text-on-surface-variant">UN-HL-2024</span>
+</div>
+</td>
+<td class="p-md">
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-container text-on-error-container w-fit">
+<span class="material-symbols-outlined text-[14px]">report</span>
+<span class="text-label-sm font-bold uppercase">Alerte</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Bottom Banner Contextual -->
+<div class="mt-xl p-lg bg-primary rounded-xl text-on-primary relative overflow-hidden flex flex-col gap-3">
+
+<h3 class="font-title-lg text-title-lg relative z-10">Génération de Rapport IA</h3>
+<p class="text-body-md text-on-primary/80 relative z-10">L'assistant eDataDoc peut synthétiser les données de conformité du trimestre pour votre présentation.</p>
+<button class="bg-on-primary text-primary px-md py-sm rounded-lg font-bold text-label-md uppercase tracking-wider self-start relative z-10 active:scale-95 transition-transform">
+                Générer Rapport
+            </button>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only Structure) -->
+<nav class="fixed bottom-0 w-full bg-surface-container-lowest border-t border-outline-variant h-16 safe-area-bottom flex justify-around items-center z-50">
+<button class="flex flex-col items-center gap-1 text-primary active:scale-90 transition-transform">
+<div class="h-1 bg-secondary w-8 absolute top-0 rounded-b-full"></div>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-sm font-bold uppercase">Accueil</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant active:scale-90 transition-transform">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-sm font-semibold uppercase">Analyses</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant active:scale-90 transition-transform">
+<span class="material-symbols-outlined">search</span>
+<span class="text-label-sm font-semibold uppercase">Recherche</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant active:scale-90 transition-transform">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-sm font-semibold uppercase">Admin</span>
+</button>
+</nav>
+<!-- Contextual FAB -->
+<button class="fixed bottom-20 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-xl flex items-center justify-center active:scale-90 transition-transform z-40">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<script>
+        // Micro-interaction for radial progress animation on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const radial = document.querySelector('.radial-progress');
+            let currentVal = 0;
+            const targetVal = 84;
+            const interval = setInterval(() => {
+                if (currentVal >= targetVal) clearInterval(interval);
+                radial.style.setProperty('--value', currentVal);
+                currentVal++;
+            }, 15);
+        });
+
+        // Theme sync or future dark mode toggle support
+        const toggleTheme = () => {
+            document.documentElement.classList.toggle('dark');
+        };
+    </script>
+</body></html>
