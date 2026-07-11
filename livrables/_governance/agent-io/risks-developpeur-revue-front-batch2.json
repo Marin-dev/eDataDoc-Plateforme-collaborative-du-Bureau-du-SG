@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-BATCH2-01",
+    "title": "Suites de tests non rejouées sur le batch 2 de correctifs front",
+    "description": "Les correctifs IM5/IM8/UR1/UR3/IM9/O5 compilent (tsc 0 erreur, dotnet build 0/0) mais les suites vitest (SSR/UI) et dotnet test (xUnit) n'ont pas ete executees (consigne : regroupement par l'orchestrateur). Les scenarios ajoutes (Requests +2 sur Us046SourceFileLinkTests, Mission +3 sur Us021LifecycleTests) et le TestHarness modifie doivent etre rejoues pour confirmer 0 echec.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Rejouer dotnet test EDataDoc.sln + vitest run au run groupe ; confirmer 0 echec avant G6.",
+    "note": "Ouvert par @developpeur au batch 2 de la revue front (2026-07-08)."
+  },
+  {
+    "id": "R-BATCH2-02",
+    "title": "Couverture L3/SSR manquante pour MissionRequestsPanel et MissionMeetingsPanel",
+    "description": "Deux nouveaux composants front (UR1 liste pilotable des demandes de la mission ; UR3 liste des reunions) sont montes et cables au back reel mais n'ont pas encore de test SSR/UI dedie. Les rendus SSR existants (MissionWorkspace, ConsolidationAssembly, UploadFinalDocument) sont preserves (chaines cles inchangees).",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G6",
+    "owner": "@qa",
+    "status": "open",
+    "mitigation": "Ajouter un test SSR (renderToStaticMarkup) par composant : etats Chargement/Vide/Erreur + rendu de la liste contre un double du contrat.",
+    "note": "Ouvert par @developpeur au batch 2 de la revue front (2026-07-08)."
+  }
+]

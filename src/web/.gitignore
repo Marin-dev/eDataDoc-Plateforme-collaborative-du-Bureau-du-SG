@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.local
+.env.local
+.vite/
+# E2E navigateur (Playwright) — artefacts d'exécution locaux, jamais versionnés.
+playwright-report/
+test-results/
+.playwright/

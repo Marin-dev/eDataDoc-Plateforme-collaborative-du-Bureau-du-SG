@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    Harnais de test de la lane BC-06 migré vers xUnit (convergence outillage — DEC-0060, DEC-0069).
+    Les scénarios d'origine (harnais BCL autonome) sont conservés tels quels dans les classes
+    UsNNN...Tests ; HarnessFacts.cs sert de pont xUnit (un [Fact] par groupe) pour la découverte
+    par `dotnet test` et la production d'un TRX exploitable en CI. Couvre les critères d'acceptation
+    Gherkin (L1 domaine, L2 application) des US-070, 071, 072, 073, 081, 082.
+    Aligné sur les harnais BC-01/BC-02/BC-08.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Knowledge\EDataDoc.Modules.Knowledge.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-SR-US095-01",
+    "title": "US-095 readiness G4 conditionnee a deux formalites de gouvernance non closes",
+    "description": "Revue de readiness G4 (@spec-reviewer, 2026-07-08) : US-095 est PASS_WITH_RISK. Le fond DoR est complet et le modele est implemente/coherent (ADR-036 + ecran produit + code BC-01), mais deux conditions de passage Prete posees par la note de l'US (l.19-21) restent formellement ouvertes : (1) le cadrage archi ADR-036 est encore en statut Proposed (non Accepted) ; (2) l'inclusion MVP, decidee par l'humain (arbitrage O1), n'est pas encore confirmee formellement par le sponsor. Aucun trou technique : formalisation de gouvernance uniquement.",
+    "severity": "low",
+    "phaseId": "G4",
+    "gate": "G4",
+    "owner": "@po",
+    "status": "open",
+    "mitigation": "(a) @architecte-technique passe ADR-036 Proposed -> Accepted (T-SR-US095-ARCHI-ADR-ACCEPT) ; (b) @sponsor consigne l'inclusion MVP formelle ; puis @po passe US-095 Proposed -> Prete (T-SR-US095-PO-READY). Resoudre a la cloture des deux traces.",
+    "note": "Ouvert par @spec-reviewer a la revue de readiness US-094/US-095 (2026-07-08). Voir livrables/11-evaluations/US-095-spec-review.md."
+  }
+]

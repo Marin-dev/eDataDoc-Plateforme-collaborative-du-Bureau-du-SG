@@ -1,0 +1,38 @@
+[
+  {
+    "id": "R-G4RP-04",
+    "title": "Champ lien/chemin fichier = vecteur d'injection (javascript:, schéma dangereux)",
+    "description": "Contrat 4 (US-046/DEC-0109) : un lien saisi par l'utilisateur, stocké tel quel et affiché comme lien ouvrable, peut porter javascript:/data:/vbscript: ou un schéma non autorisé et devenir exécutable au rendu. Surface d'injection stockée (XSS) et de fuite de chemin hors portée.",
+    "severity": "high",
+    "phaseId": "G4",
+    "gate": "G6",
+    "owner": "@security-architect",
+    "status": "resolved",
+    "mitigation": "Contrat 4.2 CÂBLÉ (T-RP-DEV-07, @developpeur 2026-07-07) : validateur PARTAGÉ SourceFileLinkValidator (src/Access/Edatadoc.Access/Domain/SourceFileLink.cs) — liste blanche https ; file/UNC via ILinkSchemePolicy résolu au composition root (NonProduction only, Production/Unknown = https only fail-safe) ; javascript:/data:/vbscript:/http/hors-liste REJETÉS 422 AVANT stockage ; bornage 2048 ; caractères de contrôle refusés. Stockage TEL QUEL (pas de réécriture). Journalisation ContributionLinkSet/VersionLinkSet (jamais le contenu pointé). Neutralisation au SINK au rendu : foundation SafeLink (safeExternalHref) ne fabrique un <a> que pour un schéma autorisé (sinon texte inerte), rel=noopener noreferrer + target=_blank + nom accessible explicite. Cloisonnement US-003 conservé (vues produites après la garde de lecture serveur). PREUVES exécutées : xUnit Access 8/8 (Us046LinkValidator), Requests 11/11 + Documents 7/7 (Us046 abuse javascript/data/vbscript, file/UNC gating prod vs dev, longueur, stockage tel quel, VersionLinkSet) ; vitest 296/296 (SafeLink : javascript non rendu actif, https rendu rel=noopener) ; e2e Playwright lien-fichier-us046 1/1 (P04 https ouvrable sûr + javascript: rejeté 422 sans lien actif).",
+    "note": "RESOLVED par @appsec-reviewer 2026-07-07 (revue 10-security/reviews/US-046-appsec-review.md, PASS) : gardes serveur anti-injection + fail-safe Production + neutralisation au sink + noopener + cloisonnement + journalisation confirmés dans le code et prouvés par abuse cases exécutés (SEC-REQ-19/02/06/15, ADR-013). Un finding Minor subsiste (miroir front autorise file: sans gating d'environnement) SANS impact exploitable (serveur ne stocke jamais file: en Production ; file:// bloqué depuis origine https) = durcissement facultatif. Threat model FORMEL des fondations reste dû à @security-architect (T-RP-SEC-01, suivi R-G6RP-01)."
+  },
+  {
+    "id": "R-G4RP-05",
+    "title": "Aperçu structuré = fuite de contenu confidentiel C2/C3 hors portée",
+    "description": "Contrat 5 (US-045/ADR-030) : l'aperçu rend le contenu TEXTE des contributions consolidées ; sans garde stricte, un rôle non habilité pourrait lire du contenu C2/C3 hors périmètre, ou une contribution malveillante injecter du HTML/script au rendu.",
+    "severity": "high",
+    "phaseId": "G4",
+    "gate": "G6",
+    "owner": "@security-architect",
+    "status": "resolved",
+    "mitigation": "Contrat 5.2/5.3 : garde d'accès serveur réelle (US-003) + cloisonnement C2/C3 sur l'endpoint preview ; neutralisation au sink (ADR-013), read model porteur de texte inerte ; AUCUN appel binaire externe (résidence G0 q8). Threat model @security-architect ; abuse cases (accès direct hors portée, injection contenu) @qa (T-RP-DEV-06).",
+    "note": "RESOLVED par @appsec-reviewer 2026-07-07 (revue 10-security/reviews/US-045-appsec-review.md, PASS). Garde d acces serveur reelle cablee (StructuredPreviewReader.Authorized : IMissionAuthorization + DocumentReadPolicy ReadDocument + ACL C3) -> refus NEUTRE (404) sans fuite d existence, journalise (PreviewOpened Denied). Neutralisation AU SINK (React text node, jamais dangerouslySetInnerHTML) ; read model porte du texte INERTE ; AUCUN appel binaire externe. Preuves executees : Documents.Tests Us045 (refus P04 sans ReadDocument, refus C3 sans habilitation puis P06 OK, mismatch mission, injection transportee verbatim), vitest SSR (payload echappe en entites), e2e live (P02 contenu inerte sans dialog, P04 404). Le cloisonnement C2/C3 est effectivement garde ; RESIDU pre-existant : IMissionAuthorization=AllowAll au MVP (fail-open cloisonnement MISSION, famille R-G5-06, owner @architecte-technique, a lever avant prod). Threat model FORMEL reste du a @security-architect (T-RP-SEC-01, suivi R-G6RP-01)."
+  },
+  {
+    "id": "R-G4RP-06",
+    "title": "Dérive UI ⇄ serveur de la table rôle → route (deux copies)",
+    "description": "Contrat 1/ADR-032 : la table d'accès rôle → route existe en double (RouteAccessMap serveur + routeAccess.ts front). Une divergence rendrait un item visible mais refusé (cul-de-sac) ou masquerait à tort une route autorisée.",
+    "severity": "medium",
+    "phaseId": "G4",
+    "gate": "G6",
+    "owner": "@developpeur",
+    "status": "resolved",
+    "mitigation": "Lock de concordance EXECUTE en place (US-008): src/web/src/app/routeAccess.concordance.test.ts recalcule, pour P01..P07, les routes visibles DEPUIS les sources C# (RouteAccessMap.cs + AuthorizationMatrix.cs) et exige l egalite avec le miroir front allowedRoutes(). Toute derive d un cote casse le test (vert 07/07 personas). Endpoint GET /api/v1/access/my-routes = projection serveur faisant autorite. Garde serveur AccessGuard (US-003) INCHANGEE = autorite (403 neutre journalise sur acces direct URL/API).",
+    "note": "RESOLVED par @appsec-reviewer 2026-07-07 (revue 10-security/reviews/US-008-appsec-review.md, PASS). Defense en profondeur DEMONTREE : la table de nav est une PROJECTION non-autoritaire ; la garde serveur reste souveraine, PROUVEE hors UI par le re-decoupage e2e gouvernance #18 par @qa (GET /api/v1/audit = 403 NEUTRE pour P03 via page.evaluate fetch, ProblemDetails standard sans fuite eventTypeCode/targetId). Lock de concordance EXECUTE vert dans la suite vitest de reference + endpoint d autorite /access/my-routes (aucune existence de ressource divulguee). DURABILITE : maintenir le lock dans la barriere CI (SEC-REQ-29, @devops) = action de perennite, PAS une faille active."
+  }
+]

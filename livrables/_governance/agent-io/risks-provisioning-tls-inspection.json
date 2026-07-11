@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R-G7-TLS-01",
+    "title": "Contournement TLS du provisioning Azure exposerait le secret du service principal",
+    "description": "Sous inspection TLS d'entreprise, la tentation de désactiver la vérification (AZURE_CLI_DISABLE_CONNECTION_VERIFICATION=1) ferait transiter le client secret du service principal de déploiement via le proxy sans vérification, ouvrant un risque de MITM sur le canal d'authentification Azure. Contraire à NFR Secrets et TLS 1.2+ de bout en bout.",
+    "severity": "high",
+    "phaseId": "G7",
+    "gate": "G7",
+    "owner": "@devops",
+    "status": "mitigating",
+    "mitigation": "DEC-0094/ADR-024 : provisionner depuis un réseau non intercepté (TLS intact) ou via OIDC GitHub Actions (sans secret) ; interdiction de désactiver la vérification TLS. Repli : bundle CA d'entreprise conforme via REQUESTS_CA_BUNDLE.",
+    "note": "Risque ouvert à l'occasion de DEC-0094 ; l'option de désactivation TLS est explicitement rejetée par ADR-024."
+  }
+]

@@ -2,7 +2,7 @@
 
 **Status**: PASS
 **Owner**: @po (production) + @spec-reviewer (validation)
-**Date**: 2026-07-02
+**Date**: 2026-07-02 (re-valide 2026-07-03 — conformite delimitation Back/Front)
 
 ## Evidence
 
@@ -36,6 +36,25 @@ Les 46 US satisfont la Definition of Ready :
 
 Invariants prioritaires MVP tous couverts ; abuse cases AB-01..AB-11 largement couverts
 (detail dans le rapport de revue).
+
+## Re-validation Definition of Ready durcie — delimitation Back/Front (2026-07-03)
+
+Le contrat @po et la Definition of Ready (`quality-gates.md`) ont ete durcis apres la validation
+initiale : chaque US visible-utilisateur doit declarer sa **`Portee technique`**, un
+**`## Decoupage Back / Front`**, et des scenarios Gherkin etiquetes **`[serveur]`/`[front]`**. Les
+46 US ont ete mises en conformite (@po, ajout **strictement additif**, aucun perimetre nouveau) puis
+re-verifiees (@spec-reviewer) :
+
+- **Portee technique** presente sur 46/46 US — **38 Full-stack**, **8 Back-only** (US-003, 004, 013,
+  037, 038, 044, 052, 053), 0 Front-only.
+- **Section `Decoupage Back / Front`** presente sur 46/46 (Back derive des invariants ; Front = ecran
+  `02-ui/ecrans/` + etats Chargement/Vide/Erreur [+ Permission refusee / Offline] + `02-ui/ui-kit/`,
+  ou `N/A (Back-only)` justifie par renvoi a l'ecran consommateur).
+- **229/229 scenarios** Gherkin etiquetes `[serveur]`/`[front]` ; 0 non etiquete.
+- Aucune US visible-utilisateur non `Back-only` n'est `Prete` avec un front implicite (conforme a la
+  DoD durcie et a DEC-0097 « tout construire maintenant » ; front F1..F6 deja livre en G5).
+
+Detail : `livrables/11-evaluations/G4-spec-review-backlog.md` (Addendum 2026-07-03). **PASS maintenu.**
 
 ## Decisions PO tranchees (deleguees — voir resolutions.json)
 

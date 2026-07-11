@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: L
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03/P05, je veux créer une mission avec son workspace et ses réunions en moins de 30 secondes à partir d'un engagement approuvé, afin de supprimer l'irritant historique (création > 2 min, échec ~20 %) et de démarrer la préparation immédiatement.
@@ -35,9 +36,22 @@ Après approbation de l'engagement (US-012), l'orchestrateur provisionne la miss
 - SEC-REQ-27 : limites contre la création massive/automatisée (débit borné par utilisateur, rejet au-delà du seuil).
 - Abuse case : tentative de créer un workspace pour un engagement non Approved (Pending/Declined) -> bloqué par R-ENG-04, refusé côté serveur et journalisé.
 
+## Découpage Back / Front
+- **Back** :
+  - Garde R-ENG-04 / R-MIS-01 : refus de provisioning sans Engagement `Approved` (P03/P05 seulement, contrôle serveur).
+  - Provisioning atomique/compensé (aucun MissionWorkspace orphelin) ; entrée à l'état `Provisioned`.
+  - Auto-création du Mission Report (R-REP-01) et rattachement des réunions demandées.
+  - Validation des entrées SEC-REQ-19 (référence d'engagement, titres, nombre de réunions bornés) ; limitation anti-création massive SEC-REQ-27 ; héritage de classification (C0..C3).
+  - Journalisation création (qui, quand, engagement source, résultat) et journalisation des tentatives refusées.
+- **Front** :
+  - Écran : `02-ui/ecrans/creation-mission-workspace.md`.
+  - États : **Chargement** (progression annoncée `role=status`) / **Vide** (N/A — écran d'action ponctuelle) / **Erreur** (message + action de reprise, garantie d'absence de workspace orphelin) ; **Permission refusée** pour un rôle non habilité (P06).
+  - Composants `02-ui/ui-kit/` : ProgressIndicator, formulaire de création, boutons d'action, bannière d'erreur ; libellés FR + termes canoniques EN en tooltip/aria-label.
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` selon la couche testée.
 ```gherkin
-Scenario: Provisioning nominal sous 30 s
+Scenario: [serveur] Provisioning nominal sous 30 s
 Given je suis authentifié avec le profil P03
 And un engagement est à l'état Approved
 When je lance la création de la mission avec ses réunions
@@ -46,7 +60,7 @@ And un Mission Report est auto-créé (R-REP-01)
 And les réunions demandées sont rattachées
 And l'opération se termine sous 30 s en conditions nominales (cible p95)
 
-Scenario: Abuse - création sans engagement Approved (R-ENG-04)
+Scenario: [serveur] Abuse - création sans engagement Approved (R-ENG-04)
 Given je suis authentifié avec le profil P03
 And l'engagement ciblé est à l'état Pending ou Declined
 When je tente de créer la mission
@@ -55,21 +69,21 @@ And un message explicite indique que l'engagement doit être approuvé
 And la tentative est journalisée
 And aucun workspace n'est créé
 
-Scenario: État Erreur sans workspace orphelin
+Scenario: [front] État Erreur sans workspace orphelin
 Given je suis authentifié avec le profil P05
 And le provisioning échoue en cours d'exécution
 When l'échec survient
 Then aucun MissionWorkspace partiel/orphelin ne subsiste
 And un message d'erreur avec action de reprise est affiché
 
-Scenario: Limitation anti-création massive (SEC-REQ-27)
+Scenario: [serveur] Limitation anti-création massive (SEC-REQ-27)
 Given je suis authentifié
 And j'ai déjà déclenché un nombre de provisionings supérieur au seuil autorisé sur la fenêtre de débit
 When je déclenche une création supplémentaire
 Then la demande est rejetée avec un message de limitation
 And l'événement est journalisé
 
-Scenario: Autorisation - rôle non habilité
+Scenario: [serveur] Autorisation - rôle non habilité
 Given je suis authentifié avec le profil P06
 When je tente de déclencher un provisioning
 Then la création est refusée côté serveur et journalisée

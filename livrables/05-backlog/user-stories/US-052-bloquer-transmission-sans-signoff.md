@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Back-only
 
 ## User Story
 En tant que Système, je veux bloquer toute transmission/livraison au SG sans Sign-off Approved portant sur la version EXACTE transmise, afin de garantir que le SG ne reçoit que des contenus approuvés.
@@ -32,34 +33,38 @@ La transmission d'un Mission Package au Secrétaire Général (P01) ne doit jama
 - Classification : la transmission respecte le cloisonnement C3 du package.
 - Abuse case : AB-03 — transmission d'un package sans sign-off approuvé -> bloquée.
 
+## Découpage Back / Front
+- **Back** : R-SGN-01 (la transmission exige un SignOff `Approved` sur la version EXACTE transmise) ; R-MIS-02 (un Mission Package ne passe à `Delivered` que s'il est `SignedOff` sur cette version) ; l'approbation d'une version ne vaut jamais pour une autre (piège v1 approuvée / v2 courante) ; garde permanente côté domaine appliquée en plus de l'autorisation ; SEC-REQ-16 — vérification serveur d'un SignOff `Approved` lié à la version exacte avant toute transmission ; journal append-only de toute tentative réussie ou bloquée (version, statut sign-off, qui/quand) ; cloisonnement C3 ; AB-03 — transmission sans sign-off approuvé bloquée. Le masquage/indisponibilité de l'action de transmission dans l'UI et le message au P03 sont portés par les écrans des US-051/US-052-consultation (`sign-off-approbation` / `consultation-mobile-sg`), non par un écran propre à cette garde.
+- **Front** : N/A (Back-only).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Nominal - transmission autorisée sur version approuvée
+Scenario: [serveur] Nominal - transmission autorisée sur version approuvée
 Given un Mission Package M1 dont la version v1 possède un SignOff "Approved"
 And la version courante transmise est v1
 When la transmission au SG est déclenchée
 Then la garde passe et le package peut devenir "Delivered"
 
-Scenario: Bloqué - version courante différente de la version approuvée
+Scenario: [serveur] Bloqué - version courante différente de la version approuvée
 Given un SignOff "Approved" sur v1 pour M1
 And la version courante est v2 (différente, non approuvée)
 When on tente de transmettre v2
 Then le serveur bloque la transmission (R-SGN-01)
 And un message indique que la version courante n'est pas approuvée
 
-Scenario: Bloqué - aucun sign-off approuvé
+Scenario: [serveur] Bloqué - aucun sign-off approuvé
 Given un Mission Package M1 sans SignOff "Approved"
 When on tente la transmission
 Then la garde bloque l'opération (R-MIS-02)
 And le package ne devient pas "Delivered"
 
-Scenario: Permission refusée - acteur non habilité
+Scenario: [serveur] Permission refusée - acteur non habilité
 Given un acteur non habilité à transmettre
 When il tente la transmission
 Then le serveur refuse
 And la tentative est journalisée
 
-Scenario: Abuse - AB-03 transmission sans sign-off approuvé
+Scenario: [serveur] Abuse - AB-03 transmission sans sign-off approuvé
 Given une requête de transmission directe sans SignOff "Approved" sur la version
 When elle atteint le serveur
 Then elle est bloquée (SEC-REQ-16 / AB-03)

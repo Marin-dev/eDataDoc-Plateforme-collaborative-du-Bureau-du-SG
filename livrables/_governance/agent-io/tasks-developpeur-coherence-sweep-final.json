@@ -1,0 +1,14 @@
+[
+  {
+    "id": "T-APPSEC-COHSWEEP-MINE",
+    "title": "Revue appsec de la garde de role #13a sur /participation-requests/mine",
+    "profile": "appsec-reviewer",
+    "status": "open",
+    "context": "Le coherence-sweep-final (#13a) a ajoute une garde de role a ParticipationRequestReader.Mine : /mine reserve aux contributeurs (P04/P06, CanSubmit). Un decideur (P02/P05) ou tout autre role recoit un 403 NEUTRE journalise (ParticipationMineAttempt, SecurityEvent:Unauthorized). Le cloisonnement Direction R-PRQ-04 reste applique EN PLUS pour les contributeurs. Confirmer : non-fuite du 403, journalisation de l'evenement de securite, invariance du cloisonnement Direction. Abuse case couvert par Us095ParticipationTests (P02/P05 -> 403 ; P04/P06 -> leurs demandes). Voir R-COHSWEEP-FINAL-01.",
+    "inputs": [
+      "livrables/06-dev/vertical-slices/coherence-sweep-final-impl.md",
+      "src/Modules/Planning/Application/ParticipationRequestServices.cs (Mine)",
+      "src/Modules/Planning.Tests/Tests/Us095ParticipationTests.cs"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T-G7-REVOKE-CLIENT-SECRET",
+    "title": "Révoquer la value de client secret générée par erreur (DEC-0086)",
+    "description": "Suite à l'arbitrage humain DEC-0086 (OIDC fédéré, Option A), un client secret d'app registration a été généré par erreur pour le déploiement. Action d'administration humaine (portail Entra ID > App registrations > [app de déploiement] > Certificates & secrets) : SUPPRIMER/RÉVOQUER cette value. Ne jamais la coller dans GitHub Environment > Secrets. Hygiène secret, non-gating pour G7 (déjà PASS_WITH_RISK non-prod) mais à réaliser avant tout usage.",
+    "targetProfile": "devops",
+    "priority": "high",
+    "phaseId": "G7",
+    "status": "todo"
+  },
+  {
+    "id": "T-G7-OIDC-FEDERATED-CREDENTIAL",
+    "title": "Câbler le federated credential OIDC + variables AZURE_* (DEC-0086)",
+    "description": "Action d'administration humaine (portail Azure + réglages du dépôt GitHub), non réalisable par un agent : (1) ajouter un federated credential sur l'app registration de déploiement, subject=repo:<org>/<repo>:environment:staging, issuer https://token.actions.githubusercontent.com, audience api://AzureADTokenExchange ; (2) poser AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID en Variables (pas Secrets) de l'environnement GitHub staging. deploy.yml reste inchangé (déjà OIDC-only). Débloque le chemin sanctionné deploy.yml target=staging. Non-gating.",
+    "targetProfile": "devops",
+    "priority": "normal",
+    "phaseId": "G7",
+    "status": "todo"
+  }
+]

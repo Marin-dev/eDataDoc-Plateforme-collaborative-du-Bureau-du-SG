@@ -1,0 +1,45 @@
+[
+  {
+    "id": "T-UIG-01",
+    "title": "Arbitrer l'inclusion (ou non) des 3 ecrans support/parametres au perimetre MVP",
+    "description": "CLOS par DEC-0107 (2026-07-04) : les 3 ecrans NOUVEAUX (parametres-profil, parametres-securite, analyses-reporting) sont DIFFERES post-MVP (hors perimetre MVP). Specs + prototypes conserves comme graine ; aucun dev au MVP (vague V7 fermee).",
+    "owner": "@po",
+    "route_to": "@po",
+    "cc": ["@sponsor"],
+    "phaseId": "G2",
+    "status": "done",
+    "inputs": [
+      "livrables/_governance/decisions/DEC-0107-perimetre-des-3-ecrans-nouveaux-de-l-exp.md",
+      "livrables/02-ui/ecrans/parametres-profil.md",
+      "livrables/02-ui/ecrans/parametres-securite.md",
+      "livrables/02-ui/ecrans/analyses-reporting.md"
+    ]
+  },
+  {
+    "id": "T-UIG-02",
+    "title": "Confirmer le BC de rattachement du profil/preferences et de la securite de compte",
+    "description": "RECLASSE POST-MVP (DEC-0107 : ecrans differes). A rouvrir a la reprise post-MVP. Les preferences utilisateur (langue, densite, format, bilingue) et les donnees de securite de compte (sessions, appareils, historique) ne sont pas modelisees au MVP. Confirmer alors le rattachement (AccessProfile BC-08 pour l'identite ? futur agregat UserPreferences ?) et la modelisation des sessions/historique (avec @security-architect).",
+    "owner": "@architecte-metier",
+    "route_to": "@architecte-metier",
+    "cc": ["@security-architect"],
+    "phaseId": "post-MVP",
+    "status": "deferred",
+    "inputs": [
+      "livrables/02-ui/ecrans/parametres-profil.md",
+      "livrables/02-ui/ecrans/parametres-securite.md"
+    ]
+  },
+  {
+    "id": "T-UIG-03",
+    "title": "Cadrer la source des agregats de reporting et les garde-fous anti-reidentification",
+    "description": "RECLASSE POST-MVP (DEC-0107 : ecran analyses-reporting differe). A rouvrir a la reprise post-MVP. L'ecran expose UNIQUEMENT des agregats (BC-02/03/05 lus via BC-10 ou un read-model d'analytics a definir). Definir alors la source (read-model), l'endpoint API, et cadrer les garde-fous de confidentialite : exclusion de tout contenu cloisonne, k-anonymat sur petits effectifs par Direction, non-exfiltration a l'export (G0 q8).",
+    "owner": "@architecte-technique",
+    "route_to": "@architecte-technique",
+    "cc": ["@security-architect", "@appsec-reviewer"],
+    "phaseId": "post-MVP",
+    "status": "deferred",
+    "inputs": [
+      "livrables/02-ui/ecrans/analyses-reporting.md"
+    ]
+  }
+]

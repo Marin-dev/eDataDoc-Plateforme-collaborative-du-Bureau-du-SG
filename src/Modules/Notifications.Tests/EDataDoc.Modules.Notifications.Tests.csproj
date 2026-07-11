@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Notifications.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    Harnais de test BC-09 (US-005, US-037, L1 domaine / L2 application-distribution) migré sur xUnit
+    (convergence outillage DEC-0060 ; xUnit approuvé DEC-0034/DEC-0037). La logique des scénarios reste
+    portée par le TestRunner console (BCL) ; HarnessFacts.cs sert de pont : un [Fact] par groupe de
+    scénarios (classe XxxTests.Run), échec du Fact si un scénario console échoue. Réutilise le module
+    BC-09 et le contrat transverse BC-08 réel (AccessModule) pour un filtrage par PermissionScope AUTHENTIQUE.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.8.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Notifications\EDataDoc.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+</Project>

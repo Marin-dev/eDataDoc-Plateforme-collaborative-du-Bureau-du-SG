@@ -8,6 +8,7 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P06/P05, je veux rattacher à une mission ses éléments de logistique (voyage, programme, matériaux, justificatifs), afin de centraliser les pièces utiles à la mission tout en respectant le cloisonnement des domaines RH/Finance/protocole.
@@ -32,16 +33,28 @@ Dans l'espace de mission, l'onglet UI « Logistique » (anciennement « Matérie
 - Manipulation selon classification : un LogisticsItem C3 n'est rendu qu'aux rôles habilités sur son domaine ; non-rendu (pas grisé) sinon.
 - Abuse case : un rôle hors périmètre (P06 d'un autre domaine, ou P05) tente d'ouvrir un matériau C3 -> refus côté serveur, non-rendu, tentative journalisée.
 
+## Découpage Back / Front
+- **Back** :
+  - Rattachement d'un LogisticsItem à exactement une mission ; classification héritée du domaine, non abaissable.
+  - Cloisonnement R-ACC-04 / SEC-REQ-07 : un rôle ne voit que son périmètre de domaine (RH/Finance/protocole) ; matériau C3 non rendu (pas grisé) hors périmètre ; refus serveur des accès inter-domaines.
+  - Validation des entrées : nom/type/taille de fichier (SEC-REQ-27), métadonnées neutralisées (anti-XSS).
+  - Journalisation ajout/consultation d'un matériau C3 (qui, quand, domaine) et des tentatives d'accès refusées.
+- **Front** :
+  - Écran : `02-ui/ecrans/espace-mission-workspace.md` (onglet « Logistique »).
+  - États : **Chargement** / **Vide** (aucun élément visible, avec action de sortie « ajouter un élément ») / **Erreur** (échec d'upload, avec reprise) ; **Permission refusée** (matériau C3 hors périmètre non rendu, aucune fuite d'existence).
+  - Composants `02-ui/ui-kit/` : onglet « Logistique » (libellé FR + terme canonique EN Logistics Item en tooltip/aria-label), zone d'upload, liste d'éléments, état vide, bannière d'erreur.
+
 ## Critères d'acceptation
+Préfixer chaque scénario par `[serveur]` ou `[front]` selon la couche testée.
 ```gherkin
-Scenario: Rattachement nominal d'un justificatif
+Scenario: [serveur] Rattachement nominal d'un justificatif
 Given je suis authentifié avec le profil P06 habilité sur le domaine concerné
 And une mission existe
 When je rattache un justificatif dans l'onglet "Logistique"
 Then le LogisticsItem est rattaché à la mission
 And il hérite de la classification de son domaine
 
-Scenario: Abuse - accès inter-domaines à un matériau C3 (SEC-REQ-07)
+Scenario: [serveur] Abuse - accès inter-domaines à un matériau C3 (SEC-REQ-07)
 Given je suis authentifié avec le profil P06 d'un domaine différent (ou P05)
 And un matériau C3 appartenant au domaine RH existe sur la mission
 When je tente d'ouvrir ce matériau
@@ -49,26 +62,26 @@ Then l'accès est refusé côté serveur
 And le matériau n'est pas rendu à l'écran
 And la tentative est journalisée
 
-Scenario: Upload borné en taille (SEC-REQ-27)
+Scenario: [serveur] Upload borné en taille (SEC-REQ-27)
 Given je suis authentifié avec le profil P06 habilité
 And je sélectionne un fichier dépassant la taille maximale autorisée
 When je tente de le rattacher
 Then l'upload est rejeté avec un message explicite sur la limite
 And l'événement est journalisé
 
-Scenario: Validation du type de fichier
+Scenario: [serveur] Validation du type de fichier
 Given je suis authentifié avec le profil P06 habilité
 And je sélectionne un fichier d'un type non autorisé
 When je tente de le rattacher
 Then le rattachement est refusé côté serveur avec un message de validation
 
-Scenario: État Vide
+Scenario: [front] État Vide
 Given je suis authentifié avec le profil P06 habilité
 And la mission ne contient aucun élément de logistique visible pour moi
 When j'ouvre l'onglet "Logistique"
 Then un état Vide explicite est affiché avec une action de sortie (ajouter un élément)
 
-Scenario: État Erreur d'upload
+Scenario: [front] État Erreur d'upload
 Given je suis authentifié avec le profil P06 habilité
 And le service de stockage est indisponible
 When je tente de rattacher un élément

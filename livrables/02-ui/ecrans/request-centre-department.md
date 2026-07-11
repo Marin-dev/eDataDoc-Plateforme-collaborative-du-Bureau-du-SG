@@ -5,7 +5,8 @@
 **Source domaine**: BC-03 Input Request & Contribution (Aggregates `InputRequest`, `DraftDocument`, `Contribution`) ; VO `DraftStatus` {Pending | Submitted | NoInputsIntended | CancelledByDataDoc} ; invariants R-INP-02, R-INP-04, R-INP-05, R-INP-06, R-CON-01 ; BC-08 Access & Confidentiality (R-ACC-03) ; BC-09 Notifications (absorption d2)
 **Persona**: P04 (Department contributeur occasionnel, zéro-formation — RUX2)
 **User Story / Flow**: Parcours 2 « Demander / recevoir des inputs » — vue Department. Routes `/request-centre` (liste « Mes demandes ») et `/request-centre/{id}` (détail + contribution).
-**Status**: Draft
+**Prototype**: `livrables/02-ui/prototypes/request-centre-department.html` (liste cartes groupées par mission, vide rassurant, 5 états). Le détail/contribution est spécifié séparément dans `espace-contribution-draftzone.md`.
+**Status**: Ready for review
 
 ## Intention
 
@@ -50,6 +51,19 @@ Vue `AppShell` standard. Item de navigation actif : **Request Centre**.
   - R-INP-05 : un reset `Submitted -> Pending` (feedback DataDoc) conserve l'historique ; l'UI ré-ouvre l'éditeur en indiquant le feedback reçu, sans effacer le contenu précédent.
 - **Domain Events ou statuts exposés**: statuts `DraftStatus` (Pending/Submitted/NoInputsIntended/CancelledByDataDoc) ; événements sous-jacents `ContributionSubmitted`, `NoInputsDeclared`, `ContributionResetToPending`. Notifications d'entrée : `InputRequestIssued`, `DraftDocumentCreated`, `RequestDeadlineApproaching` (BC-09 ; **DEC-0015 : plateforme uniquement au MVP**, pas d'e-mail).
 - **Bounded Context concerné**: BC-03 (module Department-facing / Request Centre), avec gardes BC-08 et notifications BC-09.
+
+## Liaison données
+
+- **Client API** : `requestsApi` (`src/web/src/app/apis.ts`). Projection Department-facing de BC-03.
+- **Agrégat / entité (BC-03)** : `DraftDocument` assigné à la `Department` du contributeur (une carte = un draft, R-INP-02) ; `DraftStatus` (VO) ; `InputRequest` (brief lu) ; `Contribution` (après soumission).
+- **Champs par carte** : `draftId`, `deliverableTitle`, `missionTitle`, `audience`, `deliverableFormat`, `deadline`, `draftStatus`, `overdue` (dérivé), `confidentialityLevel` (badge si Confidentiel/Fortement confidentiel).
+- **Actions** :
+  - `requestsApi.listMyRequests()` → drafts **filtrés serveur** par `AccessProfile.departmentScope` (R-INP-06) ; jamais de draft d'autres Directions.
+  - « Ouvrir » → `/request-centre/{id}` (voir `espace-contribution-draftzone.md`).
+- **Règles confidentialité / rôle** :
+  - **Cloisonnement serveur** (R-INP-06 / R-ACC-03) : seules les demandes de la propre Direction sont renvoyées ; une demande hors périmètre **n'apparaît pas** (pas de fuite d'existence).
+  - Accès direct par URL à un draft non assigné → `ÉTAT accès refusé` (403 serveur, pas masquage front).
+  - Libellés/tons `DraftStatus` du mapping `design-system.md`.
 
 ## États de l'écran
 

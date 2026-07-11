@@ -8,6 +8,13 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
+
+> **Complément (revue des parcours 2026-07 — Sujet 4, Porte #1)** : cette US porte la branche
+> **RENVOYER** de la porte de révision *avant assemblage*. La branche **VALIDER** et la règle bloquante
+> « seules les contributions validées passent à l'assemblage » sont portées par la nouvelle **US-039**
+> (qui complète aussi US-040). Ownership validé par l'humain : **P03 décide (valide/renvoie), P05 en
+> suivi/relance seulement** — le renvoi reste une prérogative DataDoc (déjà exprimée ci-dessous).
 
 ## User Story
 En tant que DSG/Advisor (DataDoc), je veux renvoyer une contribution soumise pour révision avec un feedback, afin que le contributeur Department la corrige, sans perdre l'historique de ce qui a déjà été fourni.
@@ -32,9 +39,13 @@ Après soumission, une Contribution peut être incomplète ou non conforme. Le D
 - Classification : aucun changement de niveau (C1..C3) ; l'historique conservé reste au même niveau.
 - Abuse case : un contributeur Department tente de « reset » (privilège DataDoc) une Contribution ; l'action est refusée côté serveur et journalisée.
 
+## Découpage Back / Front
+- **Back** : transition reset Submitted -> Pending uniquement depuis Submitted, avec conservation de l'historique de la Contribution (R-INP-05, pas d'écrasement) ; invalidation de la sélectabilité pour l'assemblage jusqu'à resoumission (R-CON-02) ; association d'un feedback à l'action ; autorisation serveur rôle DataDoc de la mission (403 sinon) ; validation/échappement du feedback ; journalisation (transition + feedback) ; conservation du niveau de classification.
+- **Front** : écran `02-ui/ecrans/request-centre-department.md` (action « renvoyer pour révision » avec saisie du feedback ; côté contributeur, demande revenue en attente avec feedback visible) ; états **Chargement** (envoi en cours), **Vide** (sans objet), **Erreur** (transition invalide), **Permission refusée** (contributeur tentant le reset) ; état **Succès** (Draft repassé en Pending, feedback visible) ; composants du `02-ui/ui-kit/` (champ feedback, boutons, badge de statut).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Renvoi nominal pour révision
+Scenario: [serveur] Renvoi nominal pour révision
 Given un Draft de Department A est en Draft Status = Submitted avec une Contribution
 And je suis DataDoc autorisé sur la mission
 When je renvoie la contribution pour révision avec un feedback
@@ -44,19 +55,19 @@ And la Contribution n'est plus sélectionnable pour l'assemblage
 And le feedback est visible par le contributeur de Department A
 And l'action est journalisée
 
-Scenario: Erreur - reset depuis un statut non Submitted
+Scenario: [front] Erreur - reset depuis un statut non Submitted
 Given un Draft est en Draft Status = Pending
 When je tente de le renvoyer pour révision
 Then l'action est refusée
 And un message explique que seul un Draft soumis (Submitted) peut être renvoyé
 
-Scenario: Abuse - un contributeur tente de renvoyer une contribution
+Scenario: [serveur] Abuse - un contributeur tente de renvoyer une contribution
 Given je suis contributeur de Department A (non DataDoc)
 When je tente de renvoyer une Contribution pour révision
 Then l'action est refusée côté serveur (403)
 And l'événement est journalisé
 
-Scenario: Historique préservé après resoumission
+Scenario: [serveur] Historique préservé après resoumission
 Given un Draft renvoyé en Pending est resoumis par le contributeur
 Then une nouvelle Contribution est enregistrée
 And l'historique de la Contribution précédente reste consultable

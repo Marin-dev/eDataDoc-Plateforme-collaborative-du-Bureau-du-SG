@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03 — DSG / Advisor, je veux enrichir le Mission Report (auto-créé Unpublished à la création de la mission) avec ses métadonnées, afin de disposer d'un rapport structuré et conforme, sans jamais y inscrire de données nominatives.
@@ -33,38 +34,42 @@ Le Mission Report est automatiquement créé en statut Unpublished (Created) à 
 - **SEC-REQ-14** : minimisation des données — pas de nominatif, agrégation par catégorie ; conformité RGPD.
 - Abuse case : un utilisateur tente d'ajouter un champ nominatif PII superflu (nom/prénom de participant) -> non prévu par le modèle et rejeté à la validation.
 
+## Découpage Back / Front
+- **Back** : contrôle serveur que seul P03 autorisé sur la mission enrichit le Mission Report ; transition d'état Created(Unpublished) -> Enriched(Unpublished) (R-REP-01, publication réservée aux admins) ; validation `country` / `dates` / `location` et descripteurs de personnes contraints à catégorie / titre / organisation (rejet de tout champ nominatif PII — SEC-REQ-14, minimisation RGPD) ; journalisation de chaque enrichissement (auteur, mission, horodatage, transition) ; port de persistance MissionReport (BC-06).
+- **Front** : écran `02-ui/ecrans/capture-decisions-archivage.md` ; formulaire d'enrichissement (libellés bilingues FR + EN Mission Report, aucun champ nominatif offert) ; états **Chargement** / **Vide** (invite à l'enrichissement) / **Erreur** (saisie préservée pour reprise) ; validation reflétée à l'écran ; composants `02-ui/ui-kit/` (champs de saisie, formulaire, états).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Enrichir un Mission Report auto-créé
+Scenario: [front] Enrichir un Mission Report auto-créé
 Given une mission "M-2026-014" a été créée
 And son Mission Report existe en statut Unpublished (Created)
 When j'enrichis le rapport avec event title, dates, location, country
 Then le Mission Report passe en Enriched (Unpublished)
 And l'enrichissement est journalisé
 
-Scenario: Décrire les personnes sans nominatif
+Scenario: [front] Décrire les personnes sans nominatif
 Given j'enrichis le Mission Report
 When j'ajoute une personne par catégorie, titre et organisation
 Then l'information est enregistrée sans champ nominatif
 
-Scenario: Rejet d'un champ nominatif PII (abuse)
+Scenario: [serveur] Rejet d'un champ nominatif PII (abuse)
 Given j'enrichis le Mission Report
 When je tente d'ajouter un nom/prénom nominatif d'un participant
 Then le modèle n'accepte pas ce champ
 And la saisie est rejetée avec un message de validation (minimisation RGPD)
 
-Scenario: Enrichissement non autorisé (abuse)
+Scenario: [serveur] Enrichissement non autorisé (abuse)
 Given je ne suis pas autorisé sur la mission "M-2026-014"
 When je tente d'enrichir son Mission Report
 Then le serveur refuse l'action
 And le refus est journalisé
 
-Scenario: État Vide
+Scenario: [front] État Vide
 Given le Mission Report est auto-créé mais non encore enrichi
 When j'ouvre le rapport
 Then un état vide explicite invite à l'enrichissement
 
-Scenario: État Erreur avec reprise
+Scenario: [front] État Erreur avec reprise
 Given je soumets des métadonnées valides
 When la sauvegarde échoue
 Then un message d'erreur clair est affiché

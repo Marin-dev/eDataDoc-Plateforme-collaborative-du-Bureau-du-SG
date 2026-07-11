@@ -39,7 +39,7 @@ en epics (@po) et la couverture (@qa).
 | C1.2 | Enregistrer & tracer la décision d'engagement (participer/non) | Oui | 1 | Record + trace (pas d'arbitrage complexe) |
 | C1.3 | Gérer les calendriers & la visibilité (public / interne) | Oui | 1, transverse | Visibilité appliquée par C9 |
 | C1.4 | Planifier les meetings d'un engagement | Oui | 2 | Une mission = plusieurs meetings |
-| C1.5 | Gérer les demandes de participation de P01 (Request Calendar) | À confirmer | — | Périmètre MVP → @po (`d`/`q`) |
+| C1.5 | Gérer les demandes de participation de P01 (Request Calendar) | Oui (canal Department, Should) | 1 | Arbitrage @po clos 2026-07-08 : **US-095** (Proposed) — surface Department self-service (soumettre / suivre Approved-Declined-Pending / lire le commentaire), pendant entrant d'US-011/US-012. Inclusion MVP vs post-MVP = arbitrage humain. Voir DEC-0110 / R-COV-01. |
 
 ### C2 — Orchestration du cycle de vie de mission (BC-02, **Core**)
 | L2 | Capacité | MVP | Étapes | Notes |

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "f3-http-seam-bc01",
+    "decision": "Construire la surface HTTP BC-01 (minimal-API dans le host, déléguant aux services PlanningModule déjà testés : Registration/Decisions/Meetings ; lectures liste/détail = projections réutilisant la politique de visibilité testée CalendarVisibilityPolicy), bornée NonProduction.",
+    "rationale": "Sans surface HTTP, le DoD F3 ('écran câblé au vrai back, preuve exécutée') était inatteignable (le host ne servait pas /api/v1/engagements* — R-G5-07 pour BC-01). Patron ADR-015 déjà RATIFIÉ et explicitement ÉTENDU à tous les BC par DEC-0099 : aucun nouvel ADR requis. Aucune logique métier dans le host (ADR-001) ; tous les tests xUnit restent verts, host build 0/0, vérifié live (US-011/012/023 nominal + 403/404/422 + cloisonnement confidentiel)."
+  },
+  {
+    "id": "f3-detail-read-projection",
+    "decision": "Exposer la lecture détail d'un engagement comme projection host (liste via CalendarQueryService testé ; détail via Engagements.All() + Visibility.CanSee) plutôt que d'ajouter/étendre un service applicatif testé.",
+    "rationale": "Évite de modifier les services BC-01 déjà testés (aucun test existant touché). La visibilité appliquée est la politique testée (non-divulgation R-ENG-03 : un engagement hors périmètre n'est jamais matérialisé, 404 neutre indistinct d'un identifiant inconnu). Le mapping vers le DTO est trivial (aucune règle métier)."
+  },
+  {
+    "id": "f3-decider-actions-hidden",
+    "decision": "Pour un rôle non décideur, les actions Approuver/Décliner ne sont PAS rendues (masquées) et remplacées par une note explicative neutre, plutôt que des boutons désactivés.",
+    "rationale": "Conforme à ui-frontend-quality R5 ('hide, don't disable-and-show') et au principe de non-divulgation. L'écran de référence évoquait 'désactivées pour P05' ; le masquage strict est plus sûr et cohérent avec le reste du front F1/F2. La garde serveur (SEC-REQ-05, P02 seul) reste la source de vérité — le front n'accorde aucun droit."
+  },
+  {
+    "id": "f3-invitations-landing",
+    "decision": "Ajouter un écran de liste '/invitations' (InvitationsList.tsx) comme point d'entrée des US-011/012 et pour matérialiser l'état Vide 'aucune invitation à décider'.",
+    "rationale": "Assure la navigabilité de la tranche (entrée US-011 'Enregistrer' + ouverture d'un engagement vers la décision) sans modifier le composant calendrier G2 (MissionsCalendar). Réutilise la lecture liste et démontre l'état Vide exigé par la spec d'écran. Aucune nouvelle librairie."
+  },
+  {
+    "id": "f3-resolutions-namespaced",
+    "decision": "Écrire ces décisions déléguées dans un fichier resolutions task-namespacé (resolutions-construire-f3-invitation-reunion-mr4ztk9n.json) plutôt que dans le resolutions.json partagé.",
+    "rationale": "Au moment de l'écriture F3, le resolutions.json partagé était en réécriture concurrente par une autre lane (transitoirement absent/invalide ~24s de polling — R-G5-09). Écrire le fichier partagé aurait risqué de corrompre ou d'écraser les entrées d'une autre tranche. Les mêmes décisions sont aussi documentées dans 06-dev/vertical-slices/F3-invitation-reunions-impl.md §4. À fusionner dans resolutions.json par l'orchestrateur une fois la churn concurrente terminée."
+  }
+]

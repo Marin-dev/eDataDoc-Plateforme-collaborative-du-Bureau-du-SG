@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Back-only
 
 ## User Story
 En tant que systeme, je veux enregistrer les evenements significatifs dans un journal d'audit append-only, en lecture seule, afin que P07/audit puisse retracer qui a fait quoi et quand sans possibilite de falsification.
@@ -37,54 +38,58 @@ Le composant AuditTrail (libelle FR "Journal d'audit", canonique EN `Audit Trail
   - AB-11 : tentative de modification ou suppression d'une entree d'audit existante -> impossible/refusee.
   - AB-09 : tentative de falsifier l'horodatage ou l'identite de l'approbateur -> impossible (valeurs serveur de confiance).
 
+## Découpage Back / Front
+- **Back** : enregistrer chaque evenement significatif en une entree d'audit append-only, exactement une fois (R-AUD-01, outbox + idempotence) ; tracer transitions de statut de mission et approbations avec acteur, horodatage serveur et version (R-MIS-05) ; interdire toute modification/suppression d'entree existante (SEC-REQ-15) ; horodatage et identite de l'acteur determines par une source serveur de confiance, non falsifiables (SEC-REQ-17) ; ne stocker que des metadonnees/references non sensibles, aucun secret ni contenu C3 (SEC-REQ-18) ; reserver la lecture du journal aux roles habilites via la garde serveur (US-003), refus 403 sans reveler le contenu ; retention 3 ans (DEC-0022).
+- **Front** : N/A (Back-only). Le composant AuditTrail (`02-ui/design-system.md`) est un composant de consultation dont les etats sont couverts par sa propre US de rendu ; cette US porte la production append-only et la garde de lecture cote serveur, sans ecran interactif dedie.
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Evenement significatif journalise (append-only)
+Scenario: [serveur] Evenement significatif journalise (append-only)
 Given une mission passe d'un statut a un autre (R-MIS-05)
 When la transition est validee cote serveur
 Then une entree d'audit est ajoutee au journal (append-only)
 And l'entree contient l'acteur, l'horodatage serveur, le type d'evenement et la version concernee
 
-Scenario: Approbation tracee (qui / quand / version)
+Scenario: [serveur] Approbation tracee (qui / quand / version)
 Given P02 approuve une version d'un document
 When l'approbation est enregistree
 Then le journal d'audit contient une entree avec l'approbateur, l'horodatage serveur et la version approuvee
 
-Scenario: Publication / depublication tracee
+Scenario: [serveur] Publication / depublication tracee
 Given un document est publie puis depublie
 When chaque action est validee
 Then deux entrees d'audit distinctes sont ajoutees (publication, depublication)
 
-Scenario negatif AB-11: Modification/suppression impossible
+Scenario negatif AB-11: [serveur] Modification/suppression impossible
 Given une entree d'audit existe
 When une tentative de modification ou de suppression de cette entree est faite
 Then l'operation est refusee/impossible (SEC-REQ-15)
 And l'entree d'origine reste intacte
 
-Scenario negatif AB-09: Horodatage/approbateur non falsifiables
+Scenario negatif AB-09: [serveur] Horodatage/approbateur non falsifiables
 Given un client tente de fournir un horodatage ou un approbateur arbitraire
 When l'entree est ecrite
 Then l'horodatage et l'identite de l'acteur sont determines par le serveur de confiance (SEC-REQ-17)
 And les valeurs fournies par le client sont ignorees
 
-Scenario negatif: Pas de secret ni contenu C3 dans le journal
+Scenario negatif: [serveur] Pas de secret ni contenu C3 dans le journal
 Given un evenement concerne un document C3
 When l'entree d'audit est ecrite
 Then l'entree ne contient aucun contenu C3 ni secret (SEC-REQ-18)
 And seules des metadonnees/references non sensibles sont stockees
 
-Scenario: Aucune perte d'evenement (outbox + idempotence)
+Scenario: [serveur] Aucune perte d'evenement (outbox + idempotence)
 Given un evenement significatif est emis puis rejoue
 When l'ecriture au journal est traitee
 Then l'evenement figure exactement une fois dans le journal
 And aucun evenement significatif n'est perdu
 
-Scenario: Etat Vide du composant AuditTrail
+Scenario: [serveur] Etat Vide du composant AuditTrail
 Given aucun evenement n'a encore ete journalise dans le perimetre consulte
 When P07 ouvre le composant AuditTrail
 Then un etat Vide guidant est affiche (pas de cul-de-sac)
 
-Scenario: Etat Permission refusee sur lecture du journal
+Scenario: [serveur] Etat Permission refusee sur lecture du journal
 Given je ne suis pas habilite a lire le journal d'audit
 When je tente d'y acceder
 Then l'acces est refuse (403) sans reveler le contenu du journal

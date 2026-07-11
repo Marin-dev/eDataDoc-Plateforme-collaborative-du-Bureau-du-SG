@@ -5,7 +5,8 @@
 **Source domaine**: BC-05 Approval & Sign-off (Aggregate `SignOff`, VO `ApprovalDecision` **immuable**) ; machine à états SignOff {Requested | InReview | Approved | ChangesRequested | Rejected} ; invariants R-SGN-01, R-SGN-02, R-SGN-03, R-SGN-04 ; BC-04 (R-FIN-04, version figée) ; BC-02 (R-MIS-02, retour InPreparation) ; BC-10 Audit (R-AUD-01, trace immuable) ; BC-08 (cloisonnement approbateur non habilité, RUX4)
 **Persona**: P02 (SGM — approbateur), P03 (DSG — demandeur/soumissionnaire)
 **User Story / Flow**: Parcours 3 « Consolider / assembler / sign-off ». Route `/missions/{id}/documents/{docId}/signoff`. Arrive depuis l'écran 7 (soumission) ; débloque la consultation SG (écran 9) après approbation.
-**Status**: Draft
+**Prototype**: `/livrables/02-ui/prototypes/sign-off-approbation.html` (production-grade ; vue approbateur + vue demandeur + modale renvoi/motif ; états démontrés)
+**Status**: Ready for review
 
 ## Intention
 
@@ -52,6 +53,27 @@ Pour P03 (demandeur), le bloc Décision est **remplacé** par un état de suivi 
   - RUX4 / R-ACC-02 : approbateur non habilité ne voit pas les sections hors périmètre.
 - **Domain Events ou statuts exposés**: `ApprovalRequested`, `ChangesRequested`, `ApprovalGranted`, `ApprovalRejected`, `PackageReadyForTransmission` (BC-05) ; états SignOff Requested/InReview/Approved/ChangesRequested/Rejected ; répercussion `MissionSignedOff` (BC-02).
 - **Bounded Context concerné**: BC-05 (cœur), consommant BC-04 (version figée), déclenchant BC-02 (statut/livraison) et BC-10 (audit), sous gardes BC-08.
+
+## Liaison données
+
+Client API : `documentsApi` (agrégat `SignOff` / `FinalDocument`), `missionApi` (en-tête), instanciés dans `src/web/src/app/apis.ts`.
+
+| Zone / composant | Agrégat & BC | Client API + opération (contrat cible) | Champs consommés | Action / événement |
+|---|---|---|---|---|
+| `MissionHeader` + `ConfidentialityBanner` | `MissionWorkspace` (BC-02) | `missionApi.getWorkspace(missionId)` | `title`, `lifecycleStatus`, `confidentialityLevel` | lecture |
+| Aperçu figé + métadonnées de version | `FinalDocument@version` (BC-04) | `documentsApi.getFinalDocument(docId, version)` | `version` (figée R-FIN-04), `submittedBy`, `submittedAt`, contenu M365, `isCurrentSourceOfTruth` | lecture seule |
+| `SignOffPanel` (état + étapes) | `SignOff` (BC-05) | `documentsApi.getSignOff(docId)` | `currentState`, `steps[]`, `currentStepIndex`, `targetVersion`, `approverOfCurrentStep` | lecture |
+| Bloc Décision « Approuver » | `ApprovalDecision` (BC-05) | `documentsApi.approve(signOffId, { targetVersion })` | verdict `approve` | émet `ApprovalGranted` (dernière étape → `PackageReadyForTransmission`, R-SGN-01) |
+| Bloc Décision « Renvoyer pour correction » (modale, motif) | `ApprovalDecision` (BC-05) | `documentsApi.requestChanges(signOffId, { targetVersion, comment })` | verdict `requestChanges`, `comment` **obligatoire** | émet `ChangesRequested` (mission → `InPreparation`, R-MIS-02) |
+| `AuditTrail` (append-only) | `ApprovalDecision[]` (BC-05 / BC-10) | `documentsApi.getSignOffAudit(signOffId)` | `approver`, `decidedAt`, `verdict`, `targetVersion`, `comment` | lecture seule, immuable (R-SGN-02 / R-AUD-01) |
+| Vue demandeur (P03) | `SignOff` (BC-05) | `documentsApi.getSignOff(docId)` | `currentState`, dernier `comment` de renvoi | lecture (suivi) |
+
+**Règles rôle / confidentialité (garde serveur, pas seulement UI)** :
+- Le bloc Décision n'est rendu **que** si l'utilisateur est l'approbateur habilité de l'étape courante (`approverOfCurrentStep`) ; sinon masqué (pas grisé). P03/demandeur → vue de suivi lecture seule.
+- Refuser toute décision si `targetVersion` n'est plus la version soumise courante (conflit → « version obsolète », protège R-SGN-01/03).
+- `comment` obligatoire pour `requestChanges` (et `reject`).
+- `ApprovalDecision` immuable ; `AuditTrail` **append-only** — aucun update/delete côté API ni UI.
+- Sections hors périmètre de l'approbateur **non renvoyées** (cloisonnement RUX4 / BC-08) : leur existence n'est pas révélée.
 
 ## États de l'écran
 

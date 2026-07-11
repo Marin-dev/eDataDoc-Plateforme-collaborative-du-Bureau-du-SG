@@ -5,11 +5,21 @@
 **Source domaine**: BC-01 Planning & Calendar — Aggregate `Engagement`, VO `EngagementDecision` {Pending | Approved | Declined} et sa machine à états ; invariants R-ENG-04 (garde de création workspace), R-ENG-03 (confidentialité) ; BC-08 (cloisonnement) ; BC-10 (audit de la décision)
 **Persona**: P05 (Support — saisie de l'invitation), P02 (SGM — décision d'engagement)
 **User Story / Flow**: Parcours 1 « Invitation -> mission prête » — enregistrer une invitation et tracer la décision d'engagement (ecran 1 -> **2** -> 3)
-**Status**: Draft
+**Route**: `/invitations/:id`
+**Prototype**: `livrables/02-ui/prototypes/invitation-decision-engagement.html` (source Stitch : `d_cision_d_engagement_sommet_coop_ration_digitale/code.html`, réconciliée sur la couche partagée tokens.css + ui-kit.css)
+**Status**: Ready for review
 
 ## Intention
 
 Permettre à P05 d'**enregistrer une invitation** reçue (objet, source, date, pièce jointe) et à P02 de **décider** de l'engagement — Engager ou Refuser — avec un **motif de décision** et une trace nominative qui / quand (BC-10). L'écran matérialise la machine à états `EngagementDecision` (Pending -> Approved / Declined, états terminaux). Il applique le principe « Trace et responsabilité lisibles » : l'historique de saisie et de décision est affiché là où la décision se prend. Une décision **Engager** propose immédiatement l'enchaînement « Créer la mission » (écran 3), en cohérence avec R-ENG-04.
+
+> **Mise à jour 2026-07-06 (P2-B — conformité R-AUDIT-09, US-012)** : la trace au point de décision
+> est matérialisée par le composant **`DecisionTrail`** (timeline **lecture seule / append-only** :
+> « Invitation enregistrée » → « Décision {qui/quand/motif} »), rendue pour l'engagement en attente
+> ET décidé. Elle est **alimentée par la projection de l'`Engagement` lui-même** (VO
+> `EngagementDecision` immuable, déjà renvoyé par `GET /engagements/{id}`) — **pas** par le journal
+> d'audit BC-10 : conforme à **ADR-021** (source de vérité unique = écran `/audit`), on ne duplique
+> pas le journal, on présente le registre de décision de l'engagement là où la décision se prend.
 
 ## Layout
 
@@ -42,6 +52,27 @@ Espacement `space.l` entre blocs ; champs `radius.s` ; boutons alignés en bas d
 | `EmptyState` | Aucune invitation en attente | message + CTA | — | « Aucune invitation à décider » + retour calendrier (zéro cul-de-sac) |
 | `ErrorState` | Échec d'enregistrement/décision | message + « Réessayer » | — | Informations conservées, jamais d'échec silencieux |
 | `PermissionDeniedState` | Utilisateur non habilité à décider/voir | message neutre + sortie | — | P05 peut saisir mais pas décider ; hors périmètre = non révélé |
+
+## Composants ui-kit référencés (par classe)
+- Shell : `.shell`, `.topbar`, `.simbanner`, `.nav` (5 sections, actif `aria-current="page"`), `.content` (max 1440), `.skip`.
+- Confidentialité : `.confbar` (`.confbar.high` si Fortement confidentiel), `.crumb`.
+- Statut : `.badge.b-info` (À décider), `.badge.b-success` (Engagée), `.badge.b-neutral` (Refusée), `.badge.b-conf` (Confidentiel).
+- Décision : `.card` + `.field`/`.textarea` (motif), `.btn.primary` (Approuver), `.btn.danger` (Refuser), `role="status"` accusé (`#decisionReceipt`).
+- Réunions : `.card` + `.dl` (liste datée) + `.empty` (vide → « Ajouter une réunion »).
+- Audit : timeline append-only spécifique écran (`.timeline`/`.tevent`, prepend en tête).
+- États : `.skeleton`, `.empty`, `.errorstate`, `.denied`.
+
+## Liaison données
+- **Entité / agrégat** : `Engagement` (Aggregate Root, BC-01) + VO `EngagementDecision {status, decidedBy, decidedAt, rationale}` ; `Meeting[]` (BC-01) ; événements d'audit (BC-10).
+- **Client API** : `engagementApi` (`src/web/src/app/apis.ts` → `src/web/src/modules/planning/engagementApi.ts`) pour `getEngagement(id)`, `recordDecision(id, {decision:'Approved'|'Declined', rationale})`, `listMeetings(engagementId)` / `addMeeting` / `updateMeeting`.
+- **Champs consommés** : `engagement.title`, `engagement.reference`, `engagement.eventDate`, `engagement.source`, `engagement.notes`, `engagement.confidentialityLevel`, `engagement.decision.status`, `decision.decidedBy/decidedAt/rationale`, `meeting.title/date/location`, `auditEntry.type/actor/timestamp`.
+- **Rendu** : header lit `title`/`reference`/`decision.status` (→ badge via mapping design-system) ; le CTA « Créer la mission » route vers `/missions/nouvelle/:engagementId` **seulement si** `decision.status === 'Approved'`.
+
+## Actions
+- `Approuver l'engagement` → `engagementApi.recordDecision(id,{decision:'Approved',rationale})` → émet `EngagementDecisionRecorded` ; révèle `#createBar`.
+- `Refuser l'engagement` → `engagementApi.recordDecision(id,{decision:'Declined',rationale})` → émet `EngagementDecisionRecorded` ; pas de CTA mission.
+- `Ajouter / Modifier une réunion` (P03/P05) → `engagementApi.addMeeting/updateMeeting`.
+- `Créer la mission` (P02, si Approved) → navigation `/missions/nouvelle/:engagementId`.
 
 ## Alignement domaine
 - **Termes métier utilisés** : Engagement, Engagement Decision (Décision d'engagement), Meeting, DateRange, Confidentiality Level. Motif = `rationale` de `EngagementDecision`. Libellés FR + EN canonique conservé (d2).

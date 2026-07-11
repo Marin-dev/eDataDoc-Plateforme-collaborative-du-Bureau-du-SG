@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Mission Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#5d00c2",
+                    "on-primary": "#ffffff",
+                    "secondary-container": "#ffd488",
+                    "outline-variant": "#c2c7d1",
+                    "on-secondary-fixed": "#271900",
+                    "tertiary-fixed-dim": "#d4bbff",
+                    "on-secondary": "#ffffff",
+                    "surface-container-highest": "#e5e2e1",
+                    "error": "#ba1a1a",
+                    "background": "#fcf9f8",
+                    "surface-bright": "#fcf9f8",
+                    "tertiary-container": "#6100cb",
+                    "primary-fixed": "#d2e4ff",
+                    "on-error-container": "#93000a",
+                    "primary-fixed-dim": "#a0c9ff",
+                    "on-surface": "#1b1b1b",
+                    "surface-container-high": "#eae7e7",
+                    "on-primary-fixed": "#001c37",
+                    "inverse-on-surface": "#f3f0ef",
+                    "on-error": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface": "#fcf9f8",
+                    "surface-dim": "#dcd9d9",
+                    "inverse-primary": "#a0c9ff",
+                    "outline": "#727780",
+                    "surface-tint": "#2d6197",
+                    "on-primary-fixed-variant": "#07497d",
+                    "on-tertiary-container": "#caabff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#795a19",
+                    "tertiary": "#450093",
+                    "tertiary-fixed": "#ebdcff",
+                    "surface-container-low": "#f6f3f2",
+                    "on-tertiary-fixed": "#270058",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-container": "#8ebdf9",
+                    "on-surface-variant": "#42474f",
+                    "primary-container": "#0f4c81",
+                    "inverse-surface": "#313030",
+                    "primary": "#00355f",
+                    "secondary-fixed-dim": "#eac076",
+                    "on-background": "#1b1b1b",
+                    "surface-container": "#f0eded",
+                    "secondary": "#785919",
+                    "on-secondary-fixed-variant": "#5e4200",
+                    "secondary-fixed": "#ffdea7",
+                    "surface-variant": "#e5e2e1"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "sm": "8px",
+                    "xs": "4px",
+                    "md": "16px",
+                    "xl": "32px",
+                    "sidebar-width": "280px",
+                    "max-content-width": "1440px",
+                    "sidebar-collapsed": "64px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Segoe UI"],
+                    "label-md": ["Segoe UI"],
+                    "body-md": ["Segoe UI"],
+                    "label-sm": ["Segoe UI"],
+                    "headline-lg-mobile": ["Segoe UI"],
+                    "title-md": ["Segoe UI"],
+                    "headline-lg": ["Segoe UI"],
+                    "display": ["Segoe UI"],
+                    "title-lg": ["Segoe UI"],
+                    "body-lg": ["Segoe UI"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #F5F6F8;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .active-tab-indicator {
+            height: 3px;
+            background-color: #C8A15A;
+            width: 100%;
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+        }
+        .fluent-card {
+            background: white;
+            border: 1px solid #D1D1D1;
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 12px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D1D1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+<!-- Simulation Banner -->
+<div class="fixed top-0 left-0 w-full z-[100] h-8 bg-[#FFF9E6] border-b border-secondary/20 flex items-center justify-center">
+<div class="flex items-center gap-2 text-secondary font-bold text-[11px] tracking-widest">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+            MODE SIMULÉ
+        </div>
+</div>
+<!-- TopNavBar -->
+<header class="fixed top-8 w-full h-[64px] bg-surface border-b border-outline-variant flex items-center justify-between px-md z-50">
+<div class="flex items-center gap-xl">
+<div class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</div>
+<div class="relative w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-1.5 bg-surface-container-low border border-outline-variant rounded-lg text-body-md focus:ring-2 focus:ring-primary-container outline-none transition-all" placeholder="Rechercher une mission, un document..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">help</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant ml-2">
+<img class="w-full h-full object-cover" data-alt="Corporate professional headshot of a male business executive in a dark suit against a clean, minimal office background. High-quality lighting, professional aesthetic, neutral tones, confident expression. Aligned with high-stakes governance and institutional trust visual style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY8Pp68yrhjkNtgfO4TCrRgjz42gHW3w-WaZKH17oca3WoVZVtDe-_BMp-y2wlFCfBBGghxddsAUcloSlIzMd2K1qo5YdYG3j_xXiTUE-dcm7QA-nJ0Zw7EmF-pBq9hv9qpFortAKcHxj7biRw9IluPkJBb0-nb93sUL_6g3OwDcWg_aOFYTGnQ3zbtuil1KYdjVHI12_s6nAcozRUbylHXgC-px-VgvMG2XYBplLsR4Vx76QRKvs9L45bUrpnuF4wuGStcbtZ4bs"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-[96px] h-[calc(100vh-96px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md overflow-y-auto custom-scrollbar">
+<div class="px-md mb-xl">
+<div class="font-title-md text-primary">Secrétariat Général</div>
+<div class="text-[11px] text-on-surface-variant/70 uppercase font-bold tracking-tighter">P03 Orchestrateur</div>
+</div>
+<nav class="flex-1 space-y-6">
+<!-- MON ESPACE -->
+<div>
+<h3 class="px-md font-label-md text-label-md uppercase text-on-surface-variant/60 mb-2">Mon Espace</h3>
+<div class="px-sm space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-body-md">Tableau de bord</span>
+</a>
+</div>
+</div>
+<!-- CYCLE MISSION -->
+<div>
+<h3 class="px-md font-label-md text-label-md uppercase text-on-surface-variant/60 mb-2">Cycle Mission</h3>
+<div class="px-sm space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">assignment</span>
+<span class="font-body-md">Missions actives</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">calendar_month</span>
+<span class="font-body-md">Planification</span>
+</a>
+</div>
+</div>
+<!-- COLLABORATION -->
+<div>
+<h3 class="px-md font-label-md text-label-md uppercase text-on-surface-variant/60 mb-2">Collaboration</h3>
+<div class="px-sm space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span class="font-body-md">Équipes</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span class="font-body-md">Messages</span>
+</a>
+</div>
+</div>
+<!-- CONNAISSANCE -->
+<div>
+<h3 class="px-md font-label-md text-label-md uppercase text-on-surface-variant/60 mb-2">Connaissance</h3>
+<div class="px-sm space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span class="font-body-md">Base documentaire</span>
+</a>
+</div>
+</div>
+<!-- GOUVERNANCE -->
+<div>
+<h3 class="px-md font-label-md text-label-md uppercase text-on-surface-variant/60 mb-2">Gouvernance</h3>
+<div class="px-sm space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+<span class="font-body-md">Comités & Instances</span>
+</a>
+</div>
+</div>
+</nav>
+<div class="mt-auto px-sm border-t border-outline-variant/30 pt-md">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+<span class="font-body-md">Aide</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-body-md">Paramètres</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-sidebar-width mt-[96px] h-[calc(100vh-96px)] overflow-y-auto custom-scrollbar p-lg">
+<div class="max-w-[1440px] mx-auto">
+<!-- Mission Header -->
+<div class="mb-xl flex flex-col gap-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Révision Comptes Annuels 2024</h1>
+<span class="status-pill bg-primary/10 text-primary-container border border-primary/20">
+<span class="material-symbols-outlined text-[14px] mr-1">edit</span>
+                            AUDIT
+                        </span>
+<span class="status-pill bg-secondary-container/20 text-on-secondary-container border border-secondary-container">
+<span class="material-symbols-outlined text-[14px] mr-1">sync</span>
+                            En cours
+                        </span>
+</div>
+<div class="status-pill bg-error/10 text-error border border-error/30 py-1">
+<span class="material-symbols-outlined text-[14px] mr-1">security</span>
+                        FORTEMENT CONFIDENTIEL
+                    </div>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant font-body-md">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                        Clôture : 31 Mars 2024
+                    </div>
+<div class="w-1 h-1 bg-outline-variant rounded-full"></div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">person</span>
+                        Responsable : Jean-Dominique Senard
+                    </div>
+</div>
+</div>
+<!-- Tabbed Interface -->
+<div class="border-b border-outline-variant mb-lg relative">
+<div class="flex gap-xl overflow-x-auto no-scrollbar" id="tab-container">
+<button class="tab-item relative py-3 font-title-md text-on-surface transition-all active-tab" id="tab-aperçu" onclick="switchTab('aperçu')">
+                        Aperçu
+                        <div class="active-tab-indicator" id="indicator-aperçu"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-réunions" onclick="switchTab('réunions')">
+                        Réunions
+                        <div class="active-tab-indicator hidden" id="indicator-réunions"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-demandes" onclick="switchTab('demandes')">
+                        Demandes
+                        <div class="active-tab-indicator hidden" id="indicator-demandes"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-documents" onclick="switchTab('documents')">
+                        Documents
+                        <div class="active-tab-indicator hidden" id="indicator-documents"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-logistique" onclick="switchTab('logistique')">
+                        Logistique
+                        <div class="active-tab-indicator hidden" id="indicator-logistique"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-décisions" onclick="switchTab('décisions')">
+                        Décisions
+                        <div class="active-tab-indicator hidden" id="indicator-décisions"></div>
+</button>
+<button class="tab-item relative py-3 font-title-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-historique" onclick="switchTab('historique')">
+                        Historique
+                        <div class="active-tab-indicator hidden" id="indicator-historique"></div>
+</button>
+</div>
+</div>
+<!-- Tab Content: Aperçu -->
+<div class="tab-content grid grid-cols-12 gap-lg" id="content-aperçu">
+<div class="col-span-8 flex flex-col gap-lg">
+<!-- Summary Card -->
+<div class="fluent-card rounded-lg p-lg">
+<div class="flex items-center justify-between mb-md">
+<h2 class="font-title-lg text-title-lg text-on-surface">Résumé de la Mission</h2>
+<button class="text-primary-container font-bold text-body-md flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-[18px]">edit</span> Modifier
+                            </button>
+</div>
+<p class="text-on-surface-variant font-body-lg mb-xl leading-relaxed">
+                            L'audit des comptes annuels 2024 vise à certifier la régularité et la sincérité des états financiers de l'entité conformément aux normes IFRS. L'orchestration inclut la coordination entre les départements RH, Finance et Juridique pour assurer une clôture sans réserve avant le passage en conseil d'administration.
+                        </p>
+<div class="grid grid-cols-3 gap-md border-t border-outline-variant/30 pt-lg">
+<div>
+<div class="text-label-md text-on-surface-variant uppercase mb-1">Dernière Mise à Jour</div>
+<div class="font-title-md text-on-surface">Il y a 2 heures</div>
+</div>
+<div>
+<div class="text-label-md text-on-surface-variant uppercase mb-1">Documents Validés</div>
+<div class="font-title-md text-on-surface">24 / 36</div>
+</div>
+<div>
+<div class="text-label-md text-on-surface-variant uppercase mb-1">Prochaine Échéance</div>
+<div class="font-title-md text-error">Revue inter-départementale (Demain)</div>
+</div>
+</div>
+</div>
+<!-- Progress Tracker -->
+<div class="fluent-card rounded-lg p-lg">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-xl">Lifecycle de la Mission</h2>
+<div class="relative flex items-center justify-between px-md">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-outline-variant -translate-y-1/2 z-0"></div>
+<div class="absolute top-1/2 left-0 w-2/3 h-[2px] bg-primary-container -translate-y-1/2 z-0"></div>
+<!-- Steps -->
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold text-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-md text-on-surface-variant">Lancement</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold text-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-md text-on-surface-variant">Collecte</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-white border-4 border-primary-container flex items-center justify-center font-bold text-primary shadow-lg">
+                                    3
+                                </div>
+<span class="font-title-md text-primary font-bold">Révision</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2 opacity-40">
+<div class="w-8 h-8 rounded-full bg-outline-variant text-on-surface flex items-center justify-center font-bold text-sm">
+                                    4
+                                </div>
+<span class="font-label-md text-on-surface-variant">Validation</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2 opacity-40">
+<div class="w-8 h-8 rounded-full bg-outline-variant text-on-surface flex items-center justify-center font-bold text-sm">
+                                    5
+                                </div>
+<span class="font-label-md text-on-surface-variant">Clôture</span>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-4 flex flex-col gap-lg">
+<!-- Source of Truth Badge/Card -->
+<div class="fluent-card rounded-lg overflow-hidden flex flex-col">
+<div class="bg-primary-container p-4 flex items-center justify-between">
+<span class="text-white font-title-md">Version faisant foi</span>
+<span class="material-symbols-outlined text-secondary text-[24px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div class="p-lg flex flex-col gap-md">
+<div class="flex items-start gap-md">
+<div class="bg-surface-container-high p-3 rounded">
+<span class="material-symbols-outlined text-[32px] text-on-surface-variant">picture_as_pdf</span>
+</div>
+<div class="flex-1">
+<div class="font-title-md text-on-surface mb-1">Rapport_Intermédiaire_Audit_V4.2.pdf</div>
+<div class="text-label-sm text-on-surface-variant">Signé électroniquement le 12/02/2024</div>
+</div>
+</div>
+<button class="w-full py-2 bg-primary-container text-white font-bold rounded hover:bg-primary-container/90 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">download</span> Télécharger l'officiel
+                            </button>
+</div>
+</div>
+<!-- Side Actions/Stats -->
+<div class="fluent-card rounded-lg p-lg bg-surface-container-low/50">
+<h3 class="font-label-md uppercase text-on-surface-variant mb-md">Membres de la mission</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-xs">JS</div>
+<div class="flex-1">
+<div class="font-body-md text-on-surface">Jean-Dominique Senard</div>
+<div class="text-label-sm text-on-surface-variant">Propriétaire</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center font-bold text-xs">ML</div>
+<div class="flex-1">
+<div class="font-body-md text-on-surface">Marie-Claire Lefort</div>
+<div class="text-label-sm text-on-surface-variant">Contributeur Finance</div>
+</div>
+</div>
+<button class="w-full py-2 border border-outline-variant text-on-surface-variant font-bold rounded hover:bg-surface-container-high transition-all">
+                                Gérer les accès
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab Content: Logistique -->
+<div class="tab-content hidden flex flex-col gap-lg" id="content-logistique">
+<div class="bg-secondary-container/10 border border-secondary-container/30 p-lg rounded-lg flex items-center gap-md">
+<span class="material-symbols-outlined text-secondary text-[32px]">lock_person</span>
+<div>
+<h2 class="font-title-lg text-secondary">Contenu cloisonné par domaine</h2>
+<p class="text-on-surface-variant font-body-md">En tant qu'Orchestrateur (P03), votre vue est consolidée. L'accès aux détails spécifiques RH/Finance est restreint par privilèges.</p>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-lg">
+<div class="fluent-card rounded-lg p-lg opacity-80 grayscale-[0.5]">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-title-md text-on-surface">Domaine RH</h3>
+<span class="material-symbols-outlined text-on-surface-variant">groups</span>
+</div>
+<div class="h-32 flex items-center justify-center border-2 border-dashed border-outline-variant rounded bg-surface-container-low">
+<span class="text-label-md text-on-surface-variant">Accès Restreint</span>
+</div>
+</div>
+<div class="fluent-card rounded-lg p-lg opacity-80 grayscale-[0.5]">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-title-md text-on-surface">Domaine Finance</h3>
+<span class="material-symbols-outlined text-on-surface-variant">payments</span>
+</div>
+<div class="h-32 flex items-center justify-center border-2 border-dashed border-outline-variant rounded bg-surface-container-low">
+<span class="text-label-md text-on-surface-variant">Accès Restreint</span>
+</div>
+</div>
+<div class="fluent-card rounded-lg p-lg">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-title-md text-on-surface">Domaine Protocole</h3>
+<span class="material-symbols-outlined text-primary-container">event_seat</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between text-body-md py-2 border-b border-outline-variant/20">
+<span>Réservation Salle S12</span>
+<span class="text-primary-container">Validé</span>
+</div>
+<div class="flex items-center justify-between text-body-md py-2">
+<span>Visioconférence sécurisée</span>
+<span class="text-primary-container">Actif</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab Content: Documents -->
+<div class="tab-content hidden flex flex-col gap-md" id="content-documents">
+<div class="flex items-center justify-between mb-sm">
+<div class="flex items-center gap-md">
+<button class="bg-primary-container text-white px-md py-2 rounded font-bold flex items-center gap-2 hover:bg-primary-container/90 transition-all">
+<span class="material-symbols-outlined">upload</span> Nouveau Document
+                        </button>
+<div class="flex items-center bg-surface-container p-1 rounded-lg">
+<button class="p-1.5 bg-white shadow-sm rounded text-primary-container">
+<span class="material-symbols-outlined">list</span>
+</button>
+<button class="p-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined">grid_view</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-body-md text-on-surface-variant">Trier par :</span>
+<select class="bg-transparent border-none text-body-md font-bold focus:ring-0 cursor-pointer">
+<option>Plus récent</option>
+<option>Nom (A-Z)</option>
+<option>Taille</option>
+</select>
+</div>
+</div>
+<div class="fluent-card rounded-lg overflow-hidden">
+<table class="w-full text-left">
+<thead class="bg-surface-container-low border-b border-outline-variant">
+<tr>
+<th class="px-lg py-3 font-label-md text-on-surface-variant uppercase">Nom du fichier</th>
+<th class="px-lg py-3 font-label-md text-on-surface-variant uppercase">Statut</th>
+<th class="px-lg py-3 font-label-md text-on-surface-variant uppercase">Propriétaire</th>
+<th class="px-lg py-3 font-label-md text-on-surface-variant uppercase">Date</th>
+<th class="px-lg py-3 font-label-md text-on-surface-variant uppercase">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Document with SoT badge -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">picture_as_pdf</span>
+<div>
+<div class="font-body-md text-on-surface">Rapport_Intermédiaire_Audit_V4.2.pdf</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="status-pill bg-primary/10 text-primary-container border border-primary/20 scale-[0.8] origin-left">
+<span class="material-symbols-outlined text-[10px] mr-0.5" style="font-variation-settings: 'FILL' 1;">verified</span>
+                                                    VERSION FAISANT FOI
+                                                </span>
+</div>
+</div>
+</div>
+</td>
+<td class="px-lg py-4">
+<span class="status-pill bg-on-secondary-container/10 text-on-secondary-container border border-on-secondary-container/30">Validé</span>
+</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">J-D. Senard</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">12/02/2024</td>
+<td class="px-lg py-4">
+<button class="p-2 hover:bg-surface-container-high rounded-full"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+<!-- Standard document -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">description</span>
+<div class="font-body-md text-on-surface">Annexe_B_Justificatifs_Comptables.docx</div>
+</div>
+</td>
+<td class="px-lg py-4">
+<span class="status-pill bg-surface-container-highest text-on-surface-variant">En relecture</span>
+</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">M-C. Lefort</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">11/02/2024</td>
+<td class="px-lg py-4">
+<button class="p-2 hover:bg-surface-container-high rounded-full"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+<!-- Standard document -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">table_chart</span>
+<div class="font-body-md text-on-surface">Balance_Générale_2024_Q4.xlsx</div>
+</div>
+</td>
+<td class="px-lg py-4">
+<span class="status-pill bg-surface-container-highest text-on-surface-variant">Brouillon</span>
+</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">H. Dupont</td>
+<td class="px-lg py-4 text-body-md text-on-surface-variant">09/02/2024</td>
+<td class="px-lg py-4">
+<button class="p-2 hover:bg-surface-container-high rounded-full"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Tab Content Placeholders (Simulated for Navigation Logic) -->
+<div class="tab-content hidden p-xl text-center text-on-surface-variant font-body-lg" id="content-réunions">Module des Réunions en cours de chargement...</div>
+<div class="tab-content hidden p-xl text-center text-on-surface-variant font-body-lg" id="content-demandes">Module des Demandes en cours de chargement...</div>
+<div class="tab-content hidden p-xl text-center text-on-surface-variant font-body-lg" id="content-décisions">Module des Décisions en cours de chargement...</div>
+<div class="tab-content hidden p-xl text-center text-on-surface-variant font-body-lg" id="content-historique">Module de l'Historique en cours de chargement...</div>
+</div>
+</main>
+<!-- Contextual FAB (Suppressed on specific pages, but relevant for Mission Home/Aperçu) -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary-container text-white rounded-full shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-50" id="main-fab">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<script>
+        function switchTab(tabId) {
+            // Hide all content
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            // Reset all tab styles
+            const tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach(tab => {
+                tab.classList.remove('text-on-surface');
+                tab.classList.add('text-on-surface-variant');
+            });
+
+            const indicators = document.querySelectorAll('.active-tab-indicator');
+            indicators.forEach(indicator => indicator.classList.add('hidden'));
+
+            // Show selected content
+            const targetContent = document.getElementById('content-' + tabId);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+
+            // Set active tab styles
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.remove('text-on-surface-variant');
+                targetTab.classList.add('text-on-surface');
+            }
+
+            const targetIndicator = document.getElementById('indicator-' + tabId);
+            if (targetIndicator) {
+                targetIndicator.classList.remove('hidden');
+            }
+
+            // Contextual FAB suppression
+            const fab = document.getElementById('main-fab');
+            if (tabId === 'historique' || tabId === 'logistique') {
+                fab.style.display = 'none';
+            } else {
+                fab.style.display = 'flex';
+            }
+        }
+
+        // Initialize micro-interactions
+        document.querySelectorAll('button, a').forEach(el => {
+            el.addEventListener('click', function(e) {
+                // Subtle ripple-like effect could be added here
+            });
+        });
+    </script>
+</body></html>

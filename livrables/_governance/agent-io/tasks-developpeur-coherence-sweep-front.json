@@ -1,0 +1,16 @@
+[
+  {
+    "id": "T-COHSWEEP-BACK-01",
+    "title": "Projeter reviewStatus (Validated) sur le read model de suivi des demandes (RequestLineView)",
+    "profile": "developpeur",
+    "status": "done",
+    "note": "Fait le 2026-07-08 (coherence-sweep-final) : TrackingItem (US-036) et RequestCentreItem (US-031) portent ReviewStatus (optionnel) ; RequestTrackingReader + RequestCentreReader recoivent IContributionStore et projettent le verdict de la contribution active (LU depuis Contribution.ReviewStatus, jamais recalcule). GET /api/v1/requests/tracking et /request-centre exposent reviewStatus ; le front consomme deja le champ. Gates 0/0 + tsc 0 ; Requests 13/13, host 44/44. Voir 06-dev/vertical-slices/coherence-sweep-final-impl.md. R-COHSWEEP-01 levee.",
+    "context": "Suite au coherence-sweep-front (point 3) : le front est prêt à rendre l'état « Validée (retenue pour l'assemblage) » et à retirer « Renvoyer en révision » sur une contribution déjà validée, via le champ OPTIONNEL RequestLineView.reviewStatus. Le back (RequestTrackingReader, BC-03) doit projeter reviewStatus (PendingReview/Validated) dans GET /api/v1/requests/tracking pour activer ce comportement. Cloisonnement inchangé (le serveur reste l'autorité). Aucun changement de front requis une fois la projection en place. Voir risque R-COHSWEEP-01.",
+    "inputs": [
+      "livrables/06-dev/vertical-slices/coherence-sweep-front-impl.md",
+      "src/web/modules/requests/requestsApi.ts (RequestLineView.reviewStatus optionnel)",
+      "src/web/modules/requests/RequestTrackingDashboard.tsx",
+      "src/web/modules/requests/RequestCentre.tsx"
+    ]
+  }
+]

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Accueil par rôle</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .greet{padding:20px 0 4px}
+  .greet .eyebrow{font-size:var(--fs-100);text-transform:uppercase;letter-spacing:.06em;color:var(--fg2);font-weight:700}
+  .greet h1{font-size:var(--fs-600);line-height:var(--lh-600);font-weight:var(--fw-semibold);margin:6px 0 4px;color:var(--brand)}
+  .greet .sub{color:var(--fg2);font-size:var(--fs-300)}
+  .home-grid{display:grid;grid-template-columns:1fr 320px;gap:var(--sp-l);align-items:start;margin-top:var(--sp-l)}
+  .onboard{border-left:6px solid var(--accent);background:linear-gradient(135deg,var(--bg),var(--surface-alt))}
+  .onboard h3{font-size:var(--fs-400);color:var(--brand);margin:0 0 8px}
+  .onboard p{color:var(--fg2);margin:0 0 16px}
+  .checklist{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:12px}
+  .checklist li{display:flex;gap:12px;align-items:flex-start}
+  .checklist .ic{width:20px;height:20px;flex:0 0 20px;color:var(--brand)}
+  .checklist li.todo .ic{color:var(--stroke)}
+  .checklist .tt{font-weight:600;font-size:var(--fs-200)}
+  .checklist .ss{font-size:var(--fs-100);color:var(--fg2)}
+  .taskcard{padding:0;overflow:hidden}
+  .taskcard > header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--stroke)}
+  .taskcard > header h3{margin:0;font-size:var(--fs-300);color:var(--brand)}
+  .taskcard .foot{padding:12px;text-align:center;border-top:1px solid var(--stroke-soft)}
+  .t-title{font-weight:600;color:var(--brand)}
+  .t-ref{font-size:var(--fs-100);color:var(--fg2)}
+  .aside-card + .aside-card{margin-top:var(--sp-l)}
+  .switcher{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+  .switcher button{font-size:12px;padding:5px 12px;border:1px solid var(--stroke);border-radius:var(--radius-pill);background:var(--bg);cursor:pointer;color:var(--fg2);font-weight:600}
+  .switcher button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .demo-note{font-size:var(--fs-100);color:var(--fg2);margin:8px 0 0}
+  .statectrls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+  .statectrls button{font-size:12px;padding:5px 12px;border:1px solid var(--stroke);border-radius:var(--radius-s);background:var(--bg);cursor:pointer;color:var(--fg2);font-weight:600}
+  .statectrls button[aria-pressed="true"]{background:var(--subtle);color:var(--brand);border-color:var(--brand)}
+  .panelwrap[hidden]{display:none}
+  @media (max-width:900px){.home-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <!-- TopBar (couche partagée) -->
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une mission, un document…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 3 non lues">🔔<span class="dot" aria-hidden="true">3</span></button>
+    <button class="profile" id="profileBtn" aria-label="Profil actif — changer de profil"><span class="avatar" id="profileAvatar" aria-hidden="true">DS</span><span id="profileLabel">Advisor / DSG</span></button>
+  </header>
+
+  <div class="body">
+    <!-- SideNav groupée (couche partagée) -->
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup" role="group" aria-label="Mon espace"><p class="grouplabel">Mon espace</p>
+        <a href="./accueil-role.html" class="active" aria-current="page"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Cycle mission"><p class="grouplabel">Cycle mission</p>
+        <a href="./calendrier-missions.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="./invitations-liste.html"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Invitations &amp; décisions</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Collaboration"><p class="grouplabel">Collaboration</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10M12 6v6l4 2"/></svg>Request Centre</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0z"/></svg>Suivi des demandes</a>
+      </div>
+      <div class="navgroup" role="group" aria-label="Connaissance"><p class="grouplabel">Connaissance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2zM13 3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z"/></svg>Recherche</a>
+        <a href="#" lang="en"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg><span aria-label="Centre de connaissances">Knowledge Centre</span></a>
+      </div>
+      <div class="navgroup navfoot" role="group" aria-label="Gouvernance"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+        <!-- Administration : NON RENDU hors P07 (R-ACC-06). Ajouté dynamiquement pour le rôle P07. -->
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="main" id="main" tabindex="-1">
+      <div class="content">
+
+        <!-- Contrôles de démonstration (hors produit) -->
+        <div class="card" style="margin-top:16px;padding:14px 18px">
+          <p class="grouplabel" style="padding:0;margin:0 0 6px">Démonstration — variantes de rôle & états (hors produit)</p>
+          <div class="switcher" role="group" aria-label="Choisir un rôle simulé">
+            <button data-role="P03" aria-pressed="true">P03 · Advisor / DSG</button>
+            <button data-role="P05" aria-pressed="false">P05 · Support / Coordinateur</button>
+          </div>
+          <div class="statectrls" role="group" aria-label="Choisir un état d'écran">
+            <button data-state="success" aria-pressed="true">Succès (nominal)</button>
+            <button data-state="onboarding" aria-pressed="false">Vide / Onboarding (1re visite)</button>
+            <button data-state="loading" aria-pressed="false">Chargement</button>
+            <button data-state="error" aria-pressed="false">Erreur</button>
+          </div>
+          <p class="demo-note">En production, le rôle vient de <code>ProfileContext</code> et l'état des tâches vient de l'API ; ces bascules ne sont que pour la revue G2.</p>
+        </div>
+
+        <!-- Salutation role-aware -->
+        <div class="greet">
+          <p class="eyebrow">Tableau de bord personnel</p>
+          <h1 id="greetTitle">Bonjour — Advisor / DSG</h1>
+          <p class="sub" id="greetSub">Vous avez 4 tâches prioritaires qui demandent votre attention.</p>
+        </div>
+
+        <!-- ÉTAT : Succès (nominal) -->
+        <div class="panelwrap" id="s-success" role="status" aria-live="polite">
+          <div class="home-grid">
+            <div class="card taskcard">
+              <header>
+                <h3>Mes tâches / demandes</h3>
+                <button class="btn ghost" aria-label="Filtrer la liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtrer</button>
+              </header>
+              <table>
+                <thead><tr><th>Sujet</th><th>Mission liée</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+                <tbody id="taskBody"><!-- injecté selon le rôle --></tbody>
+              </table>
+              <div class="foot"><button class="btn ghost" id="seeAll">Voir toutes les tâches (24)</button></div>
+            </div>
+
+            <div>
+              <!-- CTA primaire selon rôle -->
+              <div class="card aside-card">
+                <h3 id="ctaHead" style="margin-top:0">Action prioritaire</h3>
+                <p class="sub" id="ctaHint" style="color:var(--fg2);font-size:var(--fs-200);margin:0 0 14px"></p>
+                <button class="btn primary" id="primaryCta" style="width:100%;justify-content:center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                  <span id="primaryCtaLabel">Créer une mission</span>
+                </button>
+              </div>
+              <!-- Raccourcis de section -->
+              <div class="card aside-card">
+                <h3 style="margin-top:0">Raccourcis</h3>
+                <ul class="dl">
+                  <li><div class="who"><div class="t"><a href="./calendrier-missions.html">Calendrier des missions</a></div><div class="s">Cycle mission</div></div></li>
+                  <li><div class="who"><div class="t"><a href="./invitations-liste.html">Invitations &amp; décisions</a></div><div class="s">Cycle mission</div></div></li>
+                  <li><div class="who"><div class="t"><a href="#">Suivi des demandes</a></div><div class="s">Collaboration</div></div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Vide / Onboarding (1re visite) — jamais un cul-de-sac -->
+        <div class="panelwrap" id="s-onboarding" hidden role="status">
+          <div class="home-grid">
+            <div class="card onboard">
+              <h3 id="onboardHead">Préparez une mission complète sans quitter l'outil.</h3>
+              <p id="onboardLead">Bienvenue. Voici comment démarrer votre première mission de bout en bout.</p>
+              <ul class="checklist" id="onboardChecklist">
+                <li class="done"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg><div><div class="tt">Définir le périmètre</div><div class="ss">Type de mission, dates, confidentialité</div></div></li>
+                <li class="todo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><div><div class="tt">Rattacher l'engagement approuvé</div><div class="ss">Depuis une invitation « Engagée »</div></div></li>
+                <li class="todo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><div><div class="tt">Demander les inputs aux Directions</div><div class="ss">Un Draft par Direction ciblée</div></div></li>
+              </ul>
+              <button class="btn primary" id="onboardCta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span id="onboardCtaLabel">Créer une mission</span></button>
+            </div>
+            <div class="card aside-card">
+              <h3 style="margin-top:0">Besoin d'aide ?</h3>
+              <p class="sub" style="color:var(--fg2);font-size:var(--fs-200)">Consultez le guide de démarrage ou parcourez le Knowledge Centre pour réutiliser un modèle existant.</p>
+              <button class="btn" style="width:100%;justify-content:center">Ouvrir le guide</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Chargement (skeleton, jamais un cadre blanc) -->
+        <div class="panelwrap" id="s-loading" hidden aria-busy="true" aria-label="Chargement de vos tâches">
+          <div class="home-grid">
+            <div class="card taskcard" style="padding:18px 20px">
+              <div class="skeleton line" style="width:40%;height:16px"></div>
+              <div class="skeleton row"></div><div class="skeleton row"></div>
+              <div class="skeleton row"></div><div class="skeleton row"></div>
+            </div>
+            <div>
+              <div class="card aside-card"><div class="skeleton line" style="width:60%"></div><div class="skeleton row"></div></div>
+              <div class="card aside-card"><div class="skeleton line" style="width:50%"></div><div class="skeleton line"></div><div class="skeleton line" style="width:80%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉTAT : Erreur (message + reprise) -->
+        <div class="panelwrap" id="s-error" hidden>
+          <div class="card errorstate" role="alert">
+            <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <h4>Impossible de charger votre tableau de bord</h4>
+            <p>Le service n'a pas répondu. Vérifiez votre connexion, puis réessayez.</p>
+            <button class="btn primary" id="retryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 8a8 8 0 0 0-14-3M4 16a8 8 0 0 0 14 3"/></svg>Réessayer</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('svg:not([aria-label]):not([role])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  // --- Données role-aware (démonstration ; en production via l'API) --------
+  const ROLES = {
+    P03: {
+      label:'Advisor / DSG', avatar:'DS',
+      greet:'Bonjour — Advisor / DSG',
+      sub:'Vous avez 4 tâches prioritaires qui demandent votre attention.',
+      ctaLabel:'Créer une mission', ctaHint:'Provisionnez un espace de mission depuis un engagement approuvé.',
+      ctaHref:'#', ctaIcon:'add',
+      onboardHead:'Préparez une mission complète sans quitter l’outil.',
+      onboardLead:'Bienvenue. Voici comment démarrer votre première mission de bout en bout.',
+      tasks:[
+        {t:'Consolider le dossier Comité Budget',ref:'MIS-2026-014',mission:'Comité Budget T3 2026',due:'Aujourd’hui 17:00',badge:'b-danger',state:'overdue',label:'En retard',en:'overdue'},
+        {t:'Assembler le briefing final',ref:'DOC-2026-208',mission:'Revue des comptes 2024',due:'Demain',badge:'b-warning',state:'AwaitingSignOff',label:'À approuver',en:'AwaitingSignOff'},
+        {t:'Créer une demande d’inputs — RH',ref:'REQ-2026-441',mission:'Sommet Coopération',due:'04/07/2026',badge:'b-info',state:'Pending',label:'À faire',en:'Pending'},
+        {t:'Rattacher le programme protocolaire',ref:'MIS-2026-014',mission:'Comité Budget T3 2026',due:'05/07/2026',badge:'b-info',state:'InPreparation',label:'En préparation',en:'InPreparation'},
+      ]
+    },
+    P05: {
+      label:'Support / Coordinateur', avatar:'SC',
+      greet:'Bonjour — Support / Coordinateur',
+      sub:'3 demandes en retard à relancer et 2 invitations à enregistrer.',
+      ctaLabel:'Enregistrer une invitation', ctaHint:'Saisissez une invitation reçue — point d’entrée unique et tracé.',
+      ctaHref:'./invitations-liste.html', ctaIcon:'add',
+      onboardHead:'Fini le suivi Excel : l’état de chaque demande en un coup d’œil.',
+      onboardLead:'Bienvenue. Enregistrez une invitation et suivez les relances au même endroit.',
+      tasks:[
+        {t:'Relancer — Chiffres trimestriels',ref:'REQ-2026-402',mission:'Comité Budget T3 2026',due:'Échéance dépassée 2 j',badge:'b-danger',state:'overdue',label:'En retard',en:'overdue'},
+        {t:'Relancer — Éléments RH',ref:'REQ-2026-407',mission:'Sommet Coopération',due:'Échéance dépassée 1 j',badge:'b-danger',state:'overdue',label:'En retard',en:'overdue'},
+        {t:'Enregistrer l’invitation UNESCO',ref:'INV-2026-118',mission:'—',due:'Reçue 02/07',badge:'b-info',state:'Pending',label:'À décider',en:'Pending'},
+        {t:'Suivi contribution — Contrôle de gestion',ref:'REQ-2026-402',mission:'Comité Budget T3 2026',due:'05/07/2026',badge:'b-info',state:'Pending',label:'En attente',en:'Pending'},
+      ]
+    }
+  };
+
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function renderRole(code){
+    const r = ROLES[code];
+    document.getElementById('greetTitle').textContent = r.greet;
+    document.getElementById('greetSub').textContent = r.sub;
+    document.getElementById('profileLabel').textContent = r.label;
+    document.getElementById('profileAvatar').textContent = r.avatar;
+    document.getElementById('primaryCtaLabel').textContent = r.ctaLabel;
+    document.getElementById('primaryCta').setAttribute('onclick',`location.href='${r.ctaHref}'`);
+    document.getElementById('ctaHint').textContent = r.ctaHint;
+    document.getElementById('onboardHead').textContent = r.onboardHead;
+    document.getElementById('onboardLead').textContent = r.onboardLead;
+    document.getElementById('onboardCtaLabel').textContent = r.ctaLabel;
+    document.getElementById('onboardCta').setAttribute('onclick',`location.href='${r.ctaHref}'`);
+    // Tâches priorisées : en retard d'abord (déjà ordonnées dans les données)
+    document.getElementById('taskBody').innerHTML = r.tasks.map(x=>`
+      <tr>
+        <td><div class="t-title">${esc(x.t)}</div><div class="t-ref">Réf : ${esc(x.ref)}</div></td>
+        <td class="v">${esc(x.mission)}</td>
+        <td class="v">${esc(x.due)}</td>
+        <td><span class="badge ${x.badge}" title="${esc(x.en)}">${esc(x.label)}</span></td>
+        <td class="rowcta"><button class="btn ghost" aria-label="Ouvrir : ${esc(x.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></td>
+      </tr>`).join('');
+  }
+
+  // Bascule de rôle
+  const roleBtns = document.querySelectorAll('.switcher button');
+  roleBtns.forEach(b=>b.addEventListener('click',()=>{
+    roleBtns.forEach(x=>x.setAttribute('aria-pressed', x===b));
+    renderRole(b.dataset.role);
+  }));
+
+  // Bascule d'état
+  const stateBtns = document.querySelectorAll('.statectrls button');
+  function showState(id){
+    ['success','onboarding','loading','error'].forEach(s=>{
+      document.getElementById('s-'+s).hidden = (s!==id);
+    });
+  }
+  stateBtns.forEach(b=>b.addEventListener('click',()=>{
+    stateBtns.forEach(x=>x.setAttribute('aria-pressed', x===b));
+    showState(b.dataset.state);
+  }));
+  document.getElementById('retryBtn').addEventListener('click',()=>{
+    stateBtns.forEach(x=>x.setAttribute('aria-pressed', x.dataset.state==='loading'));
+    showState('loading');
+    setTimeout(()=>{stateBtns.forEach(x=>x.setAttribute('aria-pressed', x.dataset.state==='success'));showState('success');},900);
+  });
+
+  renderRole('P03');
+  showState('success');
+</script>
+</body>
+</html>

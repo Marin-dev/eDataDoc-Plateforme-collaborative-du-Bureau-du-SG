@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Consolidation &amp; Assemblage</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .drag-handle { cursor: grab; }
+        .drag-handle:active { cursor: grabbing; }
+        .document-preview-container {
+            scrollbar-width: thin;
+            scrollbar-color: #D1D1D1 transparent;
+        }
+        .document-preview-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .document-preview-container::-webkit-scrollbar-thumb {
+            background-color: #D1D1D1;
+            border-radius: 10px;
+        }
+        .soft-highlight { background-color: #E8EFF6; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#a0c9ff",
+                        "on-primary-container": "#8ebdf9",
+                        "background": "#fcf9f8",
+                        "secondary-container": "#e1dfdf",
+                        "on-tertiary-fixed": "#271900",
+                        "outline": "#727780",
+                        "on-error-container": "#93000a",
+                        "surface": "#fcf9f8",
+                        "on-primary-fixed-variant": "#07497d",
+                        "surface-tint": "#2d6197",
+                        "surface-container-low": "#f6f3f2",
+                        "on-tertiary-container": "#ddb46b",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "inverse-on-surface": "#f3f0ef",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "primary": "#00355f",
+                        "outline-variant": "#c2c7d1",
+                        "on-background": "#1b1b1b",
+                        "surface-dim": "#dcd9d9",
+                        "tertiary-container": "#624503",
+                        "surface-container-high": "#eae7e7",
+                        "secondary": "#5e5e5e",
+                        "surface-bright": "#fcf9f8",
+                        "on-secondary-container": "#636262",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#464747",
+                        "surface-variant": "#e5e2e1",
+                        "secondary-fixed-dim": "#c7c6c6",
+                        "inverse-surface": "#313030",
+                        "tertiary-fixed": "#ffdea7",
+                        "primary-fixed": "#d2e4ff",
+                        "secondary-fixed": "#e4e2e2",
+                        "tertiary-fixed-dim": "#eac076",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#1b1b1b",
+                        "surface-container-highest": "#e5e2e1",
+                        "tertiary": "#463000",
+                        "primary-container": "#0f4c81",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001c37"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "top_bar_height": "48px",
+                        "gutter": "16px",
+                        "base_unit": "4px",
+                        "margin": "24px",
+                        "sidebar_width": "280px",
+                        "target_size": "44px"
+                    },
+                    "fontFamily": {
+                        "display": ["Libre Franklin"],
+                        "label-bold": ["Public Sans"],
+                        "caption": ["Public Sans"],
+                        "title-lg": ["Public Sans"],
+                        "body-sm": ["Public Sans"],
+                        "body-default": ["Public Sans"],
+                        "headline": ["Libre Franklin"]
+                    },
+                    "fontSize": {
+                        "display": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "caption": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "title-lg": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "body-default": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-default select-none overflow-hidden h-screen flex flex-col">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 w-full h-[48px] bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-50">
+<div class="flex items-center gap-4">
+<span class="font-display text-display font-bold text-primary">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<span class="font-headline text-headline text-on-surface-variant opacity-70">Consolidation &amp; Assemblage</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-high p-2 transition-colors cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-high p-2 transition-colors cursor-pointer">help</span>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Corporate headshot of a professional government official with a neutral expression, wearing a tailored navy suit. The lighting is soft and professional, against a clean light grey backdrop, maintaining the institutional high-fidelity aesthetic of the eDataDoc platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzl6ogah2J8-iTD1lJnPdPSJxvHod70Zhiv-ALaVhJ520YxDg5zmWUs_o6qK8okTA8E9HzJs--8XFYrI1kuX6N7DIxgpYGW2RoXYUen0xdcemGg8k29R5YsCrNRmAccBlS6-WAhh7DLAZ9BuhM6Xb49ijV0ixd-V2xQSFaXJGw71RPHUIt-d5d5rTRL3HlkiFbv8Fe_Ewdtu8xiGY-yJ6jdpoFm0kH76e0UCumsp6Olvnf8nRmVdnpl17Kv2X1aITkFGJ31e4wogs"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-[48px] w-sidebar_width h-[calc(100vh-48px)] bg-surface-container-low border-r border-outline-variant flex flex-col py-4">
+<nav class="flex-grow">
+<!-- Navigation Items Mapping -->
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Mon Espace</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold bg-primary-container text-on-primary-container font-bold rounded-lg transition-all">
+<span class="material-symbols-outlined">assignment</span>
+<span>Cycle Mission</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">group</span>
+<span>Collaboration</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">menu_book</span>
+<span>Connaissance</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container transition-all">
+<span class="material-symbols-outlined">gavel</span>
+<span>Gouvernance</span>
+</div>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-4">
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container transition-all">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer font-label-bold text-label-bold text-on-surface-variant hover:bg-secondary-container transition-all">
+<span class="material-symbols-outlined">contact_support</span>
+<span>Support</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar_width mt-[48px] flex-grow flex flex-col overflow-hidden">
+<!-- Step 1: Configure (Top Bar) -->
+<section class="h-[72px] bg-surface border-b border-outline-variant flex items-center px-gutter gap-8">
+<div class="flex flex-col">
+<label class="text-caption text-on-surface-variant font-label-bold uppercase tracking-wider mb-1">Type de Document</label>
+<div class="flex items-center bg-surface-container-low border border-outline px-3 h-8 rounded-lg gap-2 cursor-pointer hover:bg-surface-container">
+<span class="text-body-default font-semibold">Note de briefing</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col">
+<label class="text-caption text-on-surface-variant font-label-bold uppercase tracking-wider mb-1">Groupement</label>
+<div class="flex items-center bg-surface-container-low border border-outline px-3 h-8 rounded-lg gap-2 cursor-pointer hover:bg-surface-container">
+<span class="text-body-default">Par direction</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</div>
+</div>
+<div class="h-10 w-[1px] bg-outline-variant ml-4"></div>
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined">info</span>
+<span class="text-body-sm italic">Mode assemblage actif : fusion des paragraphes validés uniquement.</span>
+</div>
+</section>
+<!-- Main Workspace: Compose (Left/Center) & Preview (Right) -->
+<div class="flex flex-grow overflow-hidden">
+<!-- Compose Section -->
+<div class="w-[450px] flex flex-col border-r border-outline-variant bg-surface-container-lowest">
+<div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+<h2 class="font-title-lg text-title-lg">Contributions Validées</h2>
+<span class="text-caption bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded-full font-bold">3 DISPONIBLES</span>
+</div>
+<div class="flex-grow flex flex-col overflow-y-auto p-4 gap-6">
+<!-- Contributions Checklist Group -->
+<div>
+<h3 class="text-label-bold text-on-surface-variant mb-3 uppercase tracking-widest text-[10px]">Sources par entité</h3>
+<div class="space-y-2">
+<!-- Juridique -->
+<div class="flex items-start gap-3 p-3 border border-outline-variant rounded-lg hover:border-primary transition-colors cursor-pointer soft-highlight">
+<div class="mt-1"><input checked="" class="rounded-sm border-outline text-primary focus:ring-primary h-4 w-4" type="checkbox"/></div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="text-body-default font-bold">Direction Juridique</p>
+<span class="text-caption text-on-surface-variant">Hier, 16:45</span>
+</div>
+<p class="text-body-sm text-on-surface-variant truncate">Analyse de conformité et risques...</p>
+</div>
+</div>
+<!-- RH -->
+<div class="flex items-start gap-3 p-3 border border-outline-variant rounded-lg hover:border-primary transition-colors cursor-pointer soft-highlight">
+<div class="mt-1"><input checked="" class="rounded-sm border-outline text-primary focus:ring-primary h-4 w-4" type="checkbox"/></div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="text-body-default font-bold">Ressources Humaines</p>
+<span class="text-caption text-on-surface-variant">Aujourd'hui, 09:12</span>
+</div>
+<p class="text-body-sm text-on-surface-variant truncate">Impact organisationnel et masse salariale...</p>
+</div>
+</div>
+<!-- Finances -->
+<div class="flex items-start gap-3 p-3 border border-outline-variant rounded-lg hover:border-primary transition-colors cursor-pointer soft-highlight">
+<div class="mt-1"><input checked="" class="rounded-sm border-outline text-primary focus:ring-primary h-4 w-4" type="checkbox"/></div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="text-body-default font-bold">Finances</p>
+<span class="text-caption text-on-surface-variant">Aujourd'hui, 11:30</span>
+</div>
+<p class="text-body-sm text-on-surface-variant truncate">Projection budgétaire 2024-2026...</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Reordering Section -->
+<div>
+<h3 class="text-label-bold text-on-surface-variant mb-3 uppercase tracking-widest text-[10px]">Sections Retenues (Ordre)</h3>
+<div class="space-y-1">
+<div class="flex items-center gap-3 p-2 bg-surface-container border border-outline-variant rounded-lg group">
+<span class="material-symbols-outlined drag-handle text-outline-variant group-hover:text-primary">drag_indicator</span>
+<span class="text-caption font-bold w-6">01.</span>
+<span class="text-body-sm flex-grow">Introduction &amp; Contexte</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">close</span>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container border border-outline-variant rounded-lg group">
+<span class="material-symbols-outlined drag-handle text-outline-variant group-hover:text-primary">drag_indicator</span>
+<span class="text-caption font-bold w-6">02.</span>
+<span class="text-body-sm flex-grow">Analyse des risques (Juridique)</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">close</span>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container border border-outline-variant rounded-lg group">
+<span class="material-symbols-outlined drag-handle text-outline-variant group-hover:text-primary">drag_indicator</span>
+<span class="text-caption font-bold w-6">03.</span>
+<span class="text-body-sm flex-grow">Implications Budgétaires (Finances)</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">close</span>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container border border-outline-variant rounded-lg group">
+<span class="material-symbols-outlined drag-handle text-outline-variant group-hover:text-primary">drag_indicator</span>
+<span class="text-caption font-bold w-6">04.</span>
+<span class="text-body-sm flex-grow">Aspects Opérationnels (RH)</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">close</span>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container border border-outline-variant rounded-lg group">
+<span class="material-symbols-outlined drag-handle text-outline-variant group-hover:text-primary">drag_indicator</span>
+<span class="text-caption font-bold w-6">05.</span>
+<span class="text-body-sm flex-grow">Conclusion &amp; Recommandations</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">close</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Document Preview (Faithful doc viewer) -->
+<div class="flex-grow bg-surface-dim p-gutter relative overflow-hidden flex flex-col">
+<!-- Toolbar for Viewer -->
+<div class="absolute top-4 right-4 z-10 flex gap-2">
+<div class="bg-white/90 backdrop-blur-sm border border-outline-variant rounded flex shadow-sm">
+<button class="p-2 hover:bg-surface-container-low transition-colors border-r border-outline-variant"><span class="material-symbols-outlined text-[20px]">zoom_in</span></button>
+<button class="p-2 hover:bg-surface-container-low transition-colors border-r border-outline-variant"><span class="material-symbols-outlined text-[20px]">zoom_out</span></button>
+<button class="p-2 hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[20px]">print</span></button>
+</div>
+</div>
+<div class="document-preview-container flex-grow overflow-y-auto flex justify-center py-8">
+<!-- A4 Document Layout -->
+<article class="bg-white shadow-lg w-[800px] min-h-[1100px] p-[80px] relative text-[#1b1b1b]">
+<!-- Confidential Badge -->
+<div class="absolute top-8 right-8">
+<span class="bg-primary text-tertiary-fixed font-bold text-[10px] px-3 py-1 uppercase tracking-widest border border-tertiary-fixed-dim">Version faisant foi</span>
+</div>
+<header class="mb-12 border-b-2 border-primary pb-6">
+<h1 class="text-[28px] font-bold uppercase tracking-tight text-primary">Note de Briefing Stratégique</h1>
+<p class="text-caption font-semibold text-on-surface-variant mt-2">Réf : ND-2024-089-A | Date : 24 Mai 2024</p>
+</header>
+<section class="space-y-8">
+<!-- Section 1 -->
+<div>
+<h2 class="text-lg font-bold border-l-4 border-primary pl-4 mb-4">1. Introduction &amp; Contexte Général</h2>
+<p class="text-body-default leading-relaxed text-justify">
+                                    Le présent document expose les conclusions préliminaires relatives au projet de restructuration institutionnelle. L'assemblage des contributions ci-après constitue la base de travail pour la séance de signature interministérielle.
+                                </p>
+</div>
+<!-- Section 2 - Source of Truth Highlight -->
+<div class="bg-primary/5 border border-primary/20 p-4 relative">
+<div class="absolute -left-3 top-4 bg-primary text-white text-[9px] px-1 font-bold">VÉRIDIQUE</div>
+<h2 class="text-lg font-bold mb-4">2. Analyse des risques (Juridique)</h2>
+<p class="text-body-default leading-relaxed text-justify italic">
+                                    "L'examen des contrats de prestation indique une marge de manœuvre de 15% sur les clauses de résiliation anticipée sans pénalités majeures. Les risques contentieux sont évalués à un niveau faible sous réserve de validation par le Conseil d'État."
+                                </p>
+<div class="mt-2 text-[10px] text-primary font-bold">SOURCE : DIRECTION JURIDIQUE (ID-992)</div>
+</div>
+<!-- Section 3 -->
+<div>
+<h2 class="text-lg font-bold border-l-4 border-primary pl-4 mb-4">3. Implications Budgétaires (Finances)</h2>
+<p class="text-body-default leading-relaxed text-justify">
+                                    Les projections pour l'exercice 2024-2026 font état d'un besoin de financement complémentaire de 2.4M€. L'optimisation des coûts de structure devrait permettre d'absorber 600k€ dès la première année d'exploitation.
+                                </p>
+</div>
+</section>
+</article>
+</div>
+</div>
+</div>
+<!-- Sticky Action Bar -->
+<footer class="h-16 bg-white border-t border-[#D1D1D1] px-gutter flex justify-between items-center z-40">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-on-surface-variant font-semibold">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-body-default">3 contributions retenues</span>
+</div>
+<div class="h-6 w-[1px] bg-outline-variant"></div>
+<button class="text-body-sm font-bold text-primary hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">history</span>
+                    Historique des versions
+                </button>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-6 py-2 border border-primary text-primary font-bold text-body-default hover:bg-primary/5 transition-all rounded">
+                    Assembler
+                </button>
+<button class="px-6 py-2 bg-primary text-white font-bold text-body-default hover:bg-primary-container transition-all flex items-center gap-2 rounded shadow-sm">
+<span class="material-symbols-outlined text-[20px]">history_edu</span>
+                    Soumettre pour sign-off
+                </button>
+</div>
+</footer>
+</main>
+<!-- Micro-interaction Script -->
+<script>
+        document.querySelectorAll('.drag-handle').forEach(handle => {
+            handle.addEventListener('mousedown', () => {
+                handle.parentElement.classList.add('shadow-md', 'scale-[1.02]', 'bg-white');
+                handle.parentElement.classList.remove('bg-surface-container');
+            });
+            window.addEventListener('mouseup', () => {
+                handle.parentElement.classList.remove('shadow-md', 'scale-[1.02]', 'bg-white');
+                handle.parentElement.classList.add('bg-surface-container');
+            });
+        });
+
+        // Simple checkbox toggle logic simulation
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const parent = e.target.closest('.soft-highlight');
+                if(!e.target.checked) {
+                    parent.style.opacity = '0.5';
+                    parent.classList.remove('soft-highlight');
+                } else {
+                    parent.style.opacity = '1';
+                    parent.classList.add('soft-highlight');
+                }
+            });
+        });
+    </script>
+</body></html>

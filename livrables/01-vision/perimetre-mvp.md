@@ -66,7 +66,21 @@ profondeur** suivantes :
 | Application native iPad | Consultation via web responsive au MVP | Post-MVP |
 | Intégrations Concur, flux RSS/Media review | Périphériques au cœur de valeur | Post-MVP |
 | Parité analytics Power BI (dashboards avancés) | Non essentiel au workflow simple | Post-MVP |
+| Écran **Analyses & reporting** (gouvernance, agrégats) | Ajout de périmètre hors brief E01–E20 ; cadrage read-model/k-anonymat requis | **DEC-0107**, post-MVP |
+| Écrans **Paramètres · Profil / Sécurité** (compte utilisateur) | Préférences/sécurité non modélisées au MVP ; sécurité réelle liée à l'IdP fédéré | **DEC-0107**, post-MVP (sécurité liée Entra ID, DEC-0077) |
 | Automatisations documentaires avancées (smart controls Word complexes) | Assemblage simple suffit au MVP | Post-MVP / itérations |
+| Transmission Notes (correspondance legacy) — oubli **O2** | Système legacy distinct du cycle mission | **DEC-0110** : rattaché au cadrage migration legacy, post-MVP |
+| DataDoc Wall + annuaires contacts/hôtels (Knowledge Centre) — oubli **O4** | Composants KC périphériques (US-081 couvre le réemploi doc) | **DEC-0110**, post-MVP |
+| Drag & drop (usabilité P05) — oubli **O5** | Amélioration d'ergonomie (sélecteurs standard au MVP) | **DEC-0110**, post-MVP (enhancement @ui-designer) |
+| Pages pays agrégatives (country pages) — oubli **O6** | Dépend de sources RSS/Media review déjà différées | **DEC-0110**, post-MVP |
+
+> **Change tracking (oubli O3)** : intention MVP **satisfaite** par le journal d'audit append-only
+> (US-004/US-053/US-070) + le versioning / source unique de vérité (US-043/US-044/US-061). Le
+> *change tracking de contenu documentaire fin* (diff intra-corps) est **post-MVP** (co-édition
+> M365/OpenXML) — voir **DEC-0110**.
+
+> **Request Calendar (oubli O1)** : canal d'entrée Department **formalisé** par **US-095** (Proposed) ;
+> capability **C1.5** close. Inclusion MVP vs post-MVP = arbitrage humain (voir DEC-0110 / R-COV-01).
 
 ## Contraintes de planning
 
@@ -78,6 +92,11 @@ profondeur** suivantes :
 - **Implication** : le MVP est un objectif de périmètre (« tous parcours / tous personas »),
   pas une échéance datée. La priorisation @po sert à séquencer l'effort et à réduire le risque
   d'intégration, pas à couper le périmètre livré à la release.
+- **Préversion non-production (DEC-0081, 2026-07-03)** : une préversion interne **non-production**
+  (données synthétiques, sans C2/C3 réel, périmètre complet) pour recueillir du feedback est
+  **compatible** avec cette contrainte — ce n'est **pas** un pilote de périmètre partiel ni une
+  mise en production intermédiaire. La **production** reste subordonnée à Entra ID (post-MVP) et au
+  provisioning cloud complet.
 - **Contrainte de résidence forte** : aucune donnée ne sort de la plateforme / SharePoint /
   M365 sur Azure (G0 q8) — impacte les choix d'intégration et de recherche (G3).
 - **Échelle moyenne** (~20 Departments, ~200 utilisateurs, > 1000 missions/an) : privilégier

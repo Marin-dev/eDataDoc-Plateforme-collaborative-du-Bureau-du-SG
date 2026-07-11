@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Accepter le document</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D1D1;
+            border-radius: 2px;
+        }
+        .confidential-badge {
+            background: linear-gradient(135deg, #00355f 0%, #07497d 100%);
+            color: #ffdea7;
+            border: 1px solid #ffdea7;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#a0c9ff",
+                        "on-primary-container": "#8ebdf9",
+                        "background": "#fcf9f8",
+                        "secondary-container": "#e1dfdf",
+                        "on-tertiary-fixed": "#271900",
+                        "outline": "#727780",
+                        "on-error-container": "#93000a",
+                        "surface": "#fcf9f8",
+                        "on-primary-fixed-variant": "#07497d",
+                        "surface-tint": "#2d6197",
+                        "surface-container-low": "#f6f3f2",
+                        "on-tertiary-container": "#ddb46b",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "inverse-on-surface": "#f3f0ef",
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-surface-variant": "#42474f",
+                        "surface-container": "#f0eded",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary": "#00355f",
+                        "outline-variant": "#c2c7d1",
+                        "on-background": "#1b1b1b",
+                        "surface-dim": "#dcd9d9",
+                        "tertiary-container": "#624503",
+                        "surface-container-high": "#eae7e7",
+                        "secondary": "#5e5e5e",
+                        "surface-bright": "#fcf9f8",
+                        "on-secondary-container": "#636262",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#464747",
+                        "surface-variant": "#e5e2e1",
+                        "secondary-fixed-dim": "#c7c6c6",
+                        "inverse-surface": "#313030",
+                        "tertiary-fixed": "#ffdea7",
+                        "primary-fixed": "#d2e4ff",
+                        "secondary-fixed": "#e4e2e2",
+                        "tertiary-fixed-dim": "#eac076",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#1b1b1b",
+                        "surface-container-highest": "#e5e2e1",
+                        "tertiary": "#463000",
+                        "primary-container": "#0f4c81",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001c37"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "top_bar_height": "48px",
+                        "gutter": "16px",
+                        "base_unit": "4px",
+                        "margin": "24px",
+                        "sidebar_width": "280px",
+                        "target_size": "44px"
+                    },
+                    "fontFamily": {
+                        "display": ["Libre Franklin"],
+                        "label-bold": ["Public Sans"],
+                        "caption": ["Public Sans"],
+                        "title-lg": ["Public Sans"],
+                        "body-sm": ["Public Sans"],
+                        "body-default": ["Public Sans"],
+                        "headline": ["Libre Franklin"]
+                    },
+                    "fontSize": {
+                        "display": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "caption": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "title-lg": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "body-default": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-default min-h-screen">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-[48px] bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-50">
+<div class="flex items-center gap-4">
+<span class="font-display text-display font-bold text-primary">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<div class="flex items-center gap-2 bg-surface-container rounded-lg px-3 py-1">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">search</span>
+<input class="bg-transparent border-none text-body-sm focus:ring-0 w-64 p-0" placeholder="Rechercher..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-surface-container-high transition-colors rounded-full flex items-center justify-center" title="Notifications">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high transition-colors rounded-full flex items-center justify-center" title="Help">
+<span class="material-symbols-outlined text-primary">help</span>
+</button>
+<div class="h-6 w-[1px] bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-2 px-3 py-1 hover:bg-surface-container-high transition-colors rounded-lg">
+<span class="text-label-bold font-label-bold text-on-surface">Settings</span>
+</button>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A professional user avatar photo in a high-key studio setting. The lighting is bright and clean, typical of a corporate corporate identity. The background is a soft neutral grey, ensuring the UI focus remains on the content. High resolution, professional business portrait style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn0vI1WojHWpTadnqMSZQ_OGoqUeHTaUIu5Vjl3vAsbr1wFpkVxlqGdRo2Vr21qmgazss3inz53OplD7191bQPwYXwBbJPWXFtZe2d5C6HrzpCp2IVC9o_bnm9jwFm-8OmZ0YfEE9dNqpFN91RohXFrh4XXxpfNpfsh0G_A7gC9FPXDfwuX-p-8kS8DHUaobpBwg96Oy_hQ9szBeO_D_Q8aMB8-UTXWIe6-avLppet-s08SwluKqH7eZoMUGtIy_2yKiinQJAhKFo"/>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-[48px] w-sidebar_width h-[calc(100vh-48px)] bg-surface-container-low border-r border-outline-variant flex flex-col py-4">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-white">account_balance</span>
+</div>
+<div>
+<div class="font-headline text-headline font-bold text-primary leading-tight">eDataDoc</div>
+<div class="text-[10px] font-label-bold uppercase tracking-widest text-on-surface-variant">Institutional Portal</div>
+</div>
+</div>
+</div>
+<div class="flex-grow">
+<!-- Nav Items -->
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Mon Espace</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer bg-primary-container text-on-primary-container font-bold rounded-lg font-label-bold text-label-bold" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span>Cycle Mission</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>Collaboration</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span>Connaissance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span>Gouvernance</span>
+</a>
+</div>
+<div class="pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 my-1 cursor-pointer text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container font-label-bold text-label-bold transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+<span>Support</span>
+</a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="ml-sidebar_width mt-[48px] p-6 flex gap-6 h-[calc(100vh-48px)] overflow-hidden">
+<!-- Left Column: Document Review -->
+<div class="flex-grow flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-2">
+<!-- Header Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded p-6 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h1 class="font-display text-display text-primary mb-1">Révision de contribution : Rapport Q3 - Infrastructure</h1>
+<div class="flex items-center gap-4 text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">domain</span>
+<span>Direction: <span class="font-bold text-on-surface">Numérique</span></span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event</span>
+<span>Échéance: <span class="font-bold text-on-surface">15 Oct 2026</span></span>
+</div>
+</div>
+</div>
+<div class="confidential-badge px-3 py-1 rounded text-label-bold font-label-bold shadow-sm">
+                        C2 - Confidentiel
+                    </div>
+</div>
+</section>
+<!-- Document Text Body -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded p-8 shadow-sm">
+<div class="prose prose-sm max-w-none text-on-surface">
+<h2 class="text-title-lg font-title-lg border-b border-outline-variant pb-2 mb-4">Synthèse de l'infrastructure Q3</h2>
+<p class="mb-4 leading-relaxed">
+                        Conformément au schéma directeur numérique 2024-2027, le troisième trimestre a été marqué par une accélération de la migration vers le Cloud souverain. Les indicateurs de performance (KPI) montrent une disponibilité de 99,98 % sur l'ensemble du parc serveur critique.
+                    </p>
+<p class="mb-4 leading-relaxed bg-[#E8EFF6] p-3 border-l-4 border-primary italic">
+                        "La consolidation des centres de données a permis une réduction de l'empreinte carbone de 12% par rapport au semestre précédent, dépassant les objectifs initiaux de 10%."
+                    </p>
+<h3 class="text-body-default font-bold mb-2">Axes d'évolution prioritaires :</h3>
+<ul class="list-disc pl-5 mb-4 space-y-1">
+<li>Déploiement de la stack Kubernetes sur les environnements de pré-production.</li>
+<li>Renforcement de la cybersécurité avec l'implémentation du Zero Trust Architecture (ZTA).</li>
+<li>Audit de performance sur le réseau WAN inter-sites.</li>
+</ul>
+<p class="mb-4 leading-relaxed">
+                        L'analyse budgétaire jointe en annexe confirme que les dépenses restent alignées avec les projections annuelles, malgré une légère hausse des coûts de licences logicielles au mois d'août liée à l'extension du parc utilisateur.
+                    </p>
+<p class="leading-relaxed">
+                        En conclusion, l'infrastructure actuelle est robuste et prête pour le déploiement des services de nouvelle génération prévus pour le début de l'année 2027.
+                    </p>
+</div>
+</section>
+<!-- Attachments Section -->
+<section>
+<h3 class="text-title-lg font-title-lg mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined">attach_file</span>
+                    Pièces jointes
+                </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- PDF Attachment Card -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded hover:border-primary transition-colors cursor-default">
+<div class="flex items-center gap-3">
+<div class="w-10 h-12 bg-error-container text-error flex items-center justify-center rounded">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div>
+<div class="text-body-default font-bold">Architecture_v2.pdf</div>
+<div class="text-caption text-on-surface-variant">4.2 MB • PDF Document</div>
+</div>
+</div>
+<button class="px-4 py-1.5 text-primary border border-primary hover:bg-primary hover:text-white transition-all text-body-sm font-bold rounded" title="Preview architecture diagram">
+                            Aperçu
+                        </button>
+</div>
+<!-- Excel Attachment Card -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded hover:border-primary transition-colors cursor-default">
+<div class="flex items-center gap-3">
+<div class="w-10 h-12 bg-tertiary-fixed text-tertiary flex items-center justify-center rounded">
+<span class="material-symbols-outlined">table_chart</span>
+</div>
+<div>
+<div class="text-body-default font-bold">Budget_Draft.xlsx</div>
+<div class="text-caption text-on-surface-variant">1.8 MB • Excel Sheet</div>
+</div>
+</div>
+<button class="px-4 py-1.5 text-primary border border-primary hover:bg-primary hover:text-white transition-all text-body-sm font-bold rounded" title="Preview budget spreadsheet">
+                            Aperçu
+                        </button>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Actions Sticky Panel -->
+<aside class="w-80 flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-5 shadow-sm sticky top-0">
+<div class="flex flex-col gap-6">
+<div>
+<label class="text-caption font-label-bold text-on-surface-variant uppercase tracking-wider block mb-2">Statut Actuel</label>
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="material-symbols-outlined animate-pulse" style="font-variation-settings: 'FILL' 1;">pending</span>
+<span>En attente de révision</span>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<button class="w-full h-11 bg-primary text-white font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all rounded shadow-md">
+<span class="material-symbols-outlined">check_circle</span>
+                            Valider la contribution
+                        </button>
+<div id="rejection-flow">
+<button class="w-full h-11 bg-white border border-primary text-primary font-bold flex items-center justify-center gap-2 hover:bg-surface-container transition-all rounded" id="show-rejection">
+<span class="material-symbols-outlined">assignment_return</span>
+                                Renvoyer pour révision
+                            </button>
+<div class="hidden mt-4 animate-in fade-in slide-in-from-top-4 duration-300" id="comment-field">
+<label class="text-caption font-label-bold text-on-surface-variant uppercase block mb-1">Motif du renvoi</label>
+<textarea class="w-full border border-outline-variant rounded p-3 text-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="Indiquez ici les corrections nécessaires..." rows="4"></textarea>
+<div class="flex justify-end gap-2 mt-2">
+<button class="text-body-sm font-bold text-on-surface-variant px-3 py-1 hover:underline" id="cancel-rejection">Annuler</button>
+<button class="text-body-sm font-bold bg-error text-white px-3 py-1 rounded hover:opacity-90">Confirmer le renvoi</button>
+</div>
+</div>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-4">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant mb-2">
+<span>Soumis par:</span>
+<span class="font-bold text-on-surface">J. Dupont</span>
+</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Date de soumission:</span>
+<span class="font-bold text-on-surface">28 Sep 2026</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Metadata Info -->
+<div class="bg-surface-container-low p-4 rounded text-body-sm text-on-surface-variant flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">history</span>
+<span>Dernière modification le 29/09/2026</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Version 1.4 de la fiche</span>
+</div>
+</div>
+</aside>
+</main>
+<!-- Modal Placeholder (Hidden) -->
+<div class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-[#1B1B1B]/40" id="preview-modal">
+<div class="bg-surface-container-lowest w-[90%] h-[90%] max-w-[1200px] rounded shadow-2xl flex flex-col relative overflow-hidden">
+<!-- Modal Toolbar -->
+<div class="h-10 w-full border-b border-outline-variant flex items-center justify-between px-4 bg-surface-container-low">
+<div class="flex items-center gap-4">
+<span class="text-label-bold font-bold">Architecture_v2.pdf</span>
+<div class="flex items-center gap-1 border-x border-outline-variant px-4">
+<button class="p-1 hover:bg-surface-container-high rounded"><span class="material-symbols-outlined text-[18px]">zoom_out</span></button>
+<span class="text-caption px-2">100%</span>
+<button class="p-1 hover:bg-surface-container-high rounded"><span class="material-symbols-outlined text-[18px]">zoom_in</span></button>
+</div>
+<button class="text-body-sm font-bold flex items-center gap-1 hover:bg-surface-container-high px-2 py-1 rounded">
+<span class="material-symbols-outlined text-[18px]">translate</span>
+                        FR / EN
+                    </button>
+</div>
+<button class="p-1 hover:bg-error/10 text-error rounded" id="close-modal">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Document Body Content (Placeholder for PDF viewer) -->
+<div class="flex-grow bg-[#525659] flex items-center justify-center p-8 overflow-auto">
+<div class="w-full max-w-4xl bg-white aspect-[1/1.414] shadow-lg flex items-center justify-center text-on-surface-variant p-20">
+<div class="text-center">
+<span class="material-symbols-outlined text-[64px] mb-4 text-outline-variant">description</span>
+<p class="font-display text-headline">Aperçu du document "Source of Truth"</p>
+<p class="text-body-sm mt-2 opacity-60">Visualisation sécurisée du flux de données eDataDoc</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Script -->
+<script>
+        // Toggle Rejection Comments
+        const showRejectionBtn = document.getElementById('show-rejection');
+        const commentField = document.getElementById('comment-field');
+        const cancelRejectionBtn = document.getElementById('cancel-rejection');
+
+        showRejectionBtn.addEventListener('click', () => {
+            commentField.classList.remove('hidden');
+            showRejectionBtn.classList.add('hidden');
+        });
+
+        cancelRejectionBtn.addEventListener('click', () => {
+            commentField.classList.add('hidden');
+            showRejectionBtn.classList.remove('hidden');
+        });
+
+        // Modal Logic
+        const previewBtns = document.querySelectorAll('button[title^="Preview"]');
+        const modal = document.getElementById('preview-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        previewBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        // Close modal on backdrop click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+        });
+    </script>
+</body></html>

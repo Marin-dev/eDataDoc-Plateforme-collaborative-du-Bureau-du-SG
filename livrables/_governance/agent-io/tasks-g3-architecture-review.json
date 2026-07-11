@@ -1,0 +1,29 @@
+[
+  {
+    "id": "T-G3REV-GATEWAY-CONTRAT",
+    "title": "Formaliser le contrat d'interface du M365Gateway + schema de reconciliation ACL et cible de fraicheur de projection",
+    "description": "A partir de schemas-integration.md et security-requirements.md (SEC-REQ-32), ecrire le contrat d'interface testable du M365Gateway (ACL), le schema de reconciliation classification C0-C3 -> permissions Graph (Sites.Selected), et chiffrer la cible de fraicheur des projections (read models). Leve R-G3R-03.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G3",
+    "status": "todo"
+  },
+  {
+    "id": "T-G3REV-ARCHTEST-BC08",
+    "title": "Test d'architecture : BC-08 (AuthorizationMatrix) ne doit pas coupler la logique interne des modules",
+    "description": "Ajouter un test d'architecture verifiant que la garde d'acces BC-08 / AuthorizationMatrix (DEC-0072) ne devient pas un vecteur de couplage fort avec la logique interne des autres modules, pour preserver '1 module = 1 BC'. Leve R-G3R-04.",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G3",
+    "status": "todo"
+  },
+  {
+    "id": "T-G3REV-NFR-OPS-CHIFFRAGE",
+    "title": "Chiffrer RPO/RTO, disponibilite 24/7 et lag de projection en G7",
+    "description": "Chiffrer les cibles operationnelles restees qualitatives a G3 (RPO/RTO, disponibilite, fraicheur des read models) lors du provisioning / operational readiness. Leve R-G3R-05.",
+    "targetProfile": "devops",
+    "priority": "low",
+    "phaseId": "G7",
+    "status": "todo"
+  }
+]

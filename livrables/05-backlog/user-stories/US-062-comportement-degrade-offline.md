@@ -8,6 +8,7 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P01 — SGL, je veux un comportement dégradé acceptable lorsque ma connexion est instable, afin de comprendre l'état de l'application et de reprendre ma consultation sans me retrouver dans un cul-de-sac (RUX5).
@@ -31,32 +32,36 @@ Le SGL consulte en déplacement, dans des conditions réseau variables. Au MVP, 
 - **Classification** : pas de mise en cache locale de contenu C2/C3 non protégé ; le mode dégradé n'expose pas de matériau confidentiel hors ligne.
 - Abuse case : un attaquant tente d'exploiter le mode dégradé pour extraire du contenu C2/C3 depuis un cache non protégé -> aucun contenu sensible n'est disponible hors ligne, la reprise repasse par l'autorisation serveur.
 
+## Découpage Back / Front
+- **Back** : revérification serveur de l'autorisation à la reprise avant de re-servir tout contenu ; revalidation des données remises en cache auprès du serveur ; garantie qu'aucun contenu C2/C3 non protégé n'est disponible hors ligne ; journalisation des échecs de récupération / reprises sans données sensibles.
+- **Front** : écran `02-ui/ecrans/consultation-mobile-sg.md` ; états **Chargement** / **Vide** / **Erreur** (distinct de Offline, avec reprise) / **Permission refusée** / **Offline / dégradé** (message clair, action de reprise, jamais de cul-de-sac, `prefers-reduced-motion`) ; dégradation gracieuse (jamais d'écran blanc ni plantage) ; composants `02-ui/ui-kit/` (bannière d'état, action de reprise).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Perte de connexion pendant la consultation
+Scenario: [front] Perte de connexion pendant la consultation
 Given je consulte une Mission Package autorisée
 When ma connexion devient indisponible
 Then un état Offline explicite est affiché avec un message clair
 And aucun contenu C2/C3 non protégé n'est conservé localement
 
-Scenario: Reprise à la reconnexion
+Scenario: [serveur] Reprise à la reconnexion
 Given je suis en état Offline explicite
 When la connexion est rétablie
 Then une action de reprise est proposée
 And à la reprise l'autorisation est revérifiée côté serveur avant affichage
 
-Scenario: Pas de cul-de-sac (abuse de robustesse)
+Scenario: [front] Pas de cul-de-sac (abuse de robustesse)
 Given une récupération échoue de façon répétée en connexion instable
 When je reste sur l'écran
 Then je conserve toujours une action pour réessayer ou revenir
 And aucun écran blanc ni plantage n'est présenté
 
-Scenario: État Erreur distinct de l'état Offline
+Scenario: [front] État Erreur distinct de l'état Offline
 Given la connexion est présente mais le serveur répond en erreur
 When je tente de consulter
 Then un message d'erreur (non Offline) clair est affiché avec reprise
 
-Scenario: Pas d'extraction de contenu sensible hors ligne (abuse)
+Scenario: [serveur] Pas d'extraction de contenu sensible hors ligne (abuse)
 Given une mission classée C3
 When je passe hors ligne
 Then aucun matériau C3 n'est accessible depuis un cache non protégé

@@ -16,6 +16,7 @@
 | 2026-07-02 | Production initiale des 3 livrables sécurité G3 | 10-security/data-classification.md, security-requirements.md, threat-model.md |
 | 2026-07-02 | Ouverture de 3 points structurants (conformité/rétention, gestion des clés C3, marquage officiel) | _governance/agent-io/pending-input-g3-secu.json |
 | 2026-07-02 | Intégration des arbitrages humains (DEC-0022/DEC-0023/Q-0024) → livrables sécurité en Accepted ; OR-02/03/04 clos | 10-security/*.md, _governance/gates/G3-architecture-security-ready.md |
+| 2026-07-08 | Threat model ciblé US-094 (endpoint aperçu de contribution, ADR-034) ; R-US094-02 open→accepted ; durcissement audit C3 routé @developpeur (non bloquant) | 10-security/threat-model-us094-apercu-contribution.md, agent-io/risks-archi-us094-apercu-contribution.json, agent-io/tasks-archi-us094-apercu-contribution.json |
 
 ## Décisions et hypothèses
 
@@ -25,6 +26,13 @@
 - **HS4** l'AuthZ applicative s'applique dès le MVP malgré l'auth simulée (frontière TB-2 faible).
 - Échelle « classification → exigences (SEC-REQ-01..33) → menaces (T-01..16) » cohérente et
   croisée ; abuse cases AB-01..11 fournis à @qa/@appsec.
+
+- **R-US094-02 (accepted, 2026-07-08)** aperçu de contribution : texte intégral C3 (vs 280 car.).
+  Menaces nommées (fuite hors périmètre, IDOR/oracle, ContentRef, injection au sink, exfiltration)
+  couvertes par des mitigations préventives RÉELLES et testées (gardes P03 403 + cloisonnement 404
+  neutre réutilisées, read model sans ContentRef, neutralisation ADR-013, aucun flux binaire, audit
+  append-only). Résiduel ACCEPTABLE. Deux résiduels moyens : audit sans niveau C2/C3 (durcissement CODE
+  léger non bloquant → @developpeur) ; abus d'accès légitime P03 (détectif seul, préventif post-MVP OR-06).
 
 ## Points d'attention (restants, non bloquants G3)
 

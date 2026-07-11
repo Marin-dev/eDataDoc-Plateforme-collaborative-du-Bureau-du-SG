@@ -1,0 +1,65 @@
+[
+  {
+    "id": "T-008-enduser",
+    "title": "Re-recette métier « Relancer » + « Créer une mission » (G6R)",
+    "description": "Re-recette de sortie des deux besoins arbitrés (DEC-0101 relance/échéance ; DEC-0102 récap lecture) désormais construits. Fait : contrôle code + ré-exécution vitest 155/155 + tsc 0 + lecture preuve L3 live. Verdict G6R = PASS_WITH_RISK. Les 4 écarts bloquants sont levés (R-G6R-01/02/03 resolved).",
+    "targetProfile": "end-user",
+    "priority": "high",
+    "phaseId": "G6R",
+    "status": "done"
+  },
+  {
+    "id": "T-G6R-QA-REVERIF-DEC0101",
+    "title": "Mettre à jour le rapport de re-vérification G6 périmé (DEC-0101/DEC-0102)",
+    "description": "Le rapport livrables/07-tests/G6-reverification-dec0101-dec0102.md conclut « BLOQUÉ / rien construit » car rédigé avant le build. Le mettre à jour sur la base de US-036-relancer-preuve-l3-live.md (L3 live PASS) et de la ré-exécution @end-user (vitest 155/155, tsc 0) ; consigner la preuve de sortie pour figer G6 sur ces deux parcours. R-G6R-09.",
+    "targetProfile": "qa",
+    "priority": "normal",
+    "phaseId": "G6",
+    "status": "todo"
+  },
+  {
+    "id": "T-012-SELECTEUR-qa",
+    "title": "Re-vérifier le sélecteur de mission cible (F5, R-G6R-05)",
+    "description": "Re-vérifier (G6) le sélecteur des missions éditables de la réutilisation Knowledge Centre (GET /knowledge-centre/editable-missions, ReuseTargetPicker), incluant cloisonnement (P05 -> [] sans fuite) et acceptation de toute option listée. Passer R-G6R-05 resolved après preuve.",
+    "targetProfile": "qa",
+    "priority": "normal",
+    "phaseId": "G6",
+    "status": "todo"
+  },
+  {
+    "id": "T-014-ARCHI-SEAM-APERCU",
+    "title": "Phaser la couture BC-04/M365 pour l'aperçu de contenu (R-G6R-04)",
+    "description": "Cadrer le mécanisme de rendu de l'aperçu du contenu réel avant réutilisation (PDF rendu côté serveur via M365/Graph, tranché Q-0106) : phasing du seam BC-04/M365, sandbox du moteur de rendu (contenu source non fiable). Toute nouvelle librairie de rendu = décision de librairie (protocole). Débloque T-013-DEV-APERCU.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G6R",
+    "status": "todo"
+  },
+  {
+    "id": "T-013-DEV-APERCU",
+    "title": "Implémenter l'aperçu du contenu réel avant réutilisation (R-G6R-04)",
+    "description": "Après phasing du seam (T-014), implémenter la surface d'aperçu (conception @ux verrouillée : PDF rendu serveur, re-check accès BC-08 refus par défaut, cloisonnement Department + Confidentiality, filigrane serveur + no-store + journalisation, 6 états R2) + preuve L3/UI. Non bloquant préversion non-prod ; à lever avant production.",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G6R",
+    "status": "todo"
+  },
+  {
+    "id": "T-012-DEV-APPLIQUER-DIRECTION",
+    "title": "Appliquer le libellé « Direction » côté front (ADR-023, R-G6R-07)",
+    "description": "Appliquer le mapping FR « Direction » (design-system.md) dans AdministrationWorkspace.tsx, adminLabels.ts et le filtre Knowledge Centre ; EN canonique en aria-label/tooltip ; aucune nouvelle librairie. Puis re-vérif @qa -> R-G6R-07 resolved. Non bloquant préversion non-prod.",
+    "targetProfile": "developpeur",
+    "priority": "normal",
+    "phaseId": "G6R",
+    "status": "todo"
+  },
+  {
+    "id": "T-G6R-RESERVES-F1F4",
+    "title": "Traiter les réserves UI F1–F4 avant production (R-G6R-08)",
+    "description": "Feedback de révision ré-affiché au contributeur (US-034) ; étape « Intégré au document final » rendue ; succès d'approbation explicite (US-051) ; état « version figée » (US-044) ; « Regroupement » indique la création d'un document distinct (US-041) ; onglet Logistique masqué par rôle (US-022, R5) ; état vide de recherche sans fausse promesse de filtres ; wording offline ajusté ; garde « mission réalisée » (US-073) visible côté UI. Avec @ux/@qa. Non bloquant préversion.",
+    "targetProfile": "developpeur",
+    "priority": "low",
+    "phaseId": "G6R",
+    "status": "todo"
+  }
+]

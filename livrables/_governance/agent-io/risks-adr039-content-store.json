@@ -1,0 +1,26 @@
+[
+  {
+    "id": "R-ADR039-01",
+    "title": "Content store POC en mémoire (non durable)",
+    "description": "Les octets des pièces jointes sont persistés dans un store EN MÉMOIRE (NonProduction) : le contenu prévisualisable ne survit pas au redémarrage du host. Acceptable pour un POC ; un adaptateur durable (EF Core / SharePoint via Graph) est nécessaire avant tout usage prolongé.",
+    "severity": "low",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@architecte-technique",
+    "status": "open",
+    "mitigation": "Substituer InMemoryAttachmentContentStore par un adaptateur durable (port IAttachmentContentStore inchangé) — POST-MVP.",
+    "note": "Créé par @developpeur (ADR-039). Production reste fail-closed (NullAttachmentContentStore) — aucun octet stocké ni servi."
+  },
+  {
+    "id": "R-ADR039-02",
+    "title": "Exposition d'octets C2/C3 via l'endpoint de contenu",
+    "description": "Servir les octets réels des pièces jointes / du document assemblé élargit la surface de fuite C2/C3. Mitigé par la réutilisation stricte des gardes existantes (rôle habilité + cloisonnement Department pour BC-03 ; ReadDocument + habilitation mission + C3 pour BC-04), refus 404 neutre hors périmètre, audit append-only, scan avant stockage, et Production fail-closed. À threat-modeler formellement.",
+    "severity": "medium",
+    "phaseId": "G5",
+    "gate": "G5",
+    "owner": "@security-architect",
+    "status": "open",
+    "mitigation": "Threat-model dédié de l'endpoint de contenu (fuite C3, non-exposition ContentRef, fail-closed) + revue @appsec-reviewer de la garde de lecture.",
+    "note": "Créé par @developpeur (ADR-039). Garde réutilisée (aucune nouvelle surface non gardée) ; tests d'abus 403/404 verts + preuve live."
+  }
+]

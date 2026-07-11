@@ -1,0 +1,359 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eDataDoc — Administration &amp; Accès</title>
+<!-- COUCHE PARTAGÉE : construite une fois, liée par chaque écran (jamais recopiée). -->
+<link rel="stylesheet" href="../ui-kit/tokens.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
+<style>
+  /* CSS SPÉCIFIQUE À CET ÉCRAN uniquement — tout le reste vient de ui-kit.css */
+  .rolebadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+    color:var(--brand);background:var(--subtle);border-radius:var(--radius-s);padding:3px 9px}
+  .scope-en{font-size:11px;color:var(--fg2)}
+  .matrix td{vertical-align:top}
+  .scopechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .conflvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:var(--radius-s)}
+  .conflvl.c{color:var(--confidential-fg);background:var(--confidential-bg)}
+  .conflvl.h{color:var(--danger);background:var(--highly-bg)}
+  .cfgrid{display:grid;grid-template-columns:220px 1fr;gap:var(--sp-l);align-items:start}
+  .cflist{list-style:none;margin:0;padding:0;border:1px solid var(--stroke);border-radius:var(--radius-m);overflow:hidden}
+  .cflist button{display:flex;justify-content:space-between;width:100%;text-align:left;border:none;background:var(--bg);
+    padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--stroke-soft);font-size:14px;color:var(--fg);align-items:center}
+  .cflist button:last-child{border-bottom:none}
+  .cflist button[aria-current="true"]{background:var(--subtle);color:var(--brand);font-weight:600}
+  .cflist button .c{font-size:11px;color:var(--fg2);background:var(--neutral-bg);border-radius:var(--radius-pill);padding:0 8px}
+  .stepper{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .stepline{display:flex;align-items:center;gap:12px;border:1px solid var(--stroke);border-radius:var(--radius-m);padding:12px 14px;background:var(--bg)}
+  .stepline .num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 26px;font-size:13px}
+  .stepline .info{flex:1}
+  .stepline .info .r{font-weight:600}
+  .stepline .info .s{font-size:12px;color:var(--fg2)}
+  .auditline{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--stroke-soft);font-size:13px}
+  .auditline:last-child{border-bottom:none}
+  .auditline .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:6px;flex:0 0 8px}
+  .auditline .s{color:var(--fg2);font-size:11px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+  <!-- TopBar (couche partagée) -->
+  <header class="topbar">
+    <div class="logo"><span class="e">e</span>DataDoc</div>
+    <span class="simbanner">⚠ Mode simulé</span>
+    <input class="search" placeholder="Rechercher une mission, un document…" aria-label="Recherche globale">
+    <div class="spacer"></div>
+    <button class="bell" aria-label="Notifications : 1 non lue">🔔<span class="dot" aria-hidden="true">1</span></button>
+    <button class="profile" id="profileswitch" aria-label="Profil actif : M. Admin, Admin DataDoc — changer de profil"><span class="avatar" aria-hidden="true">MA</span><span id="profilelabel">M. Admin · Admin DataDoc</span></button>
+  </header>
+
+  <div class="body">
+    <!-- SideNav groupée (couche partagée) — l'item « Administration » n'est rendu QUE pour P07 (R-ACC-06) -->
+    <nav class="nav" aria-label="Navigation principale">
+      <div class="navgroup"><p class="grouplabel">Mon espace</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Accueil</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Cycle mission</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendrier des missions</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM4 9h16"/></svg>Missions</a>
+      </div>
+      <div class="navgroup"><p class="grouplabel">Connaissance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2zM13 3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z"/></svg>Recherche</a>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>Knowledge Centre</a>
+      </div>
+      <div class="navgroup navfoot"><p class="grouplabel">Gouvernance</p>
+        <a href="#"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal d'audit</a>
+        <!-- Item Administration : rendu uniquement si Role = Admin (P07) ; masqué en JS pour les autres profils -->
+        <a href="#" class="active" aria-current="page" id="nav-admin"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Administration</a>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="main" id="main" tabindex="-1">
+
+      <!-- ===================== VUE NOMINALE (P07) ===================== -->
+      <div id="view-admin">
+        <div class="content">
+          <div class="crumb"><a href="#">Gouvernance</a> › Administration &amp; Accès</div>
+
+          <div class="pagehead">
+            <div class="pagehead-row">
+              <div>
+                <h1>Administration &amp; Accès <span style="font-weight:400;color:var(--fg2);font-size:15px" title="Access &amp; Configuration — BC-08">· Access &amp; Configuration</span></h1>
+                <p class="sub">Poste de pilotage <b>réservé à l'Admin DataDoc (P07)</b> et <b>entièrement audité</b>. Chaque action émet une entrée dans le Journal d'audit.</p>
+              </div>
+              <div class="actions">
+                <a class="btn" href="journal-audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Consulter le Journal d'audit ▸</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bannière rôles simulés (MVP) -->
+          <div class="confbar" role="status" style="background:var(--warning-bg);color:var(--warning);border-bottom-color:var(--accent-line);border-radius:var(--radius-m);border:1px solid var(--accent-line);margin:0 0 6px">
+            <span class="dot" style="background:var(--warning)"></span>
+            Rôles <b>simulés</b> au MVP (connexion par profil, pas d'IdP réel) — l'IdP réel arrivera en phase ultérieure.
+            <span class="en">· Simulated roles</span>
+          </div>
+
+          <!-- Onglets ARIA (composant partagé) -->
+          <div class="tabs" role="tablist" aria-label="Sections d'administration">
+            <button class="tab" role="tab" id="t-acces" aria-controls="p-acces" aria-selected="true">Accès &amp; rôles <span class="en">Access &amp; Roles</span></button>
+            <button class="tab" role="tab" id="t-config" aria-controls="p-config" aria-selected="false" tabindex="-1">Configuration <span class="en">Configuration</span></button>
+            <button class="tab" role="tab" id="t-pub" aria-controls="p-pub" aria-selected="false" tabindex="-1">Publications <span class="en">Publications</span></button>
+            <button class="tab" role="tab" id="t-signoff" aria-controls="p-signoff" aria-selected="false" tabindex="-1">Sign-off <span class="en">Sign-off depth</span></button>
+          </div>
+
+          <!-- ======= Onglet 1 : Accès & rôles (matrice Role × Périmètre) ======= -->
+          <section class="panel" role="tabpanel" id="p-acces" aria-labelledby="t-acces">
+            <div class="sectionhead">
+              <h2>Profils d'accès — Role × Périmètre</h2>
+              <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Attribuer un accès</button>
+            </div>
+            <p style="color:var(--fg2);font-size:13px;margin:-6px 0 12px">Modèle lisible qui <b>remplace le partage document par document</b>. Chaque changement émet <code>PermissionScopeChanged</code>, tracé au Journal d'audit.</p>
+            <div class="card" style="padding:6px 8px">
+              <table class="matrix">
+                <thead><tr>
+                  <th scope="col">Profil d'accès</th><th scope="col">Rôle</th>
+                  <th scope="col">Périmètre (Directions)</th><th scope="col">Confidentialité</th><th scope="col"></th>
+                </tr></thead>
+                <tbody>
+                  <tr>
+                    <td><b>A. Secrétaire Général</b><div class="scope-en" title="Access Profile — BC-08">Access Profile</div></td>
+                    <td><span class="rolebadge" title="Role : P01 · Secrétaire Général">P01</span></td>
+                    <td>Toutes les Directions <div class="scope-en" title="permissionScope : all Departments">all Departments</div></td>
+                    <td><span class="conflvl h" title="ConfidentialityLevel : HighlyConfidential">Fortement confidentiel</span></td>
+                    <td class="rowcta"><button class="btn">Modifier la portée</button></td>
+                  </tr>
+                  <tr>
+                    <td><b>C. Dubois</b><div class="scope-en">Access Profile</div></td>
+                    <td><span class="rolebadge" title="Role : P03 · DataDoc / DSG">P03</span></td>
+                    <td>Toutes les Directions <div class="scope-en" title="permissionScope : all Departments (orchestration)">all Departments</div></td>
+                    <td><span class="conflvl c" title="ConfidentialityLevel : Confidential">Confidentiel</span></td>
+                    <td class="rowcta"><button class="btn">Modifier la portée</button></td>
+                  </tr>
+                  <tr>
+                    <td><b>J.-L. Moreau</b><div class="scope-en">Access Profile</div></td>
+                    <td><span class="rolebadge" title="Role : P04 · Contributeur Direction">P04</span></td>
+                    <td>
+                      <div class="scopechips">
+                        <span class="chip">Direction Financière</span>
+                        <span class="chip">Contrôle de gestion</span>
+                      </div>
+                      <div class="scope-en" title="permissionScope : specific Departments">specific Departments</div>
+                    </td>
+                    <td><span class="conflvl h" title="ConfidentialityLevel : HighlyConfidential (Finance)">Fortement confidentiel</span></td>
+                    <td class="rowcta"><button class="btn">Modifier la portée</button></td>
+                  </tr>
+                  <tr>
+                    <td><b>Bureau RH</b><div class="scope-en">Access Profile</div></td>
+                    <td><span class="rolebadge" title="Role : P04 · Contributeur Direction">P04</span></td>
+                    <td><div class="scopechips"><span class="chip">Bureau RH</span></div><div class="scope-en">specific Departments</div></td>
+                    <td><span class="conflvl h" title="ConfidentialityLevel : HighlyConfidential (RH)">Fortement confidentiel</span></td>
+                    <td class="rowcta"><button class="btn">Modifier la portée</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ======= Onglet 2 : Configuration (référentiels) ======= -->
+          <section class="panel" role="tabpanel" id="p-config" aria-labelledby="t-config" hidden>
+            <div class="cfgrid">
+              <ul class="cflist" role="tablist" aria-label="Référentiels de configuration" aria-orientation="vertical">
+                <li><button role="tab" aria-current="true" data-cfg="types">Types de mission <span class="c">6</span></button></li>
+                <li><button role="tab" aria-current="false" data-cfg="dirs">Directions <span class="c">21</span></button></li>
+                <li><button role="tab" aria-current="false" data-cfg="tpl">Templates <span class="c">9</span></button></li>
+              </ul>
+              <div>
+                <!-- Sous-panneau Types de mission -->
+                <div data-cfgpanel="types">
+                  <div class="sectionhead"><h2>Types de mission <span class="v" title="EngagementType — BC-01">· Engagement Type</span></h2>
+                    <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau type</button></div>
+                  <div class="card" style="padding:6px 8px"><table>
+                    <thead><tr><th scope="col">Type de mission</th><th scope="col">Sign-off par défaut</th><th scope="col">Statut</th><th scope="col"></th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Comité stratégique</b></td><td>2 étapes</td><td><span class="badge b-success" title="active">Actif</span></td><td class="rowcta"><button class="btn">Éditer</button><button class="btn danger">Désactiver</button></td></tr>
+                      <tr><td><b>Visite officielle</b></td><td>1 étape</td><td><span class="badge b-success" title="active">Actif</span></td><td class="rowcta"><button class="btn">Éditer</button><button class="btn danger">Désactiver</button></td></tr>
+                      <tr><td><b>Sommet international</b></td><td>3 étapes</td><td><span class="badge b-success" title="active">Actif</span></td><td class="rowcta"><button class="btn">Éditer</button><button class="btn danger">Désactiver</button></td></tr>
+                      <tr><td><b>Audit interne</b></td><td>2 étapes</td><td><span class="badge b-neutral" title="deactivated (conservé, non supprimé)">Désactivé</span></td><td class="rowcta"><button class="btn">Réactiver</button></td></tr>
+                    </tbody>
+                  </table></div>
+                  <p style="color:var(--fg2);font-size:12px;margin-top:8px"><b>Jamais de suppression physique silencieuse</b> — la désactivation conserve la traçabilité (esprit R-INP-03).</p>
+                </div>
+                <!-- Sous-panneau Directions -->
+                <div data-cfgpanel="dirs" hidden>
+                  <div class="sectionhead"><h2>Directions <span class="v" title="Department (libellé FR « Direction ») — ADR-023">· Department</span></h2>
+                    <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle Direction</button></div>
+                  <div class="card" style="padding:6px 8px"><table>
+                    <thead><tr><th scope="col">Direction</th><th scope="col">Confidentialité par défaut</th><th scope="col"></th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Direction Financière</b></td><td><span class="conflvl h" title="HighlyConfidential">Fortement confidentiel</span></td><td class="rowcta"><button class="btn">Éditer</button></td></tr>
+                      <tr><td><b>Bureau RH</b></td><td><span class="conflvl h" title="HighlyConfidential">Fortement confidentiel</span></td><td class="rowcta"><button class="btn">Éditer</button></td></tr>
+                      <tr><td><b>Protocole</b></td><td><span class="conflvl c" title="Confidential">Confidentiel</span></td><td class="rowcta"><button class="btn">Éditer</button></td></tr>
+                      <tr><td><b>Communication</b></td><td><span class="badge b-neutral" title="Internal">Interne</span></td><td class="rowcta"><button class="btn">Éditer</button></td></tr>
+                    </tbody>
+                  </table></div>
+                </div>
+                <!-- Sous-panneau Templates -->
+                <div data-cfgpanel="tpl" hidden>
+                  <div class="sectionhead"><h2>Templates de document</h2>
+                    <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau template</button></div>
+                  <!-- État vide de référentiel : jamais un cul-de-sac -->
+                  <div class="card empty" role="status">
+                    <div class="ill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg></div>
+                    <h4>Aucun template pour ce type</h4>
+                    <p>Aucun template n'est encore défini. Créez le premier pour alimenter l'assemblage de documents (BC-04).</p>
+                    <button class="btn">Créer le premier template</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======= Onglet 3 : Publications (mission reports) ======= -->
+          <section class="panel" role="tabpanel" id="p-pub" aria-labelledby="t-pub" hidden>
+            <div class="sectionhead">
+              <h2>Publications de rapports de mission <span class="v" title="MissionReport — BC-06">· Mission Report</span></h2>
+            </div>
+            <p style="color:var(--fg2);font-size:13px;margin:-6px 0 12px">Publier rend le rapport <b>visible org-wide</b> (R-REP-02). Action <b>réversible</b> (dépublier) et <b>réservée à l'Admin DataDoc</b> (R-REP-03). Confirmation requise avant publication.</p>
+            <div class="card" style="padding:6px 8px">
+              <table>
+                <thead><tr><th scope="col">Rapport de mission</th><th scope="col">Mission</th><th scope="col">État</th><th scope="col"></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><b>Rapport — Révision des comptes 2024</b></td><td>Révision des comptes 2024</td>
+                    <td><span class="badge b-success" title="MissionReport : Published">Publié (org-wide)</span></td>
+                    <td class="rowcta"><button class="btn danger" data-pub="unpublish" data-name="Révision des comptes 2024">Dépublier</button></td>
+                  </tr>
+                  <tr>
+                    <td><b>Rapport — Comité Budget T3 2026</b></td><td>Comité Budget T3 2026</td>
+                    <td><span class="badge b-neutral" title="MissionReport : Unpublished">Non publié</span></td>
+                    <td class="rowcta"><button class="btn primary" data-pub="publish" data-name="Comité Budget T3 2026">Publier</button></td>
+                  </tr>
+                  <tr>
+                    <td><b>Rapport — Sommet Coopération Digitale</b></td><td>Sommet Coopération Digitale</td>
+                    <td><span class="badge b-neutral" title="MissionReport : Unpublished">Non publié</span></td>
+                    <td class="rowcta"><button class="btn primary" data-pub="publish" data-name="Sommet Coopération Digitale">Publier</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ======= Onglet 4 : Sign-off (profondeur par défaut) ======= -->
+          <section class="panel" role="tabpanel" id="p-signoff" aria-labelledby="t-signoff" hidden>
+            <div class="sectionhead">
+              <h2>Profondeur de sign-off par défaut <span class="v" title="SignOff — BC-05, DEC-0016">· Sign-off depth</span></h2>
+              <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une étape</button>
+            </div>
+            <p style="color:var(--fg2);font-size:13px;margin:-6px 0 12px">Workflow d'approbation <b>multi-étapes configurable</b> (1 à N). Appliqué par défaut aux nouvelles missions ; surchargeable par type de mission.</p>
+            <div class="card">
+              <div class="stepper">
+                <div class="stepline"><span class="num" aria-hidden="true">1</span><div class="info"><div class="r">Revue DSG</div><div class="s" title="Role : P03">Approbateur : DSG (P03)</div></div><button class="btn ghost">Retirer</button></div>
+                <div class="stepline"><span class="num" aria-hidden="true">2</span><div class="info"><div class="r">Approbation finale SG</div><div class="s" title="Role : P01">Approbateur : Secrétaire Général (P01)</div></div><button class="btn ghost">Retirer</button></div>
+              </div>
+              <p style="color:var(--fg2);font-size:12px;margin-top:14px">Chaque décision d'approbation est <b>tracée (qui / quand / quelle version)</b> et immuable (R-AUD-01, BC-10).</p>
+            </div>
+          </section>
+
+          <!-- ======= AuditTrail des changements d'accès (transverse à l'écran) ======= -->
+          <div class="card" style="margin-top:20px">
+            <h3>Derniers changements d'accès <span class="v" title="AuditTrail — BC-10, lecture seule">· Audit trail (lecture seule)</span></h3>
+            <div>
+              <div class="auditline"><span class="dot" aria-hidden="true"></span><div><div><b>Portée modifiée</b> — J.-L. Moreau : +Contrôle de gestion <span class="badge b-info" title="Domain event : PermissionScopeChanged" style="margin-left:6px">PermissionScopeChanged</span></div><div class="s">M. Admin (P07) · 03/07/2026 08:20</div></div></div>
+              <div class="auditline"><span class="dot" aria-hidden="true"></span><div><div><b>Rapport publié</b> — Révision des comptes 2024 <span class="badge b-success" title="Domain event : MissionReportPublished" style="margin-left:6px">MissionReportPublished</span></div><div class="s">M. Admin (P07) · 02/07/2026 17:20</div></div></div>
+              <div class="auditline"><span class="dot" aria-hidden="true"></span><div><div><b>Type de mission désactivé</b> — Audit interne</div><div class="s">M. Admin (P07) · 30/06/2026 10:05</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== ÉTAT : ACCÈS REFUSÉ (non-P07) ===================== -->
+      <!-- Si un profil non-P07 atteint /administration : message NEUTRE + sortie ; aucun détail admin exposé.
+           Le serveur renvoie aussi un 403 neutre ; l'item de nav n'est de toute façon pas rendu ailleurs. -->
+      <div id="view-denied" hidden>
+        <div class="content">
+          <div class="card denied" role="alert" style="max-width:560px;margin:64px auto">
+            <div class="ill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h4>Page non disponible</h4>
+            <p>Cette page n'est pas accessible avec votre profil. Aucune information supplémentaire n'est exposée.</p>
+            <a class="btn primary" href="#" onclick="setRole('admin');return false;">Retour à l'accueil</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Dialog de confirmation de publication (composant partagé .dialog) -->
+<div class="dialog" id="pubdialog" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="pubdlg-title" aria-describedby="pubdlg-desc">
+    <h2 id="pubdlg-title">Publier ce rapport org-wide ?</h2>
+    <p id="pubdlg-desc" style="color:var(--fg2)">Le rapport <b id="pubdlg-name">…</b> deviendra visible par l'ensemble de l'organisation. Cette action est <b>réversible</b> (vous pourrez le dépublier) et sera <b>journalisée</b> (<code>MissionReportPublished</code>).</p>
+    <div class="dialog-foot">
+      <button class="btn" id="pubcancel">Annuler</button>
+      <button class="btn primary" id="pubconfirm">Publier</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('svg:not([aria-label]):not([role]):not([aria-hidden])').forEach(s=>s.setAttribute('aria-hidden','true'));
+
+  // ---- Onglets accessibles (clic + flèches/Home/End) ----
+  const tabs = Array.from(document.querySelectorAll('.tabs > [role="tab"]'));
+  function selectTab(tab){
+    tabs.forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});
+  }
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>selectTab(tab));
+    tab.addEventListener('keydown',e=>{let n=null;
+      if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];
+      else if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home')n=tabs[0]; else if(e.key==='End')n=tabs[tabs.length-1];
+      if(n){e.preventDefault();selectTab(n);n.focus();}});
+  });
+
+  // ---- Sous-navigation Configuration ----
+  document.querySelectorAll('.cflist [data-cfg]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.cflist [data-cfg]').forEach(x=>x.setAttribute('aria-current',String(x===b)));
+      document.querySelectorAll('[data-cfgpanel]').forEach(p=> p.hidden = p.dataset.cfgpanel!==b.dataset.cfg);
+    });
+  });
+
+  // ---- Dialog de publication (confirmation + focus piégé + Échap) ----
+  const dlg=document.getElementById('pubdialog'), dlgName=document.getElementById('pubdlg-name');
+  let lastFocus=null;
+  document.querySelectorAll('[data-pub="publish"]').forEach(b=>{
+    b.addEventListener('click',()=>{ lastFocus=b; dlgName.textContent=b.dataset.name; dlg.hidden=false;
+      document.getElementById('pubconfirm').focus(); });
+  });
+  function closeDlg(){ dlg.hidden=true; if(lastFocus) lastFocus.focus(); }
+  document.getElementById('pubcancel').addEventListener('click',closeDlg);
+  document.getElementById('pubconfirm').addEventListener('click',()=>{ /* émettrait MissionReportPublished */ closeDlg(); });
+  dlg.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDlg(); });
+
+  // ---- Bascule de profil (démo du cloisonnement P07) : Ctrl+Alt+D = non-P07 (accès refusé) ----
+  function setRole(role){
+    const admin = role==='admin';
+    document.getElementById('view-admin').hidden = !admin;
+    document.getElementById('view-denied').hidden = admin;
+    // R-ACC-06 : l'item de nav Administration n'est rendu QUE pour P07
+    document.getElementById('nav-admin').style.display = admin ? '' : 'none';
+    const lbl=document.getElementById('profilelabel');
+    lbl.textContent = admin ? 'M. Admin · Admin DataDoc' : 'J.-L. Moreau · Dir. Financière';
+    document.getElementById('main').focus();
+  }
+  window.setRole=setRole;
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='d') setRole('other');
+    if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='a') setRole('admin');
+  });
+</script>
+</body>
+</html>

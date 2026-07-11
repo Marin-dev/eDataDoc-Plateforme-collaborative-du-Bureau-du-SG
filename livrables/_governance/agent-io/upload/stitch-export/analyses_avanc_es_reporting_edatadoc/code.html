@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>eDataDoc - Analyses Avancées & Reporting</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d1d1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c0c0c0;
+        }
+        .chart-gradient {
+            background: linear-gradient(180deg, rgba(15, 76, 129, 0.1) 0%, rgba(15, 76, 129, 0) 100%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "surface-variant": "#e5e2e1",
+                "on-tertiary-fixed-variant": "#5d00c2",
+                "on-error-container": "#93000a",
+                "on-primary": "#ffffff",
+                "on-primary-container": "#8ebdf9",
+                "surface-container-highest": "#e5e2e1",
+                "on-tertiary-fixed": "#270058",
+                "on-primary-fixed-variant": "#07497d",
+                "surface": "#fcf9f8",
+                "inverse-primary": "#a0c9ff",
+                "inverse-on-surface": "#f3f0ef",
+                "surface-container-high": "#eae7e7",
+                "surface-bright": "#fcf9f8",
+                "inverse-surface": "#313030",
+                "on-background": "#1b1b1b",
+                "on-primary-fixed": "#001c37",
+                "secondary-container": "#ffd488",
+                "primary-fixed": "#d2e4ff",
+                "on-tertiary-container": "#caabff",
+                "tertiary-fixed": "#ebdcff",
+                "tertiary-container": "#6100cb",
+                "primary-fixed-dim": "#a0c9ff",
+                "surface-tint": "#2d6197",
+                "secondary-fixed-dim": "#eac076",
+                "on-secondary": "#ffffff",
+                "surface-container": "#f0eded",
+                "on-error": "#ffffff",
+                "on-surface-variant": "#42474f",
+                "outline-variant": "#c2c7d1",
+                "error": "#ba1a1a",
+                "background": "#fcf9f8",
+                "on-secondary-container": "#795a19",
+                "secondary-fixed": "#ffdea7",
+                "on-tertiary": "#ffffff",
+                "primary": "#00355f",
+                "surface-dim": "#dcd9d9",
+                "primary-container": "#0f4c81",
+                "tertiary-fixed-dim": "#d4bbff",
+                "tertiary": "#450093",
+                "on-surface": "#1b1b1b",
+                "on-secondary-fixed": "#271900",
+                "on-secondary-fixed-variant": "#5e4200",
+                "surface-container-lowest": "#ffffff",
+                "surface-container-low": "#f6f3f2",
+                "error-container": "#ffdad6",
+                "secondary": "#785919",
+                "outline": "#727780"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+              },
+              "spacing": {
+                "sidebar-collapsed": "64px",
+                "unit": "4px",
+                "md": "16px",
+                "max-content-width": "1440px",
+                "sm": "8px",
+                "lg": "24px",
+                "sidebar-width": "280px",
+                "xs": "4px",
+                "xl": "32px"
+              },
+              "fontFamily": {
+                "body-md": ["Segoe UI"],
+                "body-lg": ["Segoe UI"],
+                "headline-md": ["Segoe UI"],
+                "title-lg": ["Segoe UI"],
+                "label-md": ["Segoe UI"],
+                "headline-lg-mobile": ["Segoe UI"],
+                "title-md": ["Segoe UI"],
+                "display": ["Segoe UI"],
+                "label-sm": ["Segoe UI"],
+                "headline-lg": ["Segoe UI"]
+              },
+              "fontSize": {
+                "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                "title-md": ["16px", {"lineHeight": "22px", "fontWeight": "600"}],
+                "display": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "400"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-[#F5F6F8] font-body-md text-on-surface">
+<!-- TOPBAR -->
+<header class="fixed top-0 w-full h-[64px] bg-surface z-50 flex items-center justify-between px-md border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary">eDataDoc</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<span class="text-on-surface-variant font-label-md uppercase tracking-wider">Analyses Avancées</span>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2 top-0 bg-secondary-fixed text-on-secondary-fixed-variant px-lg py-1 rounded-b-lg font-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+            MODE SIMULÉ
+        </div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-sm mr-md">
+<span class="material-symbols-outlined text-primary" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-primary" data-icon="help">help</span>
+<span class="material-symbols-outlined text-primary" data-icon="settings">settings</span>
+</div>
+<div class="flex items-center gap-sm bg-surface-container-low px-sm py-xs rounded hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="text-right">
+<p class="font-title-md text-title-md leading-none">Jean-Luc Moreau</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">S.G.A. Office</p>
+</div>
+<img class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="A professional portrait of a senior government official in a sharp navy suit, looking directly at the camera with a neutral and authoritative expression. The background is a blurred office environment with soft lighting and professional blue tones, emphasizing a corporate and administrative aesthetic consistent with a high-stakes leadership role." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhnUldqk5HNhVJSCgt5nIyxMDOCARJl0uyLwLXFOrhveMTZ4fTtVVbzecCusAo0elnQoSyO_G8AbXUClNZqVpuGHWRxQR4P81J7c2_aRHnT3DZ6BBJYW6pVXb3Lok3T2FNZeQrN_6FZofTCqUSo_vnlv1cb4uL0AFRRPFnL5rPG4AIXwoJvsB20yvFmgZ8S3SL1vJBCTISh03EtZm7iIRicMzRTJ4UeBCBCYloLR1WJSe6h1wDVpFF1aqfUvwQwfkJCDKmCIouA-s"/>
+</div>
+</div>
+</header>
+<!-- SIDENAV -->
+<nav class="fixed left-0 top-[64px] h-[calc(100vh-64px)] w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col py-md overflow-y-auto">
+<div class="px-md mb-lg">
+<p class="font-label-md text-label-md uppercase text-on-surface-variant mb-sm">Menu Principal</p>
+<div class="space-y-1">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md">Mon Espace</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="font-label-md">Cycle Mission</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-label-md">Collaboration</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-label-md">Connaissance</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm bg-primary-fixed text-primary border-l-[3px] border-secondary font-bold transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span class="font-label-md">Gouvernance</span>
+</a>
+</div>
+</div>
+<div class="mt-auto px-md space-y-1">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-label-md">Aide</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md">Paramètres</span>
+</a>
+</div>
+</nav>
+<!-- MAIN CONTENT -->
+<main class="ml-sidebar-width mt-[64px] p-lg max-w-max-content-width mx-auto">
+<!-- PAGE HEADER -->
+<header class="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary">Analyses Avancées & Reporting</h1>
+<p class="text-on-surface-variant font-body-md mt-1">Surveillance stratégique et indicateurs de performance institutionnelle.</p>
+</div>
+<div class="flex items-center gap-sm">
+<div class="relative">
+<button class="flex items-center gap-sm bg-white border border-outline-variant px-md py-sm rounded hover:bg-surface-container-low transition-colors text-on-surface">
+<span class="material-symbols-outlined text-[20px]">calendar_today</span>
+<span class="font-body-md">Derniers 12 mois</span>
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+<button class="bg-primary text-white px-lg py-sm rounded flex items-center gap-sm hover:bg-primary-container transition-all active:opacity-90">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span class="font-body-md">Exporter les Données</span>
+</button>
+</div>
+</header>
+<!-- BENTO ANALYTICS GRID -->
+<div class="grid grid-cols-12 gap-lg mb-xl">
+<!-- Performance des Missions - LARGE CHART -->
+<div class="col-span-12 lg:col-span-8 bg-white rounded border border-outline-variant shadow-sm p-lg overflow-hidden relative">
+<div class="flex items-center justify-between mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-2 h-6 bg-primary rounded-full"></div>
+<h2 class="font-title-md text-title-md">Performance des Missions</h2>
+</div>
+<span class="text-on-surface-variant text-[12px] font-label-md">Tendance Mensuelle</span>
+</div>
+<div class="h-[300px] w-full flex items-end justify-between gap-xs relative px-md pt-md">
+<!-- Chart Lines/Placeholder -->
+<div class="absolute inset-x-md bottom-[40px] top-md border-l border-b border-outline-variant">
+<!-- Simulated Grid Lines -->
+<div class="w-full h-1/4 border-t border-dashed border-outline-variant opacity-30"></div>
+<div class="w-full h-1/4 border-t border-dashed border-outline-variant opacity-30"></div>
+<div class="w-full h-1/4 border-t border-dashed border-outline-variant opacity-30"></div>
+</div>
+<!-- Simulated Area/Line Chart -->
+<div class="absolute inset-x-md bottom-[40px] top-md flex items-end px-sm">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,100 L0,70 L10,65 L20,75 L30,55 L40,60 L50,45 L60,40 L70,30 L80,35 L90,20 L100,25 L100,100 Z" fill="rgba(15, 76, 129, 0.08)"></path>
+<path d="M0,70 L10,65 L20,75 L30,55 L40,60 L50,45 L60,40 L70,30 L80,35 L90,20 L100,25" fill="none" stroke="#0F4C81" stroke-linejoin="round" stroke-width="2"></path>
+<!-- Data Points -->
+<circle cx="10" cy="65" fill="#0F4C81" r="1.5"></circle>
+<circle cx="30" cy="55" fill="#0F4C81" r="1.5"></circle>
+<circle cx="50" cy="45" fill="#0F4C81" r="1.5"></circle>
+<circle cx="70" cy="30" fill="#0F4C81" r="1.5"></circle>
+<circle cx="90" cy="20" fill="#0F4C81" r="1.5"></circle>
+</svg>
+</div>
+<!-- Labels -->
+<div class="flex justify-between w-full mt-2 font-label-sm text-on-surface-variant pt-2">
+<span>JAN</span><span>MAR</span><span>MAI</span><span>JUIL</span><span>SEP</span><span>NOV</span>
+</div>
+</div>
+</div>
+<!-- Taux de Conformité - RADIAL -->
+<div class="col-span-12 lg:col-span-4 bg-white rounded border border-outline-variant shadow-sm p-lg flex flex-col items-center justify-center relative">
+<h2 class="font-title-md text-title-md self-start mb-lg flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" data-icon="verified_user">verified_user</span>
+                    Taux de Conformité Global
+                </h2>
+<div class="relative w-48 h-48 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="45" stroke="#F5F6F8" stroke-width="8"></circle>
+<circle cx="50" cy="50" fill="none" r="45" stroke="#C8A15A" stroke-dasharray="282.7" stroke-dashoffset="42" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-display font-display leading-none">85%</span>
+<span class="font-label-md text-on-surface-variant uppercase tracking-widest mt-1">Conforme</span>
+</div>
+</div>
+<div class="mt-lg w-full grid grid-cols-2 gap-sm">
+<div class="bg-surface-container-low p-sm rounded text-center">
+<p class="font-label-sm text-on-surface-variant">Objectif</p>
+<p class="font-title-md">92%</p>
+</div>
+<div class="bg-surface-container-low p-sm rounded text-center">
+<p class="font-label-sm text-on-surface-variant">Delta</p>
+<p class="font-title-md text-error">-7%</p>
+</div>
+</div>
+</div>
+<!-- Utilisation Budgétaire - BAR CHART -->
+<div class="col-span-12 bg-white rounded border border-outline-variant shadow-sm p-lg">
+<div class="flex items-center justify-between mb-xl">
+<div class="flex items-center gap-sm">
+<div class="w-2 h-6 bg-secondary rounded-full"></div>
+<h2 class="font-title-md text-title-md">Utilisation Budgétaire par Direction</h2>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 bg-primary rounded-full"></div>
+<span class="text-[12px] font-label-md">Budget Alloué</span>
+</div>
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 bg-secondary-container rounded-full"></div>
+<span class="text-[12px] font-label-md">Budget Consommé</span>
+</div>
+</div>
+</div>
+<div class="space-y-6">
+<!-- Dept 1 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-title-md">Direction des Affaires Juridiques</span>
+<span class="text-on-surface-variant font-label-md">1.2M € / 1.5M € (80%)</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 80%"></div>
+</div>
+</div>
+<!-- Dept 2 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-title-md">Secrétariat Général</span>
+<span class="text-on-surface-variant font-label-md">3.4M € / 4.0M € (85%)</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 85%"></div>
+</div>
+</div>
+<!-- Dept 3 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-title-md">Innovation & Numérique</span>
+<span class="text-on-surface-variant font-label-md">2.1M € / 2.2M € (95%)</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
+<div class="h-full bg-secondary" style="width: 95%"></div>
+</div>
+</div>
+<!-- Dept 4 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-title-md">Ressources Humaines</span>
+<span class="text-on-surface-variant font-label-md">0.8M € / 2.0M € (40%)</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 40%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- DATA TABLE -->
+<section class="bg-white rounded border border-outline-variant shadow-sm overflow-hidden">
+<div class="px-lg py-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<h2 class="font-title-md text-title-md">Détail des Indicateurs Clés</h2>
+<div class="flex items-center gap-sm">
+<div class="relative flex items-center border border-outline-variant rounded bg-white px-sm py-1">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-1">search</span>
+<input class="border-none bg-transparent p-0 text-body-md focus:ring-0 w-32" placeholder="Filtrer..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant p-1 hover:bg-surface-container-high rounded transition-colors">filter_list</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low text-on-surface-variant font-label-md border-b border-outline-variant">
+<tr>
+<th class="px-lg py-md font-semibold">DIRECTION</th>
+<th class="px-lg py-md font-semibold">MISSION</th>
+<th class="px-lg py-md font-semibold">STATUT</th>
+<th class="px-lg py-md font-semibold text-right">BUDGET CONSOMMÉ</th>
+<th class="px-lg py-md font-semibold text-center">SCORE DE RISQUE</th>
+<th class="px-lg py-md font-semibold"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md font-title-md">Juridique</td>
+<td class="px-lg py-md">Audit Conformité GDPR</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-[#E6F4EA] text-[#1E7E34] font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#1E7E34]"></span>
+                                    Terminé
+                                </span>
+</td>
+<td class="px-lg py-md text-right font-medium">45,200 €</td>
+<td class="px-lg py-md">
+<div class="flex items-center justify-center gap-sm">
+<div class="flex-1 max-w-[60px] h-1.5 bg-surface-container-highest rounded-full">
+<div class="h-full bg-success w-1/5 rounded-full"></div>
+</div>
+<span class="font-label-md">Faible</span>
+</div>
+</td>
+<td class="px-lg py-md text-right opacity-0 group-hover:opacity-100">
+<button class="material-symbols-outlined text-primary">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md font-title-md">Numérique</td>
+<td class="px-lg py-md">Migration Cloud Infrastructure</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-[#FFF4E5] text-[#B76E00] font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#B76E00]"></span>
+                                    En cours
+                                </span>
+</td>
+<td class="px-lg py-md text-right font-medium">284,000 €</td>
+<td class="px-lg py-md">
+<div class="flex items-center justify-center gap-sm">
+<div class="flex-1 max-w-[60px] h-1.5 bg-surface-container-highest rounded-full">
+<div class="h-full bg-[#B76E00] w-3/5 rounded-full"></div>
+</div>
+<span class="font-label-md">Moyen</span>
+</div>
+</td>
+<td class="px-lg py-md text-right opacity-0 group-hover:opacity-100">
+<button class="material-symbols-outlined text-primary">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md font-title-md">S.G.</td>
+<td class="px-lg py-md">Plan Stratégique 2025</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-[#FCE8E8] text-[#B10E1C] font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#B10E1C]"></span>
+                                    À l'arrêt
+                                </span>
+</td>
+<td class="px-lg py-md text-right font-medium">12,500 €</td>
+<td class="px-lg py-md">
+<div class="flex items-center justify-center gap-sm">
+<div class="flex-1 max-w-[60px] h-1.5 bg-surface-container-highest rounded-full">
+<div class="h-full bg-error w-4/5 rounded-full"></div>
+</div>
+<span class="font-label-md text-error">Critique</span>
+</div>
+</td>
+<td class="px-lg py-md text-right opacity-0 group-hover:opacity-100">
+<button class="material-symbols-outlined text-primary">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md font-title-md">R.H.</td>
+<td class="px-lg py-md">Portail Collaboration Employés</td>
+<td class="px-lg py-md">
+<span class="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-[#FFF4E5] text-[#B76E00] font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#B76E00]"></span>
+                                    En cours
+                                </span>
+</td>
+<td class="px-lg py-md text-right font-medium">89,000 €</td>
+<td class="px-lg py-md">
+<div class="flex items-center justify-center gap-sm">
+<div class="flex-1 max-w-[60px] h-1.5 bg-surface-container-highest rounded-full">
+<div class="h-full bg-[#1E7E34] w-2/5 rounded-full"></div>
+</div>
+<span class="font-label-md">Modéré</span>
+</div>
+</td>
+<td class="px-lg py-md text-right opacity-0 group-hover:opacity-100">
+<button class="material-symbols-outlined text-primary">more_vert</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-lg py-md bg-surface-container-low border-t border-outline-variant flex items-center justify-between font-label-md text-on-surface-variant">
+<span>Affichage de 4 sur 24 résultats</span>
+<div class="flex gap-1">
+<button class="p-1 hover:bg-surface-container-high rounded disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="px-3 py-1 bg-primary text-white rounded">1</button>
+<button class="px-3 py-1 hover:bg-surface-container-high rounded">2</button>
+<button class="px-3 py-1 hover:bg-surface-container-high rounded">3</button>
+<button class="p-1 hover:bg-surface-container-high rounded">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- FAB for Global Action -->
+<button class="fixed bottom-lg right-lg w-14 h-14 bg-secondary text-on-secondary shadow-xl rounded-full flex items-center justify-center hover:scale-110 transition-all z-40 active:opacity-80">
+<span class="material-symbols-outlined text-[32px]">add_chart</span>
+</button>
+<script>
+        // Simple Micro-interactions
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (el.getAttribute('href') === '#') e.preventDefault();
+            });
+        });
+        
+        // Add a subtle entrance animation for cards
+        const cards = document.querySelectorAll('.bg-white.rounded');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease-out ' + (index * 0.1) + 's';
+            
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 50);
+        });
+    </script>
+</body></html>

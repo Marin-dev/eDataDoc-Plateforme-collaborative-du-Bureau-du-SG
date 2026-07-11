@@ -8,6 +8,7 @@
 **Priorité**: Should
 **Statut**: Prête
 **Complexité estimée**: S
+**Portée technique**: Back-only
 
 ## User Story
 En tant qu'utilisateur concerné (contributeur, DataDoc ou Coordinator), je veux recevoir des notifications dans la plateforme pour les événements clés (demande reçue, soumission, échéance approchante, décision), afin de ne rien manquer sans dépendre d'e-mails externes.
@@ -33,34 +34,38 @@ Les notifications sont exclusivement plateforme (DEC-0015 : pas d'e-mail M365 au
 - Classification : SEC-REQ-25 — pas de contenu C2/C3 dans le libellé ; la notification ne doit pas inviter à sortir de l'outil (pas de lien externe non maîtrisé, pas d'incitation à contourner la plateforme).
 - Abuse case : une notification ne doit pas révéler l'existence d'une demande d'une autre Department à un contributeur non concerné ; test négatif de non-fuite.
 
+## Découpage Back / Front
+- **Back** : émission des événements de notification plateforme (demande reçue, soumission, RequestDeadlineApproaching sur échéance approchante, décision) ; job/déclencheur d'échéance ; libellé minimal sans donnée sensible (R-NOT-01, SEC-REQ-25) et variables interpolées échappées ; adressage/filtrage serveur aux seuls destinataires autorisés (pas de fuite inter-Department) ; regroupement par mission (RUX6) ; journalisation émission/lecture. Le rendu visuel (centre de notifications) est porté par US-005 ; cette US ne construit pas d'écran propre.
+- **Front** : N/A (Back-only). Le rendu du NotificationCenter (états Vide/Erreur, `role="status"`/live region) est assuré par l'écran de US-005.
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Notification nominale - demande reçue
+Scenario: [serveur] Notification nominale - demande reçue
 Given une demande est adressée à Department A
 When la demande est créée
 Then les contributeurs autorisés de Department A reçoivent une notification plateforme "demande reçue"
 And le libellé ne contient aucun contenu sensible (C2/C3)
 And la notification est regroupée sous la mission concernée
 
-Scenario: Notification échéance approchante
+Scenario: [serveur] Notification échéance approchante
 Given un Draft de Department A n'est pas soumis
 And l'échéance SendBy approche
 When l'événement RequestDeadlineApproaching se déclenche
 Then une notification plateforme est émise aux contributeurs autorisés de Department A
 
-Scenario: Non-fuite inter-Department
+Scenario: [serveur] Non-fuite inter-Department
 Given une demande est adressée uniquement à Department B
 When les notifications sont émises
 Then aucun contributeur de Department A ne reçoit de notification à ce sujet
 And rien ne révèle l'existence de cette demande à Department A
 
-Scenario: Aucun contenu sensible ni incitation à sortir de l'outil
+Scenario: [serveur] Aucun contenu sensible ni incitation à sortir de l'outil
 Given une notification concerne une demande classée C2
 When la notification est affichée
 Then le libellé ne contient pas le contenu C2
 And le libellé n'invite pas à sortir de la plateforme (pas de lien externe non maîtrisé)
 
-Scenario: État Vide - aucune notification
+Scenario: [serveur] État Vide - aucune notification
 Given je n'ai aucune notification
 When j'ouvre le Centre de notifications
 Then un état vide s'affiche

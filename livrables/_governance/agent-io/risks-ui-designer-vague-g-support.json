@@ -1,0 +1,38 @@
+[
+  {
+    "id": "R-G2-UIG-01",
+    "title": "Ecrans support (parametres/reporting) = ajout de perimetre non arbitre",
+    "description": "Trois ecrans NOUVEAUX hors inventaire E01-E20 (parametres-profil, parametres-securite, analyses-reporting) ont ete materialises depuis l'export Stitch. Risque de derive de scope MVP s'ils sont construits sans arbitrage @po/@sponsor.",
+    "severity": "low",
+    "phaseId": "G2",
+    "gate": "G2",
+    "owner": "@po",
+    "status": "closed",
+    "mitigation": "Arbitrage rendu : DEC-0107 (2026-07-04) differe les 3 ecrans post-MVP, aucun dev au MVP. Vague V7 fermee.",
+    "note": "Clos par DEC-0107 : les ecrans sont hors perimetre MVP ; plus aucune derive de scope possible au MVP."
+  },
+  {
+    "id": "R-G2-UIG-02",
+    "title": "Reporting : fuite possible de contenu cloisonne via agregats fins",
+    "description": "L'ecran analyses-reporting affiche des agregats par Direction. Sur de petits effectifs, un agregat peut permettre de reidentifier ou d'inferer l'existence d'un item confidentiel cloisonne (principe 3, R-SRC-02 par analogie). Le read-model reel devra garantir l'exclusion du cloisonne et un k-anonymat.",
+    "severity": "medium",
+    "phaseId": "post-MVP",
+    "gate": "G2",
+    "owner": "@security-architect",
+    "status": "accepted",
+    "mitigation": "Non actif au MVP : ecran differe post-MVP (DEC-0107), non construit. A ROUVRIR a la reprise post-MVP : cadrer read-model (exclusion cloisonne + k-anonymat) et revue @appsec-reviewer avant toute construction (T-UIG-03 post-MVP).",
+    "note": "Parque : ecran differe post-MVP par DEC-0107. Risque sans effet tant que le reporting n'est pas construit ; a reactiver au lancement du chantier reporting."
+  },
+  {
+    "id": "R-G2-UIG-03",
+    "title": "Parametres securite : risque de fausse promesse d'auth reelle en mode simule",
+    "description": "La maquette Stitch source gerait mot de passe et 2FA reels. Au MVP la connexion est simulee (G0 q3, Entra ID post-MVP DEC-0077). Presenter une gestion de securite reelle induirait l'utilisateur en erreur.",
+    "severity": "low",
+    "phaseId": "post-MVP",
+    "gate": "G2",
+    "owner": "@ui-designer",
+    "status": "accepted",
+    "mitigation": "Non actif au MVP : ecran parametres-securite differe post-MVP (DEC-0107), non construit. A ROUVRIR avec l'identite federee reelle (Entra ID, DEC-0077) ; revue @appsec-reviewer requise avant branchement d'un IdP reel (T-UIG-02 post-MVP).",
+    "note": "Parque : ecran differe post-MVP par DEC-0107. La gestion de securite reelle n'a de sens qu'avec l'auth federee post-MVP."
+  }
+]

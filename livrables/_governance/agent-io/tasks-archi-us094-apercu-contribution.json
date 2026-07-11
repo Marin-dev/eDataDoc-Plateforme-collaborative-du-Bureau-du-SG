@@ -1,0 +1,30 @@
+[
+  {
+    "id": "T-US094-ARCHI-FAISABILITE-PJ",
+    "title": "Confirmer la faisabilité du rendu in-app des pièces jointes + réutilisation du read model US-045 (US-094)",
+    "description": "TRANCHÉ (ADR-034). Verdict de faisabilité MVP : NIVEAU 1 (aperçu ciblé) FAISABLE via extension additive au grain contribution — nouveau read model ContributionPreview { texte intégral neutralisé (réutilise le seam texte IContributionTextProvider d'US-045), liste des métadonnées de pièces jointes (Filename/ContentType/SizeBytes), SourceFileLink US-046 déjà validé } + query de lecture réutilisant les gardes de ContributionReviewService (403 non-P03, 404 neutre hors périmètre) + endpoint GET /api/v1/missions/{missionId}/contributions/{contributionId}/preview. Extension domaine minimale : ajouter long SizeBytes à AttachmentRef (additif). H2 : StructuredPreview d'US-045 N'EST PAS réutilisable tel quel (clé par version consolidée, inexistante au contrôle pré-assemblage) — seul le seam texte est réutilisé, pas le conteneur. H1 : rendu in-app BINAIRE des pièces jointes INFAISABLE au MVP (aucun port d'octets, seul IAttachmentScanner existe ; appel binaire externe/viewer M365 proscrit par G0 q8 / ADR-013 / ADR-030) → renvoyé post-MVP. Nuance sécurité : AttachmentRef.ContentRef (réf de stockage interne, non validée US-046) ne doit JAMAIS être surfacé en lien ; seul le SourceFileLink au grain contribution est un lien sûr. Le minimum sponsor (lien source adapté local/SharePoint) est DÉJÀ exposé par ContributionReviewItem.SourceFileLink — surtout du câblage front (schéma file/UNC → « ouvrir le fichier » ; https → « visualiser le document »).",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-US094-SEC-THREATMODEL-PREVIEW",
+    "title": "Threat-model de l'endpoint aperçu de contribution au contrôle (US-094 / ADR-034)",
+    "description": "Suite à ADR-034 : threat-modeler GET /api/v1/missions/{missionId}/contributions/{contributionId}/preview. Points d'attention : (1) l'aperçu expose désormais le TEXTE INTÉGRAL de la contribution (vs 280 car.) → surface de fuite C3 accrue, mitigation attendue = garde serveur P03 (403) + cloisonnement Department (404 neutre) + neutralisation au sink (ADR-013), aucun appel binaire externe (G0 q8) ; (2) AttachmentRef.ContentRef (référence de stockage interne, non validée par la liste blanche US-046) ne doit jamais être renvoyé en lien cliquable — seul SourceFileLink (US-046) est un lien sûr ; (3) journalisation de la consultation selon classification (C2 défaut, C3 si confidentielle), refus append-only, sans log du contenu. Confirmer que le refus neutre 404 hors périmètre ne crée pas d'oracle d'existence. Réf: livrables/_governance/decisions/ADR-034-*, US-094 §Exigences sécurité.",
+    "targetProfile": "security-architect",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "done"
+  },
+  {
+    "id": "T-US094-SEC-HARDEN-AUDIT-CLASSIF",
+    "title": "Durcissement NON BLOQUANT : enrichir l'audit de consultation d'aperçu du niveau de classification (US-094)",
+    "description": "Recommandation issue du threat model US-094 (livrables/10-security/threat-model-us094-apercu-contribution.md, TM-8 / SR-H1). L'entrée d'audit `ContributionPreviewOpened` (ContributionReviewService.GetContributionPreview) trace qui/quand/quelle contribution mais NE PORTE PAS le niveau de classification (C2/C3) de la contribution consultée. Ajouter la classification (ex. dans le champ Detail : `Contribution={id};Classification={C2|C3}`) pour permettre le tri et l'alerte ciblés sur les consultations C3 dans la piste d'audit (rétention 3 ans, DEC-0022). Changement ADDITIF, purement dans la construction de l'entrée d'audit — aucune règle métier, aucune modification de contrat de lecture ni d'exposition de contenu. NON BLOQUANT pour l'acceptation de R-US094-02 (accepted) : le contrôle préventif d'accès est déjà complet et testé ; ce durcissement améliore le contrôle DÉTECTIF. Réf: threat-model-us094-apercu-contribution.md §SR-H1, risque R-US094-02 (accepted).",
+    "targetProfile": "developpeur",
+    "priority": "low",
+    "phaseId": "G5",
+    "status": "done",
+    "note": "Fait 2026-07-08 par @developpeur (avec US-095) : ContributionReviewService.GetContributionPreview journalise désormais `Detail: Contribution={id};Classification={C2|C3}` sur l'entrée ContributionPreviewOpened. Additif (métadonnée non sensible, jamais le contenu). dotnet build = 0."
+  }
+]

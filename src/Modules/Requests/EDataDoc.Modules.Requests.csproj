@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-03 — Input Request & Contribution (module interne du monolithe modulaire, ADR-001).
+    Lane BC-03 : US-030, US-031 [int. BC-08], US-032, US-033, US-034, US-035, US-036,
+    US-002 [int. BC-09].
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire :
+    il référence Edatadoc.Access pour les primitives partagées (Role, ConfidentialityLevel,
+    AccessProfile, PermissionScope, IClock). Les frontières possédées par d'autres lanes
+    (journal d'audit BC-10, centre de notifications BC-09, analyse antimalware) sont branchées
+    par PORT et fournies à l'intégration. Le domaine ne dépend NI d'EF Core, NI de HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Requests</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Requests</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) pour exposer AddRequestsModule. Package déjà restauré. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P07 — Admin DataDoc, je veux publier ou dépublier un Mission Report, afin de contrôler sa visibilité org-wide de manière réservée et réversible.
@@ -34,9 +35,13 @@ Un Mission Report enrichi reste Unpublished tant qu'un admin ne le publie pas. L
 - **SEC-REQ-09** : seuls les P07 publient/dépublient ; toute tentative d'un autre rôle est refusée et journalisée.
 - Abuse case AB-05 : un utilisateur non-admin tente de publier un Mission Report -> refus côté serveur + journalisation ; l'action n'est pas offerte dans l'UI pour son rôle.
 
+## Découpage Back / Front
+- **Back** : contrôle serveur que seul P07 publie / dépublie (SEC-REQ-09, R-REP-03), tout autre rôle refusé et journalisé ; transitions valides au regard de l'état courant Unpublished <-> Published (pas de publish d'un report inexistant) ; visibilité org-wide conditionnée à Published (R-REP-02) et retrait immédiat à la dépublication ; cohérence de classification C0/C1 à la diffusion ; journalisation de chaque transition (acteur, report, horodatage) ; port de persistance MissionReport.publicationStatus (BC-06/BC-08).
+- **Front** : écrans `02-ui/ecrans/capture-decisions-archivage.md` et `02-ui/ecrans/administration-acces.md` ; actions publier / dépublier conditionnées état + rôle (hide, non offertes hors P07) ; statut jamais signalé par couleur seule, libellé bilingue FR + EN Mission Report ; états **Chargement** / **Erreur** (reprise sans état incohérent) / **Permission refusée** ; composants `02-ui/ui-kit/` (badge de statut, boutons d'action).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Un admin publie un Mission Report enrichi
+Scenario: [front] Un admin publie un Mission Report enrichi
 Given je suis P07 Admin DataDoc
 And le Mission Report "R-2026-014" est en statut Unpublished (Enriched)
 When je publie le report
@@ -44,7 +49,7 @@ Then le report passe en statut Published
 And il devient visible org-wide
 And la publication est journalisée (acteur, transition, horodatage)
 
-Scenario: Un admin dépublie un Mission Report
+Scenario: [front] Un admin dépublie un Mission Report
 Given je suis P07 Admin DataDoc
 And le Mission Report "R-2026-014" est Published
 When je le dépublie
@@ -52,24 +57,24 @@ Then le report repasse en statut Unpublished
 And la visibilité org-wide est immédiatement retirée
 And la dépublication est journalisée
 
-Scenario: Un non-admin tente de publier (abuse AB-05)
+Scenario: [serveur] Un non-admin tente de publier (abuse AB-05)
 Given je suis un utilisateur non-admin (ex. P03)
 When je tente de publier le Mission Report "R-2026-014"
 Then le serveur refuse l'action
 And le refus est journalisé
 And l'action de publication n'est pas présente dans mon UI
 
-Scenario: Visibilité org-wide conditionnée à Published
+Scenario: [serveur] Visibilité org-wide conditionnée à Published
 Given le Mission Report "R-2026-014" est Unpublished
 When un utilisateur org-wide cherche le report
 Then le report n'est pas visible org-wide
 
-Scenario: État Permission refusée
+Scenario: [front] État Permission refusée
 Given je ne suis pas P07
 When j'accède à l'écran d'administration des reports
 Then les actions de publication/dépublication ne me sont pas offertes
 
-Scenario: État Erreur avec reprise
+Scenario: [front] État Erreur avec reprise
 Given je suis P07 et je publie un report
 When la transition échoue côté serveur
 Then un message d'erreur clair est affiché

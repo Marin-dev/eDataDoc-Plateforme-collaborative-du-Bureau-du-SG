@@ -1,0 +1,38 @@
+[
+  {
+    "id": "T-SR-US094-PO-EDITO",
+    "title": "Nettoyer le corps d'US-094 (note « ne PAS marquer Prête » et hypothèses désormais levées) puis passer Proposed -> Prête",
+    "description": "Revue de readiness G4 (@spec-reviewer, 2026-07-08) : US-094 PASS. La note de gouvernance (l.38-40) ordonne encore de « ne PAS marquer Prête tant que l'arbitrage MVP/post-MVP n'est pas rendu et tant que la faisabilité PJ n'est pas confirmée » — les DEUX conditions sont levées (arbitrage MVP rendu 2026-07-07, T-US094-PO-PRIORISER=done ; faisabilité tranchee ADR-034 Accepted). Les Hypothèses H1/H2/H3 sont résolues par ADR-034. Aligner le corps sur l'état réel, puis passer le statut Proposed -> Prête. Réf: livrables/11-evaluations/US-094-spec-review.md.",
+    "targetProfile": "po",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-SR-US094-ARCHI-CLOSE",
+    "title": "Passer T-US094-ARCHI-FAISABILITE-PJ à done (répondu par ADR-034)",
+    "description": "Statut de tâche périmé relevé au G4 : T-US094-ARCHI-FAISABILITE-PJ reste `todo` dans tasks-po-apercu-contribution.json alors qu'ADR-034 (l.5) déclare explicitement y répondre (Accepted 2026-07-07). Passer la tâche à done pour une traçabilité honnête.",
+    "targetProfile": "architecte-technique",
+    "priority": "low",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-SR-US095-ARCHI-ADR-ACCEPT",
+    "title": "Passer ADR-036 (Request Calendar / ParticipationRequest) de Proposed à Accepted",
+    "description": "Condition de readiness G4 posée par la note d'US-095 (l.19-21) : « confirmation du modèle par @architecte-technique ». ADR-036 est encore en statut Proposed alors que le code BC-01 est implémenté et conforme. Finaliser le statut Proposed -> Accepted pour clore la formalité de cadrage architecture avant de figer US-095 Prête. Réf: livrables/11-evaluations/US-095-spec-review.md ; risque R-SR-US095-01.",
+    "targetProfile": "architecte-technique",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "todo"
+  },
+  {
+    "id": "T-SR-US095-PO-READY",
+    "title": "Formaliser l'inclusion MVP d'US-095 (sponsor) et passer Proposed -> Prête",
+    "description": "Revue de readiness G4 (@spec-reviewer, 2026-07-08) : US-095 PASS_WITH_RISK. Deux formalités de gouvernance à clore avant le passage Prête : (1) @architecte-technique passe ADR-036 Accepted (T-SR-US095-ARCHI-ADR-ACCEPT) ; (2) @sponsor confirme formellement l'inclusion MVP (arbitrage O1 décidé, trace à consigner). Corriger aussi le tag priorité (Should vs inclusion MVP) et acter par écrit la délégation décideur P05 et le report post-MVP de « modifiable tant que Pending ». Puis passer le statut Proposed -> Prête. Réf: livrables/11-evaluations/US-095-spec-review.md ; risque R-SR-US095-01.",
+    "targetProfile": "po",
+    "priority": "normal",
+    "phaseId": "G4",
+    "status": "todo"
+  }
+]

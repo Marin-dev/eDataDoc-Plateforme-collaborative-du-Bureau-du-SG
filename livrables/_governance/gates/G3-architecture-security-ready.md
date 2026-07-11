@@ -1,10 +1,11 @@
 # G3 - Architecture And Security Ready
 
-**Status**: PASS
+**Status**: PASS (challenge indépendant confirmé — voir §Confirmation ci-dessous)
 **Owner**: @architecte-technique + @security-architect (production et convergence)
-**Reviewer attendu (confirmation)**: @architecture-reviewer (challenge indépendant — action suivante)
+**Reviewer (confirmation)**: @architecture-reviewer — challenge indépendant **réalisé le 2026-07-05**
+(`/livrables/11-evaluations/G3-architecture-review.md`, verdict **PASS_WITH_RISK 4,0/5**, aucun problème bloquant).
 **Date**: 2026-07-02 (intégration des arbitrages humains d1/DEC-0022, d2/DEC-0023, q1/Q-0024 et
-accord de toutes les autorisations de librairies)
+accord de toutes les autorisations de librairies) — confirmation reviewer 2026-07-05.
 
 ## Evidence
 
@@ -106,12 +107,40 @@ Ces risques sont **nommés, attribués et suivis** ; aucun ne porte sur un input
 - @po (G4) : porter les critères de sécurité (SEC-REQ) et abuse cases dans la Definition of Ready
   des User Stories.
 
+## Confirmation — Challenge indépendant @architecture-reviewer (2026-07-05)
+
+Le challenge d'architecture indépendant, listé comme confirmation recommandée avant G4 et resté
+ouvert, a été **réalisé le 2026-07-05** par @architecture-reviewer :
+`/livrables/11-evaluations/G3-architecture-review.md`.
+
+**Verdict** : **PASS_WITH_RISK — score moyen 4,0/5** (vs 4,7/5 auto-attribué à la production).
+**Aucun problème bloquant.** Livrables obligatoires présents, convergents et alignés au domaine
+(1 module = 1 Bounded Context confirmé, pas de leakage inter-modules). Le **PASS G3 d'origine tient** :
+aucun re-passage requis. Deux angles morts structurants étaient sous-spécifiés à G3 (déployabilité/
+composition ; complétude d'audit) — depuis **comblés** par des ADR ultérieurs (ADR-012, ADR-014,
+DEC-0082), ce qui motive la requalification en PASS_WITH_RISK et les risques résiduels tracés
+ci-dessous.
+
+Scores reviewer : Domain fit 5 · Simplicity 5 · Integrations 4 · NFR coverage 4 ·
+Security & threat model 5 · **Evolvability 3** (à la limite du seuil).
+
+**Risques résiduels enregistrés** (`agent-io/risks-g3-architecture-review.json`) :
+
+| Risque | Sévérité | Owner | Statut | Mitigation |
+|---|---|---|---|---|
+| R-G3R-01 Déployabilité/composition non spécifiée à G3 | medium | @architecte-technique | mitigating | ADR-012 (host `EDataDoc.Api`) |
+| R-G3R-02 Complétude d'audit sous-spécifiée à G3 | medium | @security-architect | mitigating | ADR-014 + DEC-0082 |
+| R-G3R-03 Contrat ACL M365 / réconciliation classification→permission au niveau intention | medium | @architecte-technique | open | Contrat gateway + tests (SEC-REQ-32) ; DEC-0053 |
+| R-G3R-04 Couplage de connaissance BC-08 → écritures des modules | low | @developpeur | open | Test d'architecture |
+| R-G3R-05 RPO/RTO, dispo 24/7, fraîcheur projections non chiffrés | low | @devops | open | Chiffrage en G7 |
+
 ## Required Next Action
 
-1. **G3 PASS** (convergence @architecte-technique + @security-architect) : le travail peut entrer
-   en G4 (backlog).
-2. **Confirmation recommandée** : challenge indépendant par @architecture-reviewer avant engagement
-   du backlog (intégrité des frontières, NFR, alignement sécurité).
+1. **G3 PASS** (convergence @architecte-technique + @security-architect, **confirmé par le challenge
+   indépendant @architecture-reviewer du 2026-07-05**) : le travail peut entrer en G4 (backlog). *Fait.*
+2. Traiter les tâches de suivi ouvertes par la revue (`agent-io/tasks-g3-architecture-review.json`) :
+   contrat `M365Gateway` + réconciliation ACL (@architecte-technique, R-G3R-03), test d'architecture
+   BC-08 (@developpeur, R-G3R-04), chiffrage RPO/RTO en G7 (@devops, R-G3R-05).
 3. @po démarre le backlog (epics/features/US par écran et parcours), en intégrant les NFR
    (`exigences-non-fonctionnelles.md`) et les critères de sécurité (`security-requirements.md`) à
-   la Definition of Ready.
+   la Definition of Ready. *Fait (G4 PASS).*

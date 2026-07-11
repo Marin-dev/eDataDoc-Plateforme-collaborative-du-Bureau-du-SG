@@ -8,6 +8,7 @@
 **Priorité**: Must
 **Statut**: Prête
 **Complexité estimée**: M
+**Portée technique**: Full-stack
 
 ## User Story
 En tant que P03/P05/P02, je veux consulter le calendrier des missions (engagements) selon mon niveau d'habilitation, afin d'avoir une vue partagée et fiable de l'agenda du Secrétaire Général sans exposer les engagements confidentiels.
@@ -32,9 +33,13 @@ Le calendrier est le point d'entrée du Parcours 1. Il expose deux périmètres 
 - Manipulation selon classification : un engagement C0/C1 est éligible au périmètre public ; C2/C3 relève exclusivement du périmètre interne.
 - Abuse case : un rôle non-P02 tente d'afficher un engagement interne/confidentiel -> non visible, aucune fuite d'existence.
 
+## Découpage Back / Front
+- **Back** : filtrage serveur du calendrier selon l'AccessProfile (public vs restreint) — R-ACC-01, SEC-REQ-08 ; non-rendu des engagements C2/C3 pour un rôle non-P02 (aucune fuite d'existence dans la réponse) ; validation type/bornes des paramètres de période ; journalisation des accès au périmètre interne/confidentiel.
+- **Front** : écran `02-ui/ecrans/calendrier-missions.md` ; états **Chargement** (skeleton), **Vide** (aucune mission sur la période, avec action « changer de période »), **Erreur** (message + action de reprise, sans divulgation d'engagement confidentiel), **Permission refusée** (périmètre interne non exposé, sans fuite d'existence) ; libellé « Mission » + terme canonique EN « Engagement » en tooltip/aria-label ; composants `02-ui/ui-kit/` (vue calendrier, badge de statut sans couleur seule).
+
 ## Critères d'acceptation
 ```gherkin
-Scenario: Consultation nominale du calendrier public par le staff
+Scenario: [front] Consultation nominale du calendrier public par le staff
 Given je suis authentifié avec le profil P05 (Support/Coordinator)
 And des engagements publics C0/C1 existent sur la période affichée
 When j'ouvre le calendrier des missions
@@ -42,26 +47,26 @@ Then je vois les engagements publics de la période
 And le libellé affiché est "Mission" avec le terme "Engagement" en tooltip/aria-label
 And le temps de rendu perçu respecte p95 < 1,5 s
 
-Scenario: Un membre du groupe restreint voit le périmètre interne
+Scenario: [front] Un membre du groupe restreint voit le périmètre interne
 Given je suis authentifié avec le profil P02 (SGM)
 And un engagement interne classé C2 existe sur la période
 When j'ouvre le calendrier des missions
 Then l'engagement interne C2 est visible
 
-Scenario: Cloisonnement - un rôle non-P02 ne voit pas les engagements confidentiels
+Scenario: [serveur] Cloisonnement - un rôle non-P02 ne voit pas les engagements confidentiels
 Given je suis authentifié avec le profil P05
 And un engagement interne classé C3 existe sur la période
 When j'ouvre le calendrier des missions
 Then l'engagement C3 n'est pas rendu à l'écran
 And aucune trace de son existence n'est présente dans la réponse serveur
 
-Scenario: État Vide
+Scenario: [front] État Vide
 Given je suis authentifié
 And aucun engagement n'existe sur la période affichée
 When j'ouvre le calendrier des missions
 Then un état Vide explicite est affiché avec une action de sortie (changer de période)
 
-Scenario: État Erreur
+Scenario: [front] État Erreur
 Given je suis authentifié
 And le service de lecture du calendrier est indisponible
 When j'ouvre le calendrier des missions

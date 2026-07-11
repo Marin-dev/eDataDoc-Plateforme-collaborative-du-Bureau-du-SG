@@ -5,7 +5,9 @@
 **Source domaine**: BC-01 Planning & Calendar — Aggregate `Engagement`, VO `EngagementDecision`, VO `Confidentiality` ; BC-08 Access & Confidentiality (R-ACC-01) ; navigation vers BC-02 `MissionWorkspace`
 **Persona**: P03 (DSG, pivot), P05 (Support, saisie/suivi), P02 (SGM, décision) ; P01 (SGL) en lecture seule via variante mobile
 **User Story / Flow**: Parcours 1 « Invitation -> mission prête » — point d'entrée de planification (ecrans 1 -> 2 -> 3 -> 4)
-**Status**: Draft
+**Prototype**: `livrables/02-ui/prototypes/calendrier-missions.html` (production-grade, couche ui-kit partagée)
+**Inputs used (maj 2026-07-04)**: `design-brief-export.md` §3 E02 / §5 E02 ; `ui-kit/tokens.css`, `ui-kit.css` ; source Stitch `stitch-export/calendrier_des_missions/code.html` ; `src/web/src/app/apis.ts` (`calendarApi`, `engagementApi`, `missionApi`)
+**Status**: Draft — prototype + liaison données ajoutés (2026-07-04)
 
 ## Intention
 
@@ -46,6 +48,34 @@ Espacement inter-blocs `space.l` ; cartes `radius.m`.
 | `EmptyState` | Aucun `Engagement` visible | message + CTA | — | CTA « Créer votre première mission » (zéro cul-de-sac) |
 | `ErrorState` | Échec de chargement du calendrier | message + « Réessayer » | — | « Impossible de charger le calendrier. Réessayer. » |
 
+## Composants utilisés (ui-kit) — prototype 2026-07-04
+
+Le prototype ne recopie aucun CSS : il lie `tokens.css` + `ui-kit.css` et n'ajoute que le spécifique grille.
+
+| Zone | Classes ui-kit | Rôle |
+|---|---|---|
+| Shell | `.shell .topbar .simbanner .nav .navgroup .main .content .skip` | Cadre partagé ; item nav actif `aria-current="page"` |
+| En-tête | `.crumb .pagehead .pagehead-row .actions` + `.btn.primary` | Titre + CTA « Créer une mission » |
+| Bascule de vue | `.segmented` (`aria-pressed`) | Mois / Semaine / Liste |
+| Filtres | `.select` | Type + niveau de confidentialité |
+| Grille mois | spécifique écran (`.cal .weeks .cell .ev`) | `CalendarView` mois |
+| Vue semaine | `.card .dl` (liste datée) | `CalendarView` semaine |
+| Vue liste | `.card table` + `.badge` | `CalendarView` liste |
+| Badges | `.badge .b-info/.b-warning/.b-success/.b-neutral` (cycle de vie) · `.badge.b-conf` (confidentialité) | Jamais couleur seule : point + libellé + `title` EN |
+| États | `.skeleton` · `.empty` · `.errorstate` | Chargement / Vide / Erreur (avec action de sortie) |
+
+## LIAISON DONNÉES
+
+| Zone dynamique | Entité / agrégat (BC) | Client API | Champs | Action → effet | Règle confidentialité / rôle |
+|---|---|---|---|---|---|
+| Événements de la grille/liste | `Engagement` + VO `EngagementDecision`, `Confidentiality` (BC-01) | `calendarApi` (`modules/planning/calendarApi`) — `list({ from, to, type?, confidentiality? })` | `title`, `type`, `dateRange`, `lifecycleStatus` (MissionLifecycleStatus), `engagementDecision.status`, `confidentialityLevel` | Clic event → `/missions/:id` si workspace provisionné, sinon `/invitations/:id` | **Titres confidentiels hors périmètre non renvoyés par le serveur** (R-ENG-03/R-ACC-01) → jamais rendus ; pas de fuite d'existence |
+| Filtre Type / Confidentialité | `EngagementType`, `ConfidentialityLevel` (BC-01/BC-08) | `calendarApi.list(...)` (paramètres) | valeurs de filtre | Recharge la liste filtrée **côté serveur** | Un filtre n'expose jamais un objet hors périmètre (R-ACC-06) |
+| Badge cycle de vie | `MissionLifecycleStatus` (BC-02) | dérivé de l'événement (ou `missionApi.get`) | `lifecycleStatus` | — | Mapping état→libellé→ton depuis `design-system.md` (jamais recalculé localement) |
+| CTA « Créer une mission » | garde `Engagement.Approved` (R-ENG-04) | navigation → `/missions/nouvelle` (écran E06) | — | Ouvre l'écran de création ; la garde Approved est vérifiée là-bas | Bouton visible P03/P05 ; la garde métier est côté écran E06/serveur |
+| Décisions en attente (encart, si présent) | `Engagement` `EngagementDecision=Pending` (BC-01) | `engagementApi` (`modules/planning/engagementApi`) — `listPending()` | `id`, `title`, `date` | Item → `/invitations/:id` | Visible P05/P02 |
+
+> Mapping état→badge (source unique = `design-system.md`) : EngagementDecision {Pending=info « À décider », Approved=success « Engagée », Declined=neutral « Refusée »} ; MissionLifecycleStatus {Provisioned « Créée », InPreparation « En préparation », AwaitingSignOff=warning « En attente d'approbation », SignedOff=success « Approuvée », Delivered=success « Livrée au SG »…}. Le prototype démontre 6 événements dont **un « Engagement confidentiel » masqué** (`masked:true`, non rendu au non-habilité).
+
 ## Alignement domaine
 - **Termes métier utilisés** : Engagement (Mission / Event) [affiché « Mission » côté UI, terme grand public], Engagement Decision, Meeting, DateRange, Confidentiality Level, Calendar (public / interne-confidentiel). Libellés FR + noms canoniques EN conservés en attribut/tooltip (d2).
 - **Règles métier visibles ou protégées** :
@@ -81,6 +111,21 @@ Espacement inter-blocs `space.l` ; cartes `radius.m`.
 - Pastille de confidentialité (Confidentiel / Fortement confidentiel) visible uniquement sur les items dans le périmètre de l'utilisateur.
 - Aucune donnée nominative sensible affichée dans la grille au-delà des participants de meeting déjà autorisés.
 - Renvoi @appsec-reviewer : vérifier que le filtrage de visibilité est appliqué **côté serveur** (pas uniquement masquage CSS) pour empêcher toute fuite via l'inspection ou l'accès direct par URL.
+
+## Mise à jour 2026-07-06 (P2-B — conformité R-AUDIT-09)
+
+- **`FilterBar` IMPLÉMENTÉE** (US-010 item 1) : filtre par type d'`Engagement` + niveau de
+  confidentialité **rechargeant côté serveur** (`calendarApi.getCalendar(window, filters)` →
+  `GET /api/v1/calendar?type=&confidentiality=`, paramètres **validés/bornés serveur**, ensembles
+  fermés). Le filtre est un **raffinage post-visibilité** (R-ACC-06) : il n'expose jamais un objet
+  hors périmètre (prouvé : filtrer sur C3 en tant que non-habilité → 0 objet).
+- **`EngagementDetailPanel` — arbitré `ADR-027`** : le calendrier conserve le patron **« ligne =
+  lien »** (chaque ligne ouvre directement l'espace mission US-021 ou l'espace engagement US-012,
+  jamais un cul-de-sac). Le panneau d'aperçu latéral **doublerait la navigation** → **descope
+  gouverné** (pas au MVP). L'« aperçu » = **l'écran de destination atteint par la ligne-lien**, qui
+  porte le détail complet (titre/type/`DateRange`/meetings/statut/confidentialité + timeline de
+  décision US-012). Les §Layout/§Composants ci-dessus décrivant un panneau d'aperçu embarqué sont
+  **supersédés** par cet arbitrage.
 
 ## Handoff développeur
 - Route : `/calendrier` (entrée de premier niveau du `SideNav`, **pas** la route `home` — DEC-0014 : accueil = `/suivi-demandes`). Ne pas coder « home » en dur.

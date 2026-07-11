@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BC-07 — Search & Discovery (module interne du monolithe modulaire, ADR-001).
+    Lane BC-07 : US-080 (Recherche légère cloisonnée à travers missions et Knowledge Centre).
+
+    Portée : recherche LÉGÈRE, NON-IA, read-only (DEC / G0 q8). L'IA, le ranking sémantique et les
+    recommandations sont reportés en phase 2. Aucune donnée ne sort de la frontière de résidence
+    (SEC-REQ-23) : l'index reste local ; au MVP un adaptateur en mémoire, la techno concrète de
+    recherche légère étant déléguée à @architecte-technique en G3 (branchée via ISearchIndexStore sans
+    toucher au domaine).
+
+    Ce module RÉUTILISE le contrat transverse BC-08 (Access & Confidentiality) SANS le réécrire : il
+    référence Edatadoc.Access pour les primitives partagées (AccessProfile, PermissionScope,
+    Department, ConfidentialityLevel, IClock, IConfidentialityPolicyStore). Le filtrage serveur par
+    droits (R-SRC-02) s'appuie donc sur la garde réelle, pas sur une copie. Aucune dépendance HTTP ici
+    (l'API vit dans un projet séparé) → le core reste testable en console BCL.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>EDataDoc.Modules.Search</RootNamespace>
+    <AssemblyName>EDataDoc.Modules.Search</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat transverse BC-08 consommé (lecture/appel), jamais modifié par cette lane. -->
+    <ProjectReference Include="..\..\Access\Edatadoc.Access\Edatadoc.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Câblage DI du module (TryAdd*) sans dépendre d'AspNetCore ici. Aucune techno de recherche
+         tierce introduite au MVP (politique librairies : adoption en G3 via le protocole). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>
